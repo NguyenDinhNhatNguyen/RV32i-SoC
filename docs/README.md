@@ -10,6 +10,7 @@ Mục lục tài liệu của đồ án, xếp theo chủ đề. Kế hoạch, p
 | `spec/soc_spec.md` | Clock, reset, bus, bản đồ địa chỉ, bộ nhớ, ngắt, các quyết định đã chốt |
 | `spec/periph.md` | Thanh ghi Timer, UART, GPIO, IRQC, DMA, SPI, PWM, I2C, boot ROM, chân ngoài của `soc_top` |
 | `spec/accel.md` | Accelerator nhân ma trận: thanh ghi, firmware, ghép lõi Lab 2 |
+| `spec/v2_map.md` | Địa chỉ, slot APB, ngắt và bộ nhớ mới của V2 (nháp V2-25) |
 | `spec/core.md` | Lõi RV32I: pipeline, CSR, ngắt, giao diện bus |
 
 ## Hướng dẫn
