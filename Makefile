@@ -205,6 +205,7 @@ CORE_LINT_CFG_rv32_core       := ENABLE_M=0,ENABLE_WFI_SLEEP=0 ENABLE_M=0,ENABLE
                                  ENABLE_M=0,ENABLE_BTB=2 ENABLE_M=1,ENABLE_BTB=2
 CORE_LINT_CFG_rv32_btb        := ENTRIES=8 ENTRIES=16
 CORE_LINT_CFG_rv32_csr        := ENABLE_M=0 ENABLE_M=1
+CORE_LINT_CFG_rv32_core5      := $(CORE_LINT_CFG_rv32_core) ENABLE_M=1,LOAD_FWD=0
 CORE_UNIT_CFG_tb_rv32_decoder := ENABLE_M=0 ENABLE_M=1
 CORE_UNIT_CFG_tb_rv32_csr     := ENABLE_M=0 ENABLE_M=1
 CORE_UNIT_CFG_tb_rv32_btb     := ENTRIES=8 ENTRIES=16
@@ -226,7 +227,8 @@ lint-core:
 	for run in $(CORE_LINT_RUNS); do \
 	  m=$${run%%@*}; cfg=$${run#*@}; gflags=""; \
 	  if [ "$$cfg" != default ]; then for kv in $${cfg//,/ }; do gflags="$$gflags -G$$kv"; done; fi; \
-	  if $(VERILATOR) $(CORE_VLFLAGS) --top-module $$m $$gflags rtl/core/$$m.v; then \
+	  f=rtl/core/$$m.v; [ -f $$f ] || f=rtl/core5/$$m.v; \
+	  if $(VERILATOR) $(CORE_VLFLAGS) --top-module $$m $$gflags $$f; then \
 	    echo "  [ OK ] lint $$m ($$cfg)"; \
 	  else \
 	    echo "  [FAIL] lint $$m ($$cfg)"; fail=1; \
@@ -325,7 +327,7 @@ core_isa_list = $(addprefix $(1)-p-,$(basename $(notdir $(wildcard $(CORE_ISA_DI
 CORE_ISA_SKIP := rv32ui-p-ma_data rv32mi-p-breakpoint rv32mi-p-pmpaddr
 CORE_ISA_BASE := $(filter-out $(CORE_ISA_SKIP),$(call core_isa_list,rv32ui) $(call core_isa_list,rv32mi))
 CORE_ISA_M    := $(filter-out $(CORE_ISA_SKIP),$(call core_isa_list,rv32um))
-CORE_ISA_CFGS := M0W0 M1W1
+CORE_ISA_CFGS := M0W0 M0W1 M1W0 M1W1
 ifneq ($(T),)
 CORE_ISA_BASE := $(filter $(T),$(CORE_ISA_BASE))
 CORE_ISA_M    := $(filter $(T),$(CORE_ISA_M))

@@ -35,7 +35,7 @@ DMEM giữ 16 KB, tổng 9 macro: IMEM0 16 KB (4), IMEM1 4 KB (1), DMEM 16 KB (4
 
 ## 4. Quy tắc repo
 
-- Làm trên `main`. Lõi mới ở `rtl/core5/` cho tới khi qua C1, build bằng `CORE5=1`, ví dụ `make isa-core fw-core fw-soc CORE5=1`. Tổng hợp và LEC không đọc `rtl/core5/`.
+- Làm trên `main`. Lõi mới ở `rtl/core5/` cho tới khi qua C1, build bằng `CORE5=1`, ví dụ `make isa-core fw-core fw-soc CORE5=1`. Genus chỉ đọc `rtl/core5/` khi chạy với `CORE5=1`, LEC chưa đọc.
 - Khối đang dở đặt ở `rtl/wip/<khối>/`. Pass test đơn vị và lint mới chuyển vào `rtl/core`, `rtl/bus`, `rtl/mem`, `rtl/periph`, `rtl/accel`, vì các flow quét hết những thư mục này.
 - Không sửa `rtl/core/rv32_core.v`.
 - Trước khi push: `scripts/eda.sh check` pass và lint 0 warning, rồi `git pull --rebase`. Không force push.
@@ -60,7 +60,7 @@ DMEM giữ 16 KB, tổng 9 macro: IMEM0 16 KB (4), IMEM1 4 KB (1), DMEM 16 KB (4
 ## 6. Kiểm chứng
 
 1. Mỗi khối: testbench đơn vị tự kiểm, lint 0 warning.
-2. Mỗi bậc: `check`, `lint-core`, `lint-soc`, `isa-core`, `fw-core`, `fw-soc`, `fw-bus`, `sim-boot` pass. Mốc 30/11 trên lõi cũ, sau V2-22: `isa-core` 472, `fw-core` 112, `fw-soc` 133, `fw-bus` 124.
+2. Mỗi bậc: `check`, `lint-core`, `lint-soc`, `isa-core`, `fw-core`, `fw-soc`, `fw-bus`, `sim-boot` pass. Mốc 30/11 trên lõi cũ, sau V2-22: `isa-core` 944, `fw-core` 144, `fw-soc` 133, `fw-bus` 124.
 3. S1: so trace lệnh hoàn thành với lõi cũ, đo tần số chia CPI.
 4. S3: test hai lõi tranh bus và spinlock, boot đúng và ảnh sai bị từ chối.
 5. Server: LEC, GLS zero delay và có SDF, STA 4 view, DRC, antenna, connectivity, IR, công suất.
