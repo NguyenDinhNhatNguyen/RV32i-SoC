@@ -2,6 +2,7 @@
 
 Chạy trong MobaXterm, đã source môi trường Cadence như các Lab. Mở `bash` trước khi dán lệnh.
 Không `checkout`, `reset` hay `pull` trong `~/RV32i-SoC`.
+Thứ tự: mục 0, 6, 1 đến 5, rồi 7 và 8.
 
 ## 0. Chuẩn bị
 
@@ -82,3 +83,55 @@ git status --short | head -40
 ```
 
 Xem `git status` trước khi commit: không có netlist, SDC, SPEF, SDF, GDS hay `.lib`.
+
+## 6. Backup database V1 (làm ngay sau mục 0)
+
+V1 là đường lui, database và GDS chỉ nằm trên server. Chép sang thư mục riêng, chỉ đọc bản gốc.
+
+```bash
+cd ~/RV32i-SoC && du -sh pnr/run_soc_p9/DBS pnr/out_soc_p9 && df -h ~
+mkdir -p ~/backup_v1
+tar czf ~/backup_v1/v1_layout.tar.gz pnr/run_soc_p9/DBS pnr/out_soc_p9
+tar tzf ~/backup_v1/v1_layout.tar.gz | grep -E 'route_trim.enc$|soc_top_final.gds$'
+sha256sum ~/backup_v1/v1_layout.tar.gz | tee ~/backup_v1/v1_layout.sha256
+```
+
+Đúng khi: lệnh `grep` ra cả `route_trim.enc` và `soc_top_final.gds`. File này chứa dữ liệu dựng từ
+PDK, không đưa vào git hay Drive công khai. Nếu `~/backup_v1/v1_layout.tar.gz` đã có thì không chạy
+lại lệnh `tar`.
+
+## 7. V2-04: accelerator mới (tổng hợp, LEC, GLS)
+
+```bash
+cd ~/rv32i-push && git log --oneline -1
+make synth-accel && make lec-accel && make gls-accel
+grep -E '^ *accel_wrapper' syn/out_accel/reports/synthesis/area.rpt
+grep -i slack syn/out_accel/reports/synthesis/timing.rpt | head -3
+```
+
+Đúng khi: LEC không có điểm non-equivalent và GLS ra dòng `PASS`. LEC lần trước mất khoảng 9 phút.
+So với V1 (`appendix/synth_accel/cg1`): 4720 cell, 14665,370 µm². SDC của accelerator đứng riêng là
+20 ns, nên timing ở 150 MHz xem ở mục 8.
+
+```bash
+bash scripts/save_reports.sh syn/out_accel/reports appendix/synth_accel_v2
+cp syn/out_accel/lec.txt syn/out_accel/gls/xrun.log appendix/synth_accel_v2/
+```
+
+## 8. Thử timing RTL trên `main` ở 150 MHz (CRC32 và accelerator mới)
+
+Lõi 3 tầng, RTL của `main`. Đây là lần đo đầu tiên cho CRC32 của V2-22.
+
+```bash
+cd ~/rv32i-push && PERIODS="6.667" make synth-soc-sweep
+cat syn/out_soc_sweep/summary.md
+grep -nE 'u_crc|u_accel' syn/out_soc_sweep/p6.667/reports/synthesis/timing_paths.rpt | head
+```
+
+Đúng khi: WNS không âm. Nếu WNS âm và đường găng đi qua `u_crc` thì ghi lại, gửi Nguyên sửa.
+
+```bash
+bash scripts/save_reports.sh syn/out_soc_sweep appendix/synth_soc_v2_main
+cp syn/out_soc_sweep/summary.md appendix/synth_soc_v2_main/
+git status --short | head -40
+```
