@@ -60,7 +60,7 @@ DMEM giữ 16 KB, tổng 9 macro: IMEM0 16 KB (4), IMEM1 4 KB (1), DMEM 16 KB (4
 ## 6. Kiểm chứng
 
 1. Mỗi khối: testbench đơn vị tự kiểm, lint 0 warning.
-2. Mỗi bậc: `check`, `lint-core`, `lint-soc`, `isa-core`, `fw-core`, `fw-soc`, `fw-bus`, `sim-boot` pass. Mốc 30/11 trên lõi cũ: `isa-core` 472, `fw-core` 112, `fw-soc` 131, `fw-bus` 124.
+2. Mỗi bậc: `check`, `lint-core`, `lint-soc`, `isa-core`, `fw-core`, `fw-soc`, `fw-bus`, `sim-boot` pass. Mốc 30/11 trên lõi cũ, sau V2-22: `isa-core` 472, `fw-core` 112, `fw-soc` 133, `fw-bus` 124.
 3. S1: so trace lệnh hoàn thành với lõi cũ, đo tần số chia CPI.
 4. S3: test hai lõi tranh bus và spinlock, boot đúng và ảnh sai bị từ chối.
 5. Server: LEC, GLS zero delay và có SDF, STA 4 view, DRC, antenna, connectivity, IR, công suất.
