@@ -87,7 +87,11 @@ module tb_core;
 `ifdef GLS
     rv32_core_syn dut (
 `else
+`ifdef CORE5
+    rv32_core5 #(
+`else
     rv32_core #(
+`endif
         .ENABLE_M         (ENABLE_M),
         .ENABLE_WFI_SLEEP (ENABLE_WFI_SLEEP),
         .RESET_PC         (`CORE_TB_IMEM_BASE)
@@ -564,6 +568,9 @@ module tb_core;
         if ($value$plusargs("tohost=%h", tohost)) ;
         if ($value$plusargs("test=%s", test_name)) ;
         strict_timing = $test$plusargs("strict_timing");
+`ifdef CORE5
+        strict_timing = 1'b0;   // The bubble counts of this check are those of the 3-stage core
+`endif
         trace_en      = $test$plusargs("trace");
         sig_en        = $value$plusargs("signature=%s", sig_file);
         if ($value$plusargs("sig_begin=%h", sig_begin)) ;

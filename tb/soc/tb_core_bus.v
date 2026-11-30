@@ -42,7 +42,11 @@ module tb_core_bus;
     wire        core_sleep;
     wire        accel_irq;
 
+`ifdef CORE5
+    rv32_core5 #(
+`else
     rv32_core #(
+`endif
         .ENABLE_M         (ENABLE_M),
         .ENABLE_WFI_SLEEP (ENABLE_WFI_SLEEP)
     ) u_core (

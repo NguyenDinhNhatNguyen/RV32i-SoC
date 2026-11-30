@@ -169,15 +169,23 @@ ifneq ($(BTB)/$(BTB_N),1/8)
 IVERILOG  += -DRV_ENABLE_BTB_DEFAULT=$(BTB) -DRV_BTB_ENTRIES_DEFAULT=$(BTB_N)
 VERILATOR += -DRV_ENABLE_BTB_DEFAULT=$(BTB) -DRV_BTB_ENTRIES_DEFAULT=$(BTB_N)
 endif
-ifneq ($(BTB)/$(BTB_N),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
+# CORE5=1 builds every simulation and Verilator lint with the 5-stage core rv32_core5 from
+# rtl/core5 instead of rv32_core. Synthesis and LEC do not read rtl/core5.
+CORE5     ?= 0
+CORE5_RTL := $(if $(filter 1,$(CORE5)),$(wildcard rtl/core5/*.v))
+ifeq ($(CORE5),1)
+IVERILOG  += -DCORE5
+VERILATOR += -DCORE5 -y rtl/core5
+endif
+ifneq ($(BTB)/$(BTB_N)/$(CORE5),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out -name '*.vvp' -delete 2>/dev/null; \
-        mkdir -p tb/core/out; echo '$(BTB)/$(BTB_N)' > tb/core/out/btb.cfg)
+        mkdir -p tb/core/out; echo '$(BTB)/$(BTB_N)/$(CORE5)' > tb/core/out/btb.cfg)
 endif
 
 CORE_OUT      := tb/core/out
 CORE_UNIT_OUT := tb/unit/out/core
 CORE_INC      := rtl/core tb/core
-CORE_RTL      := $(wildcard rtl/core/*.v)
+CORE_RTL      := $(wildcard rtl/core/*.v) $(CORE5_RTL)
 CORE_MODELS   := tb/models/sram_1rw_model.v
 CORE_IVFLAGS  := -g2012 -Wall $(addprefix -I,$(CORE_INC))
 CORE_VLFLAGS  := --lint-only -Wall -Irtl/core -y rtl/core
@@ -463,7 +471,7 @@ SOC_BENCH_LIST := $(filter $(T),$(SOC_BENCH_LIST))
 endif
 SOC_BENCH_RUNS := $(foreach b,$(SOC_BENCH_LIST),$(b)_rv32i@M0W1 $(b)_rv32im@M1W1)
 # Same file set as SOC_RTL in the SoC section (defined further down, so listed here again)
-SOC_BENCH_RTL  := $(wildcard rtl/core/*.v rtl/bus/*.v rtl/mem/*.v rtl/periph/*.v rtl/accel/*.v)
+SOC_BENCH_RTL  := $(CORE5_RTL) $(wildcard rtl/core/*.v rtl/bus/*.v rtl/mem/*.v rtl/periph/*.v rtl/accel/*.v)
 
 $(SOC_BENCH_OUT)/tb_soc_%.vvp: tb/soc/tb_soc.v scripts/bench_soc_mon.v $(SOC_BENCH_RTL) \
                                tb/models/sram_2k_macro.v tb/models/i2c_slave_model.v \
@@ -539,7 +547,7 @@ boot_asflags      = -march=rv32i_zicsr_zifencei -mabi=ilp32 -nostdlib -nostartfi
                     -T fw/boot/boot.ld -DCLK_HZ=$(BOOT_CLK_HZ) -DBAUD=$(1) -DTIMEOUT_CYCLES=$(2) \
                     -DIMEM_SIZE=$(BOOT_IMEM_SIZE) -DDMEM_BASE=$(BOOT_DMEM_BASE) \
                     -DDMEM_SIZE=$(BOOT_DMEM_SIZE)
-BOOT_RTL         := $(wildcard rtl/core/*.v rtl/bus/*.v rtl/mem/*.v rtl/periph/*.v rtl/accel/*.v)
+BOOT_RTL         := $(CORE5_RTL) $(wildcard rtl/core/*.v rtl/bus/*.v rtl/mem/*.v rtl/periph/*.v rtl/accel/*.v)
 BOOT_SRC         := fw/boot/boot.S fw/boot/boot.ld scripts/gen_boot_rom.py scripts/elf2hex.py \
                     rtl/bus/soc_map.vh Makefile
 

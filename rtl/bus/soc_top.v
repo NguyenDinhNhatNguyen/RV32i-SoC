@@ -104,7 +104,11 @@ module soc_top #(
     wire [63:0] mtime;
     wire        core_sleep;
 
+`ifdef CORE5
+    rv32_core5 #(          // 5-stage core in rtl/core5 (make ... CORE5=1)
+`else
     rv32_core #(
+`endif
         .ENABLE_M         (ENABLE_M),
         .ENABLE_WFI_SLEEP (ENABLE_WFI_SLEEP)
     ) u_core (
