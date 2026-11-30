@@ -2,7 +2,7 @@
 
 Chạy trong MobaXterm, đã source môi trường Cadence như các Lab. Mở `bash` trước khi dán lệnh.
 Không `checkout`, `reset` hay `pull` trong `~/RV32i-SoC`.
-Thứ tự: mục 0, 6, 1 đến 5, rồi 7 và 8.
+Thứ tự: mục 0, 6, 1 đến 5, rồi 7, 8 và 9.
 
 ## 0. Chuẩn bị
 
@@ -118,12 +118,12 @@ bash scripts/save_reports.sh syn/out_accel/reports appendix/synth_accel_v2
 cp syn/out_accel/lec.txt syn/out_accel/gls/xrun.log appendix/synth_accel_v2/
 ```
 
-## 8. Thử timing RTL trên `main` ở 150 MHz (CRC32 và accelerator mới)
+## 8. Timing RTL trên `main`, lõi 3 tầng (CRC32 và accelerator mới)
 
 Lõi 3 tầng, RTL của `main`. Đây là lần đo đầu tiên cho CRC32 của V2-22.
 
 ```bash
-cd ~/rv32i-push && PERIODS="6.667" make synth-soc-sweep
+cd ~/rv32i-push && PERIODS="6.667 5.5" make synth-soc-sweep
 cat syn/out_soc_sweep/summary.md
 grep -nE 'u_crc|u_accel' syn/out_soc_sweep/p6.667/reports/synthesis/timing_paths.rpt | head
 ```
@@ -135,3 +135,25 @@ bash scripts/save_reports.sh syn/out_soc_sweep appendix/synth_soc_v2_main
 cp syn/out_soc_sweep/summary.md appendix/synth_soc_v2_main/
 git status --short | head -40
 ```
+
+## 9. Lõi 5 tầng cùng chu kỳ (chạy sau mục 8)
+
+Mục này ghi đè `syn/out_soc_sweep/`, nên chỉ chạy khi mục 8 đã chép report xong. Cờ `-define` trong
+`synth_soc.tcl` chưa chạy thử trên Genus: có lỗi ở `read_hdl` thì gửi Nguyên log.
+
+```bash
+cd ~/rv32i-push && CORE5=1 PERIODS="6.667 5.5" make synth-soc-sweep
+cat syn/out_soc_sweep/summary.md
+grep -c rv32_core5 syn/out_soc_sweep/p6.667/soc_top_netlist.v
+```
+
+Đúng khi: lệnh `grep -c` ra số lớn hơn 0 (netlist dùng lõi mới). So F_max hai bảng của mục 8 và 9.
+Theo CPI đo ở mô phỏng (CoreMark rv32im 1,347 so với 1,089), lõi mới cần F_max cao hơn lõi cũ ít
+nhất 1,24 lần mới nhanh hơn.
+
+```bash
+bash scripts/save_reports.sh syn/out_soc_sweep appendix/synth_soc_v2_core5
+cp syn/out_soc_sweep/summary.md appendix/synth_soc_v2_core5/
+git status --short | head -40
+```
+

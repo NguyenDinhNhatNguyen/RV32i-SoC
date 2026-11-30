@@ -76,7 +76,13 @@ set RTL [concat \
     [lsort [glob -directory $REPO/rtl/periph *.v]] \
     [list $REPO/rtl/accel/pe.v $REPO/rtl/accel/accelerator_top.v \
           $REPO/rtl/accel/accel_wrapper.v $REPO/rtl/accel/accel_apb.v]]
-read_hdl -language v2001 $RTL
+# CORE5=1 (V2-02) adds the 5-stage core and makes soc_top instantiate it
+if {[env_or CORE5 0]} {
+    lappend RTL {*}[lsort [glob -directory $REPO/rtl/core5 *.v]]
+    read_hdl -language v2001 -define CORE5 $RTL
+} else {
+    read_hdl -language v2001 $RTL
+}
 elaborate $TOP
 
 if {$CG && [catch {set_db [get_db designs] .lp_clock_gating_min_flops 4} msg]} {
