@@ -6,6 +6,7 @@
 //
 // Slot decode:
 //   0x2000_0000 + n*0x1000, n = 0..6   -> slot n (Timer, UART, GPIO, SPI, I2C, PWM, IRQC)
+//   0x2000_7000, 0x2000_8000           -> slot SOC_APB_SYSCTRL, slot SOC_APB_CRC
 //   0x3000_0000 .. 0x3000_0FFF        -> slot SOC_APB_ACCEL
 //   0x4000_0000 .. 0x4000_0FFF        -> slot SOC_APB_DMA
 // PADDR is the 12-bit offset inside the 4 KB slot, matching accel_apb, timer_apb, gpio_apb.
@@ -65,8 +66,12 @@ module apb_bridge #(
         slot = 4'd0;
         case (req_addr[31:28])
             `SOC_RGN_PERIPH: begin
-                slot = req_addr[15:12];
-                hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'd`SOC_APB_IRQC);
+                case (req_addr[15:12])
+                    4'h7:    slot = 4'd`SOC_APB_SYSCTRL;
+                    4'h8:    slot = 4'd`SOC_APB_CRC;
+                    default: slot = req_addr[15:12];
+                endcase
+                hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'h8);
             end
             `SOC_RGN_ACCEL: begin
                 slot = 4'd`SOC_APB_ACCEL;

@@ -6,7 +6,7 @@ Quy ước chung cho mọi ngoại vi APB3:
 
 - Chỉ truy cập theo word (`addr[1:0] = 0`). Địa chỉ lệch hoặc offset không định nghĩa trả `PSLVERR`, cầu APB chuyển thành `err` trên bus.
 - Mỗi khối chiếm cửa sổ 4 KB, giải mã bằng `PADDR[11:2]`.
-- Ngắt ra là dạng mức, qua 1 flop (trễ 1 chu kỳ). Phần mềm xoá ngắt tại chính ngoại vi.
+- Ngắt ra là dạng mức, qua 1 flop (trễ 1 chu kỳ). GPIO và SPI ra thẳng từ flop trạng thái và bit cho phép, IRQC mới chốt. Phần mềm xoá ngắt tại chính ngoại vi.
 
 ## 1. Timer (`rtl/periph/timer_apb.v`, 0x2000_0000)
 
@@ -60,9 +60,12 @@ UART 8N1, FIFO TX và RX sâu `2**FIFO_AW` byte (mặc định 8).
 | 0x00 | DATA_OUT | RW | 0 | Giá trị xuất ra chân |
 | 0x04 | DATA_IN | R | — | Giá trị chân (qua đồng bộ 2 flop). Ghi trả `PSLVERR` |
 | 0x08 | DIR | RW | 0 | 1 là xuất, 0 là nhập |
+| 0x0C | IRQ_EN | RW | 0 | Bit bằng 1 thì chân đó được phát ngắt (V2-22) |
+| 0x10 | IRQ_STATUS | RW1C | 0 | Bật khi chân có sườn lên, ghi 1 để xoá (V2-22) |
 
 - Không có tri-state bên trong. `gpio_o`, `gpio_oe`, `gpio_i` tách riêng, pad thêm ở mức chip.
-- Chưa có ngắt GPIO.
+- Ngắt: `irq = |(IRQ_STATUS & IRQ_EN)`, vào IRQC bit 2. Sườn lên được bắt sau đồng bộ 2 flop, và thắng lệnh xoá cùng chu kỳ. Chân đang cao lúc reset cũng bật bit, nên phần mềm xoá `IRQ_STATUS` trước khi bật.
+- `ENABLE_IO_IRQ = 0`: không có 0x0C và 0x10 (trả `PSLVERR`).
 
 ## 4. Bộ gom ngắt IRQC (`rtl/periph/irqc_apb.v`, 0x2000_6000, RTL-11)
 
@@ -83,11 +86,11 @@ Gán bit nguồn ngắt (macro `SOC_IRQ_*` trong `rtl/bus/soc_map.vh`):
 | --- | --- | --- |
 | 0 | UART | `uart_irq` |
 | 1 | Accelerator | `accel_irq` |
-| 2 | GPIO | Chưa có, để 0 |
-| 3 | SPI | Chưa có, để 0 |
+| 2 | GPIO | `gpio_irq` khi `ENABLE_IO_IRQ = 1`, ngược lại 0 |
+| 3 | SPI | `spi_irq` khi `ENABLE_IO_IRQ = 1` và `ENABLE_SPI = 1`, ngược lại 0 |
 | 4 | DMA | `dma_irq` khi `ENABLE_DMA = 1`, ngược lại 0 |
 
-Khe APB 6 đã bật trong `soc_top`. Thêm nguồn mới (GPIO, SPI) thì nối vào bit tương ứng của `irq_src` trong `soc_top`.
+Khe APB 6 đã bật trong `soc_top`. Thêm nguồn mới thì nối vào bit tương ứng của `irq_src` trong `soc_top` và tăng `SOC_IRQ_N`.
 
 ## 5. Boot ROM (`rtl/mem/boot_rom.v`, 0x0001_0000)
 
@@ -147,7 +150,7 @@ SPI master, khung 8 bit, gửi bit cao trước. Truy cập theo word, offset kh
 | `0x08` | `CTRL` | R/W | [15:8] bộ chia clock (`sclk` đổi mức sau mỗi `DIV + 1` chu kỳ), [2] CPHA, [1] CPOL, [0] `cs_n` (phần mềm tự kéo xuống). Reset `0x1` |
 
 - Phần mềm ghi `CTRL` để chọn chế độ và kéo `cs_n` xuống, ghi `DATA`, đợi `BUSY = 0`, đọc `DATA`.
-- Không có ngắt, IRQC bit 3 (`SOC_IRQ_SPI`) nối 0.
+- Ngắt (V2-22, `ENABLE_IO_IRQ = 1`): `STATUS` bit 1 `DONE` bật khi truyền xong, ghi 1 vào bit này hoặc bắt đầu lần truyền mới thì xoá. `CTRL` bit 3 `IE`. `irq = DONE & IE`, vào IRQC bit 3 (`SOC_IRQ_SPI`). Khi chờ truyền xong phải che bit 0 của `STATUS`. `ENABLE_IO_IRQ = 0` thì hai bit này đọc 0.
 - `mosi` lấy từ flop. CPHA = 0: bit đầu có sẵn trước sườn đầu, bit sau đổi ở sườn sau, slave lấy mẫu ở sườn đầu. CPHA = 1: bit đổi ở sườn đầu, slave lấy mẫu ở sườn sau (sửa 10/11, trước đó `mosi` đổi đúng ở sườn lấy mẫu). `spi_apb` lấy mẫu `miso` ở cùng sườn với slave.
 - `tb_soc` nối `spi_mosi` vòng về `spi_miso`, `fw/tests/soc/spi_pwm.S` kiểm đủ 4 chế độ. `tb/unit/tb_spi_apb.v` kiểm thêm `mosi` không đổi ở sườn lấy mẫu, ở cả 4 chế độ.
 
@@ -178,3 +181,17 @@ I2C master, open drain, gửi bit cao trước. Truy cập theo word, offset kh�
 - Phần mềm ghi `DATA`, ghi `CMD`, đợi `BUSY = 0`, đọc `ACK_IN` hoặc `DATA`.
 - Không có clock stretching (`scl_i` không dùng) và không có ngắt.
 - `tb/models/i2c_slave_model.v` là slave mô phỏng ở địa chỉ 0x50. `tb_i2c_apb` và `fw/tests/soc/i2c.S` dùng nó để kiểm ghi, đọc có repeated START, ACK, NACK và sai địa chỉ.
+
+## 11. CRC32 (`rtl/periph/crc32_apb.v`, 0x2000_8000, V2-22)
+
+CRC-32 như zlib và bootloader: đa thức đảo `0xEDB88320`, giá trị đầu `0xFFFF_FFFF`, kết quả đảo bit. Truy cập theo word, offset khác trả `PSLVERR`. `ENABLE_CRC = 0` thì khe 10 tắt, truy cập trả lỗi bus.
+
+| Offset | Tên | R/W | Ý nghĩa |
+| --- | --- | --- | --- |
+| `0x00` | `CTRL` | W | Bit 0 = 1: bắt đầu lại. Đọc ra 0 |
+| `0x04` | `DATA_W` | W | Đưa 4 byte, byte `[7:0]` trước. Đọc ra 0 |
+| `0x08` | `DATA_B` | W | Đưa byte `[7:0]`. Đọc ra 0 |
+| `0x0C` | `RESULT` | R | CRC của các byte đã đưa từ lần bắt đầu lại gần nhất. Ghi trả `PSLVERR` |
+
+- Mỗi lần ghi xử lý xong trong 1 chu kỳ, không có wait state và không có ngắt. Diện tích và timing trên GPDK45: **TBD**.
+- Test: `tb/unit/tb_crc32_apb.v`, `fw/tests/soc/crc_irq.S` (kiểm cả ngắt GPIO và SPI trên `soc_top`).

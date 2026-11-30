@@ -1,7 +1,11 @@
 // spi_apb.v - SPI Master APB3 slave (RTL-13)
+// With ENABLE_IRQ = 1 (V2-22): STATUS bit 1 DONE is set when a transfer ends, cleared by writing
+// 1 to it or by starting the next transfer. CTRL bit 3 IE. irq (level) = DONE & IE.
+// With ENABLE_IRQ = 0 both bits read 0 and irq stays 0.
 `timescale 1ns/1ps
 module spi_apb #(
-    parameter ENABLE_SPI = 1
+    parameter ENABLE_SPI = 1,
+    parameter ENABLE_IRQ = 0
 ) (
     input  wire        PCLK,
     input  wire        PRESETn,
@@ -17,7 +21,8 @@ module spi_apb #(
     output wire        sclk,
     output wire        mosi,
     input  wire        miso,
-    output wire        cs_n
+    output wire        cs_n,
+    output wire        irq
 );
 
     generate
@@ -118,6 +123,30 @@ module spi_apb #(
                 end
             end
 
+            // Done interrupt
+            wire       irq_ie, irq_done;
+            if (ENABLE_IRQ != 0) begin : g_irq
+                reg ie_q, done_q;
+                wire finish = busy && (clk_cnt == 16'd0) && phase && (bit_cnt == 3'd0);
+                wire clear  = (wr_ok && widx == 10'd1 && PWDATA[1]) || (wr_data && !busy);
+                always @(posedge PCLK or negedge PRESETn) begin
+                    if (!PRESETn) begin
+                        ie_q   <= 1'b0;
+                        done_q <= 1'b0;
+                    end else begin
+                        if (wr_ctrl) ie_q <= PWDATA[3];
+                        if (finish)     done_q <= 1'b1;
+                        else if (clear) done_q <= 1'b0;
+                    end
+                end
+                assign irq_ie   = ie_q;
+                assign irq_done = done_q;
+            end else begin : g_no_irq
+                assign irq_ie   = 1'b0;
+                assign irq_done = 1'b0;
+            end
+            assign irq = irq_done & irq_ie;
+
             assign mosi = mosi_reg;
             assign sclk = spi_clk_reg;
 
@@ -131,8 +160,8 @@ module spi_apb #(
                 if (!addr_ok) prdata_r = 32'd0;
                 else case (widx)
                     10'd0:   prdata_r = {24'd0, rx_data};
-                    10'd1:   prdata_r = {31'd0, busy};
-                    10'd2:   prdata_r = {16'd0, ctrl_div, 5'd0,
+                    10'd1:   prdata_r = {30'd0, irq_done, busy};
+                    10'd2:   prdata_r = {16'd0, ctrl_div, 4'd0, irq_ie,
                                          ctrl_cpha, ctrl_cpol, ctrl_cs_n};
                     default: prdata_r = 32'd0;
                 endcase
@@ -145,6 +174,7 @@ module spi_apb #(
             assign mosi    = 1'b0;
             assign cs_n    = 1'b1;
             assign PRDATA  = 32'd0;
+            assign irq     = 1'b0;
         end
     endgenerate
 

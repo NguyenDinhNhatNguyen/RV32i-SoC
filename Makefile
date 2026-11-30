@@ -973,7 +973,8 @@ PERIPH_OUT      := tb/unit/out/periph
 PERIPH_IVFLAGS  := -g2012 -Wall
 PERIPH_VLFLAGS  := --lint-only -Wall -y rtl/periph
 PERIPH_MODELS   := tb/models/i2c_slave_model.v
-PERIPH_UNIT_TBS := tb_timer_apb tb_gpio_apb tb_uart_apb tb_irqc_apb tb_spi_apb tb_pwm_apb tb_i2c_apb
+PERIPH_UNIT_TBS := tb_timer_apb tb_gpio_apb tb_uart_apb tb_irqc_apb tb_spi_apb tb_pwm_apb tb_i2c_apb \
+                   tb_crc32_apb
 ifneq ($(TB),)
 PERIPH_UNIT_TBS := $(filter $(TB),$(PERIPH_UNIT_TBS))
 endif
@@ -1036,7 +1037,7 @@ SOC_LINT_CFGS := M0W0 M0W1 M1W0 M1W1
 SOC_LINT_DMA  := 0 1
 # One more build with every optional APB block off, so the disabled branches stay lint clean
 SOC_LINT_MIN  := -GENABLE_M=1 -GENABLE_WFI_SLEEP=1 -GENABLE_DMA=0 -GENABLE_SPI=0 -GENABLE_PWM=0 \
-                 -GENABLE_I2C=0
+                 -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0
 
 lint-soc fw-soc: SHELL := /bin/bash
 lint-soc fw-soc: .SHELLFLAGS := -o pipefail -c
@@ -1055,9 +1056,9 @@ lint-soc:
 	  fi; \
 	done; done; \
 	if $(VERILATOR) $(SOC_VLFLAGS) --top-module soc_top $(SOC_LINT_MIN) rtl/bus/soc_top.v; then \
-	  echo "  [ OK ] lint soc_top (M1W1, SPI, PWM, I2C and DMA off)"; \
+	  echo "  [ OK ] lint soc_top (M1W1, SPI, PWM, I2C, DMA, CRC and IO IRQ off)"; \
 	else \
-	  echo "  [FAIL] lint soc_top (M1W1, SPI, PWM, I2C and DMA off)"; fail=1; \
+	  echo "  [FAIL] lint soc_top (M1W1, SPI, PWM, I2C, DMA, CRC and IO IRQ off)"; fail=1; \
 	fi; \
 	if [ $$fail = 0 ]; then echo "LINT-SOC PASS"; else echo "LINT-SOC FAIL"; exit 1; fi
 

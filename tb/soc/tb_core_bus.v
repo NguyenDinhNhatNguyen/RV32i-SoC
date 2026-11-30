@@ -151,7 +151,7 @@ module tb_core_bus;
 
     // ---------------------------------------------------------- APB
     localparam NS = `SOC_APB_N;
-    localparam [NS-1:0] APB_EN = (9'b1 << `SOC_APB_UART) | (9'b1 << `SOC_APB_ACCEL);
+    localparam [NS-1:0] APB_EN = (11'b1 << `SOC_APB_UART) | (11'b1 << `SOC_APB_ACCEL);
 
     wire [NS-1:0]    psel;
     wire             penable, pwrite;

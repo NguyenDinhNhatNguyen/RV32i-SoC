@@ -22,12 +22,26 @@ module tb_spi_apb;
     // Loopback: MOSI tied directly to MISO for automated testing
     wire        miso = mosi; 
 
+    wire        irq1;
+
     // Instantiate DUT 1: Enable SPI feature
     spi_apb #(.ENABLE_SPI(1)) dut1 (
         .PCLK(PCLK), .PRESETn(PRESETn), .PSEL(PSEL), .PENABLE(PENABLE),
         .PWRITE(PWRITE), .PADDR(PADDR), .PWDATA(PWDATA), .PRDATA(PRDATA),
         .PREADY(PREADY), .PSLVERR(PSLVERR),
-        .sclk(sclk), .mosi(mosi), .miso(miso), .cs_n(cs_n)
+        .sclk(sclk), .mosi(mosi), .miso(miso), .cs_n(cs_n), .irq(irq1)
+    );
+
+    // DUT 3: with the done interrupt, on the same bus signals
+    reg         PSEL3 = 1'b0;
+    wire [31:0] PRDATA3;
+    wire        PREADY3, PSLVERR3, sclk3, mosi3, cs_n3, irq3;
+
+    spi_apb #(.ENABLE_SPI(1), .ENABLE_IRQ(1)) dut3 (
+        .PCLK(PCLK), .PRESETn(PRESETn), .PSEL(PSEL3), .PENABLE(PENABLE),
+        .PWRITE(PWRITE), .PADDR(PADDR), .PWDATA(PWDATA), .PRDATA(PRDATA3),
+        .PREADY(PREADY3), .PSLVERR(PSLVERR3),
+        .sclk(sclk3), .mosi(mosi3), .miso(mosi3), .cs_n(cs_n3), .irq(irq3)
     );
 
     // Bus signals for DUT 2 (Disabled SPI - Dummy Logic)
@@ -42,7 +56,7 @@ module tb_spi_apb;
         .PCLK(PCLK), .PRESETn(PRESETn), .PSEL(PSEL2), .PENABLE(PENABLE),
         .PWRITE(PWRITE), .PADDR(PADDR), .PWDATA(PWDATA), .PRDATA(PRDATA2),
         .PREADY(PREADY2), .PSLVERR(PSLVERR2),
-        .sclk(sclk2), .mosi(mosi2), .miso(1'b0), .cs_n(cs_n2)
+        .sclk(sclk2), .mosi(mosi2), .miso(1'b0), .cs_n(cs_n2), .irq()
     );
 
     localparam HALF = 10; // 50 MHz
@@ -91,6 +105,19 @@ module tb_spi_apb;
         integer w;
         begin
             for (w = 0; w < n; w = w + 1) @(posedge PCLK);
+        end
+    endtask
+
+    // One access to dut3
+    task irq_access;
+        input        we;
+        input [11:0] a;
+        input [31:0] d;
+        begin
+            @(negedge PCLK); PSEL3 = 1; PWRITE = we; PADDR = a; PWDATA = d; PENABLE = 0;
+            @(negedge PCLK); PENABLE = 1;
+            #(HALF-2) rd = PRDATA3; err_seen = PSLVERR3;
+            @(negedge PCLK); PSEL3 = 0; PENABLE = 0; PWRITE = 0;
         end
     endtask
 
@@ -228,6 +255,33 @@ module tb_spi_apb;
         check(cs_n2 === 1'b1, "DUT2 (Disabled): cs_n always 1");
         check(sclk2 === 1'b0, "DUT2 (Disabled): sclk always 0");
         @(negedge PCLK); PSEL2 = 0; PENABLE = 0;
+
+        apb_read(A_STATUS); check(rd[1] === 1'b0, "ENABLE_IRQ=0: no DONE bit");
+        apb_write(A_CTRL, 32'h9);
+        apb_read(A_CTRL);   check(rd === 32'h1, "ENABLE_IRQ=0: CTRL bit 3 stays 0");
+        check(irq1 === 1'b0, "ENABLE_IRQ=0: irq stays low");
+
+        // ---- 11. Done interrupt (ENABLE_IRQ = 1) ----
+        irq_access(1, A_CTRL, 32'h100);             // DIV = 1, IE = 0
+        irq_access(1, A_DATA, 32'hC3);
+        irq_access(0, A_STATUS, 0); check(rd === 32'h1, "DONE is low while busy");
+        wait_clks(60);
+        irq_access(0, A_STATUS, 0); check(rd === 32'h2, "DONE set after the transfer");
+        check(irq3 === 1'b0, "IE = 0: irq low");
+        irq_access(1, A_CTRL, 32'h108);             // IE = 1
+        irq_access(0, A_CTRL, 0);   check(rd === 32'h108, "CTRL bit 3 reads back");
+        check(irq3 === 1'b1, "IE = 1 and DONE: irq high");
+        irq_access(1, A_STATUS, 32'h0);
+        irq_access(0, A_STATUS, 0); check(rd === 32'h2, "write 0 keeps DONE");
+        irq_access(1, A_STATUS, 32'h2); check(!err_seen, "write 1 to DONE: no PSLVERR");
+        irq_access(0, A_STATUS, 0); check(rd === 32'h0 && irq3 === 1'b0, "DONE cleared");
+        irq_access(1, A_DATA, 32'h3C);
+        wait_clks(60);
+        check(irq3 === 1'b1, "second transfer raises irq");
+        irq_access(1, A_DATA, 32'h11);
+        check(irq3 === 1'b0, "a new transfer clears DONE");
+        wait_clks(60);
+        irq_access(0, A_DATA, 0);   check(rd === 32'h11, "dut3 loopback data");
 
         // ---- Conclusion ----
         if (errors == 0)

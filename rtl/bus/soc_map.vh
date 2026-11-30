@@ -33,10 +33,12 @@
 `define SOC_I2C_BASE        32'h2000_4000
 `define SOC_PWM_BASE        32'h2000_5000
 `define SOC_IRQC_BASE       32'h2000_6000   // Simple interrupt controller (RTL-11)
+`define SOC_CRC_BASE        32'h2000_8000   // CRC-32 unit (V2-22)
 `define SOC_ACCEL_BASE      32'h3000_0000
 `define SOC_DMA_BASE        32'h4000_0000
 
-// APB slot index (bit of PSEL in apb_bridge). Slots 0..6 equal addr[15:12] in region 0x2.
+// APB slot index (bit of PSEL in apb_bridge). Slots 0..6 equal addr[15:12] in region 0x2,
+// addr[15:12] = 7 and 8 go to slots 9 and 10 (docs/spec/v2_map.md).
 `define SOC_APB_TIMER       0
 `define SOC_APB_UART        1
 `define SOC_APB_GPIO        2
@@ -46,13 +48,15 @@
 `define SOC_APB_IRQC        6
 `define SOC_APB_ACCEL       7
 `define SOC_APB_DMA         8
-`define SOC_APB_N           9
+`define SOC_APB_SYSCTRL     9               // No slave yet (V2-06)
+`define SOC_APB_CRC         10
+`define SOC_APB_N           11
 
 // IRQC source bits (PENDING/ENABLE bit, docs/spec/periph.md section 4)
 `define SOC_IRQ_UART        0
 `define SOC_IRQ_ACCEL       1
-`define SOC_IRQ_GPIO        2               // No source yet, tied to 0
-`define SOC_IRQ_SPI         3               // No source yet, tied to 0
+`define SOC_IRQ_GPIO        2               // 0 when ENABLE_IO_IRQ = 0
+`define SOC_IRQ_SPI         3               // 0 when ENABLE_IO_IRQ = 0 or ENABLE_SPI = 0
 `define SOC_IRQ_DMA         4               // dma_apb irq, tied to 0 when ENABLE_DMA = 0
 `define SOC_IRQ_N           5
 

@@ -17,7 +17,8 @@ module tb_apb_bridge;
 
     localparam NS = `SOC_APB_N;
     // Disable SPI, I2C, DMA
-    localparam [NS-1:0] APB_EN = ~((9'b1 << `SOC_APB_SPI) | (9'b1 << `SOC_APB_I2C) | (9'b1 << `SOC_APB_DMA));
+    localparam [NS-1:0] APB_EN = ~((11'b1 << `SOC_APB_SPI) | (11'b1 << `SOC_APB_I2C) |
+                                   (11'b1 << `SOC_APB_DMA) | (11'b1 << `SOC_APB_SYSCTRL));
 
     reg clk   = 1'b0;
     reg rst_n = 1'b0;
@@ -233,7 +234,7 @@ module tb_apb_bridge;
                 n_slverr = n_slverr + 1;
             end else if (kind < 16) begin               // Outside every slot
                 case ($unsigned($random(seed)) % 5)
-                    0: a = 32'h2000_7000 + ($unsigned($random(seed)) % 9) * 32'h1000;
+                    0: a = 32'h2000_9000 + ($unsigned($random(seed)) % 7) * 32'h1000;
                     1: a = 32'h2001_0000;
                     2: a = 32'h3000_1000;
                     3: a = 32'h4001_0000;
@@ -242,9 +243,10 @@ module tb_apb_bridge;
                 exp_err = 1'b1; exp_apb = 1'b0;
                 n_off = n_off + 1;
             end else if (kind < 18) begin               // Disabled slot
-                case ($unsigned($random(seed)) % 3)
+                case ($unsigned($random(seed)) % 4)
                     0: a = `SOC_SPI_BASE;
                     1: a = `SOC_I2C_BASE + 32'h10;
+                    2: a = 32'h2000_7000;                       // SYSCTRL slot, off
                     default: a = `SOC_DMA_BASE;
                 endcase
                 exp_err = 1'b1; exp_apb = 1'b0;

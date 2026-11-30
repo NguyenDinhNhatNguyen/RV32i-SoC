@@ -14,7 +14,9 @@
 //                                                ├─ slot 5 pwm_apb  (ENABLE_PWM = 1)
 //                                                ├─ slot 6 irqc_apb
 //                                                ├─ slot 7 accel_apb
-//                                                └─ slot 8 dma_apb (ENABLE_DMA = 1)
+//                                                ├─ slot 8 dma_apb (ENABLE_DMA = 1)
+//                                                ├─ slot 9 empty (SYSCTRL, V2-06)
+//                                                └─ slot 10 crc32_apb (ENABLE_CRC = 1)
 //   dma_apb ── master port 1 of sys_bus (ENABLE_DMA = 1)
 //
 // One clock domain. The external reset rst_n goes through reset_sync, and every block
@@ -22,7 +24,8 @@
 //
 // Interrupts: irq_timer and irq_software come from timer_apb (mtime >= mtimecmp, MSIP).
 // irq_external comes from the IRQC interrupt controller (RTL-11, slot 6), which gathers the
-// UART, accelerator and DMA irq lines (bit map SOC_IRQ_* in soc_map.vh).
+// UART, accelerator, GPIO, SPI and DMA irq lines (bit map SOC_IRQ_* in soc_map.vh).
+// ENABLE_IO_IRQ = 0 removes the GPIO and SPI interrupts (V2-22).
 //
 // ENABLE_DMA = 1 (RTL-15, tier 2, default since 07/11) adds the DMA: sys_bus gets a second
 // master with round-robin arbitration, the DMA config registers sit in APB slot 8 and its
@@ -31,7 +34,6 @@
 //
 // SPI (RTL-13, slot 3) and PWM (RTL-13, slot 5) are on by default. With ENABLE_SPI = 0 or
 // ENABLE_PWM = 0 the slot gets APB_EN = 0 (apb_bridge returns err) and its pins idle.
-// SPI has no interrupt output, so IRQC bit 3 stays 0.
 // I2C (RTL-14, slot 4, tier 2) is on by default, ENABLE_I2C = 0 works the same way as SPI.
 // Its pins are open drain: the pad pulls SCL or SDA low while i2c_*_oe = 1 and releases
 // the line otherwise (external pull-up). There is no clock stretching and no interrupt.
@@ -45,7 +47,9 @@ module soc_top #(
     parameter ENABLE_SPI       = 1,     // RTL-13, tier 1
     parameter ENABLE_PWM       = 1,     // RTL-13, tier 1
     parameter ENABLE_I2C       = 1,     // RTL-14, tier 2
-    parameter GPIO_W           = 32     // gpio_apb is lint clean only with W = 32
+    parameter GPIO_W           = 32,    // gpio_apb is lint clean only with W = 32
+    parameter ENABLE_CRC       = 1,     // CRC-32 unit, slot 10 (V2-22)
+    parameter ENABLE_IO_IRQ    = 1      // GPIO and SPI interrupts, IRQC bits 2 and 3 (V2-22)
 ) (
     input  wire              clk,
     input  wire              rst_n,     // External reset, asynchronous, active low
@@ -71,15 +75,16 @@ module soc_top #(
 );
 
     localparam NS = `SOC_APB_N;
-    localparam [NS-1:0] APB_EN = (9'b1 << `SOC_APB_TIMER) |
-                                 (9'b1 << `SOC_APB_UART)  |
-                                 (9'b1 << `SOC_APB_GPIO)  |
-                                 (9'b1 << `SOC_APB_IRQC)  |
-                                 (9'b1 << `SOC_APB_ACCEL) |
-                                 ((ENABLE_SPI != 0) ? (9'b1 << `SOC_APB_SPI) : 9'b0) |
-                                 ((ENABLE_PWM != 0) ? (9'b1 << `SOC_APB_PWM) : 9'b0) |
-                                 ((ENABLE_I2C != 0) ? (9'b1 << `SOC_APB_I2C) : 9'b0) |
-                                 ((ENABLE_DMA != 0) ? (9'b1 << `SOC_APB_DMA) : 9'b0);
+    localparam [NS-1:0] APB_EN = (11'b1 << `SOC_APB_TIMER) |
+                                 (11'b1 << `SOC_APB_UART)  |
+                                 (11'b1 << `SOC_APB_GPIO)  |
+                                 (11'b1 << `SOC_APB_IRQC)  |
+                                 (11'b1 << `SOC_APB_ACCEL) |
+                                 ((ENABLE_SPI != 0) ? (11'b1 << `SOC_APB_SPI) : 11'b0) |
+                                 ((ENABLE_PWM != 0) ? (11'b1 << `SOC_APB_PWM) : 11'b0) |
+                                 ((ENABLE_I2C != 0) ? (11'b1 << `SOC_APB_I2C) : 11'b0) |
+                                 ((ENABLE_DMA != 0) ? (11'b1 << `SOC_APB_DMA) : 11'b0) |
+                                 ((ENABLE_CRC != 0) ? (11'b1 << `SOC_APB_CRC) : 11'b0);
     localparam NM = (ENABLE_DMA != 0) ? 2 : 1;     // sys_bus masters: 0 core, 1 DMA
 
     // Reset
@@ -301,7 +306,9 @@ module soc_top #(
     );
 
     // Khe 2: GPIO (RTL-04)
-    gpio_apb #(.W(GPIO_W)) u_gpio (
+    wire gpio_irq, spi_irq;
+
+    gpio_apb #(.W(GPIO_W), .ENABLE_IRQ(ENABLE_IO_IRQ)) u_gpio (
         .PCLK    (clk),
         .PRESETn (rst_n_sync),
         .PSEL    (psel[`SOC_APB_GPIO]),
@@ -314,7 +321,8 @@ module soc_top #(
         .PSLVERR (pslverr[`SOC_APB_GPIO]),
         .gpio_i  (gpio_i),
         .gpio_o  (gpio_o),
-        .gpio_oe (gpio_oe)
+        .gpio_oe (gpio_oe),
+        .irq     (gpio_irq)
     );
 
     // Slot 7: Lab 2 accelerator behind its APB shell (RTL-05)
@@ -339,8 +347,8 @@ module soc_top #(
 
     assign irq_src[`SOC_IRQ_UART]  = uart_irq;
     assign irq_src[`SOC_IRQ_ACCEL] = accel_irq;
-    assign irq_src[`SOC_IRQ_GPIO]  = 1'b0;
-    assign irq_src[`SOC_IRQ_SPI]   = 1'b0;
+    assign irq_src[`SOC_IRQ_GPIO]  = gpio_irq;
+    assign irq_src[`SOC_IRQ_SPI]   = spi_irq;
 
     irqc_apb #(.N(`SOC_IRQ_N)) u_irqc (
         .PCLK    (clk),
@@ -399,7 +407,7 @@ module soc_top #(
     // Slot 3: SPI master (RTL-13), only with ENABLE_SPI = 1
     generate
         if (ENABLE_SPI != 0) begin : g_spi
-            spi_apb u_spi (
+            spi_apb #(.ENABLE_IRQ(ENABLE_IO_IRQ)) u_spi (
                 .PCLK    (clk),
                 .PRESETn (rst_n_sync),
                 .PSEL    (psel[`SOC_APB_SPI]),
@@ -413,7 +421,8 @@ module soc_top #(
                 .sclk    (spi_sclk),
                 .mosi    (spi_mosi),
                 .miso    (spi_miso),
-                .cs_n    (spi_cs_n)
+                .cs_n    (spi_cs_n),
+                .irq     (spi_irq)
             );
         end else begin : g_no_spi
             // Never selected (APB_EN = 0), tied to idle values
@@ -423,6 +432,7 @@ module soc_top #(
             assign spi_sclk = 1'b0;
             assign spi_mosi = 1'b0;
             assign spi_cs_n = 1'b1;
+            assign spi_irq  = 1'b0;
             wire unused_spi = &{1'b0, psel[`SOC_APB_SPI], spi_miso};
         end
     endgenerate
@@ -486,6 +496,36 @@ module soc_top #(
             wire unused_i2c = &{1'b0, psel[`SOC_APB_I2C], i2c_scl_i, i2c_sda_i};
         end
     endgenerate
+
+    // Slot 10: CRC-32 (V2-22), only with ENABLE_CRC = 1
+    generate
+        if (ENABLE_CRC != 0) begin : g_crc
+            crc32_apb u_crc (
+                .PCLK    (clk),
+                .PRESETn (rst_n_sync),
+                .PSEL    (psel[`SOC_APB_CRC]),
+                .PENABLE (penable),
+                .PWRITE  (pwrite),
+                .PADDR   (paddr),
+                .PWDATA  (pwdata),
+                .PRDATA  (prdata[`SOC_APB_CRC*32 +: 32]),
+                .PREADY  (pready[`SOC_APB_CRC]),
+                .PSLVERR (pslverr[`SOC_APB_CRC])
+            );
+        end else begin : g_no_crc
+            // Never selected (APB_EN = 0), tied to idle values
+            assign prdata [`SOC_APB_CRC*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_CRC]          = 1'b1;
+            assign pslverr[`SOC_APB_CRC]          = 1'b0;
+            wire unused_crc = psel[`SOC_APB_CRC];
+        end
+    endgenerate
+
+    // Slot 9 (SYSCTRL, V2-06): empty until the block exists
+    assign prdata [`SOC_APB_SYSCTRL*32 +: 32] = 32'h0;
+    assign pready [`SOC_APB_SYSCTRL]          = 1'b1;
+    assign pslverr[`SOC_APB_SYSCTRL]          = 1'b0;
+    wire unused_sysctrl = psel[`SOC_APB_SYSCTRL];
 
     // Unused: core_sleep (IMEM is already off because if_req = 0 while asleep)
     wire unused_ok = &{1'b0, core_sleep};

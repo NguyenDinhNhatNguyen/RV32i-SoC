@@ -44,6 +44,7 @@ Giải mã bằng `addr[31:28]` chọn vùng, `addr[15:12]` chọn ngoại vi tr
 | I2C | 0x2000_4000 | 4 KB | Tầng 2 |
 | PWM | 0x2000_5000 | 4 KB | Tầng 1 |
 | IRQ ctrl | 0x2000_6000 | 4 KB | Bộ gom ngắt rút gọn (RTL-11), xem mục 5 |
+| CRC32 | 0x2000_8000 | 4 KB | V2-22, thanh ghi ở `docs/spec/periph.md` mục 11. `0x2000_7000` chừa cho SYSCTRL (`docs/spec/v2_map.md`) |
 | Accelerator | 0x3000_0000 | 4 KB | Bản đồ thanh ghi ở `docs/spec/accel.md` |
 | DMA | 0x4000_0000 | 4 KB | Tầng 2 |
 
@@ -67,7 +68,7 @@ Kết quả HT-01 (21/10): trên server có macro `sram_2k_macro`.
 
 - Lõi có 3 ngõ vào mức: `irq_software_i`, `irq_timer_i`, `irq_external_i` (`docs/spec/core.md` mục 4.10).
 - `irq_timer_i` lấy từ Timer (mtime ≥ mtimecmp).
-- `irq_external_i` là OR của các nguồn ngoại vi qua bộ gom ngắt rút gọn (RTL-11): UART, accelerator (`irq` của wrapper), DMA (khi `ENABLE_DMA = 1`), sau này GPIO và SPI. Gán bit ở `docs/spec/periph.md` mục 4.
+- `irq_external_i` là OR của các nguồn ngoại vi qua bộ gom ngắt rút gọn (RTL-11): UART, accelerator (`irq` của wrapper), DMA (khi `ENABLE_DMA = 1`), GPIO và SPI (V2-22). Gán bit ở `docs/spec/periph.md` mục 4.
 - Thanh ghi của bộ gom ngắt:
   - `PENDING` (0x00) chỉ đọc. Mỗi bit phản ánh trực tiếp mức của một nguồn ngắt.
   - `ENABLE` (0x04) đọc ghi.
