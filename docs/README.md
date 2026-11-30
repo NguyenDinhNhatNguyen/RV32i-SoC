@@ -18,6 +18,7 @@ Mục lục tài liệu của đồ án, xếp theo chủ đề. Kế hoạch, p
 | --- | --- |
 | `setup_home.md` | Cài môi trường ở nhà (WSL, Docker, VS Code) |
 | `flow_notes.md` | Chạy flow Cadence ở trường, tiêu chí nghiệm thu, lỗi thường gặp |
+| `server_0212.md` | Bộ lệnh server ngày 02/12: 8 report checklist, quét chu kỳ lõi cũ, PnR 150 MHz (V2-08, V2-09, V2-14) |
 
 ## Ghi chú thiết kế
 
