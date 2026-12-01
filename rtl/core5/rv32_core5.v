@@ -3,11 +3,14 @@
 // rv32_core5 - 5-stage RV32I(M) pipeline IF / ID / EX / MEM / WB, machine mode only.
 // Spec: Nhom36_V2_RTL_Nhan_R03 + R04 (R04 wins where they differ).
 // Parameters: ENABLE_M (RV32M), ENABLE_WFI_SLEEP, ENABLE_BTB / BTB_ENTRIES (branch
-// prediction), RESET_PC, LOAD_FWD (load data forwarded WB -> EX in the response cycle).
+// prediction, rv32_btb5), ENABLE_RAS (4-entry return address stack rv32_ras5, needs the BTB),
+// RESET_PC, LOAD_FWD (load data forwarded WB -> EX in the response cycle).
 // Verified with Verilator lint in 6 parameter sets and with isa-core / fw-core on tb_core
 // (make ... CORE5=1). Shared blocks come from rtl/core.
 //
 //   IF : if_pc_q drives the IMEM address from a flop. if_req_o depends on sleep_q only.
+//        A BTB hit predicts taken with the stored target, or with the top of the speculative
+//        RAS for a return entry (no prediction when the RAS is empty).
 //        A grant is used only when ID can take the packet (id_go). A grant made while ID
 //        is stalled still reads IMEM, but its data is dropped and the same PC is fetched
 //        again (R04 H1).
@@ -26,11 +29,24 @@
 // the same as rv32_core.
 `include "rv32_defs.vh"
 
+// BTB size of the 5-stage core. RV_BTB_ENTRIES_DEFAULT (rv32_defs.vh, shared with rv32_core)
+// is 8 unless the Makefile sets BTB_N to another value. The 5-stage core uses 16 entries when
+// it is 8, and BTB_N otherwise. Run the 5-stage core with 8 entries with
+// -DRV5_BTB_ENTRIES_DEFAULT=8 (the Makefile does not track this macro, delete the .vvp files).
+`ifndef RV5_BTB_ENTRIES_DEFAULT
+`define RV5_BTB_ENTRIES_DEFAULT    16
+`endif
+`ifndef RV5_ENABLE_RAS_DEFAULT
+`define RV5_ENABLE_RAS_DEFAULT     1
+`endif
+
 module rv32_core5 #(
     parameter        ENABLE_M         = 0,
     parameter        ENABLE_WFI_SLEEP = 1,
     parameter        ENABLE_BTB       = `RV_ENABLE_BTB_DEFAULT,   // 0 or 1. 2 is treated as 0
-    parameter        BTB_ENTRIES      = `RV_BTB_ENTRIES_DEFAULT,
+    parameter        BTB_ENTRIES      = (`RV_BTB_ENTRIES_DEFAULT == 8) ? `RV5_BTB_ENTRIES_DEFAULT :
+                                                                    `RV_BTB_ENTRIES_DEFAULT,
+    parameter        ENABLE_RAS       = `RV5_ENABLE_RAS_DEFAULT,  // 1: return address stack
     parameter [31:0] RESET_PC         = `RV_RESET_PC_DEFAULT,
     parameter        LOAD_FWD         = 1 // 1: load data forwarded WB -> EX in the response cycle
 ) (
@@ -62,6 +78,7 @@ module rv32_core5 #(
 );
 
     localparam BTB_ON = (ENABLE_BTB == 1);
+    localparam RAS_ON = BTB_ON && (ENABLE_RAS != 0);
 
     // =====================================================================
     // Pipeline control, declared first because every stage uses it
@@ -85,10 +102,21 @@ module rv32_core5 #(
     reg  [31:0] if_pc_q;
     reg         f_valid_q;        // The IMEM output this cycle belongs to a used grant
     reg  [31:0] f_pc_q;           // PC of that grant
-    reg         f_pred_q;         // BTB said taken for that grant
+    reg         f_pred_q;         // IF predicted taken for that grant
+    reg         f_rpred_q;        // The prediction used the RAS top (return)
+    reg  [29:0] f_ptgt_q;         // RAS top used as the target, [31:2] (meaningful with f_rpred_q)
     wire        btb_taken;
     wire [31:0] btb_target;
-    wire [31:0] if_next = btb_taken ? btb_target : (if_pc_q + 32'd4);
+    wire [1:0]  btb_kind;         // {push, pop} of the indexed entry, valid with btb_taken
+    wire [29:0] ras_top;          // Top of the speculative RAS, [31:2]
+    wire        ras_nz;           // The speculative RAS is not empty
+
+    // A return entry predicts only when the RAS has an entry. The target select uses the kind
+    // read by index only, so it runs in parallel with the BTB tag compare.
+    wire [31:0] if_pc4  = if_pc_q + 32'd4;
+    wire        if_take = btb_taken & (~btb_kind[0] | ras_nz);
+    wire [31:0] if_tgt  = btb_kind[0] ? {ras_top, 2'b00} : btb_target;
+    wire [31:0] if_next = if_take ? if_tgt : if_pc4;
 
     reg         id_valid_q;
     wire        id_go = ~id_valid_q | id_adv;   // ID can take a packet this cycle
@@ -115,11 +143,15 @@ module rv32_core5 #(
             f_valid_q <= 1'b0;
             f_pc_q    <= 32'h0;
             f_pred_q  <= 1'b0;
+            f_rpred_q <= 1'b0;
+            f_ptgt_q  <= 30'h0;
         end else begin
             f_valid_q <= if_fire & id_go & ~kill_front;
             if (if_fire & id_go) begin
-                f_pc_q   <= if_pc_q;
-                f_pred_q <= btb_taken;
+                f_pc_q    <= if_pc_q;
+                f_pred_q  <= if_take;
+                f_rpred_q <= if_take & btb_kind[0];
+                f_ptgt_q  <= ras_top;
             end
         end
     end
@@ -129,10 +161,12 @@ module rv32_core5 #(
     // =====================================================================
     reg         hold_valid_q;
     reg  [31:0] hold_pc_q, hold_instr_q;
-    reg         hold_err_q, hold_pred_q;
+    reg         hold_err_q, hold_pred_q, hold_rpred_q;
+    reg  [29:0] hold_ptgt_q;
 
     reg  [31:0] id_pc_q, id_instr_q;
-    reg         id_ferr_q, id_pred_q;
+    reg         id_ferr_q, id_pred_q, id_rpred_q;
+    reg  [29:0] id_ptgt_q;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -141,11 +175,15 @@ module rv32_core5 #(
             id_instr_q   <= `RV_INSTR_NOP;
             id_ferr_q    <= 1'b0;
             id_pred_q    <= 1'b0;
+            id_rpred_q   <= 1'b0;
+            id_ptgt_q    <= 30'h0;
             hold_valid_q <= 1'b0;
             hold_pc_q    <= 32'h0;
             hold_instr_q <= `RV_INSTR_NOP;
             hold_err_q   <= 1'b0;
             hold_pred_q  <= 1'b0;
+            hold_rpred_q <= 1'b0;
+            hold_ptgt_q  <= 30'h0;
         end else if (kill_front) begin
             id_valid_q   <= 1'b0;
             hold_valid_q <= 1'b0;
@@ -156,6 +194,8 @@ module rv32_core5 #(
                 id_instr_q   <= hold_instr_q;
                 id_ferr_q    <= hold_err_q;
                 id_pred_q    <= hold_pred_q;
+                id_rpred_q   <= hold_rpred_q;
+                id_ptgt_q    <= hold_ptgt_q;
                 hold_valid_q <= 1'b0;
             end else if (f_valid_q) begin
                 id_valid_q   <= 1'b1;
@@ -163,6 +203,8 @@ module rv32_core5 #(
                 id_instr_q   <= if_rdata_i;
                 id_ferr_q    <= if_err_i;
                 id_pred_q    <= f_pred_q;
+                id_rpred_q   <= f_rpred_q;
+                id_ptgt_q    <= f_ptgt_q;
             end else begin
                 id_valid_q   <= 1'b0;
             end
@@ -174,6 +216,8 @@ module rv32_core5 #(
             hold_instr_q <= if_rdata_i;
             hold_err_q   <= if_err_i;
             hold_pred_q  <= f_pred_q;
+            hold_rpred_q <= f_rpred_q;
+            hold_ptgt_q  <= f_ptgt_q;
         end
     end
 
@@ -274,7 +318,8 @@ module rv32_core5 #(
     reg  [31:0] ex_pc_q, ex_instr_q, ex_imm_q, ex_pc_imm_q;
     reg  [4:0]  ex_rs1_addr_q, ex_rs2_addr_q, ex_rd_q;
     reg  [2:0]  ex_funct3_q;
-    reg         ex_rd_we_q, ex_illegal_q, ex_ferr_q, ex_pred_q;
+    reg         ex_rd_we_q, ex_illegal_q, ex_ferr_q, ex_pred_q, ex_rpred_q;
+    reg  [29:0] ex_ptgt_q;
     reg  [3:0]  ex_alu_op_q;
     reg  [1:0]  ex_alu_a_sel_q, ex_wb_sel_q;
     reg         ex_alu_b_sel_q;
@@ -369,6 +414,7 @@ module rv32_core5 #(
 
     wire        ex_jump   = ex_jal | ex_jalr | (ex_branch & ex_br_cond);
     wire [31:0] ex_target = ex_jalr ? {ex_alu_res[31:1], 1'b0} : ex_pc_imm_q;
+    wire [31:0] ex_pc4    = ex_pc_q + 32'd4;
 
     // ---- Load/store lanes ----------------------------------------------------------
     wire [3:0]  ex_be;
@@ -451,12 +497,25 @@ module rv32_core5 #(
 
     // ---- Branch prediction and redirect (R04 H5) -------------------------------------
     wire ex_resolve = ex_adv & ex_valid_q & ~ex_exc & ~wb_redirect;
-    wire ex_pred_ok = ex_jal_q | (ex_branch_q & ex_br_cond);
+    // A return predicted from the RAS is right when the target matches. A predicted return has
+    // imm = 0 (BTB rule below), so the target is rs1 with bit 0 cleared, and bit 1 set traps
+    // (ex_exc) before resolve. Comparing ex_rs1 keeps the ALU out of this path.
+    wire ex_ret_ok  = ex_jalr_q & (ex_rs1[31:2] == ex_ptgt_q);
+    wire ex_pred_ok = ex_rpred_q ? ex_ret_ok : (ex_jal_q | (ex_branch_q & ex_br_cond));
     wire ex_mispred = ex_pred_q ? ~ex_pred_ok : ex_jump;
+
+    // Call / return hints of the RISC-V spec (link register x1 or x5):
+    //   push when rd is a link, pop when rs1 is a link and (rd is not a link or rd != rs1).
+    wire ex_rd_link  = (ex_rd_q == 5'd1) | (ex_rd_q == 5'd5);
+    wire ex_rs1_link = (ex_rs1_addr_q == 5'd1) | (ex_rs1_addr_q == 5'd5);
+    wire ex_push     = (ex_jal_q | ex_jalr_q) & ex_rd_link;
+    wire ex_pop      = ex_jalr_q & ex_rs1_link & (~ex_rd_link | (ex_rd_q != ex_rs1_addr_q));
+    // JALR goes into the BTB only as a return (pop) with imm = 0
+    wire ex_btb_ret  = RAS_ON & ex_jalr_q & ex_pop & (ex_imm_q == 32'h0);
 
     generate
         if (BTB_ON) begin : g_btb
-            rv32_btb #(
+            rv32_btb5 #(
                 .ENTRIES (BTB_ENTRIES)
             ) u_btb (
                 .clk           (clk),
@@ -464,29 +523,62 @@ module rv32_core5 #(
                 .if_pc_i       (if_pc_q),
                 .pred_taken_o  (btb_taken),
                 .pred_target_o (btb_target),
-                .upd_i         (ex_resolve & (ex_branch_q | ex_jal_q)),
+                .pred_kind_o   (btb_kind),
+                .upd_i         (ex_resolve & (ex_branch_q | ex_jal_q | ex_btb_ret)),
                 .upd_pc_i      (ex_pc_q),
-                .upd_jal_i     (ex_jal_q),
+                .upd_jal_i     (ex_jal_q | ex_jalr_q),
                 .upd_taken_i   (ex_jump),
                 .upd_target_i  (ex_target),
+                .upd_kind_i    (RAS_ON ? {ex_push, ex_pop} : 2'b00),
                 .flush_i       (wb_fence_i)
             );
         end else begin : g_none
             assign btb_taken  = 1'b0;
             assign btb_target = 32'h0;
+            assign btb_kind   = 2'b00;
+        end
+    endgenerate
+
+    // ---- Return address stack (rv32_ras5) ----------------------------------------------
+    // S changes in IF on a used grant that is not killed, with the predicted action. A changes
+    // with the real action when the instruction resolves in EX. ex_redirect copies A (after
+    // that action) into S. wb_redirect empties both.
+    generate
+        if (RAS_ON) begin : g_ras
+            rv32_ras5 #(
+                .DEPTH (4)
+            ) u_ras (
+                .clk       (clk),
+                .rst_n     (rst_n),
+                .clear_i   (wb_redirect),
+                .a_upd_i   (ex_resolve),
+                .a_push_i  (ex_push),
+                .a_pop_i   (ex_pop),
+                .a_data_i  (ex_pc4[31:2]),
+                .restore_i (ex_redirect),
+                .s_upd_i   (if_fire & id_go & ~kill_front & if_take),
+                .s_push_i  (btb_kind[1]),
+                .s_pop_i   (btb_kind[0]),
+                .s_data_i  (if_pc4[31:2]),
+                .s_top_o   (ras_top),
+                .s_nz_o    (ras_nz)
+            );
+        end else begin : g_no_ras
+            assign ras_top = 30'h0;
+            assign ras_nz  = 1'b0;
         end
     endgenerate
 
     assign ex_redirect    = ex_resolve & ex_mispred;
     assign ex_redirect_pc = (!BTB_ON) ? ex_target :
-                            ex_jump   ? ex_target : (ex_pc_q + 32'd4);
+                            ex_jump   ? ex_target : ex_pc4;
 
     // ---- Value carried to MEM (same rules as rv32_core) ------------------------------
     wire [31:0] ex_csr_wdata = ex_funct3_q[2] ? ex_imm_q : ex_rs1;
     wire [31:0] ex_result    = ex_csr_q ? ex_csr_wdata :
                                ex_md_q  ? md_result :
                                (ex_wb_sel_q == `RV_WB_PC4) ?
-                                   (ex_exc ? ex_target : (ex_pc_q + 32'd4)) :
+                                   (ex_exc ? ex_target : ex_pc4) :
                                ex_alu_res;
 
     // ---- ID/EX update ----------------------------------------------------------------
@@ -515,6 +607,8 @@ module rv32_core5 #(
             ex_illegal_q   <= 1'b0;
             ex_ferr_q      <= 1'b0;
             ex_pred_q      <= 1'b0;
+            ex_rpred_q     <= 1'b0;
+            ex_ptgt_q      <= 30'h0;
             ex_alu_op_q    <= `RV_ALU_ADD;
             ex_alu_a_sel_q <= `RV_ALU_A_RS1;
             ex_alu_b_sel_q <= `RV_ALU_B_RS2;
@@ -550,6 +644,8 @@ module rv32_core5 #(
             ex_illegal_q   <= id_illegal;
             ex_ferr_q      <= id_ferr_q;
             ex_pred_q      <= id_pred_q;
+            ex_rpred_q     <= id_rpred_q;
+            ex_ptgt_q      <= id_ptgt_q;
             ex_alu_op_q    <= id_alu_op;
             ex_alu_a_sel_q <= id_alu_a_sel;
             ex_alu_b_sel_q <= id_alu_b_sel;
@@ -735,7 +831,9 @@ module rv32_core5 #(
 
     // Bit 4 of the cause codes is always 0 (wb_cause_q keeps bits [3:0] only)
     // id_csr_addr: the CSR check reads ex_instr_q[31:20] (same bits) in EX.
-    wire unused_ok = &{1'b0, csr_irq_cause[4], ex_cause[4], id_csr_addr};
+    // The RAS hint signals are not read when the BTB or the RAS is off.
+    wire unused_ok = &{1'b0, csr_irq_cause[4], ex_cause[4], id_csr_addr, ex_push, ex_pop,
+                       ex_btb_ret, btb_kind};
 
     // The instruction leaves WB this cycle, retiring or trapping (tb_core traces from here)
     wire wb_retire = wb_valid_q & ~wb_wait;
