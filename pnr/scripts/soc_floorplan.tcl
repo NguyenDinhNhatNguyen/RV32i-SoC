@@ -84,6 +84,17 @@ puts "PD-02: [llength $macros] macro, IMEM [llength $imem], DMEM [llength $dmem]
 
 set core [lindex [dbGet top.fPlan.coreBox] 0]
 lassign $core cx0 cy0 cx1 cy1
+# V2-30: a macro row must fit in the core, otherwise the macros overlap the power ring
+foreach {rname rows} [list IMEM $imem DMEM $dmem] {
+    set n [llength $rows]
+    if {$n > 0} {
+        set need [expr {2*$HALO + $n*$MAC_W + ($n-1)*$MAC_GAP}]
+        if {$need > ($cx1 - $cx0)} {
+            puts "ERROR: $rname row needs $need um, the core is [expr {$cx1 - $cx0}] um wide, raise CORE_W"
+            exit 1
+        }
+    }
+}
 proc place_row {insts y orient} {
     upvar cx0 cx0 HALO HALO MAC_W MAC_W MAC_GAP MAC_GAP
     set x [expr {$cx0 + $HALO}]

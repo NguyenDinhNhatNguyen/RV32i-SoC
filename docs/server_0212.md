@@ -149,8 +149,8 @@ grep -c rv32_core5 syn/out_soc_sweep/p6.667/soc_top_netlist.v
 ```
 
 Đúng khi: lệnh `grep -c` ra số lớn hơn 0 (netlist dùng lõi mới). So F_max hai bảng của mục 8 và 9.
-Theo CPI đo ở mô phỏng (CoreMark rv32im 1,347 so với 1,089), lõi mới cần F_max cao hơn lõi cũ ít
-nhất 1,24 lần mới nhanh hơn.
+Theo CoreMark/MHz đo ở mô phỏng trên bản 15d538c (2,725 so với 3,210), lõi mới cần F_max cao hơn
+lõi cũ ít nhất 1,18 lần mới nhanh hơn.
 
 ```bash
 bash scripts/save_reports.sh syn/out_soc_sweep appendix/synth_soc_v2_core5
