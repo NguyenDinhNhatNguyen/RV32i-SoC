@@ -21,11 +21,13 @@ module crc32_apb (
 );
     // 8 bit-serial steps, unrolled by synthesis into an XOR tree
     function [31:0] add_byte(input [31:0] c, input [7:0] b);
+        reg [31:0] r;
         integer i;
         begin
-            add_byte = c ^ {24'd0, b};
+            r = c ^ {24'd0, b};
             for (i = 0; i < 8; i = i + 1)
-                add_byte = (add_byte >> 1) ^ (32'hEDB88320 & {32{add_byte[0]}});
+                r = (r >> 1) ^ (32'hEDB88320 & {32{r[0]}});
+            add_byte = r;
         end
     endfunction
 
