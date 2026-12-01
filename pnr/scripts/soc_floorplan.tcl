@@ -78,6 +78,8 @@ foreach m $macros {
         lappend dmem $m
     }
 }
+# V2-30: IMEM of the second core (u_core1_imem, docs/spec/v2_map.md section 6), last in the IMEM row
+foreach m $macros { if {[string match *u_core1_imem* $m]} { lappend imem $m } }
 puts "PD-02: [llength $macros] macro, IMEM [llength $imem], DMEM [llength $dmem]"
 
 set core [lindex [dbGet top.fPlan.coreBox] 0]
