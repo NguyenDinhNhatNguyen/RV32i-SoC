@@ -216,3 +216,22 @@ Ghi chú:
 - Đường găng setup vẫn là IMEM → `if_pc_q_reg[31]`. Removal xấu nhất ở chân `RN` của `minstret_q_reg[38]` trong CSR.
 - Tempus báo `SPEF-1152` ở net `i2c_scl_i`: net này trong SPEF thiếu kết nối so với netlist, Tempus nối phần thiếu bằng RC rất nhỏ. Chỉ ảnh hưởng đường vào I2C (đi qua bộ đồng bộ). Báo phía PnR kiểm lại pin của port này. Nguyên nhân có thể là port này không có tải: `i2c_apb` không đọc `scl_i` vì chưa có clock stretching (`rtl/periph/i2c_apb.v` dòng 213, `docs/soc_top.md`), nên net chỉ có port mà không có chân cell nhận.
 - Không chạy được trên `pnr/out_soc` (lõi 405 µm) vì `soc_top_pnr.v` đã bị xóa khi chạy lại ngày 13/11.
+
+## 7. Quét lại 02/12 cho V2 (lõi 3 tầng, tag `v1-signoff`, Genus)
+
+Chạy bằng `PERIODS="6.667 5.5 5" make synth-soc-sweep` trong một bản clone riêng của tag `v1-signoff` (RTL của V1, V2-08). Report ở `appendix/synth_soc_v2_sweep/p<chu kỳ>/`. Chu kỳ 5 ns phải chạy lại lần hai, vì lần đầu bị ngắt giữa chừng bởi Ctrl-C.
+
+| Chu kỳ (ns) | Tần số (MHz) | WNS | Gồm macro (µm²) | Cell chuẩn (µm²) | Đường găng |
+| --- | --- | --- | --- | --- | --- |
+| 6,667 | 150 | +0,2 ps | 125 363 | 61 363 | macro IMEM → `u_muldiv.p_hi_q_reg[47]` |
+| 5,5 | 182 | +0,2 ps | 126 807 | 62 807 | macro IMEM → `u_muldiv.p_hi_q_reg[38]` |
+| 5 | 200 | 0,0 ps | 129 698 | 65 698 | macro IMEM → `if_pc_q_reg[12]` |
+
+Cả ba: 8 macro, 0 scan flop, 0 latch, 4068 flop, 136 ICG.
+
+- Cell chuẩn bằng diện tích gồm macro trừ 64 000 µm² (8 macro × 8 000 µm²).
+- Từ 150 lên 182 MHz (tăng 21% tần số) diện tích cell chuẩn tăng 2,4%. Từ 182 lên 200 MHz (tăng 10%) tăng thêm 4,6%.
+- Số 5 ns khớp lần quét 14/11 (65 708 µm², mục 4).
+- Cả ba đường găng đều **bắt đầu từ chân `CLK` của macro IMEM**, đi qua `CLK→Q` 1,20 ns của macro (`macro_notes.md` mục 6), rồi vào bộ nhân hoặc bộ so sánh nhánh.
+- Đây là kết quả tổng hợp, chưa có dây, skew và sửa hold. V1 mất 23 ps ở layout (mục 6).
+- Layout V2-09 ở 5,5 ns, lõi 420 µm: không hội tụ. Mật độ lên 91% và WNS cứ quanh -0,5 ns trong tám vòng tối ưu, nên đã dừng. Lõi 450 µm ở 5,5 ns và lõi 420 µm ở 6,667 ns đang chạy, kết quả sẽ ghi sau khi xong.
