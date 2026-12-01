@@ -9,7 +9,8 @@
 // grant, hold slot), ECALL and misaligned load inside a callee and right before ret, an
 // interrupt swept over a call chain, FENCE.I that turns a trained ret into addi, FENCE.I inside
 // a callee, WFI inside a callee, x5 as link (pop, pop then push, push only, jalr imm != 0),
-// lw ra right before ret, calls and returns on a wrong path, two returns sharing a BTB index.
+// lw ra right before ret, calls and returns on a wrong path, two returns 64 bytes apart, more
+// returns than return table entries.
 //
 // Handler (uses only t3, t4, s10, s11): mcause -> s11. Exception: returns to mepc + 4.
 // Interrupt: counts in s10, clears the tb interrupt level, returns to mepc.

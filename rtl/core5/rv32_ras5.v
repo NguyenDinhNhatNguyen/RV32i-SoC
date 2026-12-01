@@ -11,11 +11,17 @@
 // Each copy is a circular stack of DEPTH entries [31:2]. A push on a full stack overwrites the
 // oldest entry and the count saturates at DEPTH. A pop on an empty stack does nothing.
 // Push and pop together (jalr x1, 0(x5)) replace the top, or push when the stack is empty.
+// Return table (RT): RT_ENTRIES fully associative entries {valid, push, pc[31:2]} of return
+// instructions (JALR that pops, imm = 0). IF predicts a return when if_pc hits the RT and S is
+// not empty. Returns are kept out of the direct-mapped BTB, where they would evict branches.
+// An entry is written when a return that missed the RT at fetch resolves in EX (round robin).
+// rt_flush_i (FENCE.I) clears it. The push bit marks a pop-then-push (jalr x1, 0(x5)).
 // The prediction never decides correctness: EX checks the target of every predicted return.
 // Every flop has an asynchronous reset to 0 so gate-level simulation has no X.
 
 module rv32_ras5 #(
-    parameter DEPTH = 4                 // Power of 2, at least 2
+    parameter DEPTH      = 4,           // Power of 2, at least 2
+    parameter RT_ENTRIES = 4            // Power of 2, at least 2
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -32,7 +38,15 @@ module rv32_ras5 #(
     input  wire        s_pop_i,
     input  wire [29:0] s_data_i,        // (pc + 4)[31:2]
     output wire [29:0] s_top_o,
-    output wire        s_nz_o           // S is not empty
+    output wire        s_nz_o,          // S is not empty
+    // Return table
+    input  wire [29:0] rt_pc_i,         // IF pc[31:2]
+    output wire        rt_hit_o,
+    output wire        rt_push_o,       // The hit entry also pushes
+    input  wire        rt_alloc_i,
+    input  wire [29:0] rt_alloc_pc_i,   // EX pc[31:2]
+    input  wire        rt_alloc_push_i,
+    input  wire        rt_flush_i
 );
 
     localparam SP_W  = $clog2(DEPTH);
@@ -122,6 +136,52 @@ module rv32_ras5 #(
             assign s_e[g] = s_q;
         end
     endgenerate
+
+    // ---- Return table -----------------------------------------------------------------
+    localparam RT_W = $clog2(RT_ENTRIES);
+    localparam [RT_W-1:0] RT_ONE = 1;
+    reg  [RT_W-1:0]       rt_ptr_q;
+    wire [RT_ENTRIES-1:0] rt_m, rt_mp;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            rt_ptr_q <= {RT_W{1'b0}};
+        else if (rt_alloc_i & ~rt_flush_i)
+            rt_ptr_q <= rt_ptr_q + RT_ONE;
+    end
+
+    generate
+        for (g = 0; g < RT_ENTRIES; g = g + 1) begin : g_rt
+            reg        v_q, p_q;
+            reg [29:0] pc_q;
+            wire       we = rt_alloc_i & (rt_ptr_q == g);
+
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n)
+                    v_q <= 1'b0;
+                else if (rt_flush_i)
+                    v_q <= 1'b0;
+                else if (we)
+                    v_q <= 1'b1;
+            end
+
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n) begin
+                    p_q  <= 1'b0;
+                    pc_q <= 30'h0;
+                end else if (we & ~rt_flush_i) begin
+                    p_q  <= rt_alloc_push_i;
+                    pc_q <= rt_alloc_pc_i;
+                end
+            end
+
+            assign rt_m[g]  = v_q & (pc_q == rt_pc_i);
+            assign rt_mp[g] = rt_m[g] & p_q;
+        end
+    endgenerate
+
+    assign rt_hit_o  = |rt_m;
+    assign rt_push_o = |rt_mp;
 
     assign s_top_o = s_e[s_sp_m1];
     assign s_nz_o  = (s_cnt_q != {CNT_W{1'b0}});
