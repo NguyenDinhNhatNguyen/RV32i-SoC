@@ -4,7 +4,8 @@
 // Spec: Nhom36_V2_RTL_Nhan_R03 + R04 (R04 wins where they differ).
 // Parameters: ENABLE_M (RV32M), ENABLE_WFI_SLEEP, ENABLE_BTB / BTB_ENTRIES (branch
 // prediction, rv32_btb5), ENABLE_RAS (4-entry return address stack rv32_ras5, needs the BTB),
-// RESET_PC, LOAD_FWD (load data forwarded WB -> EX in the response cycle).
+// RESET_PC, LOAD_FWD (load data forwarded WB -> EX in the response cycle), ENABLE_HPM
+// (mhpmcounter3-6 in rv32_hpm5 and mcountinhibit in rv32_csr, default 0).
 // Verified with Verilator lint in 6 parameter sets and with isa-core / fw-core on tb_core
 // (make ... CORE5=1). Shared blocks come from rtl/core.
 //
@@ -37,6 +38,9 @@
 `ifndef RV5_BTB_ENTRIES_DEFAULT
 `define RV5_BTB_ENTRIES_DEFAULT    16
 `endif
+`ifndef RV5_ENABLE_HPM_DEFAULT
+`define RV5_ENABLE_HPM_DEFAULT     0
+`endif
 `ifndef RV5_ENABLE_RAS_DEFAULT
 `define RV5_ENABLE_RAS_DEFAULT     1
 `endif
@@ -49,7 +53,8 @@ module rv32_core5 #(
                                                                     `RV_BTB_ENTRIES_DEFAULT,
     parameter        ENABLE_RAS       = `RV5_ENABLE_RAS_DEFAULT,  // 1: return address stack
     parameter [31:0] RESET_PC         = `RV_RESET_PC_DEFAULT,
-    parameter        LOAD_FWD         = 1 // 1: load data forwarded WB -> EX in the response cycle
+    parameter        LOAD_FWD         = 1, // 1: load data forwarded WB -> EX in the response cycle
+    parameter        ENABLE_HPM       = `RV5_ENABLE_HPM_DEFAULT   // 1: performance counters (R04 H11)
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -908,7 +913,8 @@ module rv32_core5 #(
                          wb_mret ? csr_mepc  : (wb_pc_q + 32'd4);
 
     rv32_csr #(
-        .ENABLE_M (ENABLE_M)
+        .ENABLE_M   (ENABLE_M),
+        .ENABLE_HPM (ENABLE_HPM)
     ) u_csr (
         .clk            (clk),
         .rst_n          (rst_n),
@@ -939,6 +945,39 @@ module rv32_core5 #(
         .irq_cause_o    (csr_irq_cause)
     );
 
+    // ---- Performance counters (R04 H11, ENABLE_HPM = 1) ---------------------------------
+    // HPM3, 5, 6 count cycles and exclude each other in the order WFI, memory, MUL/DIV/hazard
+    // (hazard = any EX operand wait, load or CSR producer).
+    // HPM4 counts ex_redirect (already blocked by wb_redirect through ex_resolve). The events
+    // only feed counter enables, nothing on the IF, ALU or SRAM paths. wb_commit is not used.
+    wire [31:0] hpm_rdata;
+
+    generate
+        if (ENABLE_HPM != 0) begin : g_hpm
+            wire ev_sleep = sleep_q;
+            // A cycle that flushes MEM/EX (wb_redirect) is not a stall of those instructions
+            wire ev_mem   = ~sleep_q & ~wb_redirect & (wb_wait | (mem_needs_req & ~d_accept));
+            wire ev_md    = ~sleep_q & ~wb_redirect & ~ev_mem & ex_valid_q & ~ex_exc &
+                            (ex_hazard | (md_req & ~md_done));
+
+            rv32_hpm5 u_hpm (
+                .clk           (clk),
+                .rst_n         (rst_n),
+                .addr_i        (wb_csr_addr),
+                .op_i          (wb_funct3_q[1:0]),
+                .wdata_i       (wb_result_q),
+                .wr_en_i       (wb_csr_wr),
+                .rdata_o       (hpm_rdata),
+                .ev_mem_i      (ev_mem),
+                .ev_redirect_i (ex_redirect),
+                .ev_md_i       (ev_md),
+                .ev_sleep_i    (ev_sleep)
+            );
+        end else begin : g_no_hpm
+            assign hpm_rdata = 32'h0;
+        end
+    endgenerate
+
     // ---- WFI sleep (same as rv32_core) ------------------------------------------------
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n)
@@ -950,7 +989,7 @@ module rv32_core5 #(
     end
 
     // ---- Register write ---------------------------------------------------------------
-    wire [31:0] wb_nonload_data = wb_csr_q ? csr_rdata : wb_result_q;
+    wire [31:0] wb_nonload_data = wb_csr_q ? (csr_rdata | hpm_rdata) : wb_result_q;
     assign wb_rd_data = wb_load_q ? wb_load_data : wb_nonload_data;
     assign wb_rf_we   = wb_commit & wb_rd_we_q;
 

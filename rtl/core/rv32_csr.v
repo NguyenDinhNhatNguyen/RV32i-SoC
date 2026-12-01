@@ -11,10 +11,15 @@
 // Traps and MRET update mstatus, mepc, mcause and mtval in WB.
 // mcycle counts every cycle and minstret counts when instret_i = 1. A write to a
 // counter (low or high half) replaces the increment in that cycle.
+// ENABLE_HPM = 1 (rv32_core5 only): mcountinhibit (bit 0 CY, bit 2 IR, bits 3-6 HPM3-6) and the
+// HPM addresses become legal. The HPM counters live in rtl/core5/rv32_hpm5.v, which sees the same
+// write port, so the ports of this module do not change and HPM addresses read 0 here.
+// ENABLE_HPM = 0: the logic is the same as before.
 `include "rv32_defs.vh"
 
 module rv32_csr #(
-    parameter ENABLE_M = 0
+    parameter ENABLE_M   = 0,
+    parameter ENABLE_HPM = 0
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -63,6 +68,20 @@ module rv32_csr #(
     reg [4:0]  mcause_code_q;    // WLRL: keeps only legal codes (0..11)
     reg [31:0] mtval_q;
     reg [63:0] mcycle_q, minstret_q;
+    wire [6:0] minh;             // mcountinhibit, bit 1 is always 0
+
+    localparam [11:0] CSR_MCOUNTINHIBIT = 12'h320;
+
+    // HPM addresses: mcountinhibit, mhpmevent3-6, mhpmcounter3-6(h), hpmcounter3-6(h)
+    function is_hpm;
+        input [11:0] a;
+        begin
+            is_hpm = (a == CSR_MCOUNTINHIBIT) ||
+                     (a[11:3] == 9'b0011_0010_0 && a[2:0] >= 3'd3 && a[2:0] <= 3'd6) ||
+                     ((a[11:8] == 4'hB || a[11:8] == 4'hC) && (a[6:3] == 4'b0000) &&
+                      a[2:0] >= 3'd3 && a[2:0] <= 3'd6);
+        end
+    endfunction
 
     wire [31:0] misa = `RV_MISA_BASE | ((ENABLE_M != 0) ? `RV_MISA_M : 32'h0);
 
@@ -100,6 +119,8 @@ module rv32_csr #(
             default:
                 chk_illegal_o = 1'b1;
         endcase
+        if ((ENABLE_HPM != 0) && is_hpm(chk_addr_i))
+            chk_illegal_o = 1'b0;
         // addr[11:10] = 11: read-only CSR
         if (chk_we_i && (chk_addr_i[11:10] == 2'b11))
             chk_illegal_o = 1'b1;
@@ -128,6 +149,7 @@ module rv32_csr #(
             `RV_CSR_INSTRETH:  rdata_o = minstret_q[63:32];
             `RV_CSR_TIME:      rdata_o = mtime_i[31:0];
             `RV_CSR_TIMEH:     rdata_o = mtime_i[63:32];
+            CSR_MCOUNTINHIBIT: rdata_o = {25'h0, minh};   // 0 and illegal when ENABLE_HPM = 0
             default:           rdata_o = 32'h0;   // mvendorid, marchid, mimpid, mhartid
         endcase
     end
@@ -154,6 +176,22 @@ module rv32_csr #(
     wire wr_mcycleh   = wr_en_i & (addr_i == `RV_CSR_MCYCLEH);
     wire wr_minstret  = wr_en_i & (addr_i == `RV_CSR_MINSTRET);
     wire wr_minstreth = wr_en_i & (addr_i == `RV_CSR_MINSTRETH);
+
+    // ---- mcountinhibit (ENABLE_HPM = 1) ----------------------------------------------
+    generate
+        if (ENABLE_HPM != 0) begin : g_minh
+            reg [6:0] minh_q;
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n)
+                    minh_q <= 7'h0;
+                else if (wr_en_i & (addr_i == CSR_MCOUNTINHIBIT))
+                    minh_q <= {wval[6:2], 1'b0, wval[0]};
+            end
+            assign minh = minh_q;
+        end else begin : g_no_minh
+            assign minh = 7'h0;
+        end
+    endgenerate
 
     // ---- mstatus ------------------------------------------------------------------
     always @(posedge clk or negedge rst_n) begin
@@ -229,14 +267,15 @@ module rv32_csr #(
     // (D-037). The value is identical to a single 64-bit counter.
     wire mcycle_lo_max   = &mcycle_q[31:0];
     wire minstret_lo_max = &minstret_q[31:0];
-    wire minstret_inc    = instret_i & ~wr_minstret & ~wr_minstreth;
+    wire mcycle_inc      = ~minh[0];
+    wire minstret_inc    = instret_i & ~wr_minstret & ~wr_minstreth & ~minh[2];
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n)
             mcycle_q[31:0] <= 32'h0;
         else if (wr_mcycle)
             mcycle_q[31:0] <= wval;
-        else if (!wr_mcycleh)
+        else if (!wr_mcycleh & mcycle_inc)
             mcycle_q[31:0] <= mcycle_q[31:0] + 32'd1;
     end
 
@@ -245,7 +284,7 @@ module rv32_csr #(
             mcycle_q[63:32] <= 32'h0;
         else if (wr_mcycleh)
             mcycle_q[63:32] <= wval;
-        else if (!wr_mcycle & mcycle_lo_max)
+        else if (!wr_mcycle & mcycle_lo_max & mcycle_inc)
             mcycle_q[63:32] <= mcycle_q[63:32] + 32'd1;
     end
 
