@@ -124,11 +124,13 @@ TEST_CODE_BEGIN
 
     // ---- HPM3: back-to-back loads stall on memory -------------------------------------------
     la   s6, hdat
+    // 16 pairs, so fetch stalls cannot space every pair apart
     csrw 0xB03, zero
-    lw   a0, 0(s6)
+    li   a4, 16
+6:  lw   a0, 0(s6)
     lw   a1, 4(s6)
-    lw   a2, 8(s6)
-    lw   a3, 12(s6)
+    addi a4, a4, -1
+    bnez a4, 6b
     csrr a0, 0xB03
     li   TESTNUM, 22
     beqz a0, fail
