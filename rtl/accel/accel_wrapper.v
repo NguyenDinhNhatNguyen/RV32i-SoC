@@ -13,8 +13,9 @@
 //
 // Register map (offset inside the 4 KB region):
 //   0x000 CTRL    W: bit0 START (taken only when idle), bit1 IRQ_EN,
-//                    bit2 ACC_KEEP (with START: add to the sums of earlier runs, at most
-//                    7 runs in a row).  R: bit1 IRQ_EN
+//                    bit2 ACC_KEEP (with START: add to the sums of earlier runs). At most
+//                    7 STARTs in a row: 1 START that clears and up to 6 with ACC_KEEP
+//                    (K <= 28, the 20-bit signed sums do not overflow).  R: bit1 IRQ_EN
 //   0x004 STATUS  R: bit0 BUSY, bit1 DONE.  W: write 1 to bit1 to clear DONE
 //   0x008 INFO    R: {N, DW, AW, LAT}, 8 bits each, from the MSB down
 //   0x100 A_BUF   A[i][k] at byte i*N+k (little-endian within a word), N*N bytes

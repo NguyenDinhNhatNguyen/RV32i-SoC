@@ -28,12 +28,12 @@ module spi_apb #(
     generate
         if (ENABLE_SPI) begin : gen_spi
             reg [7:0]  tx_data, rx_data;
-            reg [7:0]  ctrl_div;       // Only 8 bits are writable, the counter uses {8'd0, ctrl_div}
+            reg [7:0]  ctrl_div;       // Clock divider, the counter has the same 8 bits
             reg        ctrl_cpha, ctrl_cpol, ctrl_cs_n;
             
             // FSM & Counters
             reg        busy;
-            reg [15:0] clk_cnt;
+            reg [7:0]  clk_cnt;
             reg [2:0]  bit_cnt;
             reg        spi_clk_reg;
             reg        mosi_reg;       // Bit on mosi, changes only on the driving edge
@@ -70,7 +70,7 @@ module spi_apb #(
             always @(posedge PCLK or negedge PRESETn) begin
                 if (!PRESETn) begin
                     busy        <= 1'b0;
-                    clk_cnt     <= 16'd0;
+                    clk_cnt     <= 8'd0;
                     bit_cnt     <= 3'd7;
                     spi_clk_reg <= 1'b0;
                     phase       <= 1'b0;
@@ -84,13 +84,13 @@ module spi_apb #(
                             tx_data <= PWDATA[7:0];
                             mosi_reg <= PWDATA[7];  // MSB is ready before the first edge
                             busy    <= 1'b1;
-                            clk_cnt <= {8'd0, ctrl_div};
+                            clk_cnt <= ctrl_div;
                             bit_cnt <= 3'd7;      // MSB first
                             phase   <= 1'b0;
                         end
                     end else begin
-                        if (clk_cnt == 16'd0) begin
-                            clk_cnt <= {8'd0, ctrl_div};
+                        if (clk_cnt == 8'd0) begin
+                            clk_cnt <= ctrl_div;
                             spi_clk_reg <= ~spi_clk_reg; // Toggle sclk state
                             phase <= ~phase;
 
@@ -117,7 +117,7 @@ module spi_apb #(
                                 end
                             end
                         end else begin
-                            clk_cnt <= clk_cnt - 16'd1;
+                            clk_cnt <= clk_cnt - 8'd1;
                         end
                     end
                 end
@@ -127,7 +127,7 @@ module spi_apb #(
             wire       irq_ie, irq_done;
             if (ENABLE_IRQ != 0) begin : g_irq
                 reg ie_q, done_q;
-                wire finish = busy && (clk_cnt == 16'd0) && phase && (bit_cnt == 3'd0);
+                wire finish = busy && (clk_cnt == 8'd0) && phase && (bit_cnt == 3'd0);
                 wire clear  = (wr_ok && widx == 10'd1 && PWDATA[1]) || (wr_data && !busy);
                 always @(posedge PCLK or negedge PRESETn) begin
                     if (!PRESETn) begin

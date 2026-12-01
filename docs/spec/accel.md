@@ -42,7 +42,7 @@ Accelerator của Lab 2 (mảng systolic 4x4) được bọc thành ngoại vi �
 
 `accel_matmul(a, b, c)` trong `fw/accel.h` làm đúng các bước trên bằng polling.
 
-**Cộng dồn nhiều khối (V2):** khi tính một khối kết quả từ nhiều khối K, lần đầu ghi CTRL = START, các lần sau ghi START | ACC_KEEP, chỉ đọc C sau lần cuối. Tối đa 7 lần liên tiếp, vì tổng 20 bit có dấu (7 × 4 × 16 384 = 458 752, giới hạn 524 287). Không có phần cứng báo tràn.
+**Cộng dồn nhiều khối (V2):** khi tính một khối kết quả từ nhiều khối K, lần đầu ghi CTRL = START, các lần sau ghi START | ACC_KEEP, chỉ đọc C sau lần cuối. Tối đa 7 lần liên tiếp (1 START xoá và tối đa 6 START có ACC_KEEP, tức K ≤ 28), vì tổng 20 bit có dấu (7 × 4 × 16 384 = 458 752, giới hạn 524 287). Không có phần cứng báo tràn.
 
 ## 4. Hoạt động bên trong
 
