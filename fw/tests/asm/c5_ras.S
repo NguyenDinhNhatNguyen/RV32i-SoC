@@ -173,8 +173,9 @@ irq_loop:
     STEP(3)
     CHECK(18, s1, 0123)
 
-    // ---- x5 as link register ---------------------------------------------------------------
-    li   s1, 0
+    // ---- x5 as link register (3 rounds: the return table predicts in rounds 2 and 3) ---------
+    li   s8, 3
+9:  li   s1, 0
     jal  t0, h5                 // Push (x5)
     STEP(2)
     j    5f
@@ -188,6 +189,8 @@ cr1:
     jalr ra, 0(t0)              // Pop then push (rd = x1, rs1 = x5)
     STEP(5)
     CHECK(19, s1, 012345)
+    addi s8, s8, -1
+    bnez s8, 9b
     li   s1, 0
     la   ra, h1
     jalr ra, 0(ra)              // Push only (rd = rs1 = x1)
@@ -204,12 +207,14 @@ cr1:
     CHECK(21, s1, 0112)
 
     // ---- Call and return on a wrong path (exit of a trained loop branch) -----------------
+    // gr starts with ret, so the wrong-path call and return both reach IF before the redirect
     li   s1, 0
     li   s4, 5
 6:  addi s4, s4, -1
     bnez s4, 7f
     j    8f
-7:  jal  ra, g
+7:  jal  ra, gr
+    STEP(3)
     j    6b
 8:  jal  ra, f2
     CHECK(22, s1, 03333213)
@@ -267,6 +272,7 @@ fbad:
 
 g:  STEP(3)
     ret
+gr: ret
 fw: la   ra, fw_back
     j    g
 
