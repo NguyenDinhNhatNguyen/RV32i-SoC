@@ -150,3 +150,34 @@ Hình layout cuối (chụp 26/11 từ `route_trim.enc`):
 | `figures/soc_top_floorplan.png` | Floorplan: 8 SRAM macro, vùng cell và lưới nguồn |
 | `figures/soc_top_zoom.png` | Phóng to: cell chuẩn, dây tín hiệu, stripe `VDD`/`VSS` |
 | `figures/soc_top_cts.png` | Cây clock, góc `dc_slow`, skew 0,131 ns |
+
+## 9. V2-09: lõi 3 tầng ở 150 MHz (02/12)
+
+Netlist Genus ở 6,667 ns của tag `v1-signoff` (`docs/sta_results.md` mục 7), `make pnr-soc TAG=_v2_p6p667 CORE_W=420.0 CORE_H=420.7 SKEW=0.050`. Dùng `run_all.tcl` của `main`, có `FIX_FANOUT` (mặc định bật) và `SKEW`. Report ở `appendix/pnr_soc_v2_p6p667/`, Tempus ở `appendix/sta_soc_v2_p6p667/`.
+
+| Mục | V1 (9 ns) | V2 (6,667 ns) |
+| --- | --- | --- |
+| Setup sau CTS | | +0,003 ns |
+| Setup sau route (Innovus) | -0,043 ns | -0,044 ns |
+| Hold sau route | +0,020 ns | +0,019 ns |
+| Recovery, removal sau route | +6,355 ns, +0,025 ns | +4,325 ns, +0,024 ns |
+| Tempus 4 view (setup, hold, recovery, removal) | +0,977, +0,020, +7,434, +0,023 ns (10 ns) | **-0,038**, +0,022, +4,428, +0,029 ns |
+| `max_fanout` | 134 vi phạm | **0** |
+| `max_cap` | 0 | 0 |
+| `max_tran` | 1 net (-0,025 ns) trước ECO | 4 net (8 điểm), xấu nhất -0,198 ns |
+| DRC sau route | 5 lỗi, tự sửa còn 1, ECO còn 0 | 1 lỗi, `ecoRoute` sửa còn 0 |
+| Antenna | Sạch | Sạch |
+| Connectivity | 2 `IMPVFC-200` và 17 `IMPVFC-94` | Đúng 2 và 17 |
+| Skew sau CTS | 112 ps | 115 ps, 79,4% điểm cuối trong cửa sổ 50 ps |
+
+- Tempus ở 6,667 ns thiếu 38 ps, nên lõi cũ đóng được khoảng 6,70 ns sau layout, tức khoảng **149 MHz**. Để sạch ở 150 MHz phải tổng hợp chặt hơn (khoảng 6,5 ns) để bù phần mất ở bước route.
+- Đường găng của Tempus kết thúc ở `u_muldiv.p_hi_q` và `p_lo_q`. Ở bước tổng hợp, đường này bắt đầu từ `CLK` của macro IMEM.
+- `max_fanout` về 0 nhờ `setOptMode -fixFanoutLoad true` và `set_ccopt_property max_fanout`.
+- Mục tiêu CTS 50 ps có hiệu lực (`explicit *0.050`) nhưng skew lớn nhất vẫn 115 ps. Hai đầu cực trị là `u_muldiv.dvs_q_reg[4]` (0,353 ns) và `g_i2c.u_i2c.sda_reg_reg` (0,468 ns), cả hai không nằm trên đường găng.
+- Connectivity là cùng lỗi lưới `VSS` như V1 trước PD-08 (mục 8). Chưa sửa. `max_tran` chưa chạy ECO.
+
+### Thử 182 MHz (5,5 ns)
+
+- Lõi 420 × 420,7 µm: `place_opt_design` không hội tụ. WNS trước CTS quanh -0,4 đến -0,7 ns trong tám vòng, mật độ lên 91%, rồi nhảy sang -21,8 ns. Dừng sau khoảng 40 phút.
+- Lõi 450 × 450 µm: mật độ thấp hơn (58 đến 81%) nhưng WNS trước CTS vẫn dao động từ -0,3 đến -4,7 ns. Sau 58 phút chưa qua placement (V1 chạy cả quy trình 49 phút).
+- Kết luận: với flow hiện tại lõi 3 tầng **không đóng được 182 MHz sau layout**, dù tổng hợp đạt.
