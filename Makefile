@@ -867,7 +867,7 @@ BUS_LINT_CFG_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4
 BUS_LINT_CFG_sram_array := BANK_W=0 BANK_W=2
 BUS_LINT_CFG_sram_wrap  := BANK_W=0 BANK_W=2
 BUS_LINT_CFG_imem_port  := BANK_W=0 BANK_W=2
-BUS_UNIT_CFG_tb_sys_bus    := N_MASTER=1 N_MASTER=2
+BUS_UNIT_CFG_tb_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4
 BUS_UNIT_CFG_tb_sram_wrap  := BANK_W=0 BANK_W=2
 BUS_UNIT_CFG_tb_imem_port  := BANK_W=0 BANK_W=2
 bus_cfgs = $(or $(BUS_LINT_CFG_$(1)),$(BUS_UNIT_CFG_$(1)),default)

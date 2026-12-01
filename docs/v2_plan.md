@@ -11,13 +11,13 @@ Bậc nào dừng cũng nộp được bậc thấp hơn.
 | S0 | V1 đã sign-off | Xong | |
 | S1 | Một lõi 5 tầng, accelerator tự cộng dồn | C1 02/12, C2 04/12 | S0, lõi 3 tầng ở tần số sạch cao nhất |
 | S2 | SYSCTRL (watchdog, `RESET_CAUSE`, `BOOT_LOCK`, `SOC_ID`), CRC32, ngắt GPIO và SPI, `mhpmcounter3-6` | 05/12 (CRC32 và ngắt: 06/12) | S1, khối nào pass thì giữ, còn lại tắt bằng tham số |
-| S3 | Hai lõi: `HART_ID`, `CORE1_CTRL`, IMEM1, crossbar 3 master, DMEM 2 bank xen kẽ, spinlock, mailbox, CLINT và IRQC theo lõi, boot thả lõi 2 | 05/12 kiểm giữa, 07/12 | S2 |
+| S3 | Hai lõi: `HART_ID`, `CORE1_CTRL`, IMEM1, bus 3 master (`sys_bus` 4 cổng trước, crossbar nếu kịp, `spec/v2_map.md` mục 7), DMEM 2 bank chia đôi theo `addr[13]`, spinlock, mailbox, CLINT và IRQC theo lõi, boot thả lõi 2 | 05/12 kiểm giữa, 07/12 | S2 |
 | Tuỳ chọn | Accelerator 24 bit và ReLU/shift/clamp, DIV kết thúc sớm, PWM 4 kênh, DMA nạp thẳng accelerator, SHA-256 phần mềm | Chỉ khi S3 pass sớm | Bỏ |
 
 - Trễ C1 (02/12) thì giữ lõi 3 tầng.
 - Mỗi khối mới có tham số `ENABLE_*` mặc định 0. Bật khi pass. Trễ hạn thì để 0, không dời hạn.
 - S3 không ghép vào `soc_top` khi S1 chưa qua C2.
-- Kiểm giữa S3 ngày 05/12: crossbar chạy test đơn vị và hai lõi chạy được một chương trình. Không đạt thì dừng S3.
+- Kiểm giữa S3 ngày 05/12: bus 3 master (`sys_bus` 4 cổng, hoặc crossbar nếu đã có) chạy test đơn vị và hai lõi chạy được một chương trình. Không đạt thì dừng S3.
 
 ## 2. Bộ nhớ
 

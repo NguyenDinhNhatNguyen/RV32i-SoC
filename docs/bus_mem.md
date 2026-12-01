@@ -99,7 +99,7 @@ Kết quả ngày 07/11 (main `fc60aff` cộng phần bật DMA và test round-r
 | Lệnh | Kết quả |
 | --- | --- |
 | `make lint-bus` | 0 warning: `sys_bus` với N_MASTER = 1, 2, 4, `sram_array`, `sram_wrap`, `imem_port` với BANK_W = 0, 2, `apb_bridge`, `boot_rom`, `dma_apb`, `reset_sync` |
-| `make unit-bus` | 8/8 PASS, gồm `tb_dma_apb` và phần kiểm round-robin của `tb_sys_bus` |
+| `make unit-bus` | 9/9 PASS, gồm `tb_dma_apb` và phần kiểm round-robin của `tb_sys_bus`. Từ 01/12 có thêm `tb_sys_bus` với 4 master (bus hai lõi V2-26, chưa kiểm thứ tự round-robin) |
 | `make fw-bus` | 124/124 PASS: `smoke`, `hazard`, `bus`, rv32ui, rv32mi (M0W0 và M1W1), rv32um (M1W1) |
 | Yosys `synth` | Không cảnh báo, không latch |
 

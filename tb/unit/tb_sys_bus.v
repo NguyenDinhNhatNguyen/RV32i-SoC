@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// tb_sys_bus - tests sys_bus (RTL-03) with N_MASTER = 1 or 2.
+// tb_sys_bus - tests sys_bus (RTL-03) with N_MASTER = 1, 2 or 4 (4 for the two-core S3 bus, V2-26).
 //   - Each master issues random requests to IMEM, DMEM, the APB regions (0x2, 0x3, 0x4)
 //     and unmapped addresses, following the master rules: hold the request while
 //     ready = 0, at most 1 request waiting, a new one may go out in the response cycle.
@@ -13,7 +13,8 @@
 //     addresses reach no slave and get err in the very next cycle.
 //   - N_MASTER = 2: both masters are served. Round-robin order: when both masters wait and
 //     no request is held at a slave, the master accepted last must not win again, so a
-//     fixed-priority arbiter fails.
+//     fixed-priority arbiter fails. With N_MASTER = 4 every master is served, but the
+//     round-robin order is not checked yet.
 // Plusargs: +seed=<n> +n=<requests per master> +stall=<% ready = 0> +delay=<max delay>
 
 module tb_sys_bus;
