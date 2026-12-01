@@ -76,10 +76,13 @@ set RTL [concat \
     [lsort [glob -directory $REPO/rtl/periph *.v]] \
     [list $REPO/rtl/accel/pe.v $REPO/rtl/accel/accelerator_top.v \
           $REPO/rtl/accel/accel_wrapper.v $REPO/rtl/accel/accel_apb.v]]
-# CORE5=1 (V2-02) adds the 5-stage core and makes soc_top instantiate it
+# CORE5=1 (V2-02) adds the 5-stage core and makes soc_top instantiate it,
+# CORE5_OVERLAP=1 also sets MEM_OVERLAP=1 of rv32_core5 (RV5_MEM_OVERLAP_DEFAULT in rv32_core5.v)
 if {[env_or CORE5 0]} {
     lappend RTL {*}[lsort [glob -directory $REPO/rtl/core5 *.v]]
-    read_hdl -language v2001 -define CORE5 $RTL
+    set defs CORE5
+    if {[env_or CORE5_OVERLAP 0]} { lappend defs RV5_MEM_OVERLAP_DEFAULT=1 }
+    read_hdl -language v2001 -define $defs $RTL
 } else {
     read_hdl -language v2001 $RTL
 }
@@ -146,7 +149,7 @@ try_cmd {check_design -all > $AUDIT/post_syn_design_lint.rpt}
 try_cmd {report_qor                   > $RPT/qor.rpt}
 try_cmd {report_timing -lint          > $RPT/timing_lint.rpt}
 try_cmd {report_timing                > $RPT/timing.rpt}
-try_cmd {report_timing -max_paths 10  > $RPT/timing_paths.rpt}
+try_cmd {report_timing -max_paths 40  > $RPT/timing_paths.rpt}
 try_cmd {report_area                  > $RPT/area.rpt}
 try_cmd {report_gates                 > $RPT/gates.rpt}
 try_cmd {report_power                 > $RPT/power.rpt}

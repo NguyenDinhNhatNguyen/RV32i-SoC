@@ -158,3 +158,19 @@ cp syn/out_soc_sweep/summary.md appendix/synth_soc_v2_core5/
 git status --short | head -40
 ```
 
+## 9b. Lõi 5 tầng với MEM_OVERLAP=1 (chạy sau mục 9, sau khi chép report của mục 9)
+
+`CORE5_OVERLAP=1` đặt `RV5_MEM_OVERLAP_DEFAULT=1` cho `rv32_core5`. Theo `docs/spec/core5.md` và tin của
+Nhân, bản này đổi hợp đồng timing, nên cần slack thật để quyết định bật. Cùng commit với mục 8 và 9.
+
+```bash
+cd ~/rv32i-push && CORE5=1 CORE5_OVERLAP=1 PERIODS="6.667 5.5" make synth-soc-sweep
+cat syn/out_soc_sweep/summary.md
+grep -c rv32_core5 syn/out_soc_sweep/p6.667/soc_top_netlist.v
+bash scripts/save_reports.sh syn/out_soc_sweep appendix/synth_soc_v2_core5_overlap
+cp syn/out_soc_sweep/summary.md appendix/synth_soc_v2_core5_overlap/
+```
+
+Báo Nhân hai slack: đường `LOAD_FWD` (từ `Q` của macro DMEM tới toán hạng EX) và đường PC kế tiếp tới
+IMEM. Tìm trong `timing_paths.rpt` (40 đường) theo `d_rsp_rdata` và `if_pc_q`.
+
