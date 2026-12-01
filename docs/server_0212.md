@@ -2,7 +2,8 @@
 
 Chạy trong MobaXterm, đã source môi trường Cadence như các Lab. Mở `bash` trước khi dán lệnh.
 Không `checkout`, `reset` hay `pull` trong `~/RV32i-SoC`.
-Thứ tự: mục 0, 6, 1 đến 5, rồi 7, 8 và 9.
+Thứ tự: ngày 02/12 chạy mục 0, 6, 1 đến 5. Ngày 03/12 chạy mục 7, 8 và 9.
+Mục 8 và 9 phải cùng một commit: ghi `git log --oneline -1` trước mục 8, không `pull` giữa hai mục.
 
 ## 0. Chuẩn bị
 
