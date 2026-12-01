@@ -5,7 +5,8 @@
 // Parameters: ENABLE_M (RV32M), ENABLE_WFI_SLEEP, ENABLE_BTB / BTB_ENTRIES (branch
 // prediction, rv32_btb5), ENABLE_RAS (4-entry return address stack rv32_ras5, needs the BTB),
 // RESET_PC, LOAD_FWD (load data forwarded WB -> EX in the response cycle), ENABLE_HPM
-// (mhpmcounter3-6 in rv32_hpm5 and mcountinhibit in rv32_csr, default 0).
+// (mhpmcounter3-6 in rv32_hpm5 and mcountinhibit in rv32_csr, default 0), MEM_OVERLAP (MEM may
+// issue in the cycle WB gets its response, default 0 = R04 H3.1).
 // Verified with Verilator lint in 6 parameter sets and with isa-core / fw-core on tb_core
 // (make ... CORE5=1). Shared blocks come from rtl/core.
 //
@@ -41,6 +42,9 @@
 `ifndef RV5_ENABLE_HPM_DEFAULT
 `define RV5_ENABLE_HPM_DEFAULT     0
 `endif
+`ifndef RV5_MEM_OVERLAP_DEFAULT
+`define RV5_MEM_OVERLAP_DEFAULT    0
+`endif
 `ifndef RV5_ENABLE_RAS_DEFAULT
 `define RV5_ENABLE_RAS_DEFAULT     1
 `endif
@@ -54,7 +58,8 @@ module rv32_core5 #(
     parameter        ENABLE_RAS       = `RV5_ENABLE_RAS_DEFAULT,  // 1: return address stack
     parameter [31:0] RESET_PC         = `RV_RESET_PC_DEFAULT,
     parameter        LOAD_FWD         = 1, // 1: load data forwarded WB -> EX in the response cycle
-    parameter        ENABLE_HPM       = `RV5_ENABLE_HPM_DEFAULT   // 1: performance counters (R04 H11)
+    parameter        ENABLE_HPM       = `RV5_ENABLE_HPM_DEFAULT,  // 1: performance counters (R04 H11)
+    parameter        MEM_OVERLAP      = `RV5_MEM_OVERLAP_DEFAULT  // 1: issue in the response cycle
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -778,7 +783,14 @@ module rv32_core5 #(
     // ---- Data request from flops (R04 H3) ---------------------------------------------
     wire mem_needs_req = mem_valid_q & (mem_load_q | mem_store_q) & ~mem_exc_q & ~mem_irq;
 
-    assign d_req_valid_o = mem_needs_req & ~(wb_valid_q & wb_mem_q) & ~wb_redirect;
+    // MEM_OVERLAP = 0 (R04 H3.1): no request while WB holds a data transaction.
+    // MEM_OVERLAP = 1: also in the cycle that transaction gets its response. A response with
+    // err makes wb_redirect = 1 in the same cycle, so a younger access never reaches the bus
+    // after an older bus error. d_rsp_valid_i already reaches d_req_valid_o through
+    // wb_redirect (wb_wait, wb_trap), so this adds one AND input, no new kind of path.
+    wire wb_holds_txn = wb_valid_q & wb_mem_q & ((MEM_OVERLAP == 0) | ~d_rsp_valid_i);
+
+    assign d_req_valid_o = mem_needs_req & ~wb_holds_txn & ~wb_redirect;
     assign d_addr_o      = mem_result_q;
     assign d_we_o        = mem_store_q;
     assign d_be_o        = mem_be_q;
