@@ -235,3 +235,53 @@ Cả ba: 8 macro, 0 scan flop, 0 latch, 4068 flop, 136 ICG.
 - Cả ba đường găng đều **bắt đầu từ chân `CLK` của macro IMEM**, đi qua `CLK→Q` 1,20 ns của macro (`macro_notes.md` mục 6), rồi vào bộ nhân hoặc bộ so sánh nhánh.
 - Đây là kết quả tổng hợp, chưa có dây, skew và sửa hold. V1 mất 23 ps ở layout (mục 6).
 - Layout V2-09 ở 5,5 ns, lõi 420 µm: không hội tụ. Mật độ lên 91% và WNS cứ quanh -0,5 ns trong tám vòng tối ưu, nên đã dừng. Lõi 450 µm ở 5,5 ns và lõi 420 µm ở 6,667 ns đang chạy, kết quả sẽ ghi sau khi xong.
+
+## 8. So sánh lõi 3 tầng và lõi 5 tầng ở `soc_top` (03/12, V2-12)
+
+Cùng một commit `52adfcc` (RTL giống `d65f301`), Genus ở góc slow, chạy bằng `scripts/server_v2_batch.sh` (`docs/server_0212.md` mục 10). Mỗi biến thể một clone riêng. Biến thể lõi 5 tầng: mặc định, `LOAD_FWD=0` (`RV5_LOAD_FWD_DEFAULT=0`) và `MEM_OVERLAP=1` (`CORE5_OVERLAP=1`). Đây là kết quả tổng hợp, chưa có dây, skew và sửa hold.
+
+### 8.1 Diện tích (µm², gồm 8 macro)
+
+| Biến thể | 6,667 ns | 5,5 ns | Flop | ICG |
+| --- | --- | --- | --- | --- |
+| Lõi 3 tầng | 127 616 | 129 314 | 4193 | 138 |
+| Lõi 5 tầng | 139 634 | 140 662 | 5674 | 165 |
+| Lõi 5 tầng, `LOAD_FWD=0` | 139 749 | 140 800 | 5674 | 165 |
+| Lõi 5 tầng, `MEM_OVERLAP=1` | 139 797 | 140 807 | | |
+
+Cell chuẩn bằng số trên trừ 64 000 µm² của 8 macro. Lõi 5 tầng lớn hơn lõi 3 tầng khoảng 12 000 µm² cell chuẩn (+18,9% ở 6,667 ns, +17,4% ở 5,5 ns) và nhiều hơn 1481 flop. Hai núm `LOAD_FWD` và `MEM_OVERLAP` không đổi diện tích đáng kể (dưới 0,3%).
+
+### 8.2 WNS (ps) theo chu kỳ
+
+Số dương hoặc bằng 0: đạt. Số âm: trượt.
+
+| Biến thể | 6,667 | 5,5 | 5 | 4,5 | 4,2 | 4 | 3,8 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lõi 3 tầng | +0,2 | 0,0 | 0,0 | -295,2 | -625,3 | | |
+| Lõi 5 tầng | +0,4 | 0,0 | 0,0 | 0,0 | TBD | TBD | TBD |
+| Lõi 5 tầng, `LOAD_FWD=0` | 0,0 | +0,4 | 0,0 | 0,0 | TBD | TBD | TBD |
+| Lõi 5 tầng, `MEM_OVERLAP=1` | +0,1 | +0,1 | | | | | |
+
+- Lõi 3 tầng có chu kỳ nhỏ nhất khoảng 4,80 ns (4,5 + 0,295 và 4,2 + 0,625), tức khoảng 208 MHz.
+- Lõi 5 tầng đạt 4,5 ns, nên nhanh hơn lõi 3 tầng ít nhất 1,07 lần. Chu kỳ nhỏ nhất của nó: **TBD**.
+
+### 8.3 Ngưỡng để lõi 5 tầng đáng chọn
+
+Lõi 5 tầng chạy nhiều chu kỳ hơn lõi 3 tầng ở cùng chương trình (bench trên `soc_top`, `docs/v2_cpi_estimate.md`). Muốn thắng, F_max phải cao hơn đúng bằng tỉ lệ đó.
+
+| Chương trình | Tỉ lệ chu kỳ (lõi 5 tầng / lõi 3 tầng) | Chu kỳ lõi 5 tầng phải đạt (lõi 3 tầng 4,80 ns) |
+| --- | --- | --- |
+| CoreMark rv32im | 1,178 | 4,07 ns trở xuống |
+| Dhrystone rv32i | 1,239 | 3,87 ns trở xuống |
+
+Sau layout lõi mất thêm khoảng 40 ps so với tổng hợp (lõi 3 tầng ở 150 MHz thiếu 38 ps, `docs/pnr_soc_status.md` mục 9), nên cần để dư.
+
+### 8.4 Kết luận
+
+**TBD** khi có WNS của lõi 5 tầng ở 4,2, 4 và 3,8 ns.
+
+### 8.5 Giới hạn
+
+- Macro SRAM có `CLK→Q` 1,20 ns (`macro_notes.md` mục 6), chiếm 30% chu kỳ ở 4 ns.
+- Chu kỳ nhỏ nhất ở bước tổng hợp chưa phải F_max sau layout.
+- `MEM_OVERLAP=1` chỉ chạy tới 5,5 ns.
