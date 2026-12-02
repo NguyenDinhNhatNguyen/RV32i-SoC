@@ -6,7 +6,8 @@
 # Env (set by run_ir.sh): IR_DB (routed .enc.dat), IR_TOP, IR_ACT (activity, Lab scenario A = 0.1,
 # scenario B = 0.5), IR_OUT (report folder), IR_PADS (optional pad file: header "*vsrc_name x y layer_name", then "name x y metalN_conn" per line), IR_PADMODE (xy default, or auto),
 # IR_VIEW (analysis view, default av_setup), IR_VOLT (VDD of the view, default 0.9), IR_PERIOD (ns, default 10),
-# IR_TECH (extraction tech file for ERA)
+# IR_TECH (extraction tech file for ERA), IR_EM (1 = also average-current EM of the VDD grid, V2-10),
+# IR_EM_MODEL (ICT file with EM rules; default empty = TechGen EM rules)
 
 proc env_or {name def} { if {[info exists ::env($name)] && $::env($name) ne ""} { return $::env($name) } ; return $def }
 proc irlog {msg} {
@@ -60,11 +61,28 @@ set VIEW [env_or IR_VIEW av_setup]
 # VOLTUS_ERA-3071 (20/11). IR_TECH gives that file, for example ~/PDK_GPDK45/qrc/gpdk045.tch
 # (config.tcl notes Innovus 21.1 could not read it for RC extraction, IMPEXT-1211, 21/10).
 set TECH [env_or IR_TECH ""]
-if {$TECH ne ""} {
-    step "rail mode era_static, view $VIEW, tech $TECH" {
-        set_rail_analysis_mode -method era_static -accuracy xd -analysis_view $VIEW -extraction_tech_file $TECH }
-} else {
-    step "rail mode era_static, view $VIEW" {set_rail_analysis_mode -method era_static -accuracy xd -analysis_view $VIEW}
+# IR_EM=1 adds the average-current EM check to the same static run (-avg_em_analysis, listed by
+# "help set_rail_analysis_mode" on this server, 02/12). ERA builds its technology data from the QRC
+# tech file and does not read the DCCURRENTDENSITY tables of the tech LEF: with -avg_em_analysis alone
+# VDD.main.rpt printed an empty "J/Jmax" line and 0 violations, i.e. no limit was loaded (02/12).
+# The EM limits: the GPDK045 ICT files have no EM section (-ict_em_models GPDK045_typical.ict:
+# "Error in parsing EM rules", 02/12), so the default is -process_techgen_em_rules true (EM model of
+# the TechGen technology data that ERA builds). IR_EM_MODEL=<ICT file with EM rules> uses
+# -ict_em_models instead. If the options are refused the step fails and the IR part still runs.
+set EM [env_or IR_EM 0]
+set EMMODEL [env_or IR_EM_MODEL ""]
+set base [list set_rail_analysis_mode -method era_static -accuracy xd -analysis_view $VIEW]
+if {$TECH ne ""} { lappend base -extraction_tech_file $TECH }
+set mode $base
+if {$EM} {
+    lappend mode -avg_em_analysis true
+    if {$EMMODEL ne ""} { lappend mode -ict_em_models $EMMODEL } else { lappend mode -process_techgen_em_rules true }
+}
+if {![step "rail mode era_static, view $VIEW[expr {$TECH ne "" ? ", tech $TECH" : ""}][expr {$EM ? ", avg EM, [expr {$EMMODEL ne "" ? $EMMODEL : "techgen rules"}]" : ""}]" {eval $mode}]} {
+    if {$EM} {
+        set EM 0
+        step "rail mode without EM" {eval $base}
+    }
 }
 
 # 2. Power pads (Lab 06: set_power_pads -net VDD -format xy -file VDD.pp). The Lab coordinates are for
@@ -161,6 +179,11 @@ step "analyze_rail VDD" {
     set n [llength [glob -nocomplain -directory $OUT/rail -type f */* * */*/*]]
     if {$n == 0} { error "no result files in $OUT/rail, see **ERROR in innovus.log" }
     irlog "$n result files in $OUT/rail"
+}
+if {$EM} {
+    set emf [lsort [glob -nocomplain -directory $OUT/rail -type f -- */*em* */*EM* */*/*em* */*/*EM* */*/*/*em* */*/*/*EM*]]
+    irlog "EM report files: [llength $emf]"
+    foreach f $emf { irlog "  $f" }
 }
 irlog "done, reports in $OUT"
 exit

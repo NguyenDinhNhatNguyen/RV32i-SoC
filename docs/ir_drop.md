@@ -124,3 +124,28 @@ Kết luận: LEC-06 đạt.
 - **Database là bản cuối của `_p9`.** `route_eco.enc.dat` được lưu lúc 15:10 ngày 18/11 (`~/eco_p9.tcl`), rồi `~/eco_out_p9.tcl` khôi phục đúng database này để ghi `soc_top_pnr.v`, SPEF, SDF và GDS lúc 15:31. Giữa hai bước không có lệnh nào sửa layout (Phát làm ECO, xác nhận 21/11, `docs/pnr_soc_status.md` mục 6). Vì vậy IR drop ở đây và Tempus của STA-05 chạy trên cùng một layout.
 - **Vành nguồn VSS.** Sheet (PD-06) ghi "2 chỗ hở VSS ở góc vành nguồn". Kết quả ở đây chỉ phân tích VDD nên không phản ánh ảnh hưởng của chỗ hở này lên VSS (đã hoàn thành 26/11, PD-08 sửa chỗ hở, `docs/pnr_soc_status.md` mục 8).
 - **Hoạt độ là giả định.** 0,1 và 0,5 theo Lab 06, không phải hoạt độ từ mô phỏng thực tế của SoC.
+
+## 9. V2-32 và V2-10: layout V2-09 ở 150 MHz, thử EM (02/12)
+
+Database `~/rv32i-v1b/pnr/run_soc_v2_p6p667/DBS/route_drcfix.enc.dat` (lõi cũ, 6,667 ns, Nguyên), chỉ đọc. Cùng script, `IR_PERIOD=6.667`, `IR_TECH` là `qrc/typical/qrcTechFile`, 12 nguồn trên vành VDD như mục 7. Phúc chạy.
+
+| | A (hoạt độ 0,1) | B (hoạt độ 0,5) | V1 `route_trim` (A / B) |
+| --- | --- | --- | --- |
+| Sụt áp lớn nhất (Metal1, `VDD.layerbased_ir.rpt`) | 0,966 mV | 2,42 mV | 0,693 / 1,69 mV |
+| Metal2 đến Metal8 | 0,135 mV | 0,31 mV | 0,09 / 0,20 mV |
+| Dòng nguồn trung bình | 0,163 mA | 0,359 mA | 0,109 / 0,238 mA |
+| Số vi phạm (ngưỡng 0,855 V) | 0 | 0 | 0 / 0 |
+
+Sụt áp tăng khoảng 1,4 lần so với V1, theo tần số 150/100 MHz. Kịch bản B dùng 9% của ngưỡng 3% VDD (27 mV) trong checklist V2.
+
+EM: thêm `IR_EM=1` vào `power/run_ir.sh` (bật `-avg_em_analysis true` trong `set_rail_analysis_mode`, kết quả ở `power/run_ir_act<ACT>_em/`). Cả ba cách nạp giới hạn đều không cho số J/Jmax:
+
+| Cách | Kết quả trong `VDD.main.rpt` / log |
+| --- | --- |
+| Chỉ `-avg_em_analysis true` | `J/Jmax:` trống, `Number of Violations: 0` |
+| `-ict_em_models gpdk045_v_6_0/ict/GPDK045_typical.ict` | `Error in parsing EM rules`: file ICT của PDK không có mục EM |
+| `-process_techgen_em_rules true` (mặc định của `IR_EM=1`) | `J/Jmax:` trống |
+
+ERA dựng dữ liệu công nghệ từ QRC tech file, không đọc 22 bảng `DCCURRENTDENSITY` của tech LEF. "0 vi phạm" ở đây là không có giới hạn để so, không phải EM đạt. Tính tay theo LEF không thay được: giới hạn của via là 0,1 mA/µm² diện tích lỗ, khoảng 0,5 µA cho một lỗ 0,07 × 0,07 µm, cùng cỡ với dòng trung bình qua mỗi điểm nối followpin và dải nguồn (khoảng 1,3 µA, chưa biết số lỗ), nên ước lượng không kết luận được.
+
+Kết luận: IR tĩnh V2-09 đạt. EM chưa kiểm được với dữ liệu của PDK GPDK045 trên server.
