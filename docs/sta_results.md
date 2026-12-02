@@ -282,9 +282,10 @@ Sau layout lõi mất thêm khoảng 40 ps so với tổng hợp (lõi 3 tầng 
 
 - Lõi 3 tầng: chu kỳ nhỏ nhất khoảng 4,81 ns (208 MHz). Đường găng bắt đầu từ `CLK` của macro IMEM và kết thúc ở `CEN` của chính macro đó.
 - Lõi 5 tầng: khoảng 4,52 ns (221 MHz), `LOAD_FWD=0` khoảng 4,47 ns (224 MHz). Nhanh hơn lõi 3 tầng khoảng 1,06 và 1,08 lần.
-- Cả 40 đường găng của lõi 5 tầng (cả hai biến thể) kết thúc ở `u_muldiv.p_hi_q` và `p_lo_q`. Bộ nhân là nút thắt, `LOAD_FWD=0` không gỡ được.
+- Cả 40 đường găng của lõi 5 tầng (cả hai biến thể) kết thúc ở `u_muldiv.p_hi_q` và `p_lo_q`. Đường đi: Q của macro, căn chỉnh byte của LSU, mux `rs1_fwd`, rồi `a_i` của `rv32_muldiv` trong cùng chu kỳ (`rtl/core5/rv32_core5.v` dòng 397, 402, 512, 1013). `LOAD_FWD=0` không gỡ được vì mux vẫn còn.
 - Cần 1,18 lần (CoreMark) hoặc 1,24 lần (Dhrystone). Lõi 5 tầng đạt khoảng 1,06 đến 1,08 lần, nên **chậm hơn lõi 3 tầng khoảng 9% ở CoreMark và 14% ở Dhrystone**, và cell chuẩn lớn hơn khoảng 18%. Ở bước tổng hợp, lõi 5 tầng không đáng chọn.
-- Đòn bẩy chưa thử: tách phép nhân của `rv32_muldiv` thành ba chu kỳ. Trần của lõi 5 tầng có thể xuống khoảng 4,0 ns, khi đó cần 4,07 ns trở xuống để thắng ở CoreMark. Mỗi lệnh `MUL` tốn thêm một chu kỳ, chưa đo.
+- Trace CoreMark rv32im trên lõi 5 tầng (1 vòng, `+trace`): 9 546 lệnh `MUL`, 0 lệnh dùng kết quả load cách 1 hoặc 2 lệnh, 6 481 lệnh cách 3 lệnh. Nên cắt riêng đường load không tốn chu kỳ ở CoreMark. Chốt toán hạng cho mọi `MUL` (nhánh `muldiv-pipe`, e2ab430) tốn khoảng 2,6% chu kỳ, ngưỡng thắng khi đó là 3,97 ns.
+- Cắt bộ nhân bằng false path (Nhân, 03/12, khối `core5`, `core.sdc`, b24e707): chu kỳ nhỏ nhất 4,81 ns (còn bộ nhân), 4,47 ns (đường tệ tiếp theo: lỗi bus, khôi phục RAS), 4,30 ns (tắt thêm RAS, đường tệ tiếp theo: load, so sánh nhánh, cập nhật BTB). Đây là số cấp khối, chưa so thẳng với 4,80 ns của `soc_top` (cùng bản có bộ nhân: khối 4,81, `soc_top` khoảng 4,5 ns). Số `soc_top` `CORE5=1 MUL_PIPE=1` ở 4,3 và 4,2 ns: chờ Nhân.
 
 ### 8.5 Giới hạn
 
