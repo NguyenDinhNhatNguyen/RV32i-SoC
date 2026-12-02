@@ -66,6 +66,9 @@ với `mepc` là PC của nó.
 ## 7. Bộ đếm hiệu năng (R04 H11, `ENABLE_HPM`)
 
 - `ENABLE_HPM = 0` (mặc định): `rv32_csr` giữ logic như V1, mọi CSR HPM là illegal.
+  Đã kiểm bằng Yosys (02/12): `equiv_make` + `equiv_induct` giữa `rv32_csr` của `0f28ae8~1` (trước HPM) và bản hiện tại
+  với `ENABLE_HPM = 0`, cả `ENABLE_M = 0` và 1: 422/422 cell `$equiv` chứng minh được. Đối chứng `ENABLE_HPM = 1` cho
+  73 cell không chứng minh được, đúng như mong đợi. Conformal ngày 03/12 (mục 8 `server_0212.md`) so lại trên netlist.
 - `ENABLE_HPM = 1`: `rv32_csr` thêm `mcountinhibit` (0x320, bit 0 CY, bit 2 IR, bit 3 đến 6). Bộ đếm 64 bit nằm trong
   `rv32_hpm5`, khối này nghe cùng cổng ghi CSR, nên cổng của `rv32_csr` không đổi và lõi 3 tầng không phải nối gì.
 
@@ -163,3 +166,26 @@ CORE5=1 CORE5_DEFS="RV5_ENABLE_RAS_DEFAULT=0" SYN_OUT=syn/out_soc_ras0 make synt
 ```
 
 LEC RTL so với netlist phải đọc RTL với cùng các define như lúc tổng hợp.
+
+## 12. Bộ nhớ dùng flip-flop
+
+Macro duy nhất là `sram_2k_macro`: 1024 × 32 bit, 1 cổng, đọc trễ 1 chu kỳ (Q ra ở cạnh clock sau), ghi cả word (không
+byte mask). Các bộ nhớ nhỏ dưới đây dùng flip-flop vì không hợp với macro này:
+
+| Bộ nhớ | Kích thước | Số bit | Lý do không dùng `sram_2k_macro` |
+| --- | --- | --- | --- |
+| Register file `rv32_regfile` | 31 × 32 (x0 nối 0) | 992 | Cần 2 cổng đọc và 1 cổng ghi mỗi chu kỳ, đọc tổ hợp trong ID/EX |
+| BTB `rv32_btb5` (core5) | 16 × 60 (valid, tag 26, target 30, counter 2, call) | 960 | Tra cứu tổ hợp từ `if_pc_q` cùng chu kỳ, cập nhật từ EX song song |
+| BTB `rv32_btb` (lõi 3 tầng) | 8 × 60 (valid, tag 27, target 30, counter 2) | 480 | Như trên |
+| RAS `rv32_ras5` | 2 bản × 4 × 30, con trỏ và đếm | 250 | Đọc đỉnh từ flop, chép cả bản kiến trúc sang bản suy đoán trong 1 chu kỳ |
+| Bảng return (RT) `rv32_ras5` | 4 × 32 (valid, push, PC 30), con trỏ 2 | 130 | So song song cả 4 entry (fully-associative) |
+| HPM `rv32_hpm5` (khi `ENABLE_HPM = 1`) | 4 × 64, `mcountinhibit` 4 | 260 | Mỗi bộ đếm tăng độc lập mỗi chu kỳ |
+| `uart_fifo` (TX và RX) | 2 × 8 × 8 | 128 | Quá nhỏ, đọc và ghi cùng chu kỳ. Ô nhớ không reset (đọc khi không rỗng) |
+
+Mỗi khối trên nhỏ hơn 1 Kbit, còn một macro là 32 Kbit và rộng khoảng 80 µm, nên dùng macro sẽ phí hơn 95% dung lượng,
+thêm 1 chu kỳ trễ vào đường dự đoán hoặc forward, và không còn chỗ trong hàng macro của floorplan.
+
+Kiểm cấu trúc ngày 02/12 (Yosys `proc; flatten` trên `soc_top`, lõi 3 tầng và core5 mặc định): 0 latch, `check` 0 vấn đề
+(không vòng tổ hợp, không driver kép). Flop không có reset chỉ là ô nhớ của hai `uart_fifo`. Trong `rtl/` không có
+`initial`, `$display` hay `$readmem`.
+
