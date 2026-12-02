@@ -1,0 +1,2 @@
+stage=postcts_async setup_ns=0.003 hold_ns=0.020 recovery_ns=4.402 removal_ns=0.031
+stage=postroute_async setup_ns=-0.044 hold_ns=0.019 recovery_ns=4.325 removal_ns=0.024

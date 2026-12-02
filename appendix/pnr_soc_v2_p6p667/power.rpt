@@ -1,0 +1,98 @@
+*----------------------------------------------------------------------------------------
+*	Innovus 21.19-s058_1 (64bit) 04/04/2024 09:59 (Linux 3.10.0-693.el7.x86_64)
+*	
+*
+* 	Date & Time:	2026-Dec-02 10:54:10 (2026-Dec-02 03:54:10 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: soc_top
+*
+*	Liberty Libraries used: 
+*	        av_setup: /home/s23521043/PDK_GPDK45/lib/slow_vdd1v0_basiccells.lib
+*	        av_setup: /home/s23521043/PDK_GPDK45/lib/sram_2k_macro.lib
+*
+*	Power Domain used: 
+*              Rail:        VDD      Voltage:        0.9 
+*
+*       Power View : av_setup
+*
+*       User-Defined Activity : N.A.
+*
+*       Activity File: N.A.
+*
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: 0.200000
+*
+*       Primary Input Activity: 0.200000
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-09 secs 
+*
+*       report_power -outfile /home/s23521043/rv32i-v1b/pnr/out_soc_v2_p6p667/reports/power.rpt
+*
+-----------------------------------------------------------------------------------------
+
+
+Total Power 
+-----------------------------------------------------------------------------------------
+Total Internal Power:        2.22447523 	   46.2709%
+Total Switching Power:       2.57127343 	   53.4846%
+Total Leakage Power:         0.01175253 	    0.2445%
+Total Power:                 4.80750119 
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                        0.7115      0.1504   0.0005341      0.8624       17.94 
+Macro                             0.0012       0.299      0.0096      0.3098       6.445 
+IO                                     0           0           0           0           0 
+Combinational                      1.382       1.949    0.001569       3.332       69.31 
+Clock (Combinational)            0.04127      0.1361   1.836e-05      0.1774        3.69 
+Clock (Sequential)               0.08891     0.03708   3.148e-05       0.126       2.621 
+-----------------------------------------------------------------------------------------
+Total                              2.224       2.571     0.01175       4.808         100 
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                       0.9      2.224       2.571     0.01175       4.808         100 
+
+
+Clock                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+clk                               0.1302      0.1732   4.983e-05      0.3034       6.311 
+-----------------------------------------------------------------------------------------
+Total (excluding duplicates)      0.1302      0.1732   4.983e-05      0.3034       6.311 
+-----------------------------------------------------------------------------------------
+Clock: clk
+Clock Period: 0.006667 usec 
+Clock Toggle Rate:   299.9850 Mhz 
+Clock Static Probability:  0.5000
+
+
+
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+*                Highest Average Power: u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac (sram_2k_macro):          0.05043 
+*                Highest Leakage Power: u_dmem_u_arr_g_multi.g_bank[0].u_mac (sram_2k_macro):           0.0012 
+*          Total Cap:      1.24937e-10 F
+*          Total instances in design: 27535
+*          Total instances in design with no power:     0
+*          Total instances in design with no activity:     0
+*          Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+
