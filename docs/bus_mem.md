@@ -11,7 +11,7 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
 | `rtl/bus/apb_bridge.v` | Cầu bus sang APB3, 9 khe PSEL, khe tắt bằng `APB_EN` |
 | `rtl/mem/sram_array.v` | Ghép 2^`BANK_W` macro `sram_2k_macro` thành một mảng |
 | `rtl/mem/sram_wrap.v` | Slave valid/ready cho mảng SRAM (DMEM), đọc-sửa-ghi cho SB/SH |
-| `rtl/mem/imem_port.v` | IMEM dùng chung cho cổng lệnh và bus dữ liệu, kèm boot ROM |
+| `rtl/mem/imem_port.v` | IMEM dùng chung cho cổng lệnh và bus dữ liệu, kèm boot ROM. Tham số `BASE` dời cửa sổ lấy lệnh, `BOOT_EN = 0` bỏ boot ROM, dùng cho IMEM của lõi 2 (V2-26) |
 | `rtl/mem/boot_rom.v`, `boot_rom_init.vh` | Boot ROM 1 KB bằng logic, nội dung tách riêng để script sinh lại |
 | `tb/models/sram_2k_macro.v` | Mô hình ở nhà của macro, đúng tên và chân macro thật |
 | `tb/unit/tb_sys_bus.v`, `tb_apb_bridge.v`, `tb_sram_wrap.v`, `tb_imem_port.v` | Unit test |
@@ -90,7 +90,7 @@ Nhóm đã chốt cả 5 điểm ngày 25/10 (SP-01), đúng như RTL. Bảng d�
 
 ```sh
 scripts/eda.sh run "make lint-bus"   # Verilator -Wall, 13 cấu hình, 0 warning
-scripts/eda.sh run "make unit-bus"   # 8 lần chạy unit test
+scripts/eda.sh run "make unit-bus"   # 10 lần chạy unit test
 scripts/eda.sh run "make fw-bus"     # core trên bus thật, cần submodule riscv-tests
 ```
 
@@ -98,8 +98,8 @@ Kết quả ngày 07/11 (main `fc60aff` cộng phần bật DMA và test round-r
 
 | Lệnh | Kết quả |
 | --- | --- |
-| `make lint-bus` | 0 warning: `sys_bus` với N_MASTER = 1, 2, 4, `sram_array`, `sram_wrap`, `imem_port` với BANK_W = 0, 2, `apb_bridge`, `boot_rom`, `dma_apb`, `reset_sync` |
-| `make unit-bus` | 9/9 PASS, gồm `tb_dma_apb` và phần kiểm round-robin của `tb_sys_bus`. Từ 01/12 có thêm `tb_sys_bus` với 4 master (bus hai lõi V2-26). Từ 02/12 kiểm thứ tự round-robin ở cả 2 và 4 master (người thắng phải là master đang chờ đầu tiên sau master được nhận lần trước), bản trọng tài ưu tiên cố định thì FAIL |
+| `make lint-bus` | 0 warning: `sys_bus` với N_MASTER = 1, 2, 4, `sram_array`, `sram_wrap`, `imem_port` với BANK_W = 0, 2 và cấu hình IMEM1 (BANK_W = 0, BASE = 0x8000, BOOT_EN = 0), `apb_bridge`, `boot_rom`, `dma_apb`, `reset_sync` |
+| `make unit-bus` | 10/10 PASS, gồm `tb_dma_apb` và phần kiểm round-robin của `tb_sys_bus`. Từ 01/12 có thêm `tb_sys_bus` với 4 master (bus hai lõi V2-26). Từ 02/12 kiểm thứ tự round-robin ở cả 2 và 4 master (người thắng phải là master đang chờ đầu tiên sau master được nhận lần trước), bản trọng tài ưu tiên cố định thì FAIL. Từ 02/12 có thêm `tb_imem_port` cấu hình IMEM1 |
 | `make fw-bus` | 124/124 PASS: `smoke`, `hazard`, `bus`, rv32ui, rv32mi (M0W0 và M1W1), rv32um (M1W1) |
 | Yosys `synth` | Không cảnh báo, không latch |
 
@@ -109,7 +109,7 @@ Unit test kiểm tra:
 - `tb_sys_bus` kiểm thứ tự round-robin (07/11): khi cả 2 master cùng chờ và không có yêu cầu đang giữ ở slave, master vừa được nhận không được thắng tiếp. Mỗi lần chạy kiểm khoảng 3 500 lần. Cấy lỗi đổi trọng tài thành ưu tiên cố định (master 0 hoặc master 1 luôn thắng) thì test FAIL ở cả hai.
 - `tb_apb_bridge`: slave có wait state và PSLVERR, khe tắt, truy cập không đủ word, giao thức APB3 (one-hot, SETUP rồi ACCESS, tín hiệu giữ nguyên khi PREADY = 0). Chạy một phép nhân ma trận trên `accel_apb` thật.
 - `tb_sram_wrap`: đọc/ghi word, half, byte so với tham chiếu, đúng 1 wait state cho SB/SH, cổng đọc ưu tiên thấp.
-- `tb_imem_port`: lấy lệnh ở IMEM, boot ROM, địa chỉ lỗi xen với bus dữ liệu ghi IMEM.
+- `tb_imem_port`: lấy lệnh ở IMEM, boot ROM, địa chỉ lỗi xen với bus dữ liệu ghi IMEM. Cấu hình IMEM1 (`BASE = 0x8000`, `BOOT_EN = 0`, 02/12): lấy lệnh trong cửa sổ mới đúng, cửa sổ cũ ở 0 và địa chỉ boot ROM trả lỗi. Cấy lỗi bỏ qua `BASE` thì FAIL.
 
 `tb_core_bus` chạy core từ boot ROM, qua `sys_bus` vào 8 macro mô phỏng. Test `bus.S` đọc INFO, nhân ma trận bằng accelerator, kiểm tra access fault cho từng loại lỗi bus, in "bus ok" qua UART giả.
 

@@ -9,12 +9,17 @@
 //     including bus writes), boot ROM words match boot_rom_init.vh, and error addresses
 //     give if_err = 1.
 //   - Bus responses arrive in the right cycle with the right data.
+// Parameters BASE and BOOT_EN (V2-26): with BASE = 0x8000 and BOOT_EN = 0 (IMEM of the second
+// core) the IMEM fetch window moves to BASE, the old window at 0 and the boot ROM address
+// both give if_err = 1, and if_gnt = 0 only for fetches inside the moved window.
 // Plusargs: +seed=<n> +n=<fetches> +timeout=<cycles>
 `include "soc_map.vh"
 
 module tb_imem_port;
 
     parameter BANK_W = 2;
+    parameter [31:0] BASE = 32'h0;
+    parameter BOOT_EN = 1;
     localparam AW    = 10 + BANK_W;
     localparam WORDS = 1 << AW;
 
@@ -35,7 +40,7 @@ module tb_imem_port;
     wire        rsp_valid;
     wire [31:0] rsp_rdata;
 
-    imem_port #(.BANK_W(BANK_W)) dut (
+    imem_port #(.BANK_W(BANK_W), .BASE(BASE), .BOOT_EN(BOOT_EN)) dut (
         .clk       (clk),
         .rst_n     (rst_n),
         .if_req    (if_req),
@@ -91,8 +96,8 @@ module tb_imem_port;
     endfunction
 
     localparam [31:0] BOOT = `SOC_BOOT_BASE;
-    wire hit_imem = (if_addr < (32'd4 << AW));
-    wire hit_boot = (if_addr >= BOOT) && (if_addr < BOOT + `SOC_BOOT_SIZE);
+    wire hit_imem = (if_addr >= BASE) && (if_addr < BASE + (32'd4 << AW));
+    wire hit_boot = (BOOT_EN != 0) && (if_addr >= BOOT) && (if_addr < BOOT + `SOC_BOOT_SIZE);
     wire part     = req_we & (req_be != 4'hF);
 
     // ---------------------------------------------------------- checks on the rising edge
@@ -159,17 +164,20 @@ module tb_imem_port;
             if_req = (fetched < n_fetch) && (($unsigned($random(seed)) % 5) != 0);
             case ($unsigned($random(seed)) % 20)
                 0, 1, 2, 3, 4, 5:
-                    if_addr = ((($unsigned($random(seed)) % 8) * (WORDS / 8)) << 2);
-                6, 7, 8, 9, 10, 11:
-                    if_addr = {{(30-AW){1'b0}}, $random(seed), 2'b00} & ((32'd4 << AW) - 1);
+                    if_addr = BASE + ((($unsigned($random(seed)) % 8) * (WORDS / 8)) << 2);
+                6, 7, 8, 9, 10:
+                    if_addr = BASE + ({{(30-AW){1'b0}}, $random(seed), 2'b00} &
+                                      ((32'd4 << AW) - 1));
+                11:
+                    if_addr = (BASE != 0) ? 32'h0 : BASE - 4;   // Old IMEM window, or just below it
                 12, 13, 14:
                     if_addr = BOOT;
                 15, 16:
                     if_addr = BOOT + (($unsigned($random(seed)) % 256) << 2);
                 17:
-                    if_addr = 32'd4 << AW;                      // ngay sau IMEM
+                    if_addr = BASE + (32'd4 << AW);             // Just past IMEM
                 18:
-                    if_addr = BOOT + `SOC_BOOT_SIZE;            // ngay sau boot ROM
+                    if_addr = BOOT + `SOC_BOOT_SIZE;            // Just past the boot ROM
                 default:
                     if_addr = {$random(seed)} | 32'h2000_0000;  // Peripheral region
             endcase
@@ -204,13 +212,17 @@ module tb_imem_port;
         @(negedge clk) req_valid = 1'b0;
         repeat (3) @(posedge clk);
         if (cycle >= timeout) fail("qua thoi gian");
-        if (n_imem == 0 || n_rom == 0 || n_err == 0 || n_blocked == 0 || n_bus == 0)
+        if (n_imem == 0 || (n_rom == 0 && BOOT_EN != 0) || (n_rom != 0 && BOOT_EN == 0) ||
+            n_err == 0 || n_blocked == 0 || n_bus == 0)
             fail("missing transaction type");
         if (errors == 0)
-            $display("PASS: tb_imem_port BANK_W=%0d: fetched %0d IMEM, %0d boot ROM, %0d error addresses, %0d blocked by the bus, %0d bus requests (seed %0d)",
-                     BANK_W, n_imem, n_rom, n_err, n_blocked, n_bus, seed0);
+            $display({"PASS: tb_imem_port BANK_W=%0d BASE=%h BOOT_EN=%0d: fetched %0d IMEM, ",
+                      "%0d boot ROM, %0d error addresses, %0d blocked by the bus, ",
+                      "%0d bus requests (seed %0d)"},
+                     BANK_W, BASE, BOOT_EN, n_imem, n_rom, n_err, n_blocked, n_bus, seed0);
         else
-            $display("FAIL: tb_imem_port BANK_W=%0d: %0d loi (seed %0d)", BANK_W, errors, seed0);
+            $display("FAIL: tb_imem_port BANK_W=%0d BASE=%h BOOT_EN=%0d: %0d errors (seed %0d)",
+                     BANK_W, BASE, BOOT_EN, errors, seed0);
         $finish;
     end
 

@@ -12,10 +12,17 @@
 // Data port (sys_bus slave): reads and writes IMEM to load programs and for FENCE.I.
 // The bus has priority, so IF loses 1 cycle each time the bus uses IMEM (2 cycles
 // for byte/half writes because of read-modify-write). Same as the IMEM model in tb_core.
+//
+// V2-26: BASE moves IMEM to another address and BOOT_EN = 0 removes the boot ROM, for the
+// IMEM of the second core (u_core1_imem, BASE = SOC_IMEM1_BASE, docs/spec/v2_map.md
+// section 7.1). BASE must be a multiple of the IMEM size. The data port decodes nothing,
+// sys_bus selects it, so it works at any BASE.
 `include "soc_map.vh"
 
 module imem_port #(
     parameter BANK_W = `SOC_IMEM_BANK_W,    // Must equal IMEM_BANK_W of sys_bus
+    parameter [31:0] BASE = 32'h0000_0000,  // IMEM fetch address, a multiple of 4 KB << BANK_W
+    parameter BOOT_EN = 1,                  // 1 = boot ROM at SOC_BOOT_BASE, 0 = no boot ROM
     parameter AW     = 10 + BANK_W          // Word address width, do not override
 ) (
     input  wire        clk,
@@ -42,8 +49,8 @@ module imem_port #(
     localparam [31:0] BOOT_BASE = `SOC_BOOT_BASE;
 
     // Fetch address decode
-    wire f_imem = (if_addr[31:AW+2] == {(30-AW){1'b0}});
-    wire f_boot = (if_addr[31:10] == BOOT_BASE[31:10]);
+    wire f_imem = (if_addr[31:AW+2] == BASE[31:AW+2]);
+    wire f_boot = (BOOT_EN != 0) && (if_addr[31:10] == BOOT_BASE[31:10]);
 
     wire        sram_f_gnt;
     wire [31:0] sram_q;
@@ -69,26 +76,43 @@ module imem_port #(
         .f_rdata   (sram_q)
     );
 
-    boot_rom u_rom (
-        .clk   (clk),
-        .rst_n (rst_n),
-        .en    (f_acc & f_boot),
-        .addr  (if_addr[9:2]),
-        .q     (rom_q)
-    );
+    // Boot ROM and its select flop, only with BOOT_EN = 1
+    wire rom_sel_q;
 
-    // Source of the instruction in the next cycle
-    reg rom_sel_q;
+    generate
+        if (BOOT_EN != 0) begin : g_boot
+            reg rom_sel_r;
+
+            boot_rom u_rom (
+                .clk   (clk),
+                .rst_n (rst_n),
+                .en    (f_acc & f_boot),
+                .addr  (if_addr[9:2]),
+                .q     (rom_q)
+            );
+
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n)
+                    rom_sel_r <= 1'b0;
+                else
+                    rom_sel_r <= f_acc & f_boot;
+            end
+
+            assign rom_sel_q = rom_sel_r;
+        end else begin : g_no_boot
+            assign rom_q     = 32'h0;
+            assign rom_sel_q = 1'b0;
+        end
+    endgenerate
+
+    // Fetch error in the next cycle
     reg err_q;
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            rom_sel_q <= 1'b0;
-            err_q     <= 1'b0;
-        end else begin
-            rom_sel_q <= f_acc & f_boot;
-            err_q     <= f_acc & ~f_imem & ~f_boot;
-        end
+        if (!rst_n)
+            err_q <= 1'b0;
+        else
+            err_q <= f_acc & ~f_imem & ~f_boot;
     end
 
     assign if_err   = err_q;

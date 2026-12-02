@@ -870,10 +870,10 @@ lint-bus unit-bus fw-bus: .SHELLFLAGS := -o pipefail -c
 BUS_LINT_CFG_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4
 BUS_LINT_CFG_sram_array := BANK_W=0 BANK_W=2
 BUS_LINT_CFG_sram_wrap  := BANK_W=0 BANK_W=2
-BUS_LINT_CFG_imem_port  := BANK_W=0 BANK_W=2
+BUS_LINT_CFG_imem_port  := BANK_W=0 BANK_W=2 BANK_W=0,BASE=32768,BOOT_EN=0
 BUS_UNIT_CFG_tb_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4
 BUS_UNIT_CFG_tb_sram_wrap  := BANK_W=0 BANK_W=2
-BUS_UNIT_CFG_tb_imem_port  := BANK_W=0 BANK_W=2
+BUS_UNIT_CFG_tb_imem_port  := BANK_W=0 BANK_W=2 BANK_W=0,BASE=32768,BOOT_EN=0
 bus_cfgs = $(or $(BUS_LINT_CFG_$(1)),$(BUS_UNIT_CFG_$(1)),default)
 
 BUS_LINT_RUNS := $(foreach f,$(BUS_RTL),$(foreach c,$(call bus_cfgs,$(basename $(notdir $(f)))),$(f)@$(c)))
