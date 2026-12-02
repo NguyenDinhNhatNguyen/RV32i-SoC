@@ -11,6 +11,10 @@
 #   VIEWS=cross      also check setup and recovery at the fast library and hold and removal at
 #                    the slow library (STA-05, multi-corner). Empty: only the two views of
 #                    mmmc.view. The summary is the worst over all active views
+#   UNC_SETUP=<ns>   with SPEF only: clock uncertainty for setup after CTS (replaces the soc.sdc
+#   UNC_HOLD=<ns>    value). soc.sdc keeps 0.15 / 0.08 ns, which include part of the 80 ps skew
+#                    target. With a propagated clock the real skew is already in the timing, so
+#                    that part is counted twice. Empty: keep soc.sdc (V1 sign-off setting)
 #
 # Corners come from pnr/scripts/mmmc.view (same as Innovus): slow library for setup and
 # recovery, fast library for hold and removal. sram_2k_macro.lib has only a typical corner and
@@ -78,6 +82,13 @@ if {$SPEF ne ""} {
     read_spef -rc_corner rc_typ $SPEF
     set_interactive_constraint_modes [all_constraint_modes -active]
     set_propagated_clock [all_clocks]
+    foreach {var type} {UNC_SETUP setup UNC_HOLD hold} {
+        set v [env_or $var ""]
+        if {$v ne ""} {
+            set_clock_uncertainty -$type $v [all_clocks]
+            puts "STA: $type clock uncertainty $v ns after CTS ($var)"
+        }
+    }
 }
 
 update_timing -full
@@ -109,7 +120,7 @@ set s_removal  [worst_slack -check_type removal]
 
 set fp [open $OUT/summary.txt w]
 puts $fp "top=$TOP stage=$STAGE views=[env_or VIEWS default] setup_ns=$s_setup hold_ns=$s_hold recovery_ns=$s_recovery\
-removal_ns=$s_removal"
+removal_ns=$s_removal unc_setup=[env_or UNC_SETUP sdc] unc_hold=[env_or UNC_HOLD sdc]"
 close $fp
 puts "Tempus done: $OUT (stage=$STAGE, setup $s_setup, hold $s_hold, recovery $s_recovery,\
 removal $s_removal ns)"

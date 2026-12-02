@@ -125,6 +125,15 @@ try_cmd {set_ccopt_property route_type clk_trunk -net_type trunk}
 create_ccopt_clock_tree_spec -file $OUT/ccopt.spec
 source $OUT/ccopt.spec
 ccopt_design
+# Optional: clock uncertainty after CTS, same meaning as UNC_SETUP / UNC_HOLD of
+# sta/scripts/sta_soc.tcl. Empty keeps the soc.sdc values for the whole flow (V1 setting).
+foreach {var type} {UNC_SETUP setup UNC_HOLD hold} {
+    if {[info exists ::env($var)] && $::env($var) ne ""} {
+        try_cmd {set_interactive_constraint_modes [all_constraint_modes -active]}
+        try_cmd [list set_clock_uncertainty -$type $::env($var) [all_clocks]]
+        puts "PD: $type clock uncertainty $::env($var) ns after CTS ($var)"
+    }
+}
 try_cmd {report_ccopt_clock_trees -file $RPT/cts_clock_trees.rpt}   ; # skew <= 80 ps, latency < 0.8 ns
 try_cmd {report_ccopt_skew_groups -file $RPT/cts_skew_groups.rpt}
 optDesign -postCTS

@@ -16,6 +16,9 @@ create_clock -name clk -period $SOC_PERIOD -waveform [list 0 [expr {$SOC_PERIOD 
 # 2. Clock uncertainty and transition before CTS, same values as Lab 01 and accel.sdc.
 # Setup 0.15 ns covers jitter plus part of the 80 ps skew target, hold 0.08 ns covers skew.
 # After CTS Innovus and Tempus use the propagated clock, so set_clock_transition no longer applies.
+# The uncertainty below then counts the skew part twice (the real skew is in the propagated
+# clock). UNC_SETUP and UNC_HOLD of run_all.tcl and sta_soc.tcl can replace it after CTS with a
+# jitter-only value. Unset, every tool keeps these numbers (V1 sign-off).
 set_clock_uncertainty -setup 0.15 [get_clocks clk]
 set_clock_uncertainty -hold  0.08 [get_clocks clk]
 set_clock_transition 0.08 [get_clocks clk]

@@ -180,7 +180,7 @@ Kết quả ngày 10/11 (DMA và I2C bật mặc định). `fw-soc` dựng M0W0 
 | --- | --- |
 | `make lint-soc` | 0 warning ở cả 9 cấu hình (8 tổ hợp `ENABLE_M` x `ENABLE_WFI_SLEEP` x `ENABLE_DMA` và 1 cấu hình tắt SPI, PWM, I2C, DMA) |
 | `make fw-soc` | 131/131 PASS: `smoke`, `hazard`, `soc`, `bus`, `spi_pwm`, `i2c`, rv32ui, rv32mi (M0W0 và M1W1), rv32um và `dma` (M1W1) |
-| `make unit-bus` | 9/9 PASS, gồm `tb_dma_apb` và phần kiểm round-robin của `tb_sys_bus`. Từ 01/12 có thêm `tb_sys_bus` với 4 master (bus hai lõi V2-26, chưa kiểm thứ tự round-robin) |
+| `make unit-bus` | 9/9 PASS, gồm `tb_dma_apb` và phần kiểm round-robin của `tb_sys_bus`. Từ 01/12 có thêm `tb_sys_bus` với 4 master (bus hai lõi V2-26). Từ 02/12 kiểm thứ tự round-robin ở cả 2 và 4 master (người thắng phải là master đang chờ đầu tiên sau master được nhận lần trước), bản trọng tài ưu tiên cố định thì FAIL |
 | `make sim-boot` | PASS, `tb_boot` dùng mặc định của `soc_top` nên có DMA |
 | `make sta-soc-nangate` | Yosys không latch, đủ 8 macro, 0 unconstrained. Diện tích Nangate45 61 561 µm² khi có I2C (các lần trước ở `docs/sta_results.md` mục 2) |
 | Test khác | `fw-bus` 124/124, `lint-all`, `eda.sh check` vẫn PASS |

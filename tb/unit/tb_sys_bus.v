@@ -11,10 +11,9 @@
 //   - Slave side: the request is held while ready = 0 (rule 1), no new request while a
 //     response is pending, at most 1 request pending on the whole bus, and unmapped
 //     addresses reach no slave and get err in the very next cycle.
-//   - N_MASTER = 2: both masters are served. Round-robin order: when both masters wait and
-//     no request is held at a slave, the master accepted last must not win again, so a
-//     fixed-priority arbiter fails. With N_MASTER = 4 every master is served, but the
-//     round-robin order is not checked yet.
+//   - N_MASTER = 2 or 4: every master is served. Round-robin order: when 2 or more masters
+//     wait and no request is held at a slave, the winner must be the first waiting master
+//     after the one accepted last, so a fixed-priority arbiter fails.
 // Plusargs: +seed=<n> +n=<requests per master> +stall=<% ready = 0> +delay=<max delay>
 
 module tb_sys_bus;
@@ -203,6 +202,7 @@ module tb_sys_bus;
     integer       n_err_unm = 0, n_err_apb = 0, n_rd = 0, n_wr = 0, n_b2b = 0;
     integer       rr_last = 0;     // Master accepted last, sys_bus resets rr_q to 0
     integer       n_rr = 0;        // Acceptances checked for round-robin order
+    integer       rr_k, rr_nv, rr_exp;   // Round-robin check: index, waiting count, winner
     reg  [31:0]   a;
     reg  [1:0]    w;
     reg           unm_now;
@@ -256,12 +256,26 @@ module tb_sys_bus;
             end
             // Round-robin order. sw_q != 0 means a request was held at a slave last cycle,
             // then the bus must keep that grant (rule 1) and the order is not checked.
+            // With 2 or more masters waiting, the winner must be the first waiting master after
+            // rr_last (rr_last+1, rr_last+2, ...), which is how sys_bus scans (rr_q+1 first,
+            // rr_q last). For N_MASTER = 2 this is the same as "the master accepted last does
+            // not win again".
             for (m = 0; m < NM; m = m + 1)
                 if (macc_q[m]) begin
-                    if (NM == 2 && m_req_valid == {NM{1'b1}} && sw_q == 3'b000) begin
+                    rr_nv  = 0;
+                    rr_exp = -1;
+                    for (rr_k = 1; rr_k <= NM; rr_k = rr_k + 1)
+                        if (m_req_valid[(rr_last + rr_k) % NM]) begin
+                            rr_nv = rr_nv + 1;
+                            if (rr_exp < 0) rr_exp = (rr_last + rr_k) % NM;
+                        end
+                    if (NM > 1 && rr_nv >= 2 && sw_q == 3'b000) begin
                         n_rr = n_rr + 1;
-                        if (m == rr_last)
-                            fail("round-robin: the master accepted last won again");
+                        if (m != rr_exp) begin
+                            $display("      master %0d won, expected %0d (last %0d, valid %b)",
+                                     m, rr_exp, rr_last, m_req_valid);
+                            fail("round-robin: wrong master won");
+                        end
                     end
                     rr_last = m;
                 end

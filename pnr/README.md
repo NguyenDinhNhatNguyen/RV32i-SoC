@@ -19,3 +19,5 @@ Layout chính thức (18/11): `make pnr-soc TAG=_p9 CORE_W=420.0 CORE_H=420.7` t
 Chạy ở cỡ lõi khác (PD-07): ví dụ `make pnr-soc TAG=_p9_412 CORE_W=412.0 CORE_H=413.8` (lần chạy 26/11 trên netlist chính thức, so sánh ở `docs/pnr_soc_status.md` mục 7). Kết quả ra `pnr/out_soc_p9_412` và `pnr/run_soc_p9_412`, lần chạy mặc định không bị đụng. Chép report: `make save-pnr-soc TAG=_p9_412`. Cỡ lõi theo mức utilization tính bằng `pnr/scripts/estimate_die.py`.
 
 Biến môi trường cho V2 (28/11): `SKEW` (mục tiêu skew của CTS, mặc định 0,080 ns), `FIX_FANOUT` (mặc định 1: `setOptMode -fixFanoutLoad true` và `set_ccopt_property max_fanout`, để Innovus sửa max fanout như Genus, `0` giữ cách chạy cũ của `_p9`), `MAX_FANOUT` (mặc định 32, bằng `soc.sdc`). Layout `_p9` có 134 vi phạm max fanout, đều do buffer Innovus chèn (`FE_OFC*`, cây reset, ngõ ra ICG, buffer CTS), còn netlist Genus không có vi phạm nào.
+
+`UNC_SETUP`, `UNC_HOLD` (02/12, mặc định trống): thay clock uncertainty của `soc.sdc` sau CTS bằng giá trị chỉ gồm jitter, vì clock propagated đã có skew thật. Trống thì giữ 0,15 / 0,08 ns như V1. Cùng ý nghĩa ở `sta/scripts/sta_soc.tcl`.
