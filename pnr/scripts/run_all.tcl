@@ -102,10 +102,21 @@ try_mode {setPlaceMode -place_global_timing_effort medium}       {setPlaceMode -
 try_mode {setPlaceMode -place_detail_wire_length_opt_effort medium} {setPlaceMode -wireLenOptEffort medium}
 # Let every optDesign step (pre-CTS, post-CTS, post-route) repair max fanout like max tran and cap
 if {$FIX_FANOUT} { try_cmd {setOptMode -fixFanoutLoad true} }
+# V2: the router used Metal10 and Metal11, but the PDK stream-out map stops at Metal9, so the GDS lost
+# those wires and Pegasus LVS found 3 opens (V2-31). TOP_LAYER=11 gives the old behaviour.
+# The log line "NR-eGR ... layer range [2, N]" must show N = TOP_LAYER.
+set TOP_LAYER [expr {[info exists ::env(TOP_LAYER)] ? $::env(TOP_LAYER) : 9}]
+try_cmd {setNanoRouteMode -routeTopRoutingLayer $TOP_LAYER}
+try_cmd {setRouteMode -earlyGlobalMaxRouteLayer $TOP_LAYER}
 place_opt_design
 try_cmd {checkPlace $RPT/placement_check.rpt}                                  ;# 0 unplaced/overlap/off-grid
 try_cmd {reportCongestion -overflow > $RPT/placement_congestion.rpt}           ;# overflow < 0.5%
 try_cmd {timeDesign -preCTS -expandedViews -outDir $RPT/prects}
+# V2: tie cells instead of a direct tie to the power grid. A direct tie put 137 gate pins on the VSS
+# grid, which the Pegasus antenna deck counted as 274 violations (V2-31). Tried on 03/12 on
+# DBS/placement.enc of _v2_p6p667: 1 TIEHI and 137 TIELO were placed.
+try_cmd {setTieHiLoMode -cell {TIEHI TIELO}}
+try_cmd {addTieHiLo -cell {TIEHI TIELO}}
 saveDesign DBS/placement.enc
 
 # CTS (Lab 05). CTS_DONT_USE is already banned right after init_design.

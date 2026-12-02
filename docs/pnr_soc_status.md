@@ -181,3 +181,15 @@ Netlist Genus ở 6,667 ns của tag `v1-signoff` (`docs/sta_results.md` mục 7
 - Lõi 420 × 420,7 µm: `place_opt_design` không hội tụ. WNS trước CTS quanh -0,4 đến -0,7 ns trong tám vòng, mật độ lên 91%, rồi nhảy sang -21,8 ns. Dừng sau khoảng 40 phút.
 - Lõi 450 × 450 µm: mật độ thấp hơn (58 đến 81%) nhưng WNS trước CTS vẫn dao động từ -0,3 đến -4,7 ns. Sau 58 phút chưa qua placement (V1 chạy cả quy trình 49 phút).
 - Kết luận: với flow hiện tại lõi 3 tầng **không đóng được 182 MHz sau layout**, dù tổng hợp đạt.
+
+### Hai sửa cho lần PnR sau (03/12)
+
+Do kết quả Pegasus của Phúc trên layout dự phòng 6,667 ns (V2-31). Lần PnR tới chạy với `run_all.tcl` mới.
+
+| Vấn đề | Sửa | Kiểm |
+| --- | --- | --- |
+| GDS thiếu dây ở Metal10 và Metal11, LVS báo 3 chỗ đứt | `TOP_LAYER` mặc định 9 (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). `TOP_LAYER=11` giữ cách cũ | Log `NR-eGR` phải ghi `layer range [2, 9]`. Chưa chạy |
+| 137 chân buộc thẳng vào lưới VSS, deck Pegasus báo 396 lỗi antenna (khoảng 274 trên VSS) | `setTieHiLoMode` và `addTieHiLo` sau `timeDesign -preCTS` | Thử trên `DBS/placement.enc` của `_v2_p6p667`: 1 TIEHI và 137 TIELO được chèn, 0 error |
+
+Innovus báo 0 vi phạm antenna ở cả hai layout, nên hai công cụ khác nhau về luật antenna. Deck Pegasus báo 50 lỗi DRC via chồng (V1 là 32), chưa có cách sửa.
+
