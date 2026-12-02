@@ -15,7 +15,8 @@ JOBS=${JOBS:-3}
 PERIODS=${PERIODS:-"6.667 5.5"}
 VARIANTS=${VARIANTS:-"core3 core5 core5_lfwd0 core5_ovl1"}
 BATCH_DIR=${BATCH_DIR:-$HOME/v2_batch}
-REPO_URL=${REPO_URL:-$(git -C "$(dirname "$0")/.." remote get-url origin)}
+# No git -C and no remote get-url: the server has an old git
+REPO_URL=${REPO_URL:-$(cd "$(dirname "$0")/.." && git config --get remote.origin.url)}
 MAKE_CMD=${MAKE_CMD:-make}
 
 # One define per variant only, a list would be split by the shell
@@ -41,18 +42,25 @@ run_one() {
     envs=$(variant_env "$v")
     [ "$envs" != ERROR ] || { echo "ERROR: unknown variant $v"; return 1; }
     if [ ! -d "$dir/.git" ]; then
-        git clone -q "$REPO_URL" "$dir" || { echo "ERROR: clone of $v failed"; return 1; }
+        # The network of the server drops now and then, so try the clone three times
+        n=0
+        until git clone -q "$REPO_URL" "$dir"; do
+            n=$((n + 1))
+            [ $n -lt 3 ] || { echo "ERROR: clone of $v failed"; return 1; }
+            rm -rf "$dir"; sleep 5
+        done
     fi
-    git -C "$dir" checkout -q "$HASH" || { echo "ERROR: commit $HASH not found for $v"; return 1; }
+    ( cd "$dir" && git checkout -q "$HASH" ) || { echo "ERROR: commit $HASH not found for $v"; return 1; }
     echo "$(date +%H:%M) start $v ($envs) at $SHORT"
     ( cd "$dir" && env $envs PERIODS="$PERIODS" $MAKE_CMD synth-soc-sweep ) > "$OUT/$v.log" 2>&1
     echo "$(date +%H:%M) done  $v rc=$?"
 }
 export -f run_one variant_env
-export OUT HASH SHORT PERIODS MAKE_CMD
+export OUT HASH SHORT PERIODS MAKE_CMD REPO_URL
 
 echo "commit $HASH, variants: $VARIANTS, periods: $PERIODS, $JOBS at a time"
-echo "Genus jobs already running for this user: $(pgrep -u "$USER" -c genus 2>/dev/null || echo 0)"
+running=$(pgrep -u "$USER" -c genus 2>/dev/null)
+echo "Genus jobs already running for this user: ${running:-0}"
 printf '%s\n' $VARIANTS | xargs -P "$JOBS" -I{} bash -c 'run_one {}'
 
 {
