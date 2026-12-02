@@ -94,9 +94,8 @@ với `mepc` là PC của nó.
 | `ENABLE_HPM` | 0 | Mục 7. Bật: `-DRV5_ENABLE_HPM_DEFAULT=1` |
 | `RESET_PC` | `0x0001_0000` | Boot ROM. `tb_core` đè về đầu IMEM |
 
-Makefile không ghi các macro `RV5_*` vào `tb/core/out/btb.cfg`. Khi đổi macro phải xoá `tb/core/out/tb_core_*.vvp`, và
-ghi lại `-DCORE5` vì biến trên dòng lệnh đè `+=` trong Makefile:
-`make bench-core CORE5=1 IVERILOG="iverilog -DCORE5 -DRV5_MEM_OVERLAP_DEFAULT=1"`.
+Đặt macro `RV5_*` bằng biến `CORE5_DEFS` (mục 11). Makefile ghi `CORE5_DEFS` vào `tb/core/out/btb.cfg`, nên đổi giá trị
+là các file `.vvp` tự build lại.
 
 ## 9. Số chu kỳ
 
@@ -131,3 +130,36 @@ Test asm viết cho core5, chạy được trên cả hai lõi:
 - `c5_prec`: H2.8 hai chiều, bypass WB → ID, grant khi ID dừng rồi redirect, `minstret` chỉ đếm commit, thời điểm ngắt.
 - `c5_hpm`: CSR HPM illegal khi tắt. Khi bật: đếm đúng, inhibit, tràn sang nửa cao, CSR chỉ đọc, so HPM6 với bộ đếm ngủ
   của `tb_core`.
+
+## 11. Tham số cấu hình khi tổng hợp
+
+Sau khi chốt RTL, mọi điều chỉnh theo kết quả Genus chỉ đổi macro, không sửa RTL. Mặc định giữ đúng logic của `15d538c`.
+Một biến `CORE5_DEFS` (danh sách `TÊN=GIÁ_TRỊ` cách nhau bằng dấu cách) dùng chung cho Makefile (mô phỏng, lint) và
+`syn/scripts/synth_soc.tcl` (Genus). `CORE5_OVERLAP=1` cũ của `synth_soc.tcl` vẫn dùng được.
+
+| Macro | Mặc định | Giá trị hợp lệ | Ảnh hưởng PPA (Dhrystone rv32im, mặc định 384059 chu kỳ) |
+| --- | --- | --- | --- |
+| `RV5_LOAD_FWD_DEFAULT` | 1 | 0, 1 | 0: bỏ đường SRAM Q → căn byte → mux forward → ALU, thêm 1 chu kỳ sau load dùng ngay. 398059 (+3,6%) |
+| `RV5_ENABLE_BTB_DEFAULT` | `RV_ENABLE_BTB_DEFAULT` (1) | 0, 1 (2 coi như 0) | 0: bỏ BTB, RAS và RT (khoảng 1340 flop). 468035 (+21,9%) |
+| `RV5_BTB_ENTRIES_DEFAULT` | 16 | Lũy thừa của 2, từ 2 (đã chạy 8 và 16) | 8: bớt 472 flop BTB. 393035 (+2,3%) |
+| `RV5_ENABLE_RAS_DEFAULT` | 1 | 0, 1 (cần BTB) | 0: bớt RAS và RT (khoảng 380 flop) và một mux 2:1 ở PC kế. 388559 (+1,2%) |
+| `RV5_MEM_OVERLAP_DEFAULT` | 0 | 0, 1 | 1: request phụ thuộc `d_rsp_valid_i` cùng chu kỳ, đường dài hơn tới bus. 359059 (−6,5%) |
+| `RV5_ENABLE_HPM_DEFAULT` | 0 | 0, 1 | 1: thêm 4 bộ đếm 64 bit (260 flop) và `mcountinhibit`. Số chu kỳ không đổi. 384059 |
+
+Đường truyền:
+
+- Makefile: `CORE5=1` thêm `-DCORE5` và `$(addprefix -D,$(CORE5_DEFS))` vào `IVERILOG` và `VERILATOR`.
+- `synth_soc.tcl`: khi `CORE5=1`, `read_hdl -define` nhận `CORE5`, `RV5_MEM_OVERLAP_DEFAULT=1` nếu `CORE5_OVERLAP=1`, và
+  từng mục của `CORE5_DEFS`. Log Genus in dòng `SYN: rv32_core5 defines ...` để kiểm.
+- `soc_top` chỉ truyền `ENABLE_M` và `ENABLE_WFI_SLEEP` cho lõi, các tham số còn lại lấy mặc định từ macro.
+
+Lệnh mẫu:
+
+```sh
+make isa-core fw-core fw-soc CORE5=1 CORE5_DEFS="RV5_LOAD_FWD_DEFAULT=0 RV5_BTB_ENTRIES_DEFAULT=8"
+make bench-core CORE5=1 CORE5_DEFS="RV5_MEM_OVERLAP_DEFAULT=1"
+CORE5=1 CORE5_DEFS="RV5_LOAD_FWD_DEFAULT=0" PERIODS="6.667 5.5" make synth-soc-sweep     # server
+CORE5=1 CORE5_DEFS="RV5_ENABLE_RAS_DEFAULT=0" SYN_OUT=syn/out_soc_ras0 make synth-soc     # server
+```
+
+LEC RTL so với netlist phải đọc RTL với cùng các define như lúc tổng hợp.

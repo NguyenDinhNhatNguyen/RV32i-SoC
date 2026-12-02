@@ -173,13 +173,17 @@ endif
 # rtl/core5 instead of rv32_core. Synthesis and LEC do not read rtl/core5.
 CORE5     ?= 0
 CORE5_RTL := $(if $(filter 1,$(CORE5)),$(wildcard rtl/core5/*.v))
+# CORE5_DEFS="RV5_LOAD_FWD_DEFAULT=0 RV5_BTB_ENTRIES_DEFAULT=8" sets knobs of rv32_core5 with -D,
+# the same variable as synth_soc.tcl reads (knob table in docs/spec/core5.md).
+CORE5_DEFS ?=
 ifeq ($(CORE5),1)
-IVERILOG  += -DCORE5
-VERILATOR += -DCORE5 -y rtl/core5
+IVERILOG  += -DCORE5 $(addprefix -D,$(CORE5_DEFS))
+VERILATOR += -DCORE5 -y rtl/core5 $(addprefix -D,$(CORE5_DEFS))
 endif
-ifneq ($(BTB)/$(BTB_N)/$(CORE5),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
+BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)/$(strip $(CORE5_DEFS))
+ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out -name '*.vvp' -delete 2>/dev/null; \
-        mkdir -p tb/core/out; echo '$(BTB)/$(BTB_N)/$(CORE5)' > tb/core/out/btb.cfg)
+        mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)
 endif
 
 CORE_OUT      := tb/core/out

@@ -78,10 +78,13 @@ set RTL [concat \
           $REPO/rtl/accel/accel_wrapper.v $REPO/rtl/accel/accel_apb.v]]
 # CORE5=1 (V2-02) adds the 5-stage core and makes soc_top instantiate it,
 # CORE5_OVERLAP=1 also sets MEM_OVERLAP=1 of rv32_core5 (RV5_MEM_OVERLAP_DEFAULT in rv32_core5.v)
+# CORE5_DEFS="RV5_LOAD_FWD_DEFAULT=0 ..." adds more defines, the knob table in docs/spec/core5.md
 if {[env_or CORE5 0]} {
     lappend RTL {*}[lsort [glob -directory $REPO/rtl/core5 *.v]]
     set defs CORE5
     if {[env_or CORE5_OVERLAP 0]} { lappend defs RV5_MEM_OVERLAP_DEFAULT=1 }
+    lappend defs {*}[env_or CORE5_DEFS ""]
+    puts "SYN: rv32_core5 defines $defs"
     read_hdl -language v2001 -define $defs $RTL
 } else {
     read_hdl -language v2001 $RTL

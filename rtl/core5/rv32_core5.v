@@ -35,7 +35,7 @@
 // BTB size of the 5-stage core. RV_BTB_ENTRIES_DEFAULT (rv32_defs.vh, shared with rv32_core)
 // is 8 unless the Makefile sets BTB_N to another value. The 5-stage core uses 16 entries when
 // it is 8, and BTB_N otherwise. Run the 5-stage core with 8 entries with
-// -DRV5_BTB_ENTRIES_DEFAULT=8 (the Makefile does not track this macro, delete the .vvp files).
+// CORE5_DEFS=RV5_BTB_ENTRIES_DEFAULT=8 (Makefile and synth_soc.tcl).
 `ifndef RV5_BTB_ENTRIES_DEFAULT
 `define RV5_BTB_ENTRIES_DEFAULT    16
 `endif
@@ -48,16 +48,24 @@
 `ifndef RV5_ENABLE_RAS_DEFAULT
 `define RV5_ENABLE_RAS_DEFAULT     1
 `endif
+// Knobs that the synthesis script can set with -D after Genus (knob table in docs/spec/core5.md).
+// The defaults keep the logic of 15d538c.
+`ifndef RV5_ENABLE_BTB_DEFAULT
+`define RV5_ENABLE_BTB_DEFAULT     `RV_ENABLE_BTB_DEFAULT
+`endif
+`ifndef RV5_LOAD_FWD_DEFAULT
+`define RV5_LOAD_FWD_DEFAULT       1
+`endif
 
 module rv32_core5 #(
     parameter        ENABLE_M         = 0,
     parameter        ENABLE_WFI_SLEEP = 1,
-    parameter        ENABLE_BTB       = `RV_ENABLE_BTB_DEFAULT,   // 0 or 1. 2 is treated as 0
+    parameter        ENABLE_BTB       = `RV5_ENABLE_BTB_DEFAULT,  // 0 or 1. 2 is treated as 0
     parameter        BTB_ENTRIES      = (`RV_BTB_ENTRIES_DEFAULT == 8) ? `RV5_BTB_ENTRIES_DEFAULT :
                                                                     `RV_BTB_ENTRIES_DEFAULT,
     parameter        ENABLE_RAS       = `RV5_ENABLE_RAS_DEFAULT,  // 1: return address stack
     parameter [31:0] RESET_PC         = `RV_RESET_PC_DEFAULT,
-    parameter        LOAD_FWD         = 1, // 1: load data forwarded WB -> EX in the response cycle
+    parameter        LOAD_FWD         = `RV5_LOAD_FWD_DEFAULT,    // 1: load data WB -> EX early
     parameter        ENABLE_HPM       = `RV5_ENABLE_HPM_DEFAULT,  // 1: performance counters (R04 H11)
     parameter        MEM_OVERLAP      = `RV5_MEM_OVERLAP_DEFAULT  // 1: issue in the response cycle
 ) (
