@@ -191,5 +191,21 @@ Do kết quả Pegasus của Phúc trên layout dự phòng 6,667 ns (V2-31). L�
 | GDS thiếu dây ở Metal10 và Metal11, LVS báo 3 chỗ đứt | `TOP_LAYER` mặc định 9 (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). `TOP_LAYER=11` giữ cách cũ | Log `NR-eGR` phải ghi `layer range [2, 9]`. Chưa chạy |
 | 137 chân buộc thẳng vào lưới VSS, deck Pegasus báo 396 lỗi antenna (khoảng 274 trên VSS) | `setTieHiLoMode` và `addTieHiLo` sau `timeDesign -preCTS` | Thử trên `DBS/placement.enc` của `_v2_p6p667`: 1 TIEHI và 137 TIELO được chèn, 0 error |
 
-Innovus báo 0 vi phạm antenna ở cả hai layout, nên hai công cụ khác nhau về luật antenna. Deck Pegasus báo 50 lỗi DRC via chồng (V1 là 32), chưa có cách sửa.
+Innovus báo 0 vi phạm antenna ở cả hai layout, nên hai công cụ khác nhau về luật antenna.
+
+### Lỗi DRC via chồng của Pegasus (03/12)
+
+- Cả 50 lỗi thuộc luật `VIAk.X.3_VIAk.X.4`: chồng via từ Metal1 lên Metal6 phải có ít nhất 2 lỗ ở mọi tầng. Chia theo luật: 33, 10, 6, 1, tức khoảng 39 vị trí riêng, đều ở vùng cell chuẩn (y từ 133 đến 320 µm). Các chồng lỗi có tầng dưới cùng là via đơn M2_M1. Innovus không báo vì tech LEF không có luật này. Số liệu từ Phúc.
+- Thử `pnr/scripts/via_opt_eco.tcl` trên `route_drcfix` (Innovus, 1 CPU, 2 phút): `-drouteUseMultiCutViaEffort high` rồi `routeDesign -viaOpt`.
+
+| Mục | Gốc | Sau `-viaOpt` |
+| --- | --- | --- |
+| Via đơn | 22 064 (10,5%) | 14 570 (7,0%) |
+| Via đơn Metal1 (M2_M1) | 16 252 | 12 961 |
+| Setup WNS Innovus | -0,048 ns (đối chứng, restore không sửa) | -0,061 ns |
+| `max_tran` | 4 net, -0,198 ns | 5 net, -0,218 ns |
+| Connectivity | 2 và 17 | 2 và 17 |
+
+- Số lỗi `VIAk` thật sự phải đợi Pegasus của Phúc trên `route_viaopt.enc`. Số via đơn M2_M1 toàn chip không phải số lỗi, vì luật chỉ bắt chồng đi lên tới Metal6.
+- Layout này làm từ `route_drcfix`, trước `3978e11`, chưa có cell TIE và còn route lên Metal10 và 11. Bản nộp cuối phải PnR lại đầy đủ sau RTL freeze.
 
