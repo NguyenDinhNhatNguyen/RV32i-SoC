@@ -83,6 +83,22 @@ Bản rv32i không có MUL nên không đổi. Với phương án đề xuất (
 
 ## 7. Giới hạn
 
-- Đây là ước lượng từ trace, chưa đo trên RTL 5 tầng.
+- Mục 5 và 6 là ước lượng từ trace. Số đo trên RTL 5 tầng thật ở mục 8.
 - Chưa tính stall SB/SH trên `soc_top` (3 647 chu kỳ ở CoreMark). Stall này có ở cả V1 và V2 nên gần như không đổi tỉ lệ.
 - Số redirect giả định BTB giữ nguyên. Nếu BTB đổi thì phải chạy lại.
+
+## 8. Số đo trên RTL 5 tầng (bản 15d538c, 02/12)
+
+Đo bằng `make bench-soc CORE5=1` trên `soc_top`, cờ `-O2`, CoreMark 3 vòng. Lõi 5 tầng ở commit `15d538c`, cấu hình **BTB 16 entry, RAS 4 entry, `MEM_OVERLAP=0`**. Lõi cũ đo cùng cách trên `soc_top`.
+
+| CoreMark rv32im trên `soc_top` | Lõi cũ (3 tầng) | Lõi 5 tầng (15d538c) |
+| --- | --- | --- |
+| Chu kỳ | 934 641 | 1 100 950 |
+| CPI | 1,094 | 1,288 |
+| CoreMark/MHz | 3,210 | 2,725 |
+
+- Tỉ lệ chu kỳ lõi 5 tầng / lõi cũ là 1,178.
+- Lõi 5 tầng cần trên khoảng 118 MHz để hơn V1 ở 100 MHz, trên khoảng 131 MHz để hơn V1 ở F_max 110,8 MHz. Nếu lõi cũ đạt 150 MHz (V2-08) thì cần khoảng 177 MHz.
+- Số đo cao hơn ước lượng ở mục 5. Ước lượng cho tỉ lệ 1,122 (nhánh ở EX, có FWD) hoặc 1,152 (thêm bộ nhân 3 chu kỳ, mục 5.1).
+- Số này chỉ đúng cho cấu hình trên. Đổi BTB (V2-21), RAS hay `MEM_OVERLAP` thì phải đo lại.
+- Số Dhrystone của cùng bản ở `v2_bench_flags.md` mục 3.
