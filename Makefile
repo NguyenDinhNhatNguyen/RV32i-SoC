@@ -180,7 +180,7 @@ ifeq ($(CORE5),1)
 IVERILOG  += -DCORE5 $(addprefix -D,$(CORE5_DEFS))
 VERILATOR += -DCORE5 -y rtl/core5 $(addprefix -D,$(CORE5_DEFS))
 endif
-BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)/$(strip $(CORE5_DEFS))
+BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))
 ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out -name '*.vvp' -delete 2>/dev/null; \
         mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)

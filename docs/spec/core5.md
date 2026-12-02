@@ -89,7 +89,7 @@ với `mepc` là PC của nó.
 | --- | --- | --- |
 | `ENABLE_M` | 0 | RV32M |
 | `ENABLE_WFI_SLEEP` | 1 | WFI ngủ tới khi có ngắt chờ |
-| `ENABLE_BTB` | 1 (`RV_ENABLE_BTB_DEFAULT`) | 1 có BTB. 0 hoặc 2 là không dự đoán |
+| `ENABLE_BTB` | 1 (`RV5_ENABLE_BTB_DEFAULT`, không đặt thì lấy `RV_ENABLE_BTB_DEFAULT`) | 1 có BTB. 0 hoặc 2 là không dự đoán |
 | `BTB_ENTRIES` | 16 | `BTB_N` khác 8 của Makefile áp cho core5. Muốn 8: `-DRV5_BTB_ENTRIES_DEFAULT=8` |
 | `ENABLE_RAS` | 1 | RAS và bảng return. Cần BTB. Tắt: `-DRV5_ENABLE_RAS_DEFAULT=0` |
 | `LOAD_FWD` | 1 | Forward dữ liệu load WB → EX trong chu kỳ response |
@@ -143,11 +143,11 @@ Một biến `CORE5_DEFS` (danh sách `TÊN=GIÁ_TRỊ` cách nhau bằng dấu 
 | Macro | Mặc định | Giá trị hợp lệ | Ảnh hưởng PPA (Dhrystone rv32im, mặc định 384059 chu kỳ) |
 | --- | --- | --- | --- |
 | `RV5_LOAD_FWD_DEFAULT` | 1 | 0, 1 | 0: bỏ đường SRAM Q → căn byte → mux forward → ALU, thêm 1 chu kỳ sau load dùng ngay. 398059 (+3,6%) |
-| `RV5_ENABLE_BTB_DEFAULT` | `RV_ENABLE_BTB_DEFAULT` (1) | 0, 1 (2 coi như 0) | 0: bỏ BTB, RAS và RT (khoảng 1340 flop). 468035 (+21,9%) |
-| `RV5_BTB_ENTRIES_DEFAULT` | 16 | Lũy thừa của 2, từ 2 (đã chạy 8 và 16) | 8: bớt 472 flop BTB. 393035 (+2,3%) |
+| `RV5_ENABLE_BTB_DEFAULT` | Lấy `RV_ENABLE_BTB_DEFAULT` (1, đổi bằng `BTB=` của Makefile) | 0, 1 (2 coi như 0) | 0: bỏ BTB, RAS và RT (khoảng 1340 flop). 468035 (+21,9%) |
+| `RV5_BTB_ENTRIES_DEFAULT` | 16 | Lũy thừa của 2, từ 2 (đã chạy 8 và 16). Chỉ có tác dụng khi `BTB_N` = 8 (mặc định) | 8: bớt 472 flop BTB. 393035 (+2,3%) |
 | `RV5_ENABLE_RAS_DEFAULT` | 1 | 0, 1 (cần BTB) | 0: bớt RAS và RT (khoảng 380 flop) và một mux 2:1 ở PC kế. 388559 (+1,2%) |
 | `RV5_MEM_OVERLAP_DEFAULT` | 0 | 0, 1 | 1: request phụ thuộc `d_rsp_valid_i` cùng chu kỳ, đường dài hơn tới bus. 359059 (−6,5%) |
-| `RV5_ENABLE_HPM_DEFAULT` | 0 | 0, 1 | 1: thêm 4 bộ đếm 64 bit (260 flop) và `mcountinhibit`. Số chu kỳ không đổi. 384059 |
+| `RV5_ENABLE_HPM_DEFAULT` | 0 | 0, 1 | 1: thêm 4 bộ đếm 64 bit (256 flop) và `mcountinhibit` (bit 0, 2 trong `rv32_csr`, bit 3 đến 6 trong `rv32_hpm5`). Số chu kỳ không đổi. 384059 |
 
 Đường truyền:
 
@@ -179,7 +179,7 @@ byte mask). Các bộ nhớ nhỏ dưới đây dùng flip-flop vì không hợp
 | BTB `rv32_btb` (lõi 3 tầng) | 8 × 60 (valid, tag 27, target 30, counter 2) | 480 | Như trên |
 | RAS `rv32_ras5` | 2 bản × 4 × 30, con trỏ và đếm | 250 | Đọc đỉnh từ flop, chép cả bản kiến trúc sang bản suy đoán trong 1 chu kỳ |
 | Bảng return (RT) `rv32_ras5` | 4 × 32 (valid, push, PC 30), con trỏ 2 | 130 | So song song cả 4 entry (fully-associative) |
-| HPM `rv32_hpm5` (khi `ENABLE_HPM = 1`) | 4 × 64, `mcountinhibit` 4 | 260 | Mỗi bộ đếm tăng độc lập mỗi chu kỳ |
+| HPM `rv32_hpm5` (khi `ENABLE_HPM = 1`) | 4 × 64, bit 3 đến 6 của `mcountinhibit` | 260 (256 + 4) | Mỗi bộ đếm tăng độc lập mỗi chu kỳ |
 | `uart_fifo` (TX và RX) | 2 × 8 × 8 | 128 | Quá nhỏ, đọc và ghi cùng chu kỳ. Ô nhớ không reset (đọc khi không rỗng) |
 
 Mỗi khối trên nhỏ hơn 1 Kbit, còn một macro là 32 Kbit và rộng khoảng 80 µm, nên dùng macro sẽ phí hơn 95% dung lượng,
