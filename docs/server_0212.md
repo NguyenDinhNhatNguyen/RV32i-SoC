@@ -174,3 +174,20 @@ cp syn/out_soc_sweep/summary.md appendix/synth_soc_v2_core5_overlap/
 Báo Nhân hai slack: đường `LOAD_FWD` (từ `Q` của macro DMEM tới toán hạng EX) và đường PC kế tiếp tới
 IMEM. Tìm trong `timing_paths.rpt` (40 đường) theo `d_rsp_rdata` và `if_pc_q`.
 
+## 10. Chạy gom mục 8 và 9 bằng một script
+
+`scripts/server_v2_batch.sh` chạy bốn biến thể (`core3`, `core5`, `core5_lfwd0`, `core5_ovl1`) ở 6,667 và
+5,5 ns trên **một commit** (mặc định là `main` trên GitHub lúc bấm chạy). Mỗi biến thể có clone riêng trong
+`~/v2_batch/<commit>/<tên>`, nên không ghi đè nhau và không đụng `rv32i-push`. Script phải có trong
+repo trước (`git pull`), nếu không `bash` báo không thấy file.
+
+```bash
+cd ~/rv32i-push && git pull --rebase
+setsid nohup bash scripts/server_v2_batch.sh > ~/v2_batch.log 2>&1 < /dev/null &
+tail -n 5 ~/v2_batch.log
+cat ~/v2_batch/*/summary_all.md
+```
+
+`JOBS=2` (hoặc 1) nếu thiếu license Genus. `VARIANTS="core3 core5"` để chạy bớt. Bảng cuối có cả dòng
+`SYN: rv32_core5 defines` của log Genus để kiểm từng biến thể chạy đúng núm.
+
