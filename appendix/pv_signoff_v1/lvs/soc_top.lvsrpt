@@ -1,0 +1,28 @@
+			*****************************************************
+			**                                                 **
+			**                L V S  R E P O R T               **
+			**                                                 **
+			*****************************************************
+
+
+Report File Name         : soc_top.lvsrpt
+ERC Summary File         : /home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins/result.sum
+LVS Comparison Report    : soc_top.lvsrpt.cls
+LVS Softchk Report       : soc_top.softchk
+Layout Name              : /home/s23521043/rv32i-phuc/pnr/run_pv_stream_v1pins/soc_top_pv.gds ("soc_top")
+User Name                : s2352104
+Creation Time            : Wed Dec  2 11:58:44 2026
+Current directory        : /home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins
+Pegasus Version          : 24.10-p017 Tue Sep 17 16:53:17 PDT 2024
+
+
+			*****************************************************
+			**                                                 **
+			**            D E V E X T  R E P O R T             **
+			**                                                 **
+			*****************************************************
+
+
+    LVS_SOFTCHK psubstrate -TYPE CONTACT   Total Result        0 (       0)
+    LVS_SOFTCHK nwell_conn -TYPE CONTACT   Total Result        0 (       0)
+    LVS_SOFTCHK Nburied -TYPE CONTACT   Total Result        0 (       0)

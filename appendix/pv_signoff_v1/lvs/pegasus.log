@@ -1,0 +1,1714 @@
+Pegasus 24.10-p017 SXqG/SI8/J1TJiVOElVDWA 2026-12-02 11:58:40 121318 asiclab
+Copyright 2024 Cadence Design Systems, Inc.
+All rights reserved worldwide.
+
+INFO:    Command Line Options: -lvs -source_verilog source_lvs.v -source_cdl /home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/cdl/gsclib045.cdl -source_top_cell soc_top -run_dir /home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins -log pegasus.log rules.pvl
+INFO:    Launch host CPU: Model: Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz, OS: CentOS Linux release 7 (Core), Logical cores: 70, Physical cores: 70, Cache: 36608 KB, CPU Speed: 2400 MHz
+         Launch host Memory: MemTotal: 161007 MB,  MemFree: 29635 MB,  SwapTotal: 4095 MB,  SwapFree: 3953 MB,  VmallocTotal: 33554431 MB,  VmallocUsed: 753 MB
+INFO:    Current path: /home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins
+INFO:    Run directory same as current path
+INFO:    Log directory: /home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins/pegasus-1796187520-asiclab-121318
+INFO:    PVL parsing results:
+
+INFO:    See "/home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins/pegasus-1796187520-asiclab-121318/pvl.log" for additional details.
+
+INFO:    Checking out 1 license(s) of feature: 'Pegasus_LVS' version 24.1
+INFO:    License checkout successful ... 2026-12-02 11:58:43
+
+INFO:    Checking out 1 license(s) of feature: 'Pegasus_16nm' version 24.1
+INFO:    License checkout successful ... 2026-12-02 11:58:44
+WARNING: Neither hcell nor -automatch option is specified.
+INFO:    Worker 0 started on host asiclab with 1 cpu(s)
+         CPU: Model: , OS: 	CentOS Linux release 7.9.2009 (Core), Logical cores: 0, Physical cores: 0, Cache: 0 KB, CPU Speed: 0 MHz
+         Memory: MemTotal: 161007 MB,  MemFree: 29628 MB,  SwapTotal: 4095 MB,  SwapFree: 3953 MB,  VmallocTotal: 33554431 MB,  VmallocUsed: 753 MB
+INFO:    Extraction report file: /home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins/soc_top.lvsrpt 
+INFO:    Extracted layout netlist: ./svdb/cap_devices.net (Runset Evaluator)) 
+INFO:    Setting LAYOUT_PATH to: /home/s23521043/rv32i-phuc/pnr/run_pv_stream_v1pins/soc_top_pv.gds 
+INFO:    Setting LAYOUT_PRIMARY to: soc_top 
+INFO:    Setting SCHEMATIC_PATH to: /home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/cdl/gsclib045.cdl 
+INFO:    Setting SCHEMATIC_PRIMARY to: soc_top 
+
+INFO:    Gdsii input summary
+         File name: /home/s23521043/rv32i-phuc/pnr/run_pv_stream_v1pins/soc_top_pv.gds
+         File size: 28725264
+         Version: 5.0
+         Library name: DesignLib
+         Last modified: 2026-12-1 13:42:17
+         Last accessed: 2026-12-1 13:42:17
+         Database unit in user units: 0.0005
+         Database unit in meters: 5e-10
+         Magnification: 1 
+
+INFO:    Cell Summary:
+         ----------------------------------------------------------------------------
+             CELL              INSTANCE    GEOMETRY      LABELS        HREF        FREF
+         ----------------------------------------------------------------------------
+         CLKBUFX3                     0          54           9         498         498
+         CLKBUFX4                     0          71           9          13          13
+         DLY1X1                       0          72           9          64          64
+         DLY2X1                       0         112           9           5           5
+         CLKBUFX6                     0          81           9         206         206
+         DLY4X1                       0         196           9          10          10
+         DLY3X1                       0         155           9          50          50
+         NAND2X1                      0          42          11        1315        1315
+         NAND2X4                      0          87          11          68          68
+         NAND3X8                      0         155          13           3           3
+         AOI222X1                     0          79          19         157         157
+         NAND3X6                      0         136          13           2           2
+         AOI22X4                      0         122          15          24          24
+         AOI21X1                      0          54          13         173         173
+         AOI222X2                     0         116          19          10          10
+         OAI21X2                      0          69          13          28          28
+         CLKINVX4                     0          58           9          71          71
+         INVX1                        0          32           9        1822        1822
+         NOR2BX4                      0          82          11          45          45
+         OAI21X4                      0         103          13          16          16
+         NAND2BX1                     0          48          11         277         277
+         NOR2X1                       0          43          11         715         715
+         CLKAND2X3                    0          71          11           5           5
+         AOI211X4                     0         134          15           4           4
+         NOR2X4                       0          86          11          90          90
+         NAND2BX4                     0          99          11          31          31
+         BUFX3                        0          63           9        1383        1383
+         INVXL                        0          29           9         697         697
+         INVX2                        0          41           9         305         305
+         MXI2XL                       0          60          13          74          74
+         CLKXOR2X1                    0          71          11          14          14
+         CLKINVX6                     0          65           9          84          84
+         CLKINVX20                    0         155           9          11          11
+         CLKINVX8                     0          72           9          28          28
+         CLKBUFX8                     0         104           9          82          82
+         BUFX4                        0          71           9          88          88
+         INVX3                        0          48           9         144         144
+         BUFX12                       0         138           9         124         124
+         OR3X4                        0          87          13           4           4
+         OAI211X4                     0         134          15           4           4
+         AND2X1                       0          48          11         102         102
+         ACHCONX2                     0         229          12           4           4
+         OAI2BB1X1                    0          56          13         494         494
+         XNOR2X1                      0          69          11         547         547
+         OAI21X1                      0          56          13         198         198
+         OR2X1                        0          49          11         156         156
+         NAND2BX2                     0          67          11          46          46
+         NAND2X2                      0          59          11         224         224
+         NOR4X6                       0         176          15           2           2
+         AOI21X4                      0         104          13          33          33
+         NOR3X1                       0          54          13          18          18
+         NAND2X8                      0         136          11          11          11
+         NOR2BX1                      0          47          11         595         595
+         OR2X6                        0         102          11          23          23
+         DLY1X4                       0          92           9           2           2
+         MXI2X1                       0          64          13          17          17
+         CLKBUFX16                    0         162           9         102         102
+         NOR3X4                       0         100          13           5           5
+         AOI221X4                     0         158          17          13          13
+         AOI221X1                     0          73          17         303         303
+         AOI221X2                     0         100          17          56          56
+         NAND3BX1                     0          59          13          22          22
+         NOR2X6                       0         108          11          19          19
+         NAND3BX2                     0          73          13          19          19
+         OAI211X1                     0          62          15         135         135
+         NAND2X6                      0         110          11          23          23
+         CLKAND2X6                    0         109          11           5           5
+         NAND3X1                      0          52          13          71          71
+         AOI22X1                      0          63          15        2052        2052
+         XOR3X1                       0         155          12           1           1
+         MXI2X6                       0         121          13           1           1
+         CLKBUFX12                    0         128           9           6           6
+         NOR2X2                       0          57          11         124         124
+         AND2X4                       0          83          11          21          21
+         AOI31X1                      0          65          15          12          12
+         AOI21X2                      0          68          13          36          36
+         NAND4X2                      0          80          15          68          68
+         OR3X1                        0          56          13          30          30
+         NAND4X1                      0          57          15         264         264
+         AOI22X2                      0          82          15         246         246
+         NOR4BX2                      0         102          15           2           2
+         CLKAND2X2                    0          56          11           6           6
+         AND2XL                       0          44          11         600         600
+         NAND3X2                      0          68          13          20          20
+         OR2X2                        0          55          11          12          12
+         AO22X4                       0          93          15          32          32
+         NOR2BX2                      0          62          11          43          43
+         OAI2BB2X2                    0         107          15           1           1
+         AOI31X2                      0          83          15           2           2
+         NOR4BBX1                     0          80          15          25          25
+         OAI2BB1X4                    0          95          13          20          20
+         NAND3BXL                     0          51          13          28          28
+         NOR2X8                       0         130          11           5           5
+         NOR3X6                       0         130          13           2           2
+         NOR3BX1                      0          61          13          11          11
+         AND2X6                       0          98          11          22          22
+         OAI211X2                     0          90          15          17          17
+         OA21X1                       0          63          13         179         179
+         NAND3X4                      0         105          13           4           4
+         NOR3X2                       0          65          13           8           8
+         OAI22X1                      0          64          15         826         826
+         NAND2XL                      0          37          11         159         159
+         NOR3BX4                      0         111          13           3           3
+         NAND3BX4                     0         113          13           3           3
+         AND3XL                       0          53          13          20          20
+         NAND2BXL                     0          44          11          37          37
+         OR3X6                        0         108          13           8           8
+         AOI211X1                     0          61          15          13          13
+         AOI211X2                     0          87          15           3           3
+         CLKBUFX20                    0         197           9           1           1
+         INVX4                        0          57           9           6           6
+         TLATNTSCAX2                  0         129          13          48          48
+         TLATNTSCAX20                 0         319          13           2           2
+         TLATNTSCAX16                 0         268          13           7           7
+         TLATNTSCAX8                  0         183          13          18          18
+         TLATNTSCAX6                  0         174          13          29          29
+         TLATNTSCAX12                 0         216          13          13          13
+         TLATNTSCAX3                  0         134          13          16          16
+         TLATNTSCAX4                  0         155          13           3           3
+         DFFRHQX1                     0         146          13        3681        3681
+         OR2XL                        0          44          11         115         115
+         AO21XL                       0          60          13          59          59
+         AO22XL                       0          67          15         334         334
+         AND2X2                       0          56          11          30          30
+         ADDFX1                       0         133          15        1361        1361
+         AOI2BB1XL                    0          58          13         103         103
+         OAI22X2                      0          79          15          88          88
+         OA22X1                       0          68          15          35          35
+         AOI21XL                      0          48          13          52          52
+         XNOR2X2                      0          82          11           6           6
+         NOR2XL                       0          37          11         126         126
+         XOR2XL                       0          68          11          85          85
+         AOI22XL                      0          55          15         523         523
+         AO21X1                       0          63          13          16          16
+         OAI22XL                      0          55          15          19          19
+         NOR4X1                       0          56          15          72          72
+         NAND4XL                      0          52          15          63          63
+         OR4X1                        0          63          15          49          49
+         NOR4BX1                      0          64          15          24          24
+         AND4XL                       0          61          15           6           6
+         NAND4BX1                     0          63          15          43          43
+         AOI211XL                     0          55          15          28          28
+         NOR3BX2                      0          75          13           2           2
+         OAI221X1                     0          72          17          26          26
+         OAI222X1                     0          78          19          18          18
+         AOI2BB1X1                    0          57          13          38          38
+         OR3XL                        0          53          13          11          11
+         OAI2BB1X2                    0          71          13          43          43
+         OAI21XL                      0          48          13          16          16
+         OAI32X1                      0          78          17          12          12
+         sram_2k_macro                0          81          79           8           8
+         DFFRX1                       0         164          15          52          52
+         OR2X4                        0          82          11          12          12
+         OR2X8                        0         118          11           2           2
+         MX2X1                        0          68          13         104         104
+         CLKMX2X2                     0          77          13          12          12
+         OAI31X1                      0          65          15          12          12
+         MX2XL                        0          65          13         641         641
+         AND2X8                       0         117          11           5           5
+         NOR4X4                       0         138          15           1           1
+         OR4X6                        0         115          15           3           3
+         DFFSX1                       0         170          15           2           2
+         DFFSHQX1                     0         152          13          88          88
+         OR3X8                        0         120          13           2           2
+         OR4XL                        0          63          15           1           1
+         NAND4X4                      0         153          15           3           3
+         AO22X1                       0          73          15          36          36
+         AO22X2                       0          77          15           6           6
+         CLKMX2X3                     0          88          13           5           5
+         NAND3XL                      0          46          13           7           7
+         AOI2BB1X4                    0          91          13          10          10
+         AOI33X1                      0          87          19          14          14
+         AOI33X2                      0         109          19           6           6
+         CLKAND2X12                   0         166          11           1           1
+         OR3X2                        0          65          13           6           6
+         AOI222X4                     0         179          19           2           2
+         OA21X4                       0          87          13           1           1
+         AND3X1                       0          57          13           2           2
+         AO21X4                       0          88          13           1           1
+         AND3X6                       0         109          13           2           2
+         AOI32X1                      0          72          17          73          73
+         NOR3BXL                      0          53          13           8           8
+         DFFHQX1                      0         120          11          78          78
+         DFFQXL                       0         117          11          66          66
+         OAI33X1                      0          72          19           2           2
+         NOR4X2                       0          76          15           7           7
+         AOI32X2                      0          95          17           8           8
+         NOR3XL                       0          46          13           2           2
+         AND3X4                       0          79          13           3           3
+         AND4X1                       0          65          15           4           4
+         AND4X4                       0          93          15           1           1
+         OR4X2                        0          76          15           4           4
+         OAI31XL                      0          58          15           1           1
+         DFFRHQX2                     0         154          13          19          19
+         ADDHX1                       0          98          13          13          13
+         OR4X4                        0          89          15           7           7
+         AOI221XL                     0          73          17           2           2
+         AOI222XL                     0          78          19           1           1
+         OAI31X2                      0          82          15           1           1
+         AND4X2                       0          70          15           1           1
+         MX3XL                        0         105          17           1           1
+         DFFRHQX8                     0         222          13           5           5
+         DFFSHQX8                     0         212          13           2           2
+         DFFRHQX4                     0         164          13           6           6
+         XNOR2X4                      0         100          11           2           2
+         AOI2BB1X2                    0          70          13           3           3
+         ADDFHX1                      0         152          15          19          19
+         ADDFHXL                      0         151          15          15          15
+         XNOR2XL                      0          68          11           1           1
+         ADDFHX2                      0         168          15           1           1
+         ADDFXL                       0         143          15           5           5
+         MXI2X8                       0         129          13           1           1
+         MXI2X2                       0          88          13           2           2
+         OAI221X4                     0         151          17           1           1
+         OAI32X2                      0          95          17           2           2
+         OAI22X4                      0         125          15           2           2
+         OAI222X2                     0         110          19           1           1
+         NAND4BX2                     0         102          15           2           2
+         NOR4BX4                      0         153          15           3           3
+         NOR4BBX2                     0         111          15           3           3
+         NAND4BX4                     0         170          15           1           1
+         NAND4BBX4                    0         158          15           1           1
+         AND3X2                       0          65          13           1           1
+         FILL1                        0          15           6        7562        7562
+         FILL16                       0          43           6         542         542
+         FILL2                        0          15           6        7359        7359
+         FILL32                       0          75           6         170         170
+         FILL4                        0          19           6        3815        3815
+         FILL64                       0         139           6         145         145
+         FILL8                        0          27           6        1465        1465
+         M4_M3_2x1_HV_W               0           4           0        7819        7819
+         M5_M4_2x1_VH_E               0           4           0        3556        3556
+         M3_M2_2x1_VH_E               0           4           0       30074       30074
+         M2_M1_2x1_HH_E               0           4           0        1808        1808
+         M5_M4_2x1_VH_W               0           4           0        2838        2838
+         M2_M1_2x1_HV_E               0           4           0       13164       13164
+         M4_M3_1x2_HV_N               0           4           0        2149        2149
+         M2_M1_1x2_VV_C               0           4           0        1591        1591
+         M3_M2_1x2_VH_S               0           4           0        5712        5712
+         M4_M3_1x2_HV_S               0           4           0        1665        1665
+         M2_M1_1x2_HV_N               0           4           0       21001       21001
+         M3_M2_1x2_VH_N               0           4           0        8122        8122
+         M4_M3_2x1_HV_E               0           4           0       10530       10530
+         M2_M1_HV                     0           3           0       12009       12009
+         M4_M3_HV                     0           3           0         410         410
+         M5_M4_VH                     0           3           0          56          56
+         M3_M2_VH                     0           3           0        2081        2081
+         M2_M1_2x1_HV_W               0           4           0       16232       16232
+         M7_M6_2x1_VH_E               0           4           0         244         244
+         M6_M5_2x1_HV_W               0           4           0         723         723
+         M5_M4_1x2_VH_S               0           4           0         335         335
+         M7_M6_2x1_VH_W               0           4           0         218         218
+         M5_M4_1x2_VH_N               0           4           0         443         443
+         M6_M5_1x2_HV_N               0           4           0         207         207
+         M2_M1_1x2_HV_S               0           4           0       17447       17447
+         M2_M1_2x1_HH_C               0           4           0         558         558
+         M3_M2_2x1_VH_W               0           4           0       23055       23055
+         M2_M1_1x2_VV_S               0           4           0        3008        3008
+         M2_M1_1x2_VV_N               0           4           0        3475        3475
+         M6_M5_2x1_HV_E               0           4           0         842         842
+         M2_M1_VV                     0           3           0        1136        1136
+         M2_M1_HH                     0           3           0         661         661
+         M3_M2_HH                     0           3           0         403         403
+         M2_M1_VH                     0           3           0         108         108
+         M3_M2_HV                     0           3           0          63          63
+         M2_M1_2x1_HH_W               0           4           0         869         869
+         M4_M3_HH                     0           3           0          37          37
+         M3_M2_VV                     0           3           0          44          44
+         M6_M5_1x2_HV_S               0           4           0         186         186
+         M6_M5_HV                     0           3           0          14          14
+         M7_M6_1x2_VH_S               0           4           0           9           9
+         M8_M7_1x2_HV_N               0           4           0           7           7
+         M8_M7_2x1_HV_E               0           4           0          15          15
+         M8_M7_2x1_HV_W               0           4           0          14          14
+         M7_M6_1x2_VH_N               0           4           0          10          10
+         M8_M7_1x2_HV_S               0           4           0           9           9
+         M5_M4_HH                     0           3           0          16          16
+         M4_M3_VH                     0           3           0           2           2
+         M7_M6_VH                     0           3           0           3           3
+         M5_M4_VV                     0           3           0           1           1
+         M4_M3_VV                     0           3           0           2           2
+         M7_M6_VV                     0           3           0           1           1
+         soc_top_VIA0                 0         156           0           8           8
+         soc_top_VIA1                 0          62           0          48          48
+         soc_top_VIA2                 0          62           0          48          48
+         soc_top_VIA3                 0         123           0          28          28
+         soc_top_VIA4                 0          90           0          28          28
+         soc_top_VIA5                 0         123           0          96          96
+         soc_top_VIA6                 0         123           0          96          96
+         soc_top_VIA7                 0         123           0          96          96
+         soc_top_VIA8                 0         123           0          96          96
+         soc_top_VIA9                 0          62           0         105         105
+         soc_top_VIA10                0          62           0          98          98
+         soc_top_VIA11                0          80           0           7           7
+         soc_top_VIA12                0         123           0          26          26
+         soc_top_VIA13                0          90           0         338         338
+         soc_top_VIA14                0          34           0          12          12
+         soc_top_VIA15                0          42           0           4           4
+         soc_top_VIA16                0          12           0        1756        1756
+         soc_top_VIA17                0          12           0        1756        1756
+         soc_top_VIA18                0          12           0        1756        1756
+         soc_top_VIA19                0          12           0        1756        1756
+         soc_top_VIA20                0          12           0        1756        1756
+         soc_top_VIA21                0          12           0        1756        1756
+         soc_top_VIA22                0          12           0        1642        1642
+         soc_top_VIA23                0         101           0          14          14
+         soc_top_VIA24                0         101           0          14          14
+         soc_top_VIA25                0          16           0         364         364
+         soc_top_VIA26                0          16           0         364         364
+         soc_top_VIA27                0          16           0         364         364
+         soc_top_VIA28                0          16           0         364         364
+         soc_top_VIA29                0          16           0         364         364
+         soc_top_VIA30                0          16           0         364         364
+         soc_top_VIA31                0           9           0         128         128
+         soc_top_VIA32                0           9           0         128         128
+         soc_top_VIA33                0           9           0         128         128
+         soc_top_VIA34                0           9           0         128         128
+         soc_top_VIA35                0          44           0          16          16
+         soc_top_VIA36                0          86           0          28          28
+         soc_top_VIA37                0          86           0          28          28
+         soc_top_VIA38                0          86           0          28          28
+         soc_top_VIA39                0          44           0          21          21
+         soc_top_VIA40                0          86           0           4           4
+         soc_top_VIA41                0         101           0          14          14
+         soc_top_VIA42                0         101           0          14          14
+         soc_top_VIA43                0          12           0           2           2
+         soc_top_VIA44                0          12           0           2           2
+         soc_top_VIA45                0          12           0           2           2
+         soc_top_VIA46                0          12           0           2           2
+         soc_top_VIA47                0          12           0           2           2
+         soc_top_VIA48                0          12           0           2           2
+         soc_top_VIA49                0          12           0           1           1
+         soc_top                 257858      308770         109           1           1
+         ----------------------------------------------------------------------------
+         TOTAL CELL = 333;  INSTANCE = 257858;  GEOMETRY = 332952;  LABEL = 3148
+
+INFO:    Layer Summary:
+         ----------------------------------------------------------------------------
+             LAYER                       ID       HPN      HTC        FPN       FTC
+         ----------------------------------------------------------------------------
+         BJTdum                        1000         0         0         0         0
+         Bondpad                       1001         0         0         0         0
+         Cap3dum                       1002         0         0         0         0
+         CapMetal                      1003         0         0         0         0
+         Capdum                        1004         0         0         0         0
+         Cont                          1005     12697         0   1207470         0
+         DIOdummy                      1006         0         0         0         0
+         IND2dummy                     1007         0         0         0         0
+         INDdummy                      1008         0         0         0         0
+         M1Resdum                      1009         0         0         0         0
+         M2Resdum                      1010         0         0         0         0
+         M3Resdum                      1011         0         0         0         0
+         M4Resdum                      1012         0         0         0         0
+         M5Resdum                      1013         0         0         0         0
+         M6Resdum                      1014         0         0         0         0
+         M7Resdum                      1015         0         0         0         0
+         M8Resdum                      1016         0         0         0         0
+         M9Resdum                      1017         0         0         0         0
+         M10Resdum                     1018         0         0         0         0
+         M11Resdum                     1019         0         0         0         0
+         Metal1                        1020     19434         0    677684         0
+         Metal2                        1021    147319         0    314410         0
+         Metal3                        1022     88870         0    186053         0
+         Metal4                        1023     39122         0     73596         0
+         Metal5                        1024     14661         0     28586         0
+         Metal6                        1025      3477         0     10682         0
+         Metal7                        1026       856         0      6016         0
+         Metal8                        1027       116         0      2456         0
+         Metal9                        1028        30         0        84         0
+         Metal10                       1029         0         0         0         0
+         Metal11                       1030         0         0         0         0
+         NPN2dum                       1031         0         0         0         0
+         NPN5dum                       1032         0         0         0         0
+         NPN10dum                      1033         0         0         0         0
+         NPNdummy                      1034         0         0         0         0
+         Nburied                       1035         0         0         0         0
+         Nhvt                          1036         0         0         0         0
+         Nimp                          1037       458         0     93332         0
+         Nlvt                          1038         0         0         0         0
+         Nwell                         1039       229         0     46666         0
+         Nzvt                          1040         0         0         0         0
+         Oxide                         1041      1109         0    182126         0
+         Oxide_thk                     1042         0         0         0         0
+         PNPdummy                      1043         0         0         0         0
+         Phvt                          1044         0         0         0         0
+         Pimp                          1045       458         0     93332         0
+         Plvt                          1046         0         0         0         0
+         Poly                          1047      1516         0    152093         0
+         Psub                          1048         0         0         0         0
+         ResWdum                       1049         0         0         0         0
+         Resdum                        1050         0         0         0         0
+         SiProt                        1051         0         0         0         0
+         Via1                          1052        65         0    195792         0
+         Via2                          1053        53         0    160089         0
+         Via3                          1054        53         0     68349         0
+         Via4                          1055       215         0     50277         0
+         Via5                          1056       428         0     47882         0
+         Via6                          1057       453         0     47126         0
+         Via7                          1058      1124         0     73578         0
+         Via8                          1059       209         0      5852         0
+         Via9                          1060         0         0         0         0
+         Via10                         1061         0         0         0         0
+         ind10_text                    1062         0         0         0         0
+         ind11_text                    1063         0         0         0         0
+         metal1_conn_text              1064         0        12         0        30
+         metal2_conn_text              1065         0         0         0         0
+         metal3_conn_text              1066         0         0         0         0
+         metal4_conn_text              1067         0         0         0         0
+         metal5_conn_text              1068         0         0         0         0
+         metal6_conn_text              1069         0         0         0         0
+         metal7_conn_text              1070         0         0         0         0
+         metal8_conn_text              1071         0         0         0         0
+         metal9_conn_text              1072         0         0         0         0
+         metal10_conn_text             1073         0         0         0         0
+         metal11_conn_text             1074         0         0         0         0
+         m1_label                      1076         0         0         0         0
+         m2_label                      1077         0         0         0         0
+         m3_label                      1078         0       186         0       725
+         m4_label                      1079         0         2         0        16
+         m5_label                      1080         0         0         0         0
+         m6_label                      1081         0         0         0         0
+         m7_label                      1082         0         0         0         0
+         m8_label                      1083         0         0         0         0
+         m9_label                      1084         0         0         0         0
+         m10_label                     1085         0         0         0         0
+         m11_label                     1086         0         0         0         0
+         m1_pin                        1087         0      2714         0    372948
+         m2_pin                        1088         0         0         0         0
+         m3_pin                        1089         0         0         0         0
+         m4_pin                        1090         0         0         0         0
+         m5_pin                        1091         0         0         0         0
+         m6_pin                        1092         0         0         0         0
+         m7_pin                        1093         0         0         0         0
+         m8_pin                        1094         0         0         0         0
+         m9_pin                        1095         0         0         0         0
+         m10_pin                       1096         0         0         0         0
+         m11_pin                       1097         0         0         0         0
+         text                          1098         0       234         0     67719
+         nwell_conn_text              10645         0         0         0         0
+         nwell_label                  10765         0         0         0         0
+         nwell_pin                    10875         0         0         0         0
+         ----------------------------------------------------------------------------
+
+INFO:    CHIP EXTENT: 0 17020 900000 884340
+
+
+INFO:    Ports ...
+         ========================================================================
+
+INFO:    Texts For Connectivity ...
+         ========================================================================
+         uart_tx (0.125, 145.825) 1078 soc_top
+         uart_rx (0.125, 141.645) 1078 soc_top
+         spi_sclk (0.125, 150.005) 1078 soc_top
+         spi_mosi (0.125, 154.185) 1078 soc_top
+         spi_miso (0.125, 158.365) 1078 soc_top
+         spi_cs_n (0.125, 162.545) 1078 soc_top
+         rst_n (0.125, 137.465) 1078 soc_top
+         pwm_o (0.125, 166.725) 1078 soc_top
+         i2c_sda_oe (0.125, 183.445) 1078 soc_top
+         i2c_sda_i (0.125, 179.265) 1078 soc_top
+         i2c_scl_oe (0.125, 175.085) 1078 soc_top
+         i2c_scl_i (0.125, 170.905) 1078 soc_top
+         gpio_oe[9] (449.875, 131.385) 1078 soc_top
+         gpio_oe[8] (449.875, 127.205) 1078 soc_top
+         gpio_oe[7] (449.875, 123.025) 1078 soc_top
+         gpio_oe[6] (449.875, 118.845) 1078 soc_top
+         gpio_oe[5] (449.875, 114.665) 1078 soc_top
+         gpio_oe[4] (449.875, 110.485) 1078 soc_top
+         gpio_oe[3] (449.875, 106.305) 1078 soc_top
+         gpio_oe[31] (449.875, 223.345) 1078 soc_top
+         gpio_oe[30] (449.875, 219.165) 1078 soc_top
+         gpio_oe[2] (449.875, 102.125) 1078 soc_top
+         gpio_oe[29] (449.875, 214.985) 1078 soc_top
+         gpio_oe[28] (449.875, 210.805) 1078 soc_top
+         gpio_oe[27] (449.875, 206.625) 1078 soc_top
+         gpio_oe[26] (449.875, 202.445) 1078 soc_top
+         gpio_oe[25] (449.875, 198.265) 1078 soc_top
+         gpio_oe[24] (449.875, 194.085) 1078 soc_top
+         gpio_oe[23] (449.875, 189.905) 1078 soc_top
+         gpio_oe[22] (449.875, 185.725) 1078 soc_top
+         gpio_oe[21] (449.875, 181.545) 1078 soc_top
+         gpio_oe[20] (449.875, 177.365) 1078 soc_top
+         gpio_oe[1] (449.875, 97.945) 1078 soc_top
+         gpio_oe[19] (449.875, 173.185) 1078 soc_top
+         gpio_oe[18] (449.875, 169.005) 1078 soc_top
+         gpio_oe[17] (449.875, 164.825) 1078 soc_top
+         gpio_oe[16] (449.875, 160.645) 1078 soc_top
+         gpio_oe[15] (449.875, 156.465) 1078 soc_top
+         gpio_oe[14] (449.875, 152.285) 1078 soc_top
+         gpio_oe[13] (449.875, 148.105) 1078 soc_top
+         gpio_oe[12] (449.875, 143.925) 1078 soc_top
+         gpio_oe[11] (449.875, 139.745) 1078 soc_top
+         gpio_oe[10] (449.875, 135.565) 1078 soc_top
+         gpio_oe[0] (449.875, 93.765) 1078 soc_top
+         gpio_o[9] (449.875, 265.145) 1078 soc_top
+         gpio_o[8] (449.875, 260.965) 1078 soc_top
+         gpio_o[7] (449.875, 256.785) 1078 soc_top
+         gpio_o[6] (449.875, 252.605) 1078 soc_top
+         gpio_o[5] (449.875, 248.425) 1078 soc_top
+         gpio_o[4] (449.875, 244.245) 1078 soc_top
+         gpio_o[3] (449.875, 240.065) 1078 soc_top
+         gpio_o[31] (449.875, 357.105) 1078 soc_top
+         gpio_o[30] (449.875, 352.925) 1078 soc_top
+         gpio_o[2] (449.875, 235.885) 1078 soc_top
+         gpio_o[29] (449.875, 348.745) 1078 soc_top
+         gpio_o[28] (449.875, 344.565) 1078 soc_top
+         gpio_o[27] (449.875, 340.385) 1078 soc_top
+         gpio_o[26] (449.875, 336.205) 1078 soc_top
+         gpio_o[25] (449.875, 332.025) 1078 soc_top
+         gpio_o[24] (449.875, 327.845) 1078 soc_top
+         gpio_o[23] (449.875, 323.665) 1078 soc_top
+         gpio_o[22] (449.875, 319.485) 1078 soc_top
+         gpio_o[21] (449.875, 315.305) 1078 soc_top
+         gpio_o[20] (449.875, 311.125) 1078 soc_top
+         gpio_o[1] (449.875, 231.705) 1078 soc_top
+         gpio_o[19] (449.875, 306.945) 1078 soc_top
+         gpio_o[18] (449.875, 302.765) 1078 soc_top
+         gpio_o[17] (449.875, 298.585) 1078 soc_top
+         gpio_o[16] (449.875, 294.405) 1078 soc_top
+         gpio_o[15] (449.875, 290.225) 1078 soc_top
+         gpio_o[14] (449.875, 286.045) 1078 soc_top
+         gpio_o[13] (449.875, 281.865) 1078 soc_top
+         gpio_o[12] (449.875, 277.685) 1078 soc_top
+         gpio_o[11] (449.875, 273.505) 1078 soc_top
+         gpio_o[10] (449.875, 269.325) 1078 soc_top
+         gpio_o[0] (449.875, 227.525) 1078 soc_top
+         gpio_i[9] (0.125, 279.585) 1078 soc_top
+         gpio_i[8] (0.125, 283.765) 1078 soc_top
+         gpio_i[7] (0.125, 287.945) 1078 soc_top
+         gpio_i[6] (0.125, 292.125) 1078 soc_top
+         gpio_i[5] (0.125, 296.305) 1078 soc_top
+         gpio_i[4] (0.125, 300.485) 1078 soc_top
+         gpio_i[3] (0.125, 304.665) 1078 soc_top
+         gpio_i[31] (0.125, 187.625) 1078 soc_top
+         gpio_i[30] (0.125, 191.805) 1078 soc_top
+         gpio_i[2] (0.125, 308.845) 1078 soc_top
+         gpio_i[29] (0.125, 195.985) 1078 soc_top
+         gpio_i[28] (0.125, 200.165) 1078 soc_top
+         gpio_i[27] (0.125, 204.345) 1078 soc_top
+         gpio_i[26] (0.125, 208.525) 1078 soc_top
+         gpio_i[25] (0.125, 212.705) 1078 soc_top
+         gpio_i[24] (0.125, 216.885) 1078 soc_top
+         gpio_i[23] (0.125, 221.065) 1078 soc_top
+         gpio_i[22] (0.125, 225.245) 1078 soc_top
+         gpio_i[21] (0.125, 229.425) 1078 soc_top
+         gpio_i[20] (0.125, 233.605) 1078 soc_top
+         gpio_i[1] (0.125, 313.025) 1078 soc_top
+         gpio_i[19] (0.125, 237.785) 1078 soc_top
+         gpio_i[18] (0.125, 241.965) 1078 soc_top
+         gpio_i[17] (0.125, 246.145) 1078 soc_top
+         gpio_i[16] (0.125, 250.325) 1078 soc_top
+         gpio_i[15] (0.125, 254.505) 1078 soc_top
+         gpio_i[14] (0.125, 258.685) 1078 soc_top
+         gpio_i[13] (0.125, 262.865) 1078 soc_top
+         gpio_i[12] (0.125, 267.045) 1078 soc_top
+         gpio_i[11] (0.125, 271.225) 1078 soc_top
+         gpio_i[10] (0.125, 275.405) 1078 soc_top
+         gpio_i[0] (0.125, 317.205) 1078 soc_top
+         clk (0.125, 133.285) 1078 soc_top
+         VSS (0.100, 0.000) 1087 FILL8
+         VDD (0.100, 1.710) 1087 FILL8
+         VSS (0.085, 0.000) 1098 FILL8
+         VDD (0.090, 1.700) 1098 FILL8
+         VSS (0.100, 0.000) 1087 FILL64
+         VDD (0.100, 1.710) 1087 FILL64
+         VSS (0.085, 0.000) 1098 FILL64
+         VDD (0.090, 1.700) 1098 FILL64
+         VSS (0.100, 0.000) 1087 FILL4
+         VDD (0.100, 1.710) 1087 FILL4
+         VSS (0.085, 0.000) 1098 FILL4
+         VDD (0.090, 1.700) 1098 FILL4
+         VSS (0.100, 0.000) 1087 FILL32
+         VDD (0.100, 1.710) 1087 FILL32
+         VSS (0.085, 0.000) 1098 FILL32
+         VDD (0.090, 1.700) 1098 FILL32
+         VSS (0.100, 0.000) 1087 FILL2
+         VDD (0.100, 1.710) 1087 FILL2
+         VSS (0.085, 0.000) 1098 FILL2
+         VDD (0.090, 1.700) 1098 FILL2
+         VSS (0.100, 0.000) 1087 FILL16
+         VDD (0.100, 1.710) 1087 FILL16
+         VSS (0.085, 0.000) 1098 FILL16
+         VDD (0.090, 1.700) 1098 FILL16
+         VSS (0.100, 0.000) 1087 FILL1
+         VDD (0.100, 1.710) 1087 FILL1
+         VSS (0.085, 0.000) 1098 FILL1
+         VDD (0.090, 1.700) 1098 FILL1
+         Y (1.300, 0.665) 1087 AND3X2
+         VSS (0.100, 0.000) 1087 AND3X2
+         VDD (0.100, 1.710) 1087 AND3X2
+         C (0.100, 0.855) 1087 AND3X2
+         B (0.300, 0.665) 1087 AND3X2
+         A (0.900, 1.045) 1087 AND3X2
+         AND3X2 (0.000, 0.000) 1098 AND3X2
+         Y (1.500, 1.045) 1087 NAND4BBX4
+         VSS (0.100, 0.000) 1087 NAND4BBX4
+         VDD (0.100, 1.710) 1087 NAND4BBX4
+         D (3.700, 0.665) 1087 NAND4BBX4
+         C (3.100, 0.855) 1087 NAND4BBX4
+         BN (0.300, 0.855) 1087 NAND4BBX4
+         AN (0.500, 1.045) 1087 NAND4BBX4
+         NAND4BBX4 (0.000, 0.000) 1098 NAND4BBX4
+         Y (1.500, 1.045) 1087 NAND4BX4
+         VSS (0.100, 0.000) 1087 NAND4BX4
+         VDD (0.100, 1.710) 1087 NAND4BX4
+         D (3.700, 0.855) 1087 NAND4BX4
+         C (3.100, 0.855) 1087 NAND4BX4
+         B (1.900, 0.855) 1087 NAND4BX4
+         AN (0.100, 0.665) 1087 NAND4BX4
+         NAND4BX4 (0.000, 0.000) 1098 NAND4BX4
+         Y (2.700, 0.665) 1087 NOR4BBX2
+         VSS (0.100, 0.000) 1087 NOR4BBX2
+         VDD (0.100, 1.710) 1087 NOR4BBX2
+         D (2.300, 0.855) 1087 NOR4BBX2
+         C (1.900, 0.855) 1087 NOR4BBX2
+         BN (0.500, 0.665) 1087 NOR4BBX2
+         AN (0.500, 1.045) 1087 NOR4BBX2
+         NOR4BBX2 (0.000, 0.000) 1098 NOR4BBX2
+         Y (1.700, 1.045) 1087 NOR4BX4
+         VSS (0.100, 0.000) 1087 NOR4BX4
+         VDD (0.100, 1.710) 1087 NOR4BX4
+         D (3.500, 0.855) 1087 NOR4BX4
+         C (2.900, 0.855) 1087 NOR4BX4
+         B (1.900, 0.855) 1087 NOR4BX4
+         AN (0.100, 0.665) 1087 NOR4BX4
+         NOR4BX4 (0.000, 0.000) 1098 NOR4BX4
+         Y (1.300, 1.235) 1087 NAND4BX2
+         VSS (0.100, 0.000) 1087 NAND4BX2
+         VDD (0.100, 1.710) 1087 NAND4BX2
+         D (2.300, 0.855) 1087 NAND4BX2
+         C (1.900, 0.855) 1087 NAND4BX2
+         B (1.500, 0.855) 1087 NAND4BX2
+         AN (0.300, 0.855) 1087 NAND4BX2
+         NAND4BX2 (0.000, 0.000) 1098 NAND4BX2
+         Y (3.300, 0.665) 1087 OAI222X2
+         VSS (0.100, 0.000) 1087 OAI222X2
+         VDD (0.100, 1.710) 1087 OAI222X2
+         C1 (2.500, 0.855) 1087 OAI222X2
+         C0 (2.900, 0.855) 1087 OAI222X2
+         B1 (1.900, 0.855) 1087 OAI222X2
+         B0 (1.500, 0.855) 1087 OAI222X2
+         A1 (0.500, 0.855) 1087 OAI222X2
+         A0 (0.900, 0.855) 1087 OAI222X2
+         OAI222X2 (0.000, 0.000) 1098 OAI222X2
+         Y (2.100, 1.235) 1087 OAI22X4
+         VSS (0.100, 0.000) 1087 OAI22X4
+         VDD (0.100, 1.710) 1087 OAI22X4
+         B1 (2.700, 0.855) 1087 OAI22X4
+         B0 (2.300, 0.855) 1087 OAI22X4
+         A1 (0.900, 0.855) 1087 OAI22X4
+         A0 (1.300, 0.665) 1087 OAI22X4
+         OAI22X4 (0.000, 0.000) 1098 OAI22X4
+         Y (1.300, 1.045) 1087 OAI32X2
+         VSS (0.100, 0.000) 1087 OAI32X2
+         VDD (0.100, 1.710) 1087 OAI32X2
+         B1 (1.900, 1.045) 1087 OAI32X2
+         B0 (1.700, 0.855) 1087 OAI32X2
+         A2 (0.500, 1.045) 1087 OAI32X2
+         A1 (0.900, 0.855) 1087 OAI32X2
+         A0 (1.300, 0.665) 1087 OAI32X2
+         OAI32X2 (0.000, 0.000) 1098 OAI32X2
+         Y (4.300, 0.855) 1087 OAI221X4
+         VSS (0.100, 0.000) 1087 OAI221X4
+         VDD (0.100, 1.710) 1087 OAI221X4
+         C0 (3.900, 0.855) 1087 OAI221X4
+         B1 (3.100, 0.855) 1087 OAI221X4
+         B0 (3.500, 1.045) 1087 OAI221X4
+         A1 (0.700, 0.855) 1087 OAI221X4
+         A0 (0.300, 0.855) 1087 OAI221X4
+         OAI221X4 (0.000, 0.000) 1098 OAI221X4
+         Y (1.900, 0.665) 1087 MXI2X2
+         VSS (0.100, 0.000) 1087 MXI2X2
+         VDD (0.100, 1.710) 1087 MXI2X2
+         S0 (0.300, 1.045) 1087 MXI2X2
+         B (1.500, 0.855) 1087 MXI2X2
+         A (0.500, 0.855) 1087 MXI2X2
+         MXI2X2 (0.000, 0.000) 1098 MXI2X2
+         Y (2.100, 1.045) 1087 MXI2X8
+         VSS (0.100, 0.000) 1087 MXI2X8
+         VDD (0.100, 1.710) 1087 MXI2X8
+         S0 (0.300, 1.045) 1087 MXI2X8
+         B (1.300, 0.855) 1087 MXI2X8
+         A (0.500, 0.855) 1087 MXI2X8
+         MXI2X8 (0.000, 0.000) 1098 MXI2X8
+         VSS (0.100, 0.000) 1087 ADDFXL
+         VDD (0.100, 1.710) 1087 ADDFXL
+         S (3.900, 0.665) 1087 ADDFXL
+         CO (0.100, 0.855) 1087 ADDFXL
+         CI (1.700, 0.475) 1087 ADDFXL
+         B (1.700, 1.045) 1087 ADDFXL
+         A (3.500, 0.855) 1087 ADDFXL
+         ADDFXL (0.000, 0.000) 1098 ADDFXL
+         VSS (0.100, 0.000) 1087 ADDFHX2
+         VDD (0.100, 1.710) 1087 ADDFHX2
+         S (4.500, 0.665) 1087 ADDFHX2
+         CO (0.300, 0.665) 1087 ADDFHX2
+         CI (1.900, 0.475) 1087 ADDFHX2
+         B (1.900, 1.045) 1087 ADDFHX2
+         A (3.900, 0.665) 1087 ADDFHX2
+         ADDFHX2 (0.000, 0.000) 1098 ADDFHX2
+         Y (0.100, 0.665) 1087 XNOR2XL
+         VSS (0.100, 0.000) 1087 XNOR2XL
+         VDD (0.100, 1.710) 1087 XNOR2XL
+         B (1.100, 0.855) 1087 XNOR2XL
+         A (0.500, 0.855) 1087 XNOR2XL
+         XNOR2XL (0.000, 0.295) 1098 XNOR2XL
+         VSS (0.100, 0.000) 1087 ADDFHXL
+         VDD (0.100, 1.710) 1087 ADDFHXL
+         S (4.300, 0.665) 1087 ADDFHXL
+         CO (0.100, 0.665) 1087 ADDFHXL
+         CI (1.700, 0.665) 1087 ADDFHXL
+         B (1.700, 1.005) 1087 ADDFHXL
+         A (3.700, 0.855) 1087 ADDFHXL
+         ADDFHXL (0.000, 0.000) 1098 ADDFHXL
+         VSS (0.100, 0.000) 1087 ADDFHX1
+         VDD (0.100, 1.710) 1087 ADDFHX1
+         S (4.300, 0.665) 1087 ADDFHX1
+         CO (0.100, 0.665) 1087 ADDFHX1
+         CI (1.700, 0.475) 1087 ADDFHX1
+         B (1.700, 0.855) 1087 ADDFHX1
+         A (3.700, 0.855) 1087 ADDFHX1
+         ADDFHX1 (0.000, 0.000) 1098 ADDFHX1
+         Y (0.100, 0.665) 1087 AOI2BB1X2
+         VSS (0.100, 0.000) 1087 AOI2BB1X2
+         VDD (0.100, 1.710) 1087 AOI2BB1X2
+         B0 (0.500, 0.855) 1087 AOI2BB1X2
+         A1N (1.500, 0.855) 1087 AOI2BB1X2
+         A0N (1.100, 0.665) 1087 AOI2BB1X2
+         AOI2BB1X2 (0.000, 0.000) 1098 AOI2BB1X2
+         Y (0.300, 0.665) 1087 XNOR2X4
+         VSS (0.100, 0.000) 1087 XNOR2X4
+         VDD (0.100, 1.710) 1087 XNOR2X4
+         B (1.900, 0.855) 1087 XNOR2X4
+         A (0.900, 0.665) 1087 XNOR2X4
+         XNOR2X4 (0.000, 0.265) 1098 XNOR2X4
+         VSS (0.100, 0.000) 1087 DFFRHQX4
+         VDD (0.100, 1.710) 1087 DFFRHQX4
+         RN (1.500, 0.475) 1087 DFFRHQX4
+         Q (0.700, 0.855) 1087 DFFRHQX4
+         D (5.100, 0.665) 1087 DFFRHQX4
+         CK (0.300, 0.855) 1087 DFFRHQX4
+         DFFRHQX4 (0.000, 0.000) 1098 DFFRHQX4
+         VSS (0.100, 0.000) 1087 DFFSHQX8
+         VDD (0.100, 1.710) 1087 DFFSHQX8
+         SN (2.900, 0.475) 1087 DFFSHQX8
+         Q (0.100, 0.665) 1087 DFFSHQX8
+         D (5.700, 0.855) 1087 DFFSHQX8
+         CK (6.100, 0.855) 1087 DFFSHQX8
+         DFFSHQX8 (0.000, 0.000) 1098 DFFSHQX8
+         VSS (0.100, 0.000) 1087 DFFRHQX8
+         VDD (0.100, 1.710) 1087 DFFRHQX8
+         RN (1.700, 0.665) 1087 DFFRHQX8
+         Q (0.100, 0.665) 1087 DFFRHQX8
+         D (5.900, 0.665) 1087 DFFRHQX8
+         CK (6.500, 1.045) 1087 DFFRHQX8
+         DFFRHQX8 (0.000, 0.000) 1098 DFFRHQX8
+         Y (0.100, 0.475) 1087 MX3XL
+         VSS (0.100, 0.000) 1087 MX3XL
+         VDD (0.100, 1.710) 1087 MX3XL
+         S1 (1.300, 0.665) 1087 MX3XL
+         S0 (2.500, 1.045) 1087 MX3XL
+         C (0.300, 1.045) 1087 MX3XL
+         B (1.500, 0.665) 1087 MX3XL
+         A (2.300, 0.855) 1087 MX3XL
+         MX3XL (0.000, 0.000) 1098 MX3XL
+         Y (1.500, 0.665) 1087 AND4X2
+         VSS (0.100, 0.000) 1087 AND4X2
+         VDD (0.100, 1.710) 1087 AND4X2
+         D (0.300, 0.865) 1087 AND4X2
+         C (0.500, 1.045) 1087 AND4X2
+         B (0.700, 0.665) 1087 AND4X2
+         A (1.100, 0.855) 1087 AND4X2
+         AND4X2 (0.000, 0.000) 1098 AND4X2
+         Y (1.500, 1.045) 1087 OAI31X2
+         VSS (0.100, 0.000) 1087 OAI31X2
+         VDD (0.100, 1.710) 1087 OAI31X2
+         B0 (1.900, 0.855) 1087 OAI31X2
+         A2 (1.100, 1.045) 1087 OAI31X2
+         A1 (0.700, 0.855) 1087 OAI31X2
+         A0 (1.500, 0.665) 1087 OAI31X2
+         OAI31X2 (0.000, 0.000) 1098 OAI31X2
+         Y (1.900, 0.475) 1087 AOI222XL
+         VSS (0.100, 0.000) 1087 AOI222XL
+         VDD (0.100, 1.710) 1087 AOI222XL
+         C1 (1.700, 0.665) 1087 AOI222XL
+         C0 (1.500, 0.665) 1087 AOI222XL
+         B1 (0.900, 0.855) 1087 AOI222XL
+         B0 (1.300, 0.665) 1087 AOI222XL
+         A1 (0.500, 0.855) 1087 AOI222XL
+         A0 (0.100, 0.855) 1087 AOI222XL
+         AOI222XL (0.000, 0.000) 1098 AOI222XL
+         Y (1.900, 0.855) 1087 AOI221XL
+         VSS (0.100, 0.000) 1087 AOI221XL
+         VDD (0.100, 1.710) 1087 AOI221XL
+         C0 (1.500, 1.045) 1087 AOI221XL
+         B1 (0.900, 0.855) 1087 AOI221XL
+         B0 (1.300, 0.855) 1087 AOI221XL
+         A1 (0.500, 0.285) 1087 AOI221XL
+         A0 (0.300, 1.045) 1087 AOI221XL
+         AOI221XL (0.000, 0.000) 1098 AOI221XL
+         Y (1.900, 1.235) 1087 OR4X4
+         VSS (0.100, 0.000) 1087 OR4X4
+         VDD (0.100, 1.710) 1087 OR4X4
+         D (0.300, 1.045) 1087 OR4X4
+         C (0.500, 1.045) 1087 OR4X4
+         B (0.700, 0.855) 1087 OR4X4
+         A (1.300, 0.665) 1087 OR4X4
+         OR4X4 (0.000, 0.000) 1098 OR4X4
+         VSS (0.100, 0.000) 1087 ADDHX1
+         VDD (0.100, 1.710) 1087 ADDHX1
+         S (2.100, 0.855) 1087 ADDHX1
+         CO (0.100, 1.045) 1087 ADDHX1
+         B (0.500, 0.855) 1087 ADDHX1
+         A (0.300, 0.665) 1087 ADDHX1
+         ADDHX1 (0.000, 0.240) 1098 ADDHX1
+         VSS (0.100, 0.000) 1087 DFFRHQX2
+         VDD (0.100, 1.710) 1087 DFFRHQX2
+         RN (1.700, 0.855) 1087 DFFRHQX2
+         Q (0.300, 0.665) 1087 DFFRHQX2
+         D (4.100, 0.665) 1087 DFFRHQX2
+         CK (0.700, 1.045) 1087 DFFRHQX2
+         DFFRHQX2 (0.000, 0.000) 1098 DFFRHQX2
+         Y (1.100, 1.045) 1087 OAI31XL
+         VSS (0.100, 0.000) 1087 OAI31XL
+         VDD (0.100, 1.710) 1087 OAI31XL
+         B0 (0.900, 0.665) 1087 OAI31XL
+         A2 (0.700, 0.855) 1087 OAI31XL
+         A1 (0.500, 1.045) 1087 OAI31XL
+         A0 (0.100, 0.665) 1087 OAI31XL
+         OAI31XL (0.000, 0.000) 1098 OAI31XL
+         Y (1.700, 0.665) 1087 OR4X2
+         VSS (0.100, 0.000) 1087 OR4X2
+         VDD (0.100, 1.710) 1087 OR4X2
+         D (0.300, 0.855) 1087 OR4X2
+         C (0.500, 0.855) 1087 OR4X2
+         B (0.700, 0.665) 1087 OR4X2
+         A (1.300, 0.665) 1087 OR4X2
+         OR4X2 (0.000, 0.000) 1098 OR4X2
+         Y (1.900, 0.665) 1087 AND4X4
+         VSS (0.100, 0.000) 1087 AND4X4
+         VDD (0.100, 1.710) 1087 AND4X4
+         D (0.300, 0.665) 1087 AND4X4
+         C (0.500, 0.665) 1087 AND4X4
+         B (0.700, 0.665) 1087 AND4X4
+         A (1.100, 1.045) 1087 AND4X4
+         AND4X4 (0.000, 0.000) 1098 AND4X4
+         Y (1.300, 1.235) 1087 AND4X1
+         VSS (0.100, 0.000) 1087 AND4X1
+         VDD (0.100, 1.710) 1087 AND4X1
+         D (0.100, 0.665) 1087 AND4X1
+         C (0.300, 0.855) 1087 AND4X1
+         B (0.500, 1.045) 1087 AND4X1
+         A (0.900, 0.855) 1087 AND4X1
+         AND4X1 (0.000, 0.270) 1098 AND4X1
+         Y (1.700, 0.855) 1087 AND3X4
+         VSS (0.100, 0.000) 1087 AND3X4
+         VDD (0.100, 1.710) 1087 AND3X4
+         C (0.100, 0.665) 1087 AND3X4
+         B (0.300, 0.665) 1087 AND3X4
+         A (0.900, 1.045) 1087 AND3X4
+         AND3X4 (0.000, 0.000) 1098 AND3X4
+         Y (0.900, 0.665) 1087 NOR3XL
+         VSS (0.100, 0.000) 1087 NOR3XL
+         VDD (0.100, 1.710) 1087 NOR3XL
+         C (0.700, 1.235) 1087 NOR3XL
+         B (0.500, 1.045) 1087 NOR3XL
+         A (0.100, 1.045) 1087 NOR3XL
+         NOR3XL (0.000, 0.000) 1098 NOR3XL
+         Y (1.500, 1.045) 1087 AOI32X2
+         VSS (0.100, 0.000) 1087 AOI32X2
+         VDD (0.100, 1.700) 1087 AOI32X2
+         B1 (2.100, 0.940) 1087 AOI32X2
+         B0 (1.900, 0.665) 1087 AOI32X2
+         A2 (0.500, 1.045) 1087 AOI32X2
+         A1 (1.100, 0.855) 1087 AOI32X2
+         A0 (1.300, 0.665) 1087 AOI32X2
+         AOI32X2 (0.000, 0.000) 1098 AOI32X2
+         Y (1.900, 1.235) 1087 NOR4X2
+         VSS (0.100, 0.000) 1087 NOR4X2
+         VDD (0.100, 1.710) 1087 NOR4X2
+         D (0.900, 0.665) 1087 NOR4X2
+         C (1.500, 0.665) 1087 NOR4X2
+         B (0.500, 0.855) 1087 NOR4X2
+         A (1.700, 1.045) 1087 NOR4X2
+         NOR4X2 (0.000, 0.000) 1098 NOR4X2
+         Y (1.500, 1.045) 1087 OAI33X1
+         VSS (0.100, 0.000) 1087 OAI33X1
+         VDD (0.100, 1.710) 1087 OAI33X1
+         B2 (0.900, 1.045) 1087 OAI33X1
+         B1 (1.100, 1.045) 1087 OAI33X1
+         B0 (1.300, 0.855) 1087 OAI33X1
+         A2 (0.700, 1.045) 1087 OAI33X1
+         A1 (0.500, 1.045) 1087 OAI33X1
+         A0 (0.300, 0.855) 1087 OAI33X1
+         OAI33X1 (0.000, 0.000) 1098 OAI33X1
+         VSS (0.100, 0.000) 1087 DFFQXL
+         VDD (0.100, 1.710) 1087 DFFQXL
+         Q (0.100, 0.665) 1087 DFFQXL
+         D (2.900, 1.045) 1087 DFFQXL
+         CK (0.300, 1.045) 1087 DFFQXL
+         DFFQXL (0.000, 0.000) 1098 DFFQXL
+         VSS (0.100, 0.000) 1087 DFFHQX1
+         VDD (0.100, 1.710) 1087 DFFHQX1
+         Q (0.100, 0.665) 1087 DFFHQX1
+         D (2.700, 0.855) 1087 DFFHQX1
+         CK (0.300, 1.045) 1087 DFFHQX1
+         DFFHQX1 (0.000, 0.280) 1098 DFFHQX1
+         Y (0.100, 0.665) 1087 NOR3BXL
+         VSS (0.100, 0.000) 1087 NOR3BXL
+         VDD (0.100, 1.710) 1087 NOR3BXL
+         C (0.300, 0.855) 1087 NOR3BXL
+         B (0.500, 1.045) 1087 NOR3BXL
+         AN (0.900, 0.855) 1087 NOR3BXL
+         NOR3BXL (0.000, 0.000) 1098 NOR3BXL
+         Y (0.695, 1.045) 1087 AOI32X1
+         VSS (0.100, 0.000) 1087 AOI32X1
+         VDD (0.100, 1.710) 1087 AOI32X1
+         B1 (0.870, 0.590) 1087 AOI32X1
+         B0 (1.095, 0.780) 1087 AOI32X1
+         A2 (0.515, 0.715) 1087 AOI32X1
+         A1 (0.305, 0.875) 1087 AOI32X1
+         A0 (0.105, 1.030) 1087 AOI32X1
+         AOI32X1 (0.000, 0.270) 1098 AOI32X1
+         Y (2.300, 0.855) 1087 AND3X6
+         VSS (0.100, 0.000) 1087 AND3X6
+         VDD (0.100, 1.710) 1087 AND3X6
+         C (0.700, 0.855) 1087 AND3X6
+         B (1.100, 0.855) 1087 AND3X6
+         A (0.300, 0.665) 1087 AND3X6
+         AND3X6 (0.000, 0.000) 1098 AND3X6
+         Y (1.900, 0.665) 1087 AO21X4
+         VSS (0.100, 0.000) 1087 AO21X4
+         VDD (0.100, 1.710) 1087 AO21X4
+         B0 (0.700, 0.855) 1087 AO21X4
+         A1 (0.500, 0.855) 1087 AO21X4
+         A0 (0.300, 0.665) 1087 AO21X4
+         AO21X4 (0.000, 0.000) 1098 AO21X4
+         Y (1.300, 0.665) 1087 AND3X1
+         VSS (0.100, 0.000) 1087 AND3X1
+         VDD (0.100, 1.710) 1087 AND3X1
+         C (0.100, 1.045) 1087 AND3X1
+         B (0.300, 0.855) 1087 AND3X1
+         A (0.900, 1.045) 1087 AND3X1
+         AND3X1 (0.000, 0.000) 1098 AND3X1
+         Y (1.900, 0.855) 1087 OA21X4
+         VSS (0.100, 0.000) 1087 OA21X4
+         VDD (0.100, 1.710) 1087 OA21X4
+         B0 (0.900, 0.855) 1087 OA21X4
+         A1 (0.500, 0.855) 1087 OA21X4
+         A0 (0.100, 0.855) 1087 OA21X4
+         OA21X4 (0.000, 0.000) 1098 OA21X4
+         Y (1.900, 0.855) 1087 AOI222X4
+         VSS (0.100, 0.000) 1087 AOI222X4
+         VDD (0.100, 1.710) 1087 AOI222X4
+         C1 (4.700, 0.855) 1087 AOI222X4
+         C0 (4.900, 0.665) 1087 AOI222X4
+         B1 (2.700, 0.855) 1087 AOI222X4
+         B0 (2.300, 0.855) 1087 AOI222X4
+         A1 (0.700, 0.855) 1087 AOI222X4
+         A0 (0.500, 0.665) 1087 AOI222X4
+         AOI222X4 (0.000, 0.000) 1098 AOI222X4
+         Y (1.125, 0.665) 1087 OR3X2
+         VSS (0.100, 0.000) 1087 OR3X2
+         VDD (0.100, 1.710) 1087 OR3X2
+         C (0.100, 0.865) 1087 OR3X2
+         B (0.325, 1.025) 1087 OR3X2
+         A (0.695, 0.695) 1087 OR3X2
+         OR3X2 (0.000, 0.255) 1098 OR3X2
+         Y (4.100, 0.855) 1087 CLKAND2X12
+         VSS (0.100, 0.000) 1087 CLKAND2X12
+         VDD (0.100, 1.710) 1087 CLKAND2X12
+         B (0.500, 0.855) 1087 CLKAND2X12
+         A (1.900, 0.855) 1087 CLKAND2X12
+         CLKAND2X12 (0.000, 0.000) 1098 CLKAND2X12
+         Y (1.500, 1.045) 1087 AOI33X2
+         VSS (0.100, 0.000) 1087 AOI33X2
+         VDD (0.100, 1.710) 1087 AOI33X2
+         B2 (2.100, 0.855) 1087 AOI33X2
+         B1 (2.500, 0.855) 1087 AOI33X2
+         B0 (1.700, 0.665) 1087 AOI33X2
+         A2 (0.900, 0.855) 1087 AOI33X2
+         A1 (0.500, 0.855) 1087 AOI33X2
+         A0 (1.300, 0.665) 1087 AOI33X2
+         AOI33X2 (0.000, 0.000) 1098 AOI33X2
+         Y (1.500, 1.160) 1087 AOI33X1
+         VSS (0.100, 0.000) 1087 AOI33X1
+         VDD (0.100, 1.710) 1087 AOI33X1
+         B2 (0.900, 0.730) 1087 AOI33X1
+         B1 (1.100, 0.870) 1087 AOI33X1
+         B0 (1.300, 1.010) 1087 AOI33X1
+         A2 (0.685, 0.310) 1087 AOI33X1
+         A1 (0.500, 0.450) 1087 AOI33X1
+         A0 (0.300, 0.590) 1087 AOI33X1
+         AOI33X1 (0.000, 0.240) 1098 AOI33X1
+         Y (0.300, 1.235) 1087 AOI2BB1X4
+         VSS (0.100, 0.000) 1087 AOI2BB1X4
+         VDD (0.100, 1.710) 1087 AOI2BB1X4
+         B0 (0.500, 0.855) 1087 AOI2BB1X4
+         A1N (2.300, 0.855) 1087 AOI2BB1X4
+         A0N (1.900, 0.855) 1087 AOI2BB1X4
+         AOI2BB1X4 (0.000, 0.000) 1098 AOI2BB1X4
+         Y (0.900, 1.045) 1087 NAND3XL
+         VSS (0.100, 0.000) 1087 NAND3XL
+         VDD (0.100, 1.710) 1087 NAND3XL
+         C (0.700, 0.475) 1087 NAND3XL
+         B (0.500, 0.475) 1087 NAND3XL
+         A (0.300, 0.855) 1087 NAND3XL
+         NAND3XL (0.000, 0.000) 1098 NAND3XL
+         Y (1.900, 0.855) 1087 CLKMX2X3
+         VSS (0.100, 0.000) 1087 CLKMX2X3
+         VDD (0.100, 1.710) 1087 CLKMX2X3
+         S0 (0.300, 0.855) 1087 CLKMX2X3
+         B (1.500, 0.855) 1087 CLKMX2X3
+         A (0.700, 0.855) 1087 CLKMX2X3
+         CLKMX2X3 (0.000, 0.000) 1098 CLKMX2X3
+         Y (1.500, 1.045) 1087 AO22X2
+         VSS (0.100, 0.000) 1087 AO22X2
+         VDD (0.100, 1.710) 1087 AO22X2
+         B1 (0.700, 0.665) 1087 AO22X2
+         B0 (1.100, 1.045) 1087 AO22X2
+         A1 (0.300, 0.855) 1087 AO22X2
+         A0 (0.100, 1.045) 1087 AO22X2
+         AO22X2 (0.000, 0.000) 1098 AO22X2
+         Y (1.300, 1.235) 1087 AO22X1
+         VSS (0.100, 0.000) 1087 AO22X1
+         VDD (0.100, 1.710) 1087 AO22X1
+         B1 (0.500, 0.665) 1087 AO22X1
+         B0 (0.900, 0.475) 1087 AO22X1
+         A1 (0.300, 0.855) 1087 AO22X1
+         A0 (0.100, 1.045) 1087 AO22X1
+         AO22X1 (0.000, 0.320) 1098 AO22X1
+         Y (1.100, 1.045) 1087 NAND4X4
+         VSS (0.100, 0.000) 1087 NAND4X4
+         VDD (0.100, 1.710) 1087 NAND4X4
+         D (3.300, 0.855) 1087 NAND4X4
+         C (2.900, 0.855) 1087 NAND4X4
+         B (1.500, 0.855) 1087 NAND4X4
+         A (0.500, 0.665) 1087 NAND4X4
+         NAND4X4 (0.000, 0.000) 1098 NAND4X4
+         Y (1.500, 0.475) 1087 OR4XL
+         VSS (0.100, 0.000) 1087 OR4XL
+         VDD (0.100, 1.710) 1087 OR4XL
+         D (0.300, 0.665) 1087 OR4XL
+         C (0.500, 1.045) 1087 OR4XL
+         B (0.700, 0.665) 1087 OR4XL
+         A (1.100, 0.665) 1087 OR4XL
+         OR4XL (0.000, 0.000) 1098 OR4XL
+         Y (2.700, 0.665) 1087 OR3X8
+         VSS (0.100, 0.000) 1087 OR3X8
+         VDD (0.100, 1.710) 1087 OR3X8
+         C (0.700, 1.045) 1087 OR3X8
+         B (1.100, 0.855) 1087 OR3X8
+         A (0.300, 0.665) 1087 OR3X8
+         OR3X8 (0.000, 0.000) 1098 OR3X8
+         VSS (0.100, 0.000) 1087 DFFSHQX1
+         VDD (0.100, 1.710) 1087 DFFSHQX1
+         SN (1.070, 0.585) 1087 DFFSHQX1
+         Q (0.100, 0.665) 1087 DFFSHQX1
+         D (3.500, 1.045) 1087 DFFSHQX1
+         CK (3.700, 0.855) 1087 DFFSHQX1
+         DFFSHQX1 (0.000, 0.270) 1098 DFFSHQX1
+         VSS (0.100, 0.000) 1087 DFFSX1
+         VDD (0.100, 1.710) 1087 DFFSX1
+         SN (1.540, 0.855) 1087 DFFSX1
+         QN (0.090, 0.665) 1087 DFFSX1
+         Q (0.690, 0.665) 1087 DFFSX1
+         D (3.910, 0.855) 1087 DFFSX1
+         CK (4.110, 0.855) 1087 DFFSX1
+         DFFSX1 (0.000, 0.260) 1098 DFFSX1
+         Y (2.700, 1.045) 1087 OR4X6
+         VSS (0.100, 0.000) 1087 OR4X6
+         VDD (0.100, 1.710) 1087 OR4X6
+         D (0.900, 0.665) 1087 OR4X6
+         C (1.300, 0.665) 1087 OR4X6
+         B (0.500, 0.855) 1087 OR4X6
+         A (1.700, 1.045) 1087 OR4X6
+         OR4X6 (0.000, 0.000) 1098 OR4X6
+         Y (1.100, 0.855) 1087 NOR4X4
+         VSS (0.100, 0.000) 1087 NOR4X4
+         VDD (0.100, 1.710) 1087 NOR4X4
+         D (2.900, 0.855) 1087 NOR4X4
+         C (2.500, 0.855) 1087 NOR4X4
+         B (1.500, 0.855) 1087 NOR4X4
+         A (0.900, 0.855) 1087 NOR4X4
+         NOR4X4 (0.000, 0.000) 1098 NOR4X4
+         Y (2.100, 0.805) 1087 AND2X8
+         VSS (0.100, 0.000) 1087 AND2X8
+         VDD (0.100, 1.710) 1087 AND2X8
+         B (0.500, 0.855) 1087 AND2X8
+         A (0.100, 0.690) 1087 AND2X8
+         AND2X8 (0.000, 0.265) 1098 AND2X8
+         Y (1.300, 0.475) 1087 MX2XL
+         VSS (0.100, 0.000) 1087 MX2XL
+         VDD (0.100, 1.710) 1087 MX2XL
+         S0 (0.500, 1.045) 1087 MX2XL
+         B (1.100, 0.665) 1087 MX2XL
+         A (0.300, 0.855) 1087 MX2XL
+         MX2XL (0.000, 0.275) 1098 MX2XL
+         Y (1.030, 0.475) 1087 OAI31X1
+         VSS (0.100, 0.000) 1087 OAI31X1
+         VDD (0.100, 1.710) 1087 OAI31X1
+         B0 (0.900, 0.855) 1087 OAI31X1
+         A2 (0.700, 0.855) 1087 OAI31X1
+         A1 (0.500, 1.045) 1087 OAI31X1
+         A0 (0.100, 0.855) 1087 OAI31X1
+         OAI31X1 (0.000, 0.255) 1098 OAI31X1
+         Y (1.700, 0.665) 1087 CLKMX2X2
+         VSS (0.100, 0.000) 1087 CLKMX2X2
+         VDD (0.100, 1.710) 1087 CLKMX2X2
+         S0 (0.300, 1.045) 1087 CLKMX2X2
+         B (1.300, 0.855) 1087 CLKMX2X2
+         A (0.500, 0.855) 1087 CLKMX2X2
+         CLKMX2X2 (0.000, 0.000) 1098 CLKMX2X2
+         Y (1.300, 0.475) 1087 MX2X1
+         VSS (0.100, 0.000) 1087 MX2X1
+         VDD (0.100, 1.710) 1087 MX2X1
+         S0 (0.500, 1.045) 1087 MX2X1
+         B (1.100, 0.855) 1087 MX2X1
+         A (0.300, 0.855) 1087 MX2X1
+         MX2X1 (0.000, 0.215) 1098 MX2X1
+         Y (2.500, 0.665) 1087 OR2X8
+         VSS (0.100, 0.000) 1087 OR2X8
+         VDD (0.100, 1.710) 1087 OR2X8
+         B (0.500, 1.045) 1087 OR2X8
+         A (0.100, 0.855) 1087 OR2X8
+         OR2X8 (0.000, 0.260) 1098 OR2X8
+         Y (1.300, 0.665) 1087 OR2X4
+         VSS (0.100, 0.000) 1087 OR2X4
+         VDD (0.100, 1.710) 1087 OR2X4
+         B (0.100, 0.855) 1087 OR2X4
+         A (0.500, 1.045) 1087 OR2X4
+         OR2X4 (0.000, 0.245) 1098 OR2X4
+         VSS (0.100, 0.000) 1087 DFFRX1
+         VDD (0.100, 1.710) 1087 DFFRX1
+         RN (1.445, 0.855) 1087 DFFRX1
+         QN (0.090, 0.665) 1087 DFFRX1
+         Q (0.650, 0.665) 1087 DFFRX1
+         D (3.470, 0.675) 1087 DFFRX1
+         CK (0.950, 0.895) 1087 DFFRX1
+         DFFRX1 (0.000, 0.275) 1098 DFFRX1
+         WEN (6.250, 1.000) 1078 sram_2k_macro
+         Q[9] (24.400, 99.000) 1078 sram_2k_macro
+         Q[8] (23.600, 99.000) 1078 sram_2k_macro
+         Q[7] (22.800, 99.000) 1078 sram_2k_macro
+         Q[6] (22.000, 99.000) 1078 sram_2k_macro
+         Q[5] (21.200, 99.000) 1078 sram_2k_macro
+         Q[4] (20.400, 99.000) 1078 sram_2k_macro
+         Q[3] (19.600, 99.000) 1078 sram_2k_macro
+         Q[31] (42.000, 99.000) 1078 sram_2k_macro
+         Q[30] (41.200, 99.000) 1078 sram_2k_macro
+         Q[2] (18.800, 99.000) 1078 sram_2k_macro
+         Q[29] (40.400, 99.000) 1078 sram_2k_macro
+         Q[28] (39.600, 99.000) 1078 sram_2k_macro
+         Q[27] (38.800, 99.000) 1078 sram_2k_macro
+         Q[26] (38.000, 99.000) 1078 sram_2k_macro
+         Q[25] (37.200, 99.000) 1078 sram_2k_macro
+         Q[24] (36.400, 99.000) 1078 sram_2k_macro
+         Q[23] (35.600, 99.000) 1078 sram_2k_macro
+         Q[22] (34.800, 99.000) 1078 sram_2k_macro
+         Q[21] (34.000, 99.000) 1078 sram_2k_macro
+         Q[20] (33.200, 99.000) 1078 sram_2k_macro
+         Q[1] (18.000, 99.000) 1078 sram_2k_macro
+         Q[19] (32.400, 99.000) 1078 sram_2k_macro
+         Q[18] (31.600, 99.000) 1078 sram_2k_macro
+         Q[17] (30.800, 99.000) 1078 sram_2k_macro
+         Q[16] (30.000, 99.000) 1078 sram_2k_macro
+         Q[15] (29.200, 99.000) 1078 sram_2k_macro
+         Q[14] (28.400, 99.000) 1078 sram_2k_macro
+         Q[13] (27.600, 99.000) 1078 sram_2k_macro
+         Q[12] (26.800, 99.000) 1078 sram_2k_macro
+         Q[11] (26.000, 99.000) 1078 sram_2k_macro
+         Q[10] (25.200, 99.000) 1078 sram_2k_macro
+         Q[0] (17.200, 99.000) 1078 sram_2k_macro
+         D[9] (24.400, 1.000) 1078 sram_2k_macro
+         D[8] (23.600, 1.000) 1078 sram_2k_macro
+         D[7] (22.800, 1.000) 1078 sram_2k_macro
+         D[6] (22.000, 1.000) 1078 sram_2k_macro
+         D[5] (21.200, 1.000) 1078 sram_2k_macro
+         D[4] (20.400, 1.000) 1078 sram_2k_macro
+         D[3] (19.600, 1.000) 1078 sram_2k_macro
+         D[31] (42.000, 1.000) 1078 sram_2k_macro
+         D[30] (41.200, 1.000) 1078 sram_2k_macro
+         D[2] (18.800, 1.000) 1078 sram_2k_macro
+         D[29] (40.400, 1.000) 1078 sram_2k_macro
+         D[28] (39.600, 1.000) 1078 sram_2k_macro
+         D[27] (38.800, 1.000) 1078 sram_2k_macro
+         D[26] (38.000, 1.000) 1078 sram_2k_macro
+         D[25] (37.200, 1.000) 1078 sram_2k_macro
+         D[24] (36.400, 1.000) 1078 sram_2k_macro
+         D[23] (35.600, 1.000) 1078 sram_2k_macro
+         D[22] (34.800, 1.000) 1078 sram_2k_macro
+         D[21] (34.000, 1.000) 1078 sram_2k_macro
+         D[20] (33.200, 1.000) 1078 sram_2k_macro
+         D[1] (18.000, 1.000) 1078 sram_2k_macro
+         D[19] (32.400, 1.000) 1078 sram_2k_macro
+         D[18] (31.600, 1.000) 1078 sram_2k_macro
+         D[17] (30.800, 1.000) 1078 sram_2k_macro
+         D[16] (30.000, 1.000) 1078 sram_2k_macro
+         D[15] (29.200, 1.000) 1078 sram_2k_macro
+         D[14] (28.400, 1.000) 1078 sram_2k_macro
+         D[13] (27.600, 1.000) 1078 sram_2k_macro
+         D[12] (26.800, 1.000) 1078 sram_2k_macro
+         D[11] (26.000, 1.000) 1078 sram_2k_macro
+         D[10] (25.200, 1.000) 1078 sram_2k_macro
+         D[0] (17.200, 1.000) 1078 sram_2k_macro
+         CLK (2.250, 1.000) 1078 sram_2k_macro
+         CEN (4.250, 1.000) 1078 sram_2k_macro
+         A[9] (15.400, 1.000) 1078 sram_2k_macro
+         A[8] (14.600, 1.000) 1078 sram_2k_macro
+         A[7] (13.800, 1.000) 1078 sram_2k_macro
+         A[6] (13.000, 1.000) 1078 sram_2k_macro
+         A[5] (12.200, 1.000) 1078 sram_2k_macro
+         A[4] (11.400, 1.000) 1078 sram_2k_macro
+         A[3] (10.600, 1.000) 1078 sram_2k_macro
+         A[2] (9.800, 1.000) 1078 sram_2k_macro
+         A[1] (9.000, 1.000) 1078 sram_2k_macro
+         A[0] (8.200, 1.000) 1078 sram_2k_macro
+         VSS (40.000, 81.000) 1079 sram_2k_macro
+         VDD (40.000, 91.000) 1079 sram_2k_macro
+         Y (0.705, 1.425) 1087 OAI32X1
+         VSS (0.100, 0.000) 1087 OAI32X1
+         VDD (0.100, 1.710) 1087 OAI32X1
+         B1 (0.900, 0.855) 1087 OAI32X1
+         B0 (1.100, 0.665) 1087 OAI32X1
+         A2 (0.500, 1.045) 1087 OAI32X1
+         A1 (0.300, 1.235) 1087 OAI32X1
+         A0 (0.100, 0.870) 1087 OAI32X1
+         OAI32X1 (0.000, 0.265) 1098 OAI32X1
+         Y (0.900, 1.045) 1087 OAI21XL
+         VSS (0.100, 0.000) 1087 OAI21XL
+         VDD (0.100, 1.710) 1087 OAI21XL
+         B0 (0.700, 0.665) 1087 OAI21XL
+         A1 (0.500, 1.235) 1087 OAI21XL
+         A0 (0.100, 1.045) 1087 OAI21XL
+         OAI21XL (0.000, 0.000) 1098 OAI21XL
+         Y (0.100, 1.045) 1087 OAI2BB1X2
+         VSS (0.100, 0.000) 1087 OAI2BB1X2
+         VDD (0.100, 1.710) 1087 OAI2BB1X2
+         B0 (0.500, 0.855) 1087 OAI2BB1X2
+         A1N (1.700, 1.235) 1087 OAI2BB1X2
+         A0N (1.100, 0.665) 1087 OAI2BB1X2
+         OAI2BB1X2 (0.000, 0.000) 1098 OAI2BB1X2
+         Y (0.900, 1.235) 1087 OR3XL
+         VSS (0.100, 0.000) 1087 OR3XL
+         VDD (0.100, 1.710) 1087 OR3XL
+         C (0.100, 0.665) 1087 OR3XL
+         B (0.300, 0.855) 1087 OR3XL
+         A (0.695, 1.045) 1087 OR3XL
+         OR3XL (0.000, 0.235) 1098 OR3XL
+         Y (0.300, 0.475) 1087 AOI2BB1X1
+         VSS (0.100, 0.000) 1087 AOI2BB1X1
+         VDD (0.100, 1.710) 1087 AOI2BB1X1
+         B0 (0.500, 1.045) 1087 AOI2BB1X1
+         A1N (1.100, 0.665) 1087 AOI2BB1X1
+         A0N (0.700, 0.855) 1087 AOI2BB1X1
+         AOI2BB1X1 (0.000, 0.190) 1098 AOI2BB1X1
+         Y (1.500, 1.425) 1087 OAI222X1
+         VSS (0.100, 0.000) 1087 OAI222X1
+         VDD (0.100, 1.710) 1087 OAI222X1
+         C1 (1.300, 0.855) 1087 OAI222X1
+         C0 (1.100, 0.475) 1087 OAI222X1
+         B1 (0.700, 0.855) 1087 OAI222X1
+         B0 (0.900, 0.665) 1087 OAI222X1
+         A1 (0.500, 1.235) 1087 OAI222X1
+         A0 (0.300, 1.045) 1087 OAI222X1
+         OAI222X1 (0.000, 0.255) 1098 OAI222X1
+         Y (1.300, 1.235) 1087 OAI221X1
+         VSS (0.100, 0.000) 1087 OAI221X1
+         VDD (0.100, 1.710) 1087 OAI221X1
+         C0 (1.100, 0.665) 1087 OAI221X1
+         B1 (0.700, 0.855) 1087 OAI221X1
+         B0 (0.900, 0.855) 1087 OAI221X1
+         A1 (0.300, 1.045) 1087 OAI221X1
+         A0 (0.100, 0.855) 1087 OAI221X1
+         OAI221X1 (0.000, 0.255) 1098 OAI221X1
+         Y (0.100, 0.855) 1087 NOR3BX2
+         VSS (0.100, 0.000) 1087 NOR3BX2
+         VDD (0.100, 1.710) 1087 NOR3BX2
+         C (1.100, 1.045) 1087 NOR3BX2
+         B (1.300, 0.855) 1087 NOR3BX2
+         AN (1.700, 0.855) 1087 NOR3BX2
+         NOR3BX2 (0.000, 0.000) 1098 NOR3BX2
+         Y (1.100, 1.045) 1087 AOI211XL
+         VSS (0.100, 0.000) 1087 AOI211XL
+         VDD (0.100, 1.710) 1087 AOI211XL
+         C0 (0.900, 1.045) 1087 AOI211XL
+         B0 (0.700, 0.855) 1087 AOI211XL
+         A1 (0.300, 0.855) 1087 AOI211XL
+         A0 (0.100, 0.665) 1087 AOI211XL
+         AOI211XL (0.000, 0.000) 1098 AOI211XL
+         Y (0.100, 1.045) 1087 NAND4BX1
+         VSS (0.100, 0.000) 1087 NAND4BX1
+         VDD (0.100, 1.710) 1087 NAND4BX1
+         D (0.300, 0.855) 1087 NAND4BX1
+         C (0.500, 0.855) 1087 NAND4BX1
+         B (0.700, 0.855) 1087 NAND4BX1
+         AN (1.100, 0.855) 1087 NAND4BX1
+         NAND4BX1 (0.000, 0.000) 1098 NAND4BX1
+         Y (1.300, 0.475) 1087 AND4XL
+         VSS (0.100, 0.000) 1087 AND4XL
+         VDD (0.100, 1.710) 1087 AND4XL
+         D (0.300, 0.855) 1087 AND4XL
+         C (0.500, 0.855) 1087 AND4XL
+         B (0.700, 0.855) 1087 AND4XL
+         A (1.100, 1.235) 1087 AND4XL
+         AND4XL (0.000, 0.000) 1098 AND4XL
+         Y (0.100, 0.665) 1087 NOR4BX1
+         VSS (0.100, 0.000) 1087 NOR4BX1
+         VDD (0.100, 1.710) 1087 NOR4BX1
+         D (0.300, 0.855) 1087 NOR4BX1
+         C (0.500, 1.045) 1087 NOR4BX1
+         B (0.700, 0.855) 1087 NOR4BX1
+         AN (1.100, 0.855) 1087 NOR4BX1
+         NOR4BX1 (0.000, 0.265) 1098 NOR4BX1
+         Y (1.115, 0.475) 1087 OR4X1
+         VSS (0.100, 0.000) 1087 OR4X1
+         VDD (0.100, 1.710) 1087 OR4X1
+         D (0.120, 0.665) 1087 OR4X1
+         C (0.260, 0.855) 1087 OR4X1
+         B (0.460, 1.045) 1087 OR4X1
+         A (0.915, 0.665) 1087 OR4X1
+         OR4X1 (0.000, 0.220) 1098 OR4X1
+         Y (0.900, 1.030) 1087 NAND4XL
+         VSS (0.100, 0.000) 1087 NAND4XL
+         VDD (0.100, 1.710) 1087 NAND4XL
+         D (0.740, 0.875) 1087 NAND4XL
+         C (0.540, 0.715) 1087 NAND4XL
+         B (0.340, 0.555) 1087 NAND4XL
+         A (0.140, 0.395) 1087 NAND4XL
+         NAND4XL (0.000, 0.290) 1098 NAND4XL
+         Y (0.900, 1.425) 1087 NOR4X1
+         VSS (0.100, 0.000) 1087 NOR4X1
+         VDD (0.100, 1.710) 1087 NOR4X1
+         D (0.700, 0.855) 1087 NOR4X1
+         C (0.500, 1.235) 1087 NOR4X1
+         B (0.300, 1.045) 1087 NOR4X1
+         A (0.100, 0.665) 1087 NOR4X1
+         NOR4X1 (0.000, 0.250) 1098 NOR4X1
+         Y (0.500, 1.045) 1087 OAI22XL
+         VSS (0.100, 0.000) 1087 OAI22XL
+         VDD (0.100, 1.710) 1087 OAI22XL
+         B1 (0.700, 1.235) 1087 OAI22XL
+         B0 (0.900, 1.045) 1087 OAI22XL
+         A1 (0.300, 0.855) 1087 OAI22XL
+         A0 (0.100, 0.665) 1087 OAI22XL
+         OAI22XL (0.000, 0.000) 1098 OAI22XL
+         Y (1.200, 1.015) 1087 AO21X1
+         VSS (0.100, 0.000) 1087 AO21X1
+         VDD (0.100, 1.710) 1087 AO21X1
+         B0 (0.700, 0.835) 1087 AO21X1
+         A1 (0.500, 0.515) 1087 AO21X1
+         A0 (0.300, 0.675) 1087 AO21X1
+         AO21X1 (0.000, 0.260) 1098 AO21X1
+         Y (0.700, 1.045) 1087 AOI22XL
+         VSS (0.100, 0.000) 1087 AOI22XL
+         VDD (0.100, 1.710) 1087 AOI22XL
+         B1 (0.700, 0.475) 1087 AOI22XL
+         B0 (0.900, 0.855) 1087 AOI22XL
+         A1 (0.295, 0.665) 1087 AOI22XL
+         A0 (0.100, 0.855) 1087 AOI22XL
+         AOI22XL (0.000, 0.260) 1098 AOI22XL
+         Y (0.100, 0.665) 1087 XOR2XL
+         VSS (0.100, 0.000) 1087 XOR2XL
+         VDD (0.100, 1.710) 1087 XOR2XL
+         B (0.900, 0.855) 1087 XOR2XL
+         A (0.500, 0.475) 1087 XOR2XL
+         XOR2XL (0.000, 0.290) 1098 XOR2XL
+         Y (0.475, 1.090) 1087 NOR2XL
+         VSS (0.100, 0.000) 1087 NOR2XL
+         VDD (0.100, 1.710) 1087 NOR2XL
+         B (0.310, 0.930) 1087 NOR2XL
+         A (0.110, 0.770) 1087 NOR2XL
+         NOR2XL (0.000, 0.180) 1098 NOR2XL
+         Y (0.300, 0.855) 1087 XNOR2X2
+         VSS (0.100, 0.000) 1087 XNOR2X2
+         VDD (0.100, 1.710) 1087 XNOR2X2
+         B (1.495, 0.855) 1087 XNOR2X2
+         A (0.700, 0.855) 1087 XNOR2X2
+         XNOR2X2 (0.000, 0.270) 1098 XNOR2X2
+         Y (0.900, 0.665) 1087 AOI21XL
+         VSS (0.100, 0.000) 1087 AOI21XL
+         VDD (0.100, 1.710) 1087 AOI21XL
+         B0 (0.700, 0.855) 1087 AOI21XL
+         A1 (0.500, 0.285) 1087 AOI21XL
+         A0 (0.100, 0.665) 1087 AOI21XL
+         AOI21XL (0.000, 0.000) 1098 AOI21XL
+         Y (1.300, 0.475) 1087 OA22X1
+         VSS (0.100, 0.000) 1087 OA22X1
+         VDD (0.100, 1.710) 1087 OA22X1
+         B1 (0.500, 1.045) 1087 OA22X1
+         B0 (0.900, 1.045) 1087 OA22X1
+         A1 (0.300, 0.855) 1087 OA22X1
+         A0 (0.100, 0.665) 1087 OA22X1
+         OA22X1 (0.000, 0.285) 1098 OA22X1
+         Y (0.900, 1.045) 1087 OAI22X2
+         VSS (0.100, 0.000) 1087 OAI22X2
+         VDD (0.100, 1.710) 1087 OAI22X2
+         B1 (1.700, 1.045) 1087 OAI22X2
+         B0 (1.300, 0.855) 1087 OAI22X2
+         A1 (0.300, 1.045) 1087 OAI22X2
+         A0 (0.700, 0.665) 1087 OAI22X2
+         OAI22X2 (0.000, 0.000) 1098 OAI22X2
+         Y (0.100, 0.855) 1087 AOI2BB1XL
+         VSS (0.100, 0.000) 1087 AOI2BB1XL
+         VDD (0.100, 1.710) 1087 AOI2BB1XL
+         B0 (0.500, 1.045) 1087 AOI2BB1XL
+         A1N (1.100, 0.665) 1087 AOI2BB1XL
+         A0N (0.700, 1.045) 1087 AOI2BB1XL
+         AOI2BB1XL (0.000, 0.000) 1098 AOI2BB1XL
+         VSS (0.100, 0.000) 1087 ADDFX1
+         VDD (0.100, 1.710) 1087 ADDFX1
+         S (2.900, 1.045) 1087 ADDFX1
+         CO (0.100, 1.045) 1087 ADDFX1
+         CI (1.500, 0.665) 1087 ADDFX1
+         B (1.900, 0.855) 1087 ADDFX1
+         A (1.702, 0.665) 1087 ADDFX1
+         ADDFX1 (0.000, 0.185) 1098 ADDFX1
+         Y (0.700, 0.665) 1087 AND2X2
+         VSS (0.100, 0.000) 1087 AND2X2
+         VDD (0.100, 1.710) 1087 AND2X2
+         B (0.100, 0.855) 1087 AND2X2
+         A (0.500, 1.045) 1087 AND2X2
+         AND2X2 (0.000, 0.285) 1098 AND2X2
+         Y (1.300, 0.665) 1087 AO22XL
+         VSS (0.100, 0.000) 1087 AO22XL
+         VDD (0.100, 1.710) 1087 AO22XL
+         B1 (0.700, 0.855) 1087 AO22XL
+         B0 (1.100, 0.855) 1087 AO22XL
+         A1 (0.500, 0.665) 1087 AO22XL
+         A0 (0.300, 0.665) 1087 AO22XL
+         AO22XL (0.000, 0.000) 1098 AO22XL
+         Y (1.100, 0.665) 1087 AO21XL
+         VSS (0.100, 0.000) 1087 AO21XL
+         VDD (0.100, 1.710) 1087 AO21XL
+         B0 (0.700, 1.045) 1087 AO21XL
+         A1 (0.300, 0.855) 1087 AO21XL
+         A0 (0.100, 0.855) 1087 AO21XL
+         AO21XL (0.000, 0.000) 1098 AO21XL
+         Y (0.685, 0.855) 1087 OR2XL
+         VSS (0.100, 0.000) 1087 OR2XL
+         VDD (0.100, 1.710) 1087 OR2XL
+         B (0.095, 0.855) 1087 OR2XL
+         A (0.505, 0.855) 1087 OR2XL
+         OR2XL (0.000, 0.290) 1098 OR2XL
+         VSS (0.100, 0.000) 1087 DFFRHQX1
+         VDD (0.100, 1.710) 1087 DFFRHQX1
+         RN (1.300, 0.855) 1087 DFFRHQX1
+         Q (0.100, 1.045) 1087 DFFRHQX1
+         D (3.300, 0.665) 1087 DFFRHQX1
+         CK (0.300, 0.855) 1087 DFFRHQX1
+WARNING:  [WARN] Reach the TEXT_PRINT_MAXIMUM: 1000, the rest of texts will not print out
+
+INFO:    Texts For SELECT -LABEL ...
+         ========================================================================
+
+INFO:    Texts For EXPAND_TEXT_ORIGIN ...
+         ========================================================================
+
+INFO:    Texts For DFM_TEXT ...
+         ========================================================================
+
+INFO:    Texts For Device Text Model Layer ...
+         ========================================================================
+
+INFO:    Texts For Device Text Property Layer ...
+         ========================================================================
+
+INFO:    Layer Summary(Texts For Connectivity):
+         ----------------------------------------------------------------------------
+             LAYER                       ID       TEXTS
+         ----------------------------------------------------------------------------
+         metal1_conn_text              1064        12
+         m3_label                      1078       186
+         m4_label                      1079         2
+         m1_pin                        1087      1365
+         text                          1098       234
+         ----------------------------------------------------------------------------
+
+INFO:    Layer Summary(Texts For SELECT -LABEL):
+         ----------------------------------------------------------------------------
+             LAYER                       ID       TEXTS
+         ----------------------------------------------------------------------------
+         ----------------------------------------------------------------------------
+
+INFO:    Layer Summary(Texts For EXPAND_TEXT_ORIGIN):
+         ----------------------------------------------------------------------------
+             LAYER                       ID       TEXTS
+         ----------------------------------------------------------------------------
+         ----------------------------------------------------------------------------
+
+INFO:    Layer Summary(Texts For DFM_TEXT):
+         ----------------------------------------------------------------------------
+             LAYER                       ID       TEXTS
+         ----------------------------------------------------------------------------
+         ----------------------------------------------------------------------------
+
+INFO:    Expanded Cell Summary
+         M5_M4_VV is expanded.
+         M7_M6_VV is expanded.
+         soc_top_VIA49 is expanded.
+INFO:    Status: Runset 100% complete as of 2026-12-02 11:59:46   Elapsed: 00:01:04
+         Worker: Active CPUs  Total Mem(MB)  Active Mem(MB)  CPU time(s)
+              0:    1 /   1            153             148           62
+INFO:    Status: Runset 100% complete as of 2026-12-02 12:00:19   Elapsed: 00:01:37
+         Worker: Active CPUs  Total Mem(MB)  Active Mem(MB)  CPU time(s)
+              0:    1 /   1            186             133           95
+INFO:	 Status: Finishing as of 2026-12-02 12:00:19   Elapsed: 00:01:37   CPU time[s]: 97
+INFO:    Resource usage by worker at exit:
+                  CPU      Elapsed  CPUs       CPU       Peak        Peak engine
+         Worker:  time[s]  time[s]  Allocated  usage[%]  Memory[MB]  Memory[MB]
+              0:       95       97          1     98.20         186          133
+         Worker resource usage  summary: Total CPU[s]: 95  Run duration[s]: 97  Max peak memory[MB]: 186
+         Worker CPU utilization summary: 95 of 97 available CPU seconds (97.94%) with 1 average available CPU(s)
+INFO:    Extraction result: CLEAN (Reporter)
+INFO:    Generating ERC summary in /home/s23521043/rv32i-phuc/pnr/run_pv_lvs_v1pins/result.sum
+INFO:    All selected rules completed
+         Total CPU Time                    : 95(s)
+         Total Real Time                   : 97(s)
+         Total Original Geometry           : 332952(3723531)
+         Total ERC RuleChecks              : 0
+         Total ERC Results                 : 0 (0)
+
+
+INFO:    Comparing netlists ...
+INFO:    Setup VLDB (0s)
+INFO:    Init sch rules (0s)
+INFO:    Init lay rules (0s)
+INFO:    Init structures (0s)
+INFO:    Set cells to delete (0s)
+INFO:    Check expand on pin error (0s)
+INFO:    Reading schematic network
+INFO:     inputting cdl netlist /home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/cdl/gsclib045.cdl...
+INFO:     finished loading cdl netlist /home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/cdl/gsclib045.cdl (0s)
+          inputting verilog netlist source_lvs.v...
+WARNING (NVN-15191): Verilog is case sensitive. Ignoring schematic_case_sensitive no for this file.
+WARNING (NVN-13259): The char '\' will be truncated from the beginning of net names. This will cause nets to be combined that have the same name 
+           and do not have this prefix.
+           To prevent renaming, use '-keep_backslash' option in the 'schematic_path' or 'layout_path' command.
+INFO:     finished loading verilog netlist source_lvs.v (1s)
+INFO:     commit cdl netlist(s)...
+INFO:     finished committing cdl netlists (0s)
+INFO:    Post sch netlist rule processing (0s)
+INFO:    Reading layout network
+INFO:     inputting cdl netlist svdb/soc_top.net...
+INFO:     finished loading cdl netlist svdb/soc_top.net (1s)
+INFO:     commit cdl netlist(s)...
+INFO:     finished committing cdl netlists (1s)
+INFO:    Post lay netlist rule processing (0s)
+INFO:    Processing blackBox rules (0s)
+INFO:    Processing bindings (0s)
+INFO:    Commit sch verilog netlist (0s)
+INFO:    Commit lay verilog netlist (0s)
+INFO:    Erase netlist data (0s)
+INFO:    Set blackbox cells (0s)
+INFO:    Sch put cells in memory (0s)
+INFO:    Sch update netlist rules (0s)
+INFO:    Sch set devices to delete (0s)
+INFO:    Sch adjust device pins (0s)
+INFO:    Sch calc hier order (0s)
+INFO:    Sch process inherited connections (0s)
+INFO:    Sch generate qrc files (0s)
+INFO:    Sch handle global pins (0s)
+INFO:    Sch apply rule actions with processed netlist (0s)
+INFO:    Sch process cell supply (0s)
+INFO:    Lay put cells in memory (0s)
+INFO:    Lay update netlist rules (0s)
+INFO:    Lay set devices to delete (0s)
+INFO:    Lay calc hier order (0s)
+INFO:    Lay process inherited connections (0s)
+INFO:    Lay generate qrc files (0s)
+INFO:    Lay handle global pins (0s)
+INFO:    Lay apply rule actions with processed netlist (0s)
+INFO:    Lay process cell supply (0s)
+INFO:    Check if interposer flow (0s)
+INFO:    Check binding file (0s)
+INFO:    Set topcell global pin indicator (0s)
+INFO:    Calculate preserve parameterized cells (0s)
+INFO:    Check generic device bindings (0s)
+INFO:    Calculate primitive device bindings (0s)
+INFO:    Remove unused device parameters (1s)
+INFO:    Set instances to flatten inside cells (0s)
+INFO:    Calculate parameters (0s)
+INFO:    Start sch normalization (0s)
+INFO:    Start lay normalization (0s)
+INFO:    Calculate primitive device bindings (2nd time) (0s)
+INFO:    Finalize binding (0s)
+INFO:    Sch join nets (0s)
+INFO:    Sch setup hier normalization (0s)
+INFO:    Sch remove feedthroughs and black box cell instances (0s)
+INFO:    Sch remove identical pins (0s)
+INFO:    Sch calc connection counts (0s)
+INFO:    Run genHierCells (0s)
+INFO:    Reset normalization flags (0s)
+INFO:    Lay join nets (0s)
+INFO:    Lay setup hier normalization (0s)
+INFO:    Lay remove feedthroughs and black box cell instances (0s)
+INFO:    Lay remove identical pins (0s)
+INFO:    Lay calc connection counts (0s)
+INFO:    Normalize sch (0s)
+INFO:    Read in color file (0s)
+INFO:    Set scale factor per cell (0s)
+INFO:    Setup property init rules (0s)
+INFO:    Write sch vldb file (0s)
+INFO:    Write lay vldb file (0s)
+INFO:    Apply preserve parameterized cells (0s)
+INFO:    Cleanup after VLDB processing (0s)
+WARNING (NVN-15002): Rule 'lvs_recognize_gates -all' was set, but either
+           the power net or the ground net (or both) was missing as follows.
+               schematic power
+               schematic ground
+               layout power
+               layout ground
+           Rule 'lvs_recognize_gates -all' requires both power and ground nets to operate.
+           These can be identified using rules 'lvs_power_name' and 'lvs_ground_name'.
+           Resetting rule to 'lvs_recognize_gates -simple'
+WARNING (NVN-10006): No ecdb file available.
+
+INFO:    Cell comparison output format:
+            <Comparing|Top Cell> <Layout Cell> vs <Schematic Cell>
+               <Layout instances> insts vs <Schematic instances> insts  (<Time>)-<Status>
+
+         Comparing sram_2k_macro vs sram_2k_macro
+            0 insts vs 0 insts . . . . . . . . . . . . . . . . . . . . . . . . (0s)-match
+         Top Cell  soc_top vs soc_top
+            196721 insts vs 196721 insts . . . . . . . . . . . . . . . . . . . (6s)-match
+
+INFO:    Generating the LVS report...
+           Report Init (0s)
+           Load common queries (0s)
+           Create report (0s)
+           Cleanup (0s)
+INFO:    Report finished
+
+INFO:    Extraction Run Summary
+         Total CPU Time        : 95(s)
+         Total Real Time       : 97(s)
+         Peak Memory Used      : 186.00(M)
+
+
+INFO:    NVN Run Summary
+         Total CPU Time        : 11(s)
+         Total Real Time       : 12(s)
+         Peak Memory Used      : 639.05(M)
+
+
+INFO:    LVS Summary
+         Total CPU Time        : 106(s)
+         Total Real Time       : 109(s)
+         Peak Memory Used      : 639.05(M)
+
+    ######################################################################################
+    #                                                                                    #
+    # Run Result             : MATCH                                                     #
+    #                                                                                    #
+    # Run Summary            : [INFO]  ERC Results: Empty                                #
+    #                        : [INFO]  Extraction Clean                                  #
+    #                        : [INFO]  Cells Have Been Blackboxed                        #
+    #                        : [INFO]  Some Sections Have Been Truncated                 #
+    #                        : [INFO]  Unconnected Corresponding Top Cell Pin(s) Exists  #
+    # ERC Summary File       : result.sum                                                #
+    # Extraction Report File : soc_top.lvsrpt                                            #
+    # Comparison Report File : soc_top.lvsrpt.cls                                        #
+    #                                                                                    #
+    ######################################################################################
+
+INFO:    Checking in all SoftShare licenses.
+
+Pegasus finished normally. 2026-12-02 12:00:32

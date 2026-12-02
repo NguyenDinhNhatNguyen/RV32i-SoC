@@ -1,0 +1,91 @@
+Pegasus 24.10-p017 SXqG/SI8/J1TJiVOElVDWA 2026-12-01 13:45:48 91716 asiclab
+Copyright 2024 Cadence Design Systems, Inc.
+All rights reserved worldwide.
+
+INFO:    Command Line Options: -drc -gds /home/s23521043/rv32i-phuc/pnr/run_pv_stream_v1pins/soc_top_pv.gds -top_cell soc_top -ascrdb /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins/soc_top.ant.ascii -run_dir /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins -log /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins/pegasus.log rules.pvl
+INFO:    Launch host CPU: Model: Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz, OS: CentOS Linux release 7 (Core), Logical cores: 70, Physical cores: 70, Cache: 36608 KB, CPU Speed: 2400 MHz
+         Launch host Memory: MemTotal: 161007 MB,  MemFree: 34650 MB,  SwapTotal: 4095 MB,  SwapFree: 3962 MB,  VmallocTotal: 33554431 MB,  VmallocUsed: 753 MB
+INFO:    Current path: /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins
+INFO:    Run directory same as current path
+INFO:    Log directory: /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins/pegasus-1796107548-asiclab-91716
+INFO:    Setting LAYOUT_PATH to /home/s23521043/rv32i-phuc/pnr/run_pv_stream_v1pins/soc_top_pv.gds
+INFO:    Setting LAYOUT_PRIMARY to soc_top
+INFO:    PVL parsing results:
+WARNING: Cmd-line override: LAYOUT_PATH "/home/s23521043/rv32i-phuc/pnr/run_pv_stream_v1pins/soc_top_pv.gds";
+WARNING: Cmd-line override: LAYOUT_PRIMARY "soc_top";
+WARNING: RESULTS_DB statement at line 16 in file /home/eda/library/cadence/gpdk045_v_6_0/pvs/pvlAnt.rul is ignored.
+INFO:           ASCII output database has been specified in command line as /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins/soc_top.ant.ascii
+INFO:    See /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins/pegasus-1796107548-asiclab-91716/pvl.log for additional details
+INFO:    Worker 1 started on host asiclab with 4 threads
+         CPU: Model: Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz, OS: CentOS Linux release 7 (Core), Logical cores: 70, Physical cores: 70, Cache: 36608 KB, CPU Speed: 2400 MHz
+         Memory: MemTotal: 161007 MB,  MemFree: 34453 MB,  SwapTotal: 4095 MB,  SwapFree: 3962 MB,  VmallocTotal: 33554431 MB,  VmallocUsed: 753 MB
+INFO:    Checking out 1 license(s) of feature: 'Pegasus_DRC' version 24.1
+INFO:    License checkout successful ... 2026-12-01 13:45:49 (0s) (License)
+INFO:    Checking out 1 license(s) of feature: 'Pegasus_16nm' version 24.1
+INFO:    License checkout successful ... 2026-12-01 13:45:50 (0s) (License)
+INFO:    Gdsii input summary
+         File name: /home/s23521043/rv32i-phuc/pnr/run_pv_stream_v1pins/soc_top_pv.gds
+         File size: 28725264
+         Version: 5.0
+         Library name: DesignLib
+         Last modified: 2026-12-01 13:42:17
+         Last accessed: 2026-12-01 13:42:17
+         Database unit in user units: 0.0005
+         Database unit in meters: 5e-10
+         Magnification: 1
+INFO:    CHIP EXTENT: 0 17020 900000 884340
+INFO:    Rule ANT.8.V1_9 completed with no violations, 1/37
+INFO:    Rule ANT.7.M1_11 completed with no violations, 2/37
+INFO:    Rule ANT.7.M1_10 completed with no violations, 3/37
+INFO:    Rule ANT.6.M1_11 completed with no violations, 4/37
+INFO:    Rule ANT.8.V1_10 completed with no violations, 5/37
+INFO:    Rule ANT.5.V10 completed with no violations, 6/37
+INFO:    Rule ANT.5.V9 completed with no violations, 7/37
+INFO:    Rule ANT.4.M11 completed with no violations, 8/37
+INFO:    Rule ANT.4.M10 completed with no violations, 9/37
+INFO:    Rule ANT.1 completed with no violations, 10/37
+INFO:    Rule ANT.2 completed with no violations, 11/37
+INFO:    Rule ANT.3 completed with no violations, 12/37
+INFO:    Rule ANT.4.M1 completed with no violations, 13/37
+INFO:    Rule ANT.4.M2 completed with no violations, 14/37
+INFO:    Rule ANT.4.M3 completed with no violations, 15/37
+INFO:    Rule ANT.5.V1 completed with no violations, 16/37
+INFO:    Rule ANT.5.V2 completed with no violations, 17/37
+INFO:    Rule ANT.4.M4 completed with no violations, 18/37
+INFO:    Rule ANT.5.V4 completed with no violations, 19/37
+INFO:    Rule ANT.5.V5 completed with no violations, 20/37
+INFO:    Rule ANT.5.V3 completed with no violations, 21/37
+INFO:    Rule ANT.5.V6 completed with no violations, 22/37
+INFO:    Rule ANT.4.M8 completed with no violations, 23/37
+INFO:    Rule ANT.5.V7 completed with no violations, 24/37
+INFO:    Rule ANT.4.M5 completed with 10 violations, 25/37
+INFO:    Rule ANT.4.M6 completed with 4 violations, 26/37
+INFO:    Rule ANT.4.M7 completed with 9 violations, 27/37, remaining rules: ANT.4.M9 ANT.5.V8 ANT.8.V1_1 ANT.8.V1_2 ANT.8.V1_3 ANT.8.V1_4 ANT.8.V1_5 ANT.8.V1_6 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.4.M9 completed with no violations, 28/37, remaining rules: ANT.5.V8 ANT.8.V1_1 ANT.8.V1_2 ANT.8.V1_3 ANT.8.V1_4 ANT.8.V1_5 ANT.8.V1_6 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.5.V8 completed with no violations, 29/37, remaining rules: ANT.8.V1_1 ANT.8.V1_2 ANT.8.V1_3 ANT.8.V1_4 ANT.8.V1_5 ANT.8.V1_6 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.8.V1_1 completed with no violations, 30/37, remaining rules: ANT.8.V1_2 ANT.8.V1_3 ANT.8.V1_4 ANT.8.V1_5 ANT.8.V1_6 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.8.V1_2 completed with no violations, 31/37, remaining rules: ANT.8.V1_3 ANT.8.V1_4 ANT.8.V1_5 ANT.8.V1_6 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.8.V1_3 completed with no violations, 32/37, remaining rules: ANT.8.V1_4 ANT.8.V1_5 ANT.8.V1_6 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.8.V1_4 completed with no violations, 33/37, remaining rules: ANT.8.V1_5 ANT.8.V1_6 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.8.V1_6 completed with no violations, 34/37, remaining rules: ANT.8.V1_5 ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.8.V1_5 completed with no violations, 35/37, remaining rules: ANT.8.V1_7 ANT.8.V1_8
+INFO:    Rule ANT.8.V1_7 completed with no violations, 36/37, remaining rules: ANT.8.V1_8
+INFO:    Rule ANT.8.V1_8 completed with no violations, 37/37
+INFO:    Status: Runset Finished as of 2026-12-01 13:46:20   Elapsed: 00:00:32   CPU time[s]: 52
+INFO:    Resource usage by worker at exit:
+                  CPU      Elapsed  Threads    CPU       Peak Total  Peak Active
+         Worker:  time[s]  time[s]  Allocated  usage[%]  Memory[MB]  Memory[MB]
+              1:       52       29          4     44.83         739           96
+         Worker resource usage  summary: Total CPU[s]: 52  Run duration[s]: 29  Max peak memory[MB]: 739
+         Worker CPU utilization summary: 52 of 116 available CPU seconds (44.83%) with 4 average available CPUs
+INFO:    Generating summary in /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins/result.sum
+INFO:    All selected rules completed
+         Total CPU Time                    : 52(s)
+         Total Real Time                   : 29(s)
+         Total Original Geometry           : 331360 (3490376)
+         Total DRC RuleChecks              : 37
+         Total DRC Results                 : 23 (23)
+         ASCII report database is /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v1pins/soc_top.ant.ascii
+INFO:    Checking in all SoftShare licenses.
+
+Pegasus finished normally. 2026-12-01 13:46:20
