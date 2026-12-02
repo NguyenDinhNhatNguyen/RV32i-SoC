@@ -258,12 +258,14 @@ Số dương hoặc bằng 0: đạt. Số âm: trượt.
 | Biến thể | 6,667 | 5,5 | 5 | 4,5 | 4,2 | 4 | 3,8 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Lõi 3 tầng | +0,2 | 0,0 | 0,0 | -295,2 | -625,3 | | |
-| Lõi 5 tầng | +0,4 | 0,0 | 0,0 | 0,0 | TBD | TBD | TBD |
-| Lõi 5 tầng, `LOAD_FWD=0` | 0,0 | +0,4 | 0,0 | 0,0 | TBD | TBD | TBD |
+| Lõi 5 tầng | +0,4 | 0,0 | 0,0 | 0,0 | -306,1 | -549,0 | -710,2 |
+| Lõi 5 tầng, `LOAD_FWD=0` | 0,0 | +0,4 | 0,0 | 0,0 | -285,3 | -437,6 | -677,1 |
 | Lõi 5 tầng, `MEM_OVERLAP=1` | +0,1 | +0,1 | | | | | |
 
 - Lõi 3 tầng có chu kỳ nhỏ nhất khoảng 4,80 ns (4,5 + 0,295 và 4,2 + 0,625), tức khoảng 208 MHz.
-- Lõi 5 tầng đạt 4,5 ns, nên nhanh hơn lõi 3 tầng ít nhất 1,07 lần. Chu kỳ nhỏ nhất của nó: **TBD**.
+- Lõi 5 tầng đạt 4,5 ns và trượt từ 4,2 ns trở xuống. Chu kỳ nhỏ nhất (chu kỳ + độ trượt) ở ba điểm trượt là 4,51, 4,55 và 4,51 ns, khoảng **4,5 ns (222 MHz)**. Bản `LOAD_FWD=0`: 4,49, 4,44 và 4,48 ns, khoảng 4,47 ns.
+- Chu kỳ nhỏ nhất gần như không đổi dù ép chu kỳ từ 4,2 xuống 3,8 ns, nghĩa là công cụ đã chạm một giới hạn.
+- Diện tích lõi 5 tầng khi ép: 148 243 µm² ở 4 ns và 149 160 µm² ở 3,8 ns (140 662 µm² ở 5,5 ns, tăng khoảng 5 đến 6%), cho cùng chu kỳ nhỏ nhất.
 
 ### 8.3 Ngưỡng để lõi 5 tầng đáng chọn
 
@@ -278,7 +280,11 @@ Sau layout lõi mất thêm khoảng 40 ps so với tổng hợp (lõi 3 tầng 
 
 ### 8.4 Kết luận
 
-**TBD** khi có WNS của lõi 5 tầng ở 4,2, 4 và 3,8 ns.
+- Lõi 3 tầng: chu kỳ nhỏ nhất khoảng 4,81 ns (208 MHz). Đường găng bắt đầu từ `CLK` của macro IMEM và kết thúc ở `CEN` của chính macro đó.
+- Lõi 5 tầng: khoảng 4,52 ns (221 MHz), `LOAD_FWD=0` khoảng 4,47 ns (224 MHz). Nhanh hơn lõi 3 tầng khoảng 1,06 và 1,08 lần.
+- Cả 40 đường găng của lõi 5 tầng (cả hai biến thể) kết thúc ở `u_muldiv.p_hi_q` và `p_lo_q`. Bộ nhân là nút thắt, `LOAD_FWD=0` không gỡ được.
+- Cần 1,18 lần (CoreMark) hoặc 1,24 lần (Dhrystone). Lõi 5 tầng đạt khoảng 1,06 đến 1,08 lần, nên **chậm hơn lõi 3 tầng khoảng 9% ở CoreMark và 14% ở Dhrystone**, và cell chuẩn lớn hơn khoảng 18%. Ở bước tổng hợp, lõi 5 tầng không đáng chọn.
+- Đòn bẩy chưa thử: tách phép nhân của `rv32_muldiv` thành ba chu kỳ. Trần của lõi 5 tầng có thể xuống khoảng 4,0 ns, khi đó cần 4,07 ns trở xuống để thắng ở CoreMark. Mỗi lệnh `MUL` tốn thêm một chu kỳ, chưa đo.
 
 ### 8.5 Giới hạn
 
