@@ -79,7 +79,7 @@ printf '%s\n' $VARIANTS | xargs -P "$JOBS" -I{} bash -c 'run_one {}'
     echo
     echo "Defines của lõi 5 tầng (từ log Genus):"
     for v in $VARIANTS; do
-        l=$(grep -h -m1 'SYN: rv32_core5 defines' "$OUT"/"$v"/syn/run_soc_sweep/p*/genus.log 2>/dev/null | head -n 1)
+        l=$(grep -h -m1 '^SYN: rv32_core5 defines' "$OUT"/"$v"/syn/run_soc_sweep/p*/genus.log 2>/dev/null | head -n 1)
         [ -n "$l" ] && echo "- $v: $l"
     done
 } > "$OUT/summary_all.md"
