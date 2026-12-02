@@ -154,9 +154,30 @@ void *memset(void *dst, int c, size_t n)
     return dst;
 }
 
+// BENCH_STR_WORD (V2-16): copy whole words while both pointers are word aligned and the
+// word has no zero byte, then finish byte by byte. Reading the word that holds the final 0
+// stays inside that aligned word. soc_top pays 1 extra cycle on every SB, so this removes
+// most of the Dhrystone byte stores (docs/bench_soc.md).
+typedef uint32_t __attribute__((may_alias)) bench_word_t;
+
 char *strcpy(char *dst, const char *src)
 {
     char *d = dst;
+#ifdef BENCH_STR_WORD
+    if ((((uintptr_t)d | (uintptr_t)src) & 3) == 0) {
+        bench_word_t       *dw = (bench_word_t *)d;
+        const bench_word_t *sw = (const bench_word_t *)src;
+        for (;;) {
+            uint32_t w = *sw;
+            if ((w - 0x01010101u) & ~w & 0x80808080u)
+                break;
+            *dw++ = w;
+            sw++;
+        }
+        d   = (char *)dw;
+        src = (const char *)sw;
+    }
+#endif
     while ((*d++ = *src++))
         ;
     return dst;

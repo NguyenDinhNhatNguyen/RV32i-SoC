@@ -57,6 +57,7 @@ Mục lục tài liệu của đồ án, xếp theo chủ đề. Kế hoạch, p
 | `eva03_ppa.md` | Bảng PPA chính thức của `soc_top` và `rv32_core`: diện tích, GE, F_max, công suất, EPI, CPI, số cập nhật ở EVA-04 (EVA-03) |
 | `eva05_eval.md` | Đánh giá kết quả: đối chiếu yêu cầu đề bài, điểm cộng, hiệu quả các tối ưu, so sánh, giới hạn đo, hướng phát triển (EVA-05) |
 | `v2_cpi_estimate.md` | Ước lượng CPI của lõi 5 tầng V2 từ trace lõi 3 tầng, tần số tối thiểu để hơn V1 (V2-01, cổng C0) |
+| `v2_bench_flags.md` | Cờ `-O3` và `strcpy` theo word trên `soc_top`, lõi 3 tầng và 5 tầng (V2-16) |
 | `v2_plan.md` | Kế hoạch V2 theo bậc (N36-X): bậc, hạn, đường lui, phân công, quy tắc repo, cách dùng `CORE5=1` |
 | `yosys_compare.md` | Tổng hợp thử bằng Yosys, so với PicoRV32 |
 
