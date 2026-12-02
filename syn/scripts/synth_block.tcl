@@ -47,6 +47,7 @@ set BLOCKS [dict create \
     spi_apb    [list spi_apb    [list $REPO/rtl/periph/spi_apb.v]   PCLK PRESETn {} 0] \
     pwm_apb    [list pwm_apb    [list $REPO/rtl/periph/pwm_apb.v]   PCLK PRESETn {} 0] \
     i2c_apb    [list i2c_apb    [list $REPO/rtl/periph/i2c_apb.v]   PCLK PRESETn {} 0] \
+    sysctrl_apb [list sysctrl_apb [list $REPO/rtl/periph/sysctrl_apb.v] PCLK PRESETn {} 0] \
     accel_apb  [list accel_apb  $ACCEL pclk presetn {} 0] \
     picorv32    [list picorv32 [list $REPO/ref/picorv32/picorv32.v] clk resetn {} 0] \
     picorv32_I  [list picorv32 [list $REPO/ref/picorv32/picorv32.v] clk resetn \

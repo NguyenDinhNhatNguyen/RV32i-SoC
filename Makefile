@@ -993,7 +993,7 @@ clean-bus:
 
 # ---------------------------------------------------------------------------
 # Peripherals (Phuc): RTL-04 timer_apb, gpio_apb, RTL-10 uart_apb, RTL-11 irqc_apb,
-# RTL-13 spi_apb, pwm_apb, RTL-14 i2c_apb.
+# RTL-13 spi_apb, pwm_apb, RTL-14 i2c_apb, V2-06 sysctrl_apb.
 # Unit tests for VER-02. Runs at home (Icarus). Results in tb/unit/out/periph (ignored).
 #   make unit-periph               tb_timer_apb, tb_gpio_apb, tb_uart_apb, tb_irqc_apb, tb_spi_apb,
 #                                  tb_pwm_apb, tb_i2c_apb (TB=tb_uart_apb runs one)
@@ -1007,7 +1007,7 @@ PERIPH_IVFLAGS  := -g2012 -Wall
 PERIPH_VLFLAGS  := --lint-only -Wall -y rtl/periph
 PERIPH_MODELS   := tb/models/i2c_slave_model.v
 PERIPH_UNIT_TBS := tb_timer_apb tb_gpio_apb tb_uart_apb tb_irqc_apb tb_spi_apb tb_pwm_apb tb_i2c_apb \
-                   tb_crc32_apb
+                   tb_crc32_apb tb_sysctrl_apb
 ifneq ($(TB),)
 PERIPH_UNIT_TBS := $(filter $(TB),$(PERIPH_UNIT_TBS))
 endif
@@ -1070,7 +1070,7 @@ SOC_LINT_CFGS := M0W0 M0W1 M1W0 M1W1
 SOC_LINT_DMA  := 0 1
 # One more build with every optional APB block off, so the disabled branches stay lint clean
 SOC_LINT_MIN  := -GENABLE_M=1 -GENABLE_WFI_SLEEP=1 -GENABLE_DMA=0 -GENABLE_SPI=0 -GENABLE_PWM=0 \
-                 -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0
+                 -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0 -GENABLE_SYSCTRL=0
 
 lint-soc fw-soc: SHELL := /bin/bash
 lint-soc fw-soc: .SHELLFLAGS := -o pipefail -c
@@ -1089,9 +1089,9 @@ lint-soc:
 	  fi; \
 	done; done; \
 	if $(VERILATOR) $(SOC_VLFLAGS) --top-module soc_top $(SOC_LINT_MIN) rtl/bus/soc_top.v; then \
-	  echo "  [ OK ] lint soc_top (M1W1, SPI, PWM, I2C, DMA, CRC and IO IRQ off)"; \
+	  echo "  [ OK ] lint soc_top (M1W1, SPI, PWM, I2C, DMA, CRC, IO IRQ and SYSCTRL off)"; \
 	else \
-	  echo "  [FAIL] lint soc_top (M1W1, SPI, PWM, I2C, DMA, CRC and IO IRQ off)"; fail=1; \
+	  echo "  [FAIL] lint soc_top (M1W1, SPI, PWM, I2C, DMA, CRC, IO IRQ and SYSCTRL off)"; fail=1; \
 	fi; \
 	if [ $$fail = 0 ]; then echo "LINT-SOC PASS"; else echo "LINT-SOC FAIL"; exit 1; fi
 
@@ -1345,7 +1345,7 @@ lint-all:
 # Must match the block table in syn/scripts/synth_block.tcl (the table also has sram_wrap1)
 # rv32_core is synthesized by make synth-core (Nhan, docs/genus_core.md), not here
 SYN_BLOCKS := sys_bus apb_bridge dma_apb imem_port sram_wrap \
-              timer_apb uart_apb gpio_apb irqc_apb spi_apb pwm_apb i2c_apb accel_apb
+              timer_apb uart_apb gpio_apb irqc_apb spi_apb pwm_apb i2c_apb accel_apb sysctrl_apb
 B ?=
 
 .PHONY: synth-block synth-blocks

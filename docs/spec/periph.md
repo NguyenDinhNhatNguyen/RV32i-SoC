@@ -195,3 +195,31 @@ CRC-32 như zlib và bootloader: đa thức đảo `0xEDB88320`, giá trị đ�
 
 - Mỗi lần ghi xử lý xong trong 1 chu kỳ, không có wait state và không có ngắt. Diện tích và timing trên GPDK45: **TBD**.
 - Test: `tb/unit/tb_crc32_apb.v`, `fw/tests/soc/crc_irq.S` (kiểm cả ngắt GPIO và SPI trên `soc_top`).
+
+## 12. SYSCTRL (`rtl/periph/sysctrl_apb.v`, 0x2000_7000, V2-06)
+
+Khối điều khiển hệ thống ở khe 9, bậc S2. Tham số `ENABLE_SYSCTRL` của `soc_top`, mặc định 1. Khi đặt 0, khe 9 trả lỗi bus, `wdt_rst_n = 1`, `boot_lock = 0`, logic của `soc_top` giống bản trước. Truy cập theo word, offset khác hoặc ghi vào thanh ghi chỉ đọc trả `PSLVERR`. Không có wait state.
+
+| Offset | Tên | Truy cập | Reset | Ý nghĩa |
+| --- | --- | --- | --- | --- |
+| 0x00 | `SOC_ID` | R | `0x0036_0200` | Mã SoC (nhóm 36, V2.0), tham số `SOC_ID`. Ghi trả `PSLVERR` |
+| 0x04 | `RESET_CAUSE` | R, W1C | `0x1` | bit0 PIN: lần reset gần nhất từ chân `rst_n`. bit1 WDT: từ watchdog. Ghi 1 để xoá. Chỉ chân `rst_n` đặt lại thanh ghi này, reset do watchdog thì không |
+| 0x08 | `BOOT_LOCK` | R, W1S | 0 | bit0 LOCK. Ghi 1 để bật, ghi 0 bị bỏ qua, giữ tới lần reset sau. **Khi bật, mọi lệnh ghi IMEM từ bus dữ liệu (core và DMA) bị bỏ, không báo lỗi bus** (cổng IMEM không có đường trả lỗi, firmware không nhận trap). Reset về 0 nên riscv-tests (`tohost`, `fence_i`), bootloader và DMA ghi IMEM không bị ảnh hưởng nếu firmware không bật. IMEM1 của bậc S3 dùng chung bit này |
+| 0x0C | `WDT_CTRL` | RW | 0 | bit0 EN, bit1 IRQ_EN, bit2 RST_EN. Ghi EN từ 0 lên 1 thì nạp `WDT_COUNT` từ `WDT_LOAD`. **IRQ_EN hiện chưa có tác dụng**: bit đọc ghi được nhưng ngắt watchdog chưa nối vào IRQC bit 5 |
+| 0x10 | `WDT_LOAD` | RW | `0xFFFF_FFFF` | Giá trị nạp lại |
+| 0x14 | `WDT_KICK` | W | — | Ghi đúng khoá `0x5A5A_A5A5` thì nạp `WDT_COUNT` từ `WDT_LOAD`, giá trị khác bị bỏ qua. Đọc ra 0 |
+| 0x18 | `WDT_COUNT` | R | `0xFFFF_FFFF` | Bộ đếm, giảm 1 mỗi chu kỳ khi EN = 1. Ghi trả `PSLVERR` |
+| 0x1C | `WDT_STATUS` | R, W1C | 0 | bit0 TIMEOUT |
+| 0x20 | `CORE1_CTRL` | RW | 0 | bit0 RUN. Reset về 0: lõi 2 đứng yên tới khi firmware đặt RUN = 1 (bậc S3, chưa nối vì chưa có lõi 2) |
+
+Watchdog hai giai đoạn. Mỗi lần `WDT_COUNT` về 0 thì nạp lại từ `WDT_LOAD` và:
+
+- `TIMEOUT = 0`: bật `TIMEOUT`. Ngõ `irq = TIMEOUT & IRQ_EN` (mức). Ngõ này chưa nối vào IRQC vì IRQC đang giữ `SOC_IRQ_N = 5` (`soc.S` kiểm `ENABLE` giữ 5 bit). Firmware đọc `WDT_STATUS` để biết.
+- `TIMEOUT = 1` (chưa xoá từ lần trước) và `RST_EN = 1`: reset do watchdog.
+
+Mạch reset (`docs/soc_top.md`):
+
+- `wdt_rst_n` lấy từ flop, xuống 0 trong `RST_CYCLES` (8) chu kỳ. `soc_top` AND nó với chân `rst_n` ở đầu vào `u_rst`, nên mọi khối vẫn dùng `rst_n_sync` (assert bất đồng bộ, deassert đồng bộ) như V1. STA kiểm đường từ flop này tới hai flop của `u_rst` như đường recovery/removal thường.
+- Flop tạo xung reset và `RESET_CAUSE` dùng reset riêng `POR_RESETn`, lấy từ chân `rst_n` qua bộ đồng bộ thứ hai `u_rst_por`. Vì vậy reset do watchdog không xoá chúng, xung không tự ngắt sớm. Các flop còn lại (`BOOT_LOCK`, watchdog, `CORE1_CTRL`) dùng `rst_n_sync`, nên sau reset do watchdog thì watchdog tắt và khoá IMEM mở.
+
+Test: `tb/unit/tb_sysctrl_apb.v` (giá trị reset, `PSLVERR`, khoá IMEM, đếm và kick, hai giai đoạn, độ rộng xung, `RESET_CAUSE` sau reset do watchdog và do chân, `WDT_LOAD = 0`). Test mức SoC: `fw/tests/soc/sysctrl.S` (chạy trong `make fw-soc`): giá trị reset, lỗi bus, khoá IMEM với `sw` và `sb`, đếm và kick, `TIMEOUT`, rồi reset do watchdog thật, chương trình chạy lại và kiểm `RESET_CAUSE = WDT`, watchdog tắt, khoá IMEM mở, dữ liệu DMEM còn nguyên. Diện tích và timing trên GPDK45: chạy `make synth-block B=sysctrl_apb`.

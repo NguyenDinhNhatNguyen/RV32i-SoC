@@ -8,6 +8,8 @@ Chủ: Phát. Đặc tả SoC ở `docs/spec/soc_spec.md`. Bus và bộ nhớ �
 | --- | --- |
 | `rtl/bus/soc_top.v` | Top của SoC: core, bus, bộ nhớ, Timer, UART, GPIO, SPI, I2C, PWM, IRQC, accelerator, DMA |
 | `rtl/bus/reset_sync.v` | Bộ đồng bộ reset 2 flop |
+| `rtl/periph/sysctrl_apb.v` | SYSCTRL ở khe 9 (V2-06): `SOC_ID`, `RESET_CAUSE`, `BOOT_LOCK`, watchdog, `CORE1_CTRL`. Thanh ghi ở `docs/spec/periph.md` mục 12 |
+| `fw/tests/soc/sysctrl.S` | Test SYSCTRL trong SoC, gồm reset do watchdog thật (V2-06) |
 | `rtl/bus/dma_apb.v` | DMA chép word (RTL-15), cổng cấu hình APB ở khe 8 và cổng master 1 của `sys_bus` |
 | `tb/unit/tb_dma_apb.v` | Unit test DMA, chạy trong `make unit-bus` |
 | `tb/soc/tb_soc.v` | Testbench mức SoC, chỉ nối chân của chip |
@@ -50,7 +52,7 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
                                                  ├─ khe 6 irqc_apb ─── irq ─► irq_external của core
                                                  ├─ khe 7 accel_apb ── irq ─► IRQC bit 1
                                                  ├─ khe 8 dma_apb ──── irq ─► IRQC bit 4 (ENABLE_DMA = 1)
-                                                 ├─ khe 9 trống (SYSCTRL, V2-06)
+                                                 ├─ khe 9 sysctrl_apb ── wdt_rst_n ─► u_rst, boot_lock ─► imem_port (ENABLE_SYSCTRL = 1)
                                                  └─ khe 10 crc32_apb (ENABLE_CRC = 1, V2-22)
  dma_apb ── cổng master ─► sys_bus master 1 (ENABLE_DMA = 1, trọng tài round-robin)
 ```
@@ -63,6 +65,7 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 - Mọi khối dùng `rst_n_sync`, không khối nào nối thẳng `rst_n`.
 - Hai flop là hai thanh ghi riêng chứ không gộp thành vector. Gộp thì Verilator báo `SYNCASYNCNET`, vì bit 0 làm dữ liệu còn bit 1 làm reset bất đồng bộ.
 - SDC (STA-01, mục 4.7): chỉ false path từ chân `rst_n` vào `u_rst`. Đường từ `u_rst/sync_q` tới chân reset của các flop khác được kiểm recovery/removal.
+- Watchdog (V2-06, `ENABLE_SYSCTRL = 1`): đầu vào của `u_rst` là `rst_n & wdt_rst_n`. `wdt_rst_n` lấy từ flop trong `sysctrl_apb`, xuống 0 trong 8 chu kỳ khi watchdog reset. Mọi khối vẫn dùng `rst_n_sync`. Đường từ flop đó tới hai flop của `u_rst` được STA kiểm như đường recovery/removal thường. Bộ đồng bộ thứ hai `u_rst_por` (chỉ từ chân `rst_n`, nằm trong false path `-from rst_n` sẵn có) cấp reset cho `RESET_CAUSE` và mạch tạo xung, để reset do watchdog không xoá chúng. Với `ENABLE_SYSCTRL = 0` thì `wdt_rst_n = 1`, logic giống bản trước.
 
 ### 4.2 Ngắt và bộ đếm thời gian
 
@@ -86,7 +89,7 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 | 6 | IRQC | Đã nối (RTL-11) |
 | 7 | Accelerator | Đã nối qua `accel_apb` |
 | 8 | DMA | Đã nối khi `ENABLE_DMA = 1` (RTL-15). Với `ENABLE_DMA = 0` khe trả err |
-| 9 | SYSCTRL (`0x2000_7000`) | Chưa có khối (V2-06), khe trả err |
+| 9 | SYSCTRL (`0x2000_7000`) | Đã nối khi `ENABLE_SYSCTRL = 1` (V2-06, mặc định). `BOOT_LOCK = 1` thì `req_we` của cổng dữ liệu IMEM bị chặn, lệnh ghi IMEM bị bỏ, không báo lỗi bus. Ngắt watchdog chưa nối IRQC |
 | 10 | CRC32 (`0x2000_8000`) | Đã nối khi `ENABLE_CRC = 1` (V2-22, mặc định) |
 
 Khe chưa có RTL hoặc bị tắt bằng tham số có bit `APB_EN = 0` nên `apb_bridge` trả err mà không tạo giao dịch APB. Khi tắt SPI, PWM hay I2C, `soc_top` không khởi tạo khối mà tự nối khe về trạng thái rảnh và giữ chân ra ở mức nghỉ (`spi_cs_n = 1`, I2C nhả cả hai đường dây, các chân khác 0), như cách làm với DMA.
@@ -110,6 +113,7 @@ Từ 10/11 cả 9 khe đầu đều đã có khối. V2 thêm khe 9 (SYSCTRL) v�
 | `ENABLE_PWM` | 1 | PWM ở khe 5 (RTL-13, Tầng 1) |
 | `ENABLE_I2C` | 1 | I2C master ở khe 4 (RTL-14, Tầng 2). Bật mặc định từ 10/11 |
 | `GPIO_W` | 32 | Số chân GPIO. `gpio_apb` chỉ lint sạch với 32 |
+| `ENABLE_SYSCTRL` | 1 | SYSCTRL ở khe 9 (V2-06, bậc S2) |
 | `ENABLE_CRC` | 1 | CRC32 ở khe 10 (V2-22) |
 | `ENABLE_IO_IRQ` | 1 | Ngắt GPIO và SPI vào IRQC bit 2, 3 (V2-22) |
 

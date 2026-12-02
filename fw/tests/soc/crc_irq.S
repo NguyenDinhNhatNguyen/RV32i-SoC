@@ -3,7 +3,7 @@
 //   - CRC32: check value 0xCBF43926 of "123456789", then restart.
 //   - GPIO: pin 4 is an output, tb_soc loops it back, so a write makes a rising edge.
 //   - SPI: the done interrupt after one transfer through the tb loopback.
-//   - The empty slot 9 (SYSCTRL) still gives an access fault.
+//   - An address with no APB slot (0x2000_F000) gives an access fault (slot 9 is SYSCTRL now).
 //
 // Trap handler: mcause -> s2, mepc -> s3, IRQC PENDING -> s4, increments s5. For an interrupt
 // it clears the source at the peripheral and returns, for an exception it returns to s6.
@@ -12,7 +12,7 @@
 #define GPIO        0x20002000
 #define SPI         0x20003000
 #define IRQC        0x20006000
-#define SYSCTRL     0x20007000
+#define NOSLOT      0x2000F000
 #define CRC         0x20008000
 
 #define G_OUT       0x00
@@ -115,8 +115,8 @@ TEST_CODE_BEGIN
     li   a0, 1
     sw   a0, S_CTRL(s7)
 
-    // ---- Empty slot -------------------------------------------------------------------
-    li   a2, SYSCTRL
+    // ---- No APB slot ------------------------------------------------------------------
+    li   a2, NOSLOT
     li   TESTNUM, 15
     li   s5, 0
     la   s6, 5f

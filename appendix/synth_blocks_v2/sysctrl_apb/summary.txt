@@ -1,0 +1,1 @@
+block=sysctrl_apb top=sysctrl_apb cg=1 scan_flops=0 flops=78 latches=0 icg=4 wns_ps=9811.2

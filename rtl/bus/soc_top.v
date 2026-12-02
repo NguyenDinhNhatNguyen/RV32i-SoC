@@ -15,7 +15,7 @@
 //                                                ├─ slot 6 irqc_apb
 //                                                ├─ slot 7 accel_apb
 //                                                ├─ slot 8 dma_apb (ENABLE_DMA = 1)
-//                                                ├─ slot 9 empty (SYSCTRL, V2-06)
+//                                                ├─ slot 9 sysctrl_apb (ENABLE_SYSCTRL = 1)
 //                                                └─ slot 10 crc32_apb (ENABLE_CRC = 1)
 //   dma_apb ── master port 1 of sys_bus (ENABLE_DMA = 1)
 //
@@ -38,6 +38,14 @@
 // Its pins are open drain: the pad pulls SCL or SDA low while i2c_*_oe = 1 and releases
 // the line otherwise (external pull-up). There is no clock stretching and no interrupt.
 // To add a block: connect the slot's PSEL/PRDATA/PREADY/PSLVERR and set its APB_EN bit.
+//
+// ENABLE_SYSCTRL = 1 (V2-06, tier S2, default 1) adds SYSCTRL in slot 9: SOC_ID, RESET_CAUSE,
+// BOOT_LOCK, watchdog, CORE1_CTRL. The watchdog reset (wdt_rst_n, from a flop) is ANDed with
+// rst_n at the input of u_rst, so every block still uses rst_n_sync. A second reset_sync
+// (u_rst_por) gives SYSCTRL a pin-only reset for RESET_CAUSE and the reset pulse. BOOT_LOCK = 1
+// masks req_we of the IMEM data port, so writes to IMEM are dropped (no bus error: the IMEM
+// slave has no error response). With ENABLE_SYSCTRL = 0, wdt_rst_n = 1 and boot_lock = 0, the
+// same logic as before.
 `include "soc_map.vh"
 
 module soc_top #(
@@ -49,7 +57,8 @@ module soc_top #(
     parameter ENABLE_I2C       = 1,     // RTL-14, tier 2
     parameter GPIO_W           = 32,    // gpio_apb is lint clean only with W = 32
     parameter ENABLE_CRC       = 1,     // CRC-32 unit, slot 10 (V2-22)
-    parameter ENABLE_IO_IRQ    = 1      // GPIO and SPI interrupts, IRQC bits 2 and 3 (V2-22)
+    parameter ENABLE_IO_IRQ    = 1,     // GPIO and SPI interrupts, IRQC bits 2 and 3 (V2-22)
+    parameter ENABLE_SYSCTRL   = 1      // SYSCTRL, slot 9 (V2-06, tier S2)
 ) (
     input  wire              clk,
     input  wire              rst_n,     // External reset, asynchronous, active low
@@ -84,15 +93,18 @@ module soc_top #(
                                  ((ENABLE_PWM != 0) ? (11'b1 << `SOC_APB_PWM) : 11'b0) |
                                  ((ENABLE_I2C != 0) ? (11'b1 << `SOC_APB_I2C) : 11'b0) |
                                  ((ENABLE_DMA != 0) ? (11'b1 << `SOC_APB_DMA) : 11'b0) |
-                                 ((ENABLE_CRC != 0) ? (11'b1 << `SOC_APB_CRC) : 11'b0);
+                                 ((ENABLE_CRC != 0) ? (11'b1 << `SOC_APB_CRC) : 11'b0) |
+                                 ((ENABLE_SYSCTRL != 0) ? (11'b1 << `SOC_APB_SYSCTRL) : 11'b0);
     localparam NM = (ENABLE_DMA != 0) ? 2 : 1;     // sys_bus masters: 0 core, 1 DMA
 
-    // Reset
+    // Reset. wdt_rst_n comes from a flop in sysctrl_apb, 1 when ENABLE_SYSCTRL = 0
     wire rst_n_sync;
+    wire wdt_rst_n;
+    wire boot_lock;             // SYSCTRL BOOT_LOCK, 0 when ENABLE_SYSCTRL = 0
 
     reset_sync u_rst (
         .clk     (clk),
-        .rst_n_i (rst_n),
+        .rst_n_i (rst_n & wdt_rst_n),
         .rst_n_o (rst_n_sync)
     );
 
@@ -219,7 +231,7 @@ module soc_top #(
         .req_valid (imem_v),
         .req_ready (imem_r),
         .req_addr  (s_addr),
-        .req_we    (s_we),
+        .req_we    (s_we & ~boot_lock),    // BOOT_LOCK drops writes to IMEM
         .req_be    (s_be),
         .req_wdata (s_wdata),
         .rsp_valid (imem_rv),
@@ -528,11 +540,47 @@ module soc_top #(
         end
     endgenerate
 
-    // Slot 9 (SYSCTRL, V2-06): empty until the block exists
-    assign prdata [`SOC_APB_SYSCTRL*32 +: 32] = 32'h0;
-    assign pready [`SOC_APB_SYSCTRL]          = 1'b1;
-    assign pslverr[`SOC_APB_SYSCTRL]          = 1'b0;
-    wire unused_sysctrl = psel[`SOC_APB_SYSCTRL];
+    // Slot 9: SYSCTRL (V2-06), only with ENABLE_SYSCTRL = 1
+    generate
+        if (ENABLE_SYSCTRL != 0) begin : g_sysctrl
+            wire por_rst_n;             // Pin reset only, not cleared by the watchdog
+            wire wdt_irq;               // Not wired to IRQC yet (IRQC keeps SOC_IRQ_N = 5)
+            wire core1_run;             // Tier S3, no second core yet
+
+            reset_sync u_rst_por (
+                .clk     (clk),
+                .rst_n_i (rst_n),
+                .rst_n_o (por_rst_n)
+            );
+
+            sysctrl_apb u_sysctrl (
+                .PCLK       (clk),
+                .PRESETn    (rst_n_sync),
+                .POR_RESETn (por_rst_n),
+                .PSEL       (psel[`SOC_APB_SYSCTRL]),
+                .PENABLE    (penable),
+                .PWRITE     (pwrite),
+                .PADDR      (paddr),
+                .PWDATA     (pwdata),
+                .PRDATA     (prdata[`SOC_APB_SYSCTRL*32 +: 32]),
+                .PREADY     (pready[`SOC_APB_SYSCTRL]),
+                .PSLVERR    (pslverr[`SOC_APB_SYSCTRL]),
+                .irq        (wdt_irq),
+                .wdt_rst_n  (wdt_rst_n),
+                .boot_lock  (boot_lock),
+                .core1_run  (core1_run)
+            );
+            wire unused_sysctrl = &{1'b0, wdt_irq, core1_run};
+        end else begin : g_no_sysctrl
+            // Never selected (APB_EN = 0), tied to idle values
+            assign prdata [`SOC_APB_SYSCTRL*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_SYSCTRL]          = 1'b1;
+            assign pslverr[`SOC_APB_SYSCTRL]          = 1'b0;
+            assign wdt_rst_n = 1'b1;
+            assign boot_lock = 1'b0;
+            wire unused_sysctrl = psel[`SOC_APB_SYSCTRL];
+        end
+    endgenerate
 
     // Unused: core_sleep (IMEM is already off because if_req = 0 while asleep)
     wire unused_ok = &{1'b0, core_sleep};

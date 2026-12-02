@@ -33,6 +33,7 @@
 `define SOC_I2C_BASE        32'h2000_4000
 `define SOC_PWM_BASE        32'h2000_5000
 `define SOC_IRQC_BASE       32'h2000_6000   // Simple interrupt controller (RTL-11)
+`define SOC_SYSCTRL_BASE    32'h2000_7000   // System control, watchdog (V2-06)
 `define SOC_CRC_BASE        32'h2000_8000   // CRC-32 unit (V2-22)
 `define SOC_ACCEL_BASE      32'h3000_0000
 `define SOC_DMA_BASE        32'h4000_0000
@@ -48,7 +49,7 @@
 `define SOC_APB_IRQC        6
 `define SOC_APB_ACCEL       7
 `define SOC_APB_DMA         8
-`define SOC_APB_SYSCTRL     9               // No slave yet (V2-06)
+`define SOC_APB_SYSCTRL     9               // sysctrl_apb, only with ENABLE_SYSCTRL = 1 (V2-06)
 `define SOC_APB_CRC         10
 `define SOC_APB_N           11
 

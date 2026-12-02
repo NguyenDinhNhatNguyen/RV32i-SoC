@@ -13,7 +13,7 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | `0x2000_9000` | Spinlock, mailbox | 11 | S3 | Nhân (V2-28) |
 
 - `SOC_APB_N` chỉ tăng tới số slot đã có RTL. Slot chưa có RTL thì bit `APB_EN` bằng 0 và bridge trả lỗi như địa chỉ không ánh xạ.
-- `fw/tests/bus/bus.S` đang dùng `0x2000_7000` làm địa chỉ không có slot. Khi bật SYSCTRL phải đổi địa chỉ này sang `0x2000_F000`.
+- `fw/tests/bus/bus.S` và `fw/tests/soc/crc_irq.S` đã đổi địa chỉ không có slot từ `0x2000_7000` sang `0x2000_F000` (V2-06).
 
 ## 2. Ngắt
 
@@ -22,21 +22,23 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | 0, 1, 4 | UART, accelerator, DMA | Như V1 |
 | 2 | GPIO | Đã chừa từ V1, V2-22 nối vào |
 | 3 | SPI | Đã chừa từ V1, V2-22 nối vào |
-| 5 | Watchdog | Đề xuất, **TBD** (Phúc) |
+| 5 | Watchdog | Chưa nối: `sysctrl_apb` có ngõ `irq`, IRQC giữ 5 bit (mục 3) |
 
 Ngắt theo lõi ở bậc S3 (`ENABLE` riêng, mailbox) là **TBD** (V2-28).
 
 ## 3. SYSCTRL
 
-Tên thanh ghi theo phương án N36-X. Offset, độ rộng, giá trị reset là **TBD**, Phúc đề xuất và Phát chốt.
+Phúc đề xuất, Phát chốt 01/12. Thanh ghi ở `periph.md` mục 12, RTL `rtl/periph/sysctrl_apb.v`, tham số `ENABLE_SYSCTRL` (mặc định 1, `0` để tắt). Địa chỉ trống dùng trong test lỗi bus đổi từ `0x2000_7000` sang `0x2000_F000` (`bus.S`, `crc_irq.S`).
 
-| Thanh ghi | Việc | Cần chốt |
+| Thanh ghi | Offset | Chốt |
 | --- | --- | --- |
-| `SOC_ID` | Mã nhận dạng, chỉ đọc | Giá trị |
-| `RESET_CAUSE` | Nguyên nhân reset gần nhất (chân `rst_n`, watchdog) | Flop này không được xoá bởi reset của watchdog |
-| `BOOT_LOCK` | Khoá ghi IMEM từ bus dữ liệu | Không chặn đường ghi `tohost` và `fence_i` của riscv-tests (`../gls_soc.md` mục 1) |
-| `WDT_*` | Bật, nạp giá trị, "kick", đọc bộ đếm | Danh sách thanh ghi, mạch reset (duyệt trước khi viết RTL) |
-| `CORE1_CTRL` | Thả lõi 2 chạy (bậc S3) | Reset phải giữ lõi 2 đứng |
+| `SOC_ID` | 0x00 | `0x0036_0200`, chỉ đọc |
+| `RESET_CAUSE` | 0x04 | bit0 PIN, bit1 WDT, ghi 1 để xoá. Flop dùng reset chỉ từ chân `rst_n`, không bị reset của watchdog xoá |
+| `BOOT_LOCK` | 0x08 | bit0, ghi 1 để bật, giữ tới reset. Reset 0 nên không chặn `tohost` và `fence_i` của riscv-tests. Khi bật, lệnh ghi IMEM bị bỏ (không báo lỗi bus). Khoá cả IMEM1 khi có |
+| `WDT_CTRL`, `WDT_LOAD`, `WDT_KICK`, `WDT_COUNT`, `WDT_STATUS` | 0x0C đến 0x1C | Watchdog hai giai đoạn, khoá kick `0x5A5A_A5A5`. Reset AND với `rst_n` ở đầu vào `reset_sync` |
+| `CORE1_CTRL` | 0x20 | bit0 RUN, reset 0 giữ lõi 2 đứng (bậc S3) |
+
+Ngắt watchdog (IRQC bit 5) chưa nối, vì phải tăng `SOC_IRQ_N` và sửa `soc.S` (kiểm `ENABLE` giữ 5 bit).
 
 ## 4. CRC32
 

@@ -1,0 +1,48 @@
+xrun(64): 24.03-s013: (c) Copyright 1995-2025 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	24.03-s013: Started on Dec 01, 2026 at 10:54:33 +07
+xrun
+	-64bit
+	-sv
+	/home/s23521043/rv32i-phuc/rtl/periph/sysctrl_apb.v
+	/home/s23521043/rv32i-phuc/tb/unit/tb_sysctrl_apb.v
+	-top tb_sysctrl_apb
+	-l sysctrl_xrun.log
+file: /home/s23521043/rv32i-phuc/rtl/periph/sysctrl_apb.v
+	module worklib.sysctrl_apb:v
+		errors: 0, warnings: 0
+file: /home/s23521043/rv32i-phuc/tb/unit/tb_sysctrl_apb.v
+	module worklib.tb_sysctrl_apb:v
+		errors: 0, warnings: 0
+	Elaborating the design hierarchy:
+		Caching library 'worklib' ....... Done
+	Top level design units:
+		tb_sysctrl_apb
+	Building instance overlay tables: .................... Done
+	Generating native compiled code:
+		worklib.sysctrl_apb:v <0x6383b9f5>
+			streams:  30, words:  9839
+		worklib.tb_sysctrl_apb:v <0x5a686228>
+			streams:  29, words: 31817
+	Building instance specific data structures.
+	Loading native compiled code:     .................... Done
+	Design hierarchy summary:
+		                 Instances  Unique
+		Modules:                 2       2
+		Registers:              41      41
+		Scalar wires:           26       -
+		Vectored wires:          4       -
+		Always blocks:           6       6
+		Initial blocks:         14      14
+		Cont. assignments:      16      23
+		Pseudo assignments:      1       -
+		Process Clocks:          2       2
+		Simulation timescale:  1ps
+	Writing initial simulation snapshot: worklib.tb_sysctrl_apb:v
+Loading snapshot worklib.tb_sysctrl_apb:v .................... Done
+xcelium> source /home/eda/cadence/XCELIUM2403/tools/xcelium/files/xmsimrc
+xcelium> run
+PASS: sysctrl_apb - registers, PSLVERR, BOOT_LOCK, two-stage watchdog, reset pulse, RESET_CAUSE correct
+Simulation complete via $finish(1) at time 17720 NS + 0
+../rv32i-phuc/tb/unit/tb_sysctrl_apb.v:242         $finish;
+xcelium> exit
+TOOL:	xrun(64)	24.03-s013: Exiting on Dec 01, 2026 at 10:54:36 +07  (total: 00:00:03)
