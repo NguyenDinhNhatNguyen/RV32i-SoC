@@ -20,4 +20,8 @@ Chạy ở cỡ lõi khác (PD-07): ví dụ `make pnr-soc TAG=_p9_412 CORE_W=41
 
 Biến môi trường cho V2 (28/11): `SKEW` (mục tiêu skew của CTS, mặc định 0,080 ns), `FIX_FANOUT` (mặc định 1: `setOptMode -fixFanoutLoad true` và `set_ccopt_property max_fanout`, để Innovus sửa max fanout như Genus, `0` giữ cách chạy cũ của `_p9`), `MAX_FANOUT` (mặc định 32, bằng `soc.sdc`). Layout `_p9` có 134 vi phạm max fanout, đều do buffer Innovus chèn (`FE_OFC*`, cây reset, ngõ ra ICG, buffer CTS), còn netlist Genus không có vi phạm nào.
 
-`UNC_SETUP`, `UNC_HOLD` (02/12, mặc định trống): thay clock uncertainty của `soc.sdc` sau CTS bằng giá trị chỉ gồm jitter, vì clock propagated đã có skew thật. Trống thì giữ 0,15 / 0,08 ns như V1. Cùng ý nghĩa ở `sta/scripts/sta_soc.tcl`.
+`UNC_SETUP`, `UNC_HOLD` (02/12, mặc định trống): thay clock uncertainty của `soc.sdc` sau CTS bằng giá trị chỉ gồm jitter, vì clock propagated đã có skew thật. Trống thì giữ 0,15 / 0,08 ns như V1. Cùng ý nghĩa ở `sta/scripts/sta_soc.tcl`. Thử trên layout 150 MHz ngày 03/12 (0,05 / 0,03 ns): setup từ -0,038 lên +0,062 ns (`docs/sta_results.md` mục 9.1).
+
+`TOP_LAYER` (03/12, Nguyên, mặc định 9): lớp kim loại cao nhất mà router được dùng (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). Map stream-out của PDK chỉ tới Metal9, nên dây ở Metal10 và Metal11 bị mất trong GDS và LVS báo đứt (V2-31). `TOP_LAYER=11` giữ cách chạy cũ. Kiểm trong log: dòng `NR-eGR ... layer range [2, 9]`.
+
+Tie cell (03/12, Nguyên, luôn bật): `setTieHiLoMode` và `addTieHiLo` sau `timeDesign -preCTS`. Chân nối hằng (ví dụ chân `SE` của cell clock gating) đi qua `TIEHI`, `TIELO` thay vì nối thẳng vào lưới nguồn, vì deck antenna của Pegasus đếm các chân nối thẳng vào `VSS` là lỗi (`docs/pnr_soc_status.md` mục 9).

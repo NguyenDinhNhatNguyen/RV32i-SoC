@@ -47,5 +47,8 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | `gls_soc_sdf_minmax/` | `make gls-soc-sdf-minmax` ngày 26/11 trên server (VER-09): góc `max/` và `min/`, mỗi góc 71/71 PASS, `tempus_sdf.txt` là log ghi SDF hold |
 | `power_soc_pre/` | Công suất Genus trước layout (PWR-01, 26/11): mỗi testcase một thư mục (`power.rpt`, `power_hier.rpt`, `activity.txt`), trường hợp `default` là toggle mặc định, bảng ở `summary.md` |
 | `ver06_bench/` | Output `make bench-core` và `make bench-soc` ngày 12/11 (VER-06), chạy ở nhà trong Docker |
+| `sta_soc_v2_unc/` | Tempus 4 view trên layout 150 MHz của V2-09 với uncertainty của SDC (`base`) và chỉ còn jitter sau CTS (`unc`), 03/12, `docs/sta_results.md` mục 9.1 |
+| `synth_soc_v2_lvt/` | Genus `soc_top` với thư viện LVT (V2-20, 03/12): lõi 3 tầng 4,5, 4,0 và 3,6 ns, lõi 5 tầng 4,0 ns, `docs/sta_results.md` mục 9.2 |
+| `synth_soc_v2_c3_p5p8/` | Genus `soc_top` lõi 3 tầng 5,8 ns không LVT (03/12), netlist để thử PnR 6,0 ns |
 
 Chỉ đưa report dạng văn bản. Không đưa netlist, SPEF, SDF, database hay file nào của GPDK45.

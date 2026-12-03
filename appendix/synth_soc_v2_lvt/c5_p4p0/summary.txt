@@ -1,0 +1,1 @@
+top=soc_top period=4.0 cg=1 macros=8 scan_flops=0 flops=5674 latches=0 icg=165 wns_ps=0.0

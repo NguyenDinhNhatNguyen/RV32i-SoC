@@ -292,3 +292,60 @@ Sau layout lõi mất thêm khoảng 40 ps so với tổng hợp (lõi 3 tầng 
 - Macro SRAM có `CLK→Q` 1,20 ns (`macro_notes.md` mục 6), chiếm 30% chu kỳ ở 4 ns.
 - Chu kỳ nhỏ nhất ở bước tổng hợp chưa phải F_max sau layout.
 - `MEM_OVERLAP=1` chỉ chạy tới 5,5 ns.
+
+## 9. Thử uncertainty sau CTS và thư viện LVT (03/12, Phát)
+
+Chạy trong clone riêng `~/rv32i-phat` (commit `1f52040`, RTL giống mục 8). Report ở `appendix/sta_soc_v2_unc/`, `appendix/synth_soc_v2_lvt/` và `appendix/synth_soc_v2_c3_p5p8/`.
+
+### 9.1 Uncertainty chỉ còn jitter sau CTS (layout 150 MHz của V2-09)
+
+Tempus 4 view (`VIEWS=cross`) trên `pnr/out_soc_v2_p6p667` (netlist và SPEF của lần PnR 02/12), SDC là `soc.sdc` với `SOC_PERIOD 6.667`. Lần `base` giữ uncertainty của SDC, lần `unc` đặt `UNC_SETUP=0.05 UNC_HOLD=0.03` (`sta/README.md`).
+
+| Lần chạy | Uncertainty setup / hold (ns) | Setup | Hold | Recovery | Removal |
+| --- | --- | --- | --- | --- | --- |
+| `base` | 0,15 / 0,08 (SDC) | -0,038 | +0,022 | +4,428 | +0,029 |
+| `unc` | 0,05 / 0,03 | **+0,062** | +0,072 | +4,528 | +0,079 |
+
+- Lần `base` ra đúng số của mục 7 và `pnr_soc_status.md` mục 9, nên hai lần so được với nhau.
+- Mức tăng đúng bằng phần uncertainty bớt đi (0,100 ns cho setup và recovery, 0,050 ns cho hold và removal). Layout không đổi.
+- Lý do: sau CTS clock là propagated, Tempus đã tính skew thật của cây clock (115 ps). Uncertainty 0,15 ns của `soc.sdc` có một phần dành cho skew, nên skew bị tính hai lần (`soc.sdc` mục 2).
+- Với uncertainty chỉ còn jitter, lõi 3 tầng đóng sạch 150 MHz sau layout ở cả 4 view, không cần PnR lại.
+- Đây là đổi cách sign-off. Nhóm phải đồng ý trước khi dùng. V1 đã sign-off với uncertainty của SDC, report ghi rõ con số nào dùng uncertainty nào.
+
+### 9.2 Thư viện LVT (V2-20)
+
+Genus `synth_soc.tcl` với `SYN_EXTRA_LIBS` là `gsclib045_lvt/timing/slow_vdd1v0_basicCells_lvt.lib`. File này cùng góc với thư viện chuẩn (`nom_voltage 0.9`, `nom_temperature 125`). Lõi 3 tầng, 4,5 ns. Mốc không LVT là bản của Nguyên ở mục 8 (`appendix/synth_soc_v2_core_compare/core3_p4.5/`).
+
+| Chỉ số | Không LVT | Có LVT | Chênh lệch |
+| --- | --- | --- | --- |
+| WNS | -295,2 ps | **0,0 ps** | Đạt |
+| Diện tích gồm macro (µm²) | 136 272 | **127 659** | -6,3% |
+| Số cell | 29 454 | 22 871 (20 363 cell LVT, 89%) | |
+| Leakage (mW) | 0,0114 | 0,0166 | +46% |
+| Tổng công suất Genus (mW) | 1,875 | **1,610** | -14% |
+
+- Cả hai: 8 macro, 0 scan flop, 0 latch. Bản LVT có 4193 flop và 138 ICG.
+- Bản không LVT phải phóng to cell rất nhiều mà vẫn trượt. Cell LVT nhanh sẵn nên diện tích ở 4,5 ns gần bằng bản không LVT ở 6,667 ns (127 616 µm², mục 8.1).
+- Genus dùng LVT ở gần như mọi chỗ, vì `synth_soc.tcl` chưa bật tối ưu leakage. Leakage tăng nhưng chỉ khoảng 1% tổng công suất. Công suất Genus dùng activity mặc định, chỉ để so tương đối.
+- Muốn dùng LVT cho V2 phải sửa cả flow sau tổng hợp: `mmmc.view` và Tempus đọc `.lib` LVT ở góc slow và fast, Innovus đọc LEF LVT, map GDS và netlist LVS có cell LVT. Chưa làm.
+- Lõi 3 tầng ở 5,8 ns không LVT (netlist để thử PnR 6,0 ns, ở `~/v2_syn/c3_p5p8/out/` trên server): WNS 0,0 ps, 128 427 µm² gồm macro, 4193 flop, 138 ICG, leakage 0,0110 mW, tổng 1,212 mW. Nằm giữa hai điểm 6,667 ns (127 616 µm²) và 5,5 ns (129 314 µm²) của mục 8.1.
+- Công suất mỗi MHz gần bằng nhau: LVT 4,5 ns 1,610 mW / 222 MHz = 7,25 µW/MHz, không LVT 5,8 ns 1,212 mW / 172 MHz = 7,04 µW/MHz. Bản LVT ở 4,5 ns còn nhỏ hơn bản không LVT ở 5,8 ns.
+- LVT ở 4,0 ns (250 MHz) cũng đạt: WNS 0,0 ps, 128 847 µm² gồm macro (23 819 cell), 4193 flop, 138 ICG, leakage 0,0168 mW, tổng 1,785 mW (7,14 µW/MHz). Diện tích chỉ hơn bản LVT 4,5 ns 0,9%.
+- LVT ở 3,6 ns trượt 5,0 ps, nên trần của lõi 3 tầng có LVT khoảng **3,61 ns (277 MHz)** ở bước tổng hợp. 131 533 µm² gồm macro (25 535 cell), leakage 0,0173 mW, tổng 1,989 mW.
+- Lõi 5 tầng có LVT ở 4,0 ns: **đạt** (WNS 0,0 ps), 139 978 µm² gồm macro (26 333 cell), 5674 flop, 165 ICG, leakage 0,0179 mW, tổng 2,614 mW. Không LVT ở cùng chu kỳ thì trượt 549 ps và 148 243 µm² (mục 8.2). Trần của lõi 5 tầng có LVT còn thấp hơn 4,0 ns, chưa tìm.
+- So trên cùng thư viện LVT: lõi 3 tầng khoảng 3,61 ns. Để thắng ở CoreMark (tỉ lệ chu kỳ 1,178, mục 8.3), lõi 5 tầng phải đạt khoảng 3,06 ns, ở Dhrystone khoảng 2,91 ns. Lõi 5 tầng có LVT mới chắc chắn đạt 4,0 ns, nên khó thắng nếu không cắt thêm đường găng.
+- Mọi so sánh lõi 3 tầng với lõi 5 tầng phải dùng cùng một bộ thư viện.
+
+### 9.3 Đường găng 4 ns của lõi 5 tầng
+
+Đọc `appendix/synth_soc_v2_core_compare/core5_p4/timing_paths.rpt` (slack -549 ps):
+
+| Đoạn | Thời gian (ns) |
+| --- | --- |
+| `CLK→Q` của macro IMEM | 1,20 |
+| Phản hồi bus, căn chỉnh load, mux forward | 0,94 |
+| Bộ nhân `u_muldiv` tới `p_hi_q` | 2,14 |
+| Setup và uncertainty | 0,27 |
+
+- 39 trên 40 đường bắt đầu từ macro IMEM (dữ liệu đọc IMEM qua cổng bus của `imem_port`), không chỉ từ DMEM.
+- Ở bản lõi 5 tầng vừa đạt 4,5 ns (`core5_p4.5`), ngoài bộ nhân còn 13 đường từ macro IMEM tới bộ đếm BTB và 6 đường tới RAS. Khi bộ nhân đã có thanh ghi toán hạng (nhánh `muldiv-pipe`), nhóm đường lấy lệnh này có thể là trần tiếp theo.

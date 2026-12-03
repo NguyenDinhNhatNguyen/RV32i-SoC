@@ -1,0 +1,1 @@
+top=soc_top stage=spef views=cross setup_ns=-0.038 hold_ns=0.022 recovery_ns=4.428 removal_ns=0.029 unc_setup=sdc unc_hold=sdc
