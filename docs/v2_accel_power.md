@@ -63,6 +63,47 @@ nohup bash -c "PERIOD=9 make synth-soc && \
 
 Kết quả ở `syn/out_soc/power/summary.md`, công suất theo khối ở `syn/out_soc/power/<ảnh>/power_hier.rpt`.
 
-## 4. Kết quả
+## 4. Kết quả (server, 03/12)
 
-Chưa chạy trên server.
+Chạy trên `~/rv32i-push` ở commit `f6e5590`, lõi 3 tầng. Netlist `soc_top` tổng hợp ở 9 ns. GLS zero delay và Genus power ở 10 ns, góc slow (0,9 V, 125 °C), activity từ SAIF. Cả 5 ảnh PASS ở mức cổng. Report ở `appendix/power_accel_v2/`.
+
+| Ảnh | Chu kỳ GLS | Leakage | Internal | Switching | Tổng (mW) | Năng lượng (nJ) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `accel_mode0_rv32im` (nền) | 7 055 | 0,0198 | 0,3400 | 0,1273 | 0,4872 | 34,4 |
+| `accel_mode1_rv32im` (sw) | 42 273 | 0,0199 | 0,3836 | 0,1449 | 0,5485 | 231,9 |
+| `accel_mode2_rv32im` (poll) | 28 898 | 0,0199 | 0,3548 | 0,1343 | 0,5090 | 147,1 |
+| `accel_mode3_rv32im` (irq) | 31 584 | 0,0198 | 0,3458 | 0,1294 | 0,4950 | 156,3 |
+| `accel_mode4_rv32im` (acc) | 14 839 | 0,0194 | 0,3509 | 0,1258 | 0,4961 | 73,6 |
+
+Năng lượng = công suất tổng × chu kỳ × 10 ns. Trừ ảnh nền để ra phần của một phép nhân 16 × 16:
+
+| Cách làm | Chu kỳ | Năng lượng một phép nhân | Công suất trung bình | Năng lượng so với phần mềm |
+| --- | --- | --- | --- | --- |
+| Phần mềm (MUL) | 35 218 | 197,5 nJ | 0,561 mW | 1 |
+| Accelerator, poll | 21 843 | 112,7 nJ | 0,516 mW | ít hơn 1,75 lần |
+| Accelerator, irq và WFI | 24 529 | 122,0 nJ | 0,497 mW | ít hơn 1,62 lần |
+| **Accelerator, acc (V2-04)** | **7 784** | **39,2 nJ** | **0,504 mW** | **ít hơn 5,0 lần** |
+
+Công suất của riêng 16 PE (cộng các instance `u_accel_u_wrap_u_core_ROW[i].COL[j].u_pe` trong `power_hier.rpt`):
+
+| Ảnh | 16 PE | Cả SoC |
+| --- | --- | --- |
+| nền, sw | 0,0020 mW | 0,487 và 0,549 mW |
+| poll | 0,0056 mW | 0,509 mW |
+| irq | 0,0053 mW | 0,495 mW |
+| acc | 0,0089 mW | 0,496 mW |
+
+Genus chỉ giữ cấp hierarchy cho 16 PE. Phần APB, buffer A, B, C và FSM của accelerator bị gộp vào cấp `soc_top`, nên không tách riêng được.
+
+## 5. Nhận xét
+
+- **V2-04:** chế độ tự cộng dồn tốn 39,2 nJ cho một phép nhân, ít hơn poll 2,9 lần và ít hơn phần mềm 5,0 lần. Lợi gần như hoàn toàn đến từ thời gian ngắn hơn (7 784 so với 21 843 chu kỳ). Công suất trung bình của SoC gần như không đổi (0,50 đến 0,52 mW).
+- **V2-19:** irq với WFI có công suất thấp hơn poll khoảng 4 %, nhưng chạy lâu hơn 12 % vì phải vào và ra ngắt 64 lần. Tổng năng lượng vì vậy cao hơn poll khoảng 8 %. Mỗi lần chờ accelerator chỉ khoảng 22 chu kỳ, quá ngắn để ngủ bằng WFI có lợi.
+- Mảng PE dùng dưới 2 % công suất SoC, kể cả ở chế độ acc. PE có clock gating theo `busy` và chỉ chạy khoảng 64 × 22 = 1 408 trên 14 839 chu kỳ của ảnh acc. Phần lớn năng lượng là lõi, SRAM và clock tree, chạy suốt thời gian chờ. Muốn tiết kiệm năng lượng thì phải rút ngắn thời gian, như chế độ acc đã làm.
+- Phần mềm có công suất cao nhất (0,561 mW) vì lõi tính liên tục, không có lúc chờ APB.
+
+## 6. Giới hạn
+
+- Số trước layout, góc slow, không có dây thật và clock tree thật. PWR-02 cho thấy sau layout công suất tăng khoảng gấp đôi (`power_soc.md` mục 9), nhưng tỉ lệ giữa các chế độ nên gần như giữ nguyên.
+- Netlist ở 9 ns của `main` hiện tại (có CRC32, ngắt GPIO và SPI), khác netlist STA-04 của PWR-01, nên không so trực tiếp với số `accel_bench_rv32im` ở `power_soc.md`.
+- Chưa đo với lõi 5 tầng.

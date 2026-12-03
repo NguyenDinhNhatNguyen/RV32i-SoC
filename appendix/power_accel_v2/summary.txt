@@ -1,0 +1,6 @@
+  PASS: accel_mode0_rv32im/gls (gate level, cycles 7055)
+  PASS: accel_mode1_rv32im/gls (gate level, cycles 42273)
+  PASS: accel_mode2_rv32im/gls (gate level, cycles 28898)
+  PASS: accel_mode3_rv32im/gls (gate level, cycles 31584)
+  PASS: accel_mode4_rv32im/gls (gate level, cycles 14839)
+gls-soc: 5 passed, 0 failed

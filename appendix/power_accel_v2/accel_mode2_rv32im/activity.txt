@@ -1,0 +1,1 @@
+activity: read_saif -instance tb_soc/dut /home/s23521043/rv32i-push/syn/out_soc/gls_pwr/saif/accel_mode2_rv32im.saif
