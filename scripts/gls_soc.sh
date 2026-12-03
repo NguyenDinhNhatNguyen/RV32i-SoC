@@ -91,8 +91,15 @@ SAIF=${SAIF:-0}
 VCD=${VCD:-0}
 progs=$(list_tests)
 [ "${BENCH:-0}" = 1 ] && progs="$progs $(list_bench)"
+# One version of accel_bench per image (make bench-soc-accel-modes), only through T, for the
+# power of each version (V2-04, V2-19)
+list_accel_modes() {
+    local k
+    for k in 0 1 2 3 4; do echo "tb/core/out/bench_soc/accel_mode${k}_rv32im"; done
+}
+
 if [ -n "${T:-}" ]; then
-    progs=$(for p in $(list_tests) $(list_bench); do case " $T " in *" $(basename "$p") "*) echo "$p" ;; esac; done)
+    progs=$(for p in $(list_tests) $(list_bench) $(list_accel_modes); do case " $T " in *" $(basename "$p") "*) echo "$p" ;; esac; done)
 fi
 [ -n "$progs" ] || { echo "ERROR: no test selected (T=$T)"; exit 1; }
 

@@ -8,6 +8,11 @@
 // Each version is timed with mcycle/minstret. One block is also timed phase by phase to show
 // the APB overhead: load A and B, START until DONE, read C and accumulate, clear DONE.
 // main returns 0 when every result matches, so crt0 writes tohost = 1.
+// -DACCEL_MODE=<k> (V2-04, V2-19) builds one version only, for the gate-level power of that
+// version: 0 fill only (baseline), 1 sw, 2 poll, 3 irq, 4 acc. The result is checked against
+// the checksum of the full build (ACCEL_SUM). Nothing is printed, because the UART costs about
+// 250 cycles per byte and would hide the version in the power window. Every build runs the same
+// checksum loop, so the energy of a version is its total minus the total of version 0.
 #include "bench.h"
 #include "accel.h"
 
@@ -203,6 +208,52 @@ static void phases(void)
                  t1 - t0, t2 - t1, t3 - t2, t4 - t3, t4 - t0);
 }
 
+#ifdef ACCEL_MODE
+#define ACCEL_SUM 0x52119321u           // Checksum of C printed by the full build
+
+int main(void)
+{
+    bench_stats_t s;
+    uint32_t      sum = 0;
+    int           err = 0;
+
+    fill();
+    // Keep fill and the checksum loop in version 0 as well, where nothing reads the matrices
+    __asm__ __volatile__ ("" :: "r"(mat_a), "r"(mat_b), "r"(c_sw) : "memory");
+#if ACCEL_MODE == 3
+    write_csr(mtvec, (uint32_t)trap_handler);
+    IRQC_ENABLE = IRQ_ACCEL;
+    set_csr(mie, MIE_MEIE);
+#endif
+    bench_start(&s);
+#if ACCEL_MODE == 1
+    matmul_sw(c_sw);
+#elif ACCEL_MODE == 2
+    matmul_poll(c_sw);
+#elif ACCEL_MODE == 3
+    matmul_irq(c_sw);
+#elif ACCEL_MODE == 4
+    matmul_acc(c_sw);
+#elif ACCEL_MODE != 0
+#error "ACCEL_MODE must be 0 to 4"
+#endif
+    bench_stop(&s);
+    __asm__ __volatile__ ("" :: "r"(mat_a), "r"(mat_b), "r"(c_sw) : "memory");
+#if ACCEL_MODE == 3
+    clear_csr(mstatus, MSTATUS_MIE);
+    clear_csr(mie, MIE_MEIE);
+    IRQC_ENABLE = 0;
+    if (irq_bad || irq_count != NB * NB * NB)
+        err = 1;
+#endif
+    for (int i = 0; i < M * M; i++)
+        sum = sum * 31u + (uint32_t)c_sw[i];
+    __asm__ __volatile__ ("" :: "r"(sum));     // Version 0 does not check sum, keep the loop
+    if (ACCEL_MODE != 0 && sum != ACCEL_SUM)
+        err = 1;
+    return err;
+}
+#else
 int main(void)
 {
     bench_stats_t s_sw, s_poll, s_irq, s_acc;
@@ -256,3 +307,4 @@ int main(void)
                  NB * NB * NB, irq_count, sum, err ? "results WRONG" : "results OK");
     return err;
 }
+#endif

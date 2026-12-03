@@ -60,6 +60,7 @@ Mục lục tài liệu của đồ án, xếp theo chủ đề. Kế hoạch, p
 | `v2_bench_flags.md` | Cờ `-O3` và `strcpy` theo word trên `soc_top`, lõi 3 tầng và 5 tầng (V2-16) |
 | `v2_btb_eval.md` | BTB 16 entry so với 8 trên lõi 3 tầng và 5 tầng: hiệu năng `soc_top`, diện tích (V2-21) |
 | `v2_hpm.md` | Bộ đếm hiệu năng lõi 5 tầng: kiểm chức năng, chu kỳ mất ở Dhrystone và CoreMark, `MEM_OVERLAP=1`, diện tích (V2-05) |
+| `v2_accel_power.md` | Năng lượng nhân ma trận 16 × 16 theo từng chế độ accelerator (sw, poll, irq, acc), GLS và Genus (V2-04, V2-19) |
 | `v2_plan.md` | Kế hoạch V2 theo bậc (N36-X): bậc, hạn, đường lui, phân công, quy tắc repo, cách dùng `CORE5=1` |
 | `yosys_compare.md` | Tổng hợp thử bằng Yosys, so với PicoRV32 |
 

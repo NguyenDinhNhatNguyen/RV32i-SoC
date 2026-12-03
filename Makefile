@@ -37,6 +37,7 @@ help:
 	@echo "make isa-core      - riscv-tests (rv32ui/rv32mi/rv32um, env p) on tb_core (T=rv32ui-p-add)"
 	@echo "make bench-core    - Dhrystone and CoreMark on tb_core (ENABLE_M=0 and 1), prints CPI (T=coremark)"
 	@echo "make bench-soc     - Dhrystone, CoreMark and accelerator speedup on soc_top (tb_soc), T=accel_bench"
+	@echo "make bench-soc-accel-modes - accel_bench one version per image (fill, sw, poll, irq, acc), for GLS power"
 	@echo "make boot-gen      - assemble fw/boot/boot.S and regenerate rtl/mem/boot_rom_init.vh"
 	@echo "make sim-boot      - UART bootloader on soc_top: load, C ELF, bad CRC, bad address, timeout, strap (T=load)"
 	@echo "make arch-core-dut - riscv-arch-test on the core side only, writes signatures (T=add-01)"
@@ -497,6 +498,32 @@ $(SOC_BENCH_OUT)/accel_bench_%.elf: $(BENCH_COMMON) fw/bench/accel_bench.c fw/ac
 	@mkdir -p $(@D)
 	$(RV_PREFIX)-gcc $(call bench_march,$*) $(BENCH_CFLAGS) -DBENCH_SOC -Ifw \
 	  $(BENCH_LDFLAGS) -o $@ $(BENCH_COMMON) fw/bench/accel_bench.c -lgcc
+
+# One version of accel_bench per image, rv32im, for the gate-level power of each version
+# (V2-04, V2-19, docs/v2_accel_power.md): accel_mode<k>_rv32im with k = 0 fill only, 1 sw,
+# 2 poll, 3 irq, 4 acc (ACCEL_MODE in fw/bench/accel_bench.c).
+#   make bench-soc-accel-modes     builds the 5 images and runs them on tb_soc (RTL)
+ACCEL_MODES := 0 1 2 3 4
+.PRECIOUS: $(SOC_BENCH_OUT)/accel_mode%_rv32im.elf
+$(SOC_BENCH_OUT)/accel_mode%_rv32im.elf: $(BENCH_COMMON) fw/bench/accel_bench.c fw/accel.h \
+                                         fw/bench/common/bench.h fw/common/link.ld
+	@mkdir -p $(@D)
+	$(RV_PREFIX)-gcc $(call bench_march,rv32im) $(BENCH_CFLAGS) -DBENCH_SOC -DACCEL_MODE=$* -Ifw \
+	  $(BENCH_LDFLAGS) -o $@ $(BENCH_COMMON) fw/bench/accel_bench.c -lgcc
+
+.PHONY: bench-soc-accel-modes
+bench-soc-accel-modes: SHELL := /bin/bash
+bench-soc-accel-modes: .SHELLFLAGS := -o pipefail -c
+bench-soc-accel-modes: $(SOC_BENCH_OUT)/tb_soc_M1W1.vvp \
+                       $(foreach k,$(ACCEL_MODES),$(SOC_BENCH_OUT)/accel_mode$(k)_rv32im.tohost)
+	@printf '%s\n' $(foreach k,$(ACCEL_MODES),$(SOC_BENCH_OUT)/accel_mode$(k)_rv32im@M1W1) | \
+	  PLUSARGS="+timeout=5000000 $(PLUSARGS)" xargs -P $(CORE_JOBS) -n 1 bash scripts/bench_soc_run.sh \
+	  $(SOC_BENCH_OUT) > $(SOC_BENCH_OUT)/accel-modes.summary; \
+	cat $(SOC_BENCH_OUT)/accel-modes.summary; \
+	for k in $(ACCEL_MODES); do grep '^BENCH' $(SOC_BENCH_OUT)/accel_mode$${k}_rv32im.M1W1.log | \
+	  sed "s/^BENCH /  [accel_mode$$k] /"; done; \
+	fail=$$(grep -c '^  \[FAIL\]' $(SOC_BENCH_OUT)/accel-modes.summary); \
+	echo "bench-soc-accel-modes: $$fail failed"; [ $$fail = 0 ]
 
 .PHONY: bench-soc
 bench-soc: SHELL := /bin/bash
