@@ -108,7 +108,11 @@ module tb_core_bus;
         .apb_req_ready  (apb_r),
         .apb_rsp_valid  (apb_rv),
         .apb_rsp_rdata  (apb_rd),
-        .apb_rsp_err    (apb_e)
+        .apb_rsp_err    (apb_e),
+        .imem1_req_valid (),
+        .imem1_req_ready (1'b0),
+        .imem1_rsp_valid (1'b0),
+        .imem1_rsp_rdata (32'h0)
     );
 
     imem_port #(.BANK_W(BANK_W)) u_imem (

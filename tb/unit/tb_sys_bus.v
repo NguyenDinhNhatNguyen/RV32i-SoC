@@ -14,12 +14,16 @@
 //   - N_MASTER = 2 or 4: every master is served. Round-robin order: when 2 or more masters
 //     wait and no request is held at a slave, the winner must be the first waiting master
 //     after the one accepted last, so a fixed-priority arbiter fails.
+//   - ENABLE_IMEM1 = 1 (V2-26): a fourth slave model at 0x0000_8000 (4 KB, IMEM of the second
+//     core). With 0 the same addresses must get err like any unmapped address.
 // Plusargs: +seed=<n> +n=<requests per master> +stall=<% ready = 0> +delay=<max delay>
 
 module tb_sys_bus;
 
     parameter N_MASTER = 2;
+    parameter ENABLE_IMEM1 = 0;
     localparam NM = N_MASTER;
+    localparam NS = 4;              // Slave models: 0 IMEM, 1 DMEM, 2 APB, 3 IMEM1
 
     reg clk   = 1'b0;
     reg rst_n = 1'b0;
@@ -38,13 +42,13 @@ module tb_sys_bus;
     wire [31:0] s_addr, s_wdata;
     wire        s_we;
     wire [3:0]  s_be;
-    wire [2:0]  sv;                 // Valid for IMEM, DMEM, APB
-    wire [2:0]  sr;                 // ready
-    wire [2:0]  srv;                // rsp_valid
-    wire [31:0] srd0, srd1, srd2;
+    wire [3:0]  sv;                 // Valid for IMEM, DMEM, APB, IMEM1
+    wire [3:0]  sr;                 // ready
+    wire [3:0]  srv;                // rsp_valid
+    wire [31:0] srd0, srd1, srd2, srd3;
     wire        apb_err;
 
-    sys_bus #(.N_MASTER(NM)) dut (
+    sys_bus #(.N_MASTER(NM), .ENABLE_IMEM1(ENABLE_IMEM1)) dut (
         .clk            (clk),
         .rst_n          (rst_n),
         .m_req_valid    (m_req_valid),
@@ -72,7 +76,11 @@ module tb_sys_bus;
         .apb_req_ready  (sr[2]),
         .apb_rsp_valid  (srv[2]),
         .apb_rsp_rdata  (srd2),
-        .apb_rsp_err    (apb_err)
+        .apb_rsp_err    (apb_err),
+        .imem1_req_valid (sv[3]),
+        .imem1_req_ready (sr[3]),
+        .imem1_rsp_valid (srv[3]),
+        .imem1_rsp_rdata (srd3)
     );
 
     integer seed = 1, seed0, n_req = 3000, stall_pct = 30, delay_max = 3;
@@ -103,39 +111,45 @@ module tb_sys_bus;
 
     // Does the address have a slave (matches the map: IMEM 16 KB, DMEM 16 KB, regions 0x2-0x4
     // via APB)
-    function [1:0] which(input [31:0] a);      // 0 IMEM, 1 DMEM, 2 APB, 3 error
+    // and IMEM1 at 0x0000_8000 when ENABLE_IMEM1 = 1)
+    localparam [2:0] W_ERR = 3'd4;
+    function [2:0] which(input [31:0] a);      // 0 IMEM, 1 DMEM, 2 APB, 3 IMEM1, 4 error
         begin
-            if (a < 32'h0000_4000)                          which = 2'd0;
-            else if (a >= 32'h1000_0000 && a < 32'h1000_4000) which = 2'd1;
-            else if (a[31:28] >= 4'h2 && a[31:28] <= 4'h4)  which = 2'd2;
-            else                                            which = 2'd3;
+            if (a < 32'h0000_4000)                          which = 3'd0;
+            else if (a >= 32'h1000_0000 && a < 32'h1000_4000) which = 3'd1;
+            else if (a[31:28] >= 4'h2 && a[31:28] <= 4'h4)  which = 3'd2;
+            else if (ENABLE_IMEM1 != 0 && a >= 32'h0000_8000 && a < 32'h0000_9000)
+                                                            which = 3'd3;
+            else                                            which = W_ERR;
         end
     endfunction
 
     // ---------------------------------------------------------- slave model
-    reg  [31:0] smem   [0:3*2048-1];
-    reg  [31:0] refm   [0:3*2048-1];
-    initial for (i = 0; i < 3*2048; i = i + 1) begin smem[i] = 32'h0; refm[i] = 32'h0; end
+    reg  [31:0] smem   [0:NS*2048-1];
+    reg  [31:0] refm   [0:NS*2048-1];
+    initial for (i = 0; i < NS*2048; i = i + 1) begin smem[i] = 32'h0; refm[i] = 32'h0; end
 
-    reg  [2:0]  ready_r = 3'b111;
-    reg  [2:0]  pend    = 3'b000;
-    reg  [2:0]  pend_n;
-    integer     cnt [0:2];
-    reg  [31:0] sdata [0:2];
-    reg  [2:0]  serr  = 3'b000;
-    initial for (i = 0; i < 3; i = i + 1) begin cnt[i] = 0; sdata[i] = 0; end
+    reg  [3:0]  ready_r = 4'b1111;
+    reg  [3:0]  pend    = 4'b0000;
+    reg  [3:0]  pend_n;
+    integer     cnt [0:NS-1];
+    reg  [31:0] sdata [0:NS-1];
+    reg  [3:0]  serr  = 4'b0000;
+    initial for (i = 0; i < NS; i = i + 1) begin cnt[i] = 0; sdata[i] = 0; end
 
     assign sr      = ready_r;
     assign srv[0]  = pend[0] && cnt[0] == 0;
     assign srv[1]  = pend[1] && cnt[1] == 0;
     assign srv[2]  = pend[2] && cnt[2] == 0;
+    assign srv[3]  = pend[3] && cnt[3] == 0;
     assign srd0    = srv[0] ? sdata[0] : 32'hBAD0_0000;
     assign srd1    = srv[1] ? sdata[1] : 32'hBAD0_0001;
     assign srd2    = srv[2] ? sdata[2] : 32'hBAD0_0002;
+    assign srd3    = srv[3] ? sdata[3] : 32'hBAD0_0003;
     assign apb_err = srv[2] & serr[2];
 
     // Request not accepted last cycle, slave side
-    reg  [2:0]  sw_q = 3'b000;
+    reg  [3:0]  sw_q = 4'b0000;
     reg  [31:0] sw_addr_q, sw_wdata_q;
     reg         sw_we_q;
     reg  [3:0]  sw_be_q;
@@ -145,8 +159,9 @@ module tb_sys_bus;
     always @(posedge clk) begin
         if (rst_n) begin
             cycle = cycle + 1;
-            if ((sv & (sv - 1'b1)) != 0) fail("nhieu slave cung co valid");
-            for (s = 0; s < 3; s = s + 1) begin
+            if ((sv & (sv - 1'b1)) != 0) fail("more than one slave has valid");
+            if (ENABLE_IMEM1 == 0 && sv[3] !== 1'b0) fail("imem1_req_valid with ENABLE_IMEM1 = 0");
+            for (s = 0; s < NS; s = s + 1) begin
                 if (sw_q[s] && (!sv[s] || s_addr !== sw_addr_q || s_we !== sw_we_q ||
                                 s_be !== sw_be_q || (s_we && s_wdata !== sw_wdata_q)))
                     fail("slave-side request changed while ready = 0");
@@ -157,7 +172,7 @@ module tb_sys_bus;
             end
             // Finish the response, then accept a new request. Model state uses non-blocking
             // assignments so the DUT on the same rising edge still sees the old values.
-            for (s = 0; s < 3; s = s + 1) begin
+            for (s = 0; s < NS; s = s + 1) begin
                 pend_n[s] = pend[s];
                 if (srv[s]) pend_n[s] = 1'b0;
                 else if (pend[s]) cnt[s] <= cnt[s] - 1;
@@ -176,7 +191,7 @@ module tb_sys_bus;
                 end
             end
             pend <= pend_n;
-            n_pend = pend_n[0] + pend_n[1] + pend_n[2];
+            n_pend = pend_n[0] + pend_n[1] + pend_n[2] + pend_n[3];
             if (n_pend > 1) fail("more than 1 request pending on the bus");
             sw_q       <= sv & ~sr;
             sw_addr_q  <= s_addr;
@@ -187,7 +202,7 @@ module tb_sys_bus;
     end
 
     always @(negedge clk)
-        for (s = 0; s < 3; s = s + 1)
+        for (s = 0; s < NS; s = s + 1)
             ready_r[s] = ($unsigned($random(seed)) % 100) >= stall_pct;
 
     // ---------------------------------------------------------- master
@@ -199,12 +214,12 @@ module tb_sys_bus;
     reg  [NM-1:0] exp_unmapped = 0;
     integer       issued [0:NM-1];
     integer       accepted [0:NM-1];
-    integer       n_err_unm = 0, n_err_apb = 0, n_rd = 0, n_wr = 0, n_b2b = 0;
+    integer       n_err_unm = 0, n_err_apb = 0, n_rd = 0, n_wr = 0, n_b2b = 0, n_imem1 = 0;
     integer       rr_last = 0;     // Master accepted last, sys_bus resets rr_q to 0
     integer       n_rr = 0;        // Acceptances checked for round-robin order
     integer       rr_k, rr_nv, rr_exp;   // Round-robin check: index, waiting count, winner
     reg  [31:0]   a;
-    reg  [1:0]    w;
+    reg  [2:0]    w;
     reg           unm_now;
     initial for (i = 0; i < NM; i = i + 1) begin issued[i] = 0; accepted[i] = 0; exp_data[i] = 0; end
 
@@ -240,10 +255,11 @@ module tb_sys_bus;
                     kk = key(a);
                     mp[m] = 1'b1;
                     accepted[m] = accepted[m] + 1;
-                    exp_unmapped[m] = (w == 2'd3);
-                    exp_err[m] = (w == 2'd3) || (w == 2'd2 && a[7:2] == 6'h3F);
+                    exp_unmapped[m] = (w == W_ERR);
+                    exp_err[m] = (w == W_ERR) || (w == 3'd2 && a[7:2] == 6'h3F);
                     exp_rd[m]  = ~m_we[m];
-                    if (w == 2'd3) n_err_unm = n_err_unm + 1;
+                    if (w == 3'd3) n_imem1 = n_imem1 + 1;
+                    if (w == W_ERR) n_err_unm = n_err_unm + 1;
                     else if (exp_err[m]) n_err_apb = n_err_apb + 1;
                     else if (m_we[m]) begin
                         refm[w*2048 + kk] = merge(refm[w*2048 + kk], m_wdata[m*32 +: 32], m_be[m*4 +: 4]);
@@ -269,7 +285,7 @@ module tb_sys_bus;
                             rr_nv = rr_nv + 1;
                             if (rr_exp < 0) rr_exp = (rr_last + rr_k) % NM;
                         end
-                    if (NM > 1 && rr_nv >= 2 && sw_q == 3'b000) begin
+                    if (NM > 1 && rr_nv >= 2 && sw_q == 4'b0000) begin
                         n_rr = n_rr + 1;
                         if (m != rr_exp) begin
                             $display("      master %0d won, expected %0d (last %0d, valid %b)",
@@ -291,14 +307,16 @@ module tb_sys_bus;
                 end else if (issued[m] < n_req && (!mp[m] || m_rsp_valid[m]) &&
                              ($unsigned($random(seed)) % 5) != 0) begin
                     case ($unsigned($random(seed)) % 12)
-                        0, 1, 2:  a = 32'h0000_0000;
+                        0, 1:     a = 32'h0000_0000;
+                        2:        a = 32'h0000_8000;        // IMEM1, err with ENABLE_IMEM1 = 0
                         3, 4, 5:  a = 32'h1000_0000;
                         6, 7:     a = 32'h2000_0000 + (($unsigned($random(seed)) % 4) << 12);
                         8:        a = 32'h3000_0000;
                         9:        a = 32'h4000_0000;
                         default: begin
                             case ($unsigned($random(seed)) % 6)
-                                0: a = 32'h0000_4000;
+                                0: a = (($unsigned($random(seed)) % 2) != 0) ? 32'h0000_4000 :
+                                                                               32'h0000_9000;
                                 1: a = 32'h0001_0000;       // Boot ROM: data bus cannot read it
                                 2: a = 32'h1000_4000;
                                 3: a = 32'h5000_0000;
@@ -350,15 +368,21 @@ module tb_sys_bus;
             total = total + accepted[i];
             if (accepted[i] != n_req) fail("master not fully served");
         end
-        if (n_err_unm == 0 || n_err_apb == 0 || n_rd == 0 || n_wr == 0 || n_b2b == 0)
+        if (n_err_unm == 0 || n_err_apb == 0 || n_rd == 0 || n_wr == 0 || n_b2b == 0 ||
+            (ENABLE_IMEM1 != 0 && n_imem1 == 0))
             fail("missing transaction type");
         if (NM == 2 && n_rr == 0)
             fail("round-robin order was never checked");
         if (errors == 0)
-            $display("PASS: tb_sys_bus N_MASTER=%0d: %0d requests (%0d reads, %0d writes, %0d unmapped err, %0d APB err), %0d requests accepted in a response cycle, %0d round-robin checks, %0d cycles (seed %0d)",
-                     NM, total, n_rd, n_wr, n_err_unm, n_err_apb, n_b2b, n_rr, cycle, seed0);
+            $display({"PASS: tb_sys_bus N_MASTER=%0d ENABLE_IMEM1=%0d: %0d requests ",
+                      "(%0d reads, %0d writes, %0d unmapped err, %0d APB err, %0d IMEM1), ",
+                      "%0d requests accepted in a response cycle, %0d round-robin checks, ",
+                      "%0d cycles (seed %0d)"},
+                     NM, ENABLE_IMEM1, total, n_rd, n_wr, n_err_unm, n_err_apb, n_imem1, n_b2b,
+                     n_rr, cycle, seed0);
         else
-            $display("FAIL: tb_sys_bus N_MASTER=%0d: %0d loi (seed %0d)", NM, errors, seed0);
+            $display("FAIL: tb_sys_bus N_MASTER=%0d ENABLE_IMEM1=%0d: %0d errors (seed %0d)",
+                     NM, ENABLE_IMEM1, errors, seed0);
         $finish;
     end
 

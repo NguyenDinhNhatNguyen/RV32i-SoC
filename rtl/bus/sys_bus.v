@@ -22,12 +22,20 @@
 //
 // Combinational paths: m_req_ready depends on m_req_valid and the slave's rsp_valid (from
 // a slave flop). There is no path from a slave's ready back to valid (rule 5).
+//
+// ENABLE_IMEM1 = 1 (V2-26, docs/spec/v2_map.md section 7.1) adds the data port of the second
+// core IMEM as a fifth slave, at IMEM1_BASE in region 0x0 (4 KB << IMEM1_BANK_W). With 0
+// (default) the imem1_* ports are unused, that window goes to the error slave, and the
+// logic is the same as before (2-bit slave index).
 `include "soc_map.vh"
 
 module sys_bus #(
     parameter N_MASTER    = 1,                  // 1, 2 or 4
     parameter IMEM_BANK_W = `SOC_IMEM_BANK_W,   // Must equal BANK_W of imem_port
-    parameter DMEM_BANK_W = `SOC_DMEM_BANK_W    // Must equal BANK_W of the DMEM sram_wrap
+    parameter DMEM_BANK_W = `SOC_DMEM_BANK_W,   // Must equal BANK_W of the DMEM sram_wrap
+    parameter ENABLE_IMEM1 = 0,                 // 1: IMEM of the second core (V2-26)
+    parameter IMEM1_BANK_W = 0,                 // Must equal BANK_W of u_core1_imem
+    parameter [31:0] IMEM1_BASE = 32'h0000_8000 // In region 0x0, at or above the IMEM size
 ) (
     input  wire                   clk,
     input  wire                   rst_n,
@@ -66,7 +74,13 @@ module sys_bus #(
     input  wire                   apb_req_ready,
     input  wire                   apb_rsp_valid,
     input  wire [31:0]            apb_rsp_rdata,
-    input  wire                   apb_rsp_err
+    input  wire                   apb_rsp_err,
+
+    // IMEM data port of the second core (imem_port u_core1_imem), only with ENABLE_IMEM1 = 1
+    output wire                   imem1_req_valid,
+    input  wire                   imem1_req_ready,
+    input  wire                   imem1_rsp_valid,
+    input  wire [31:0]            imem1_rsp_rdata
 );
 
     localparam MW = (N_MASTER > 2) ? 2 : 1;     // Master index width
@@ -74,14 +88,21 @@ module sys_bus #(
 
     localparam [31:0] IMEM_SIZE = 32'd4096 << IMEM_BANK_W;
     localparam [31:0] DMEM_SIZE = 32'd4096 << DMEM_BANK_W;
+    localparam [31:0] IMEM1_SIZE = 32'd4096 << IMEM1_BANK_W;
+    localparam        IMEM1_ON   = (ENABLE_IMEM1 != 0);
 
-    localparam [1:0] S_IMEM = 2'd0,
-                     S_DMEM = 2'd1,
-                     S_APB  = 2'd2,
-                     S_ERR  = 2'd3;
+    // Slave index. With ENABLE_IMEM1 = 0 the index keeps 2 bits and S_IMEM1 aliases S_ERR,
+    // so every use of S_IMEM1 below is also gated by IMEM1_ON.
+    localparam        SW         = IMEM1_ON ? 3 : 2;
+    localparam integer S_IMEM1_I = IMEM1_ON ? 4 : 3;
+    localparam [SW-1:0] S_IMEM  = 0,
+                        S_DMEM  = 1,
+                        S_APB   = 2,
+                        S_ERR   = 3,
+                        S_IMEM1 = S_IMEM1_I[SW-1:0];
 
     reg           pend_q;       // A request was accepted and has no response yet
-    reg  [1:0]    pend_slv_q;   // Slave that will return that response
+    reg  [SW-1:0] pend_slv_q;   // Slave that will return that response
     reg  [MW-1:0] pend_mst_q;   // Master that receives that response
     reg           hold_q;       // Last cycle a request was visible at a slave but not accepted
     reg  [MW-1:0] hold_mst_q;
@@ -113,11 +134,16 @@ module sys_bus #(
 
     // Address decode: addr[31:28] selects the region. Region 0x0 holds only IMEM on the
     // data bus (the boot ROM at 0x0001_0000 is beyond IMEM_SIZE, so it goes to the error slave).
-    reg [1:0] slv;
+    // With ENABLE_IMEM1 = 1 the window IMEM1_BASE .. IMEM1_BASE + IMEM1_SIZE - 1 of region
+    // 0x0 selects the IMEM of the second core.
+    wire [31:0] off   = {4'h0, s_addr[27:0]};
+    wire        hit_1 = IMEM1_ON && (off >= IMEM1_BASE) && (off < IMEM1_BASE + IMEM1_SIZE);
+
+    reg [SW-1:0] slv;
     always @(*) begin
         case (s_addr[31:28])
-            `SOC_RGN_MEM0:   slv = ({4'h0, s_addr[27:0]} < IMEM_SIZE) ? S_IMEM : S_ERR;
-            `SOC_RGN_DMEM:   slv = ({4'h0, s_addr[27:0]} < DMEM_SIZE) ? S_DMEM : S_ERR;
+            `SOC_RGN_MEM0:   slv = (off < IMEM_SIZE) ? S_IMEM : (hit_1 ? S_IMEM1 : S_ERR);
+            `SOC_RGN_DMEM:   slv = (off < DMEM_SIZE) ? S_DMEM : S_ERR;
             `SOC_RGN_PERIPH,
             `SOC_RGN_ACCEL,
             `SOC_RGN_DMA:    slv = S_APB;
@@ -132,7 +158,7 @@ module sys_bus #(
             S_IMEM:  rsp_src_valid = imem_rsp_valid;
             S_DMEM:  rsp_src_valid = dmem_rsp_valid;
             S_APB:   rsp_src_valid = apb_rsp_valid;
-            default: rsp_src_valid = 1'b1;
+            default: rsp_src_valid = (IMEM1_ON && pend_slv_q == S_IMEM1) ? imem1_rsp_valid : 1'b1;
         endcase
     end
 
@@ -141,7 +167,8 @@ module sys_bus #(
 
     assign m_rsp_rdata = (pend_slv_q == S_IMEM) ? imem_rsp_rdata :
                          (pend_slv_q == S_DMEM) ? dmem_rsp_rdata :
-                         (pend_slv_q == S_APB)  ? apb_rsp_rdata  : 32'h0;
+                         (pend_slv_q == S_APB)  ? apb_rsp_rdata  :
+                         (IMEM1_ON && pend_slv_q == S_IMEM1) ? imem1_rsp_rdata : 32'h0;
 
     // Request to the slave
     wire can_acc = ~pend_q | rsp_fire;          // Rule 3
@@ -150,6 +177,7 @@ module sys_bus #(
     assign imem_req_valid = vis & (slv == S_IMEM);
     assign dmem_req_valid = vis & (slv == S_DMEM);
     assign apb_req_valid  = vis & (slv == S_APB);
+    assign imem1_req_valid = IMEM1_ON & vis & (slv == S_IMEM1);
 
     reg slv_ready;
     always @(*) begin
@@ -157,9 +185,12 @@ module sys_bus #(
             S_IMEM:  slv_ready = imem_req_ready;
             S_DMEM:  slv_ready = dmem_req_ready;
             S_APB:   slv_ready = apb_req_ready;
-            default: slv_ready = 1'b1;
+            default: slv_ready = (IMEM1_ON && slv == S_IMEM1) ? imem1_req_ready : 1'b1;
         endcase
     end
+
+    // imem1_* inputs are unused with ENABLE_IMEM1 = 0
+    wire unused_imem1 = &{1'b0, imem1_req_ready, imem1_rsp_valid, imem1_rsp_rdata};
 
     wire acc = vis & slv_ready;                 // The request is accepted this cycle
 

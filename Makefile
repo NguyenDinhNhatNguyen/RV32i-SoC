@@ -894,11 +894,11 @@ lint-bus unit-bus fw-bus: SHELL := /bin/bash
 lint-bus unit-bus fw-bus: .SHELLFLAGS := -o pipefail -c
 
 # Parameter sets, same convention as the core part: runs separated by spaces, NAME=VALUE by commas
-BUS_LINT_CFG_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4
+BUS_LINT_CFG_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4 N_MASTER=4,ENABLE_IMEM1=1
 BUS_LINT_CFG_sram_array := BANK_W=0 BANK_W=2
 BUS_LINT_CFG_sram_wrap  := BANK_W=0 BANK_W=2
 BUS_LINT_CFG_imem_port  := BANK_W=0 BANK_W=2 BANK_W=0,BASE=32768,BOOT_EN=0
-BUS_UNIT_CFG_tb_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4
+BUS_UNIT_CFG_tb_sys_bus    := N_MASTER=1 N_MASTER=2 N_MASTER=4 N_MASTER=4,ENABLE_IMEM1=1
 BUS_UNIT_CFG_tb_sram_wrap  := BANK_W=0 BANK_W=2
 BUS_UNIT_CFG_tb_imem_port  := BANK_W=0 BANK_W=2 BANK_W=0,BASE=32768,BOOT_EN=0
 bus_cfgs = $(or $(BUS_LINT_CFG_$(1)),$(BUS_UNIT_CFG_$(1)),default)

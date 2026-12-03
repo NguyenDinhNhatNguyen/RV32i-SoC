@@ -67,14 +67,14 @@ Ràng buộc đã biết: boot ROM ở `0x0001_0000`, IMEM tối đa 64 KB để
 2. **Bước 2, chỉ khi bước 1 đã qua kiểm giữa: crossbar** cho phép hai bank DMEM phục vụ hai master cùng lúc. Bước 1 vẫn là đường lui nếu crossbar không kịp.
 ### 7.1 Việc cụ thể của bước 1 (đọc code ngày 02/12)
 
-Mọi thay đổi đặt sau tham số `ENABLE_CORE1` (mặc định 0), nên V1 và bậc S1, S2 không đổi. Lõi 2 là `rv32_core5`, nên `ENABLE_CORE1 = 1` cần `CORE5=1`.
+Mọi thay đổi đặt sau tham số `ENABLE_CORE1` (mặc định 0), nên V1 và bậc S1, S2 không đổi. Lõi 2 dùng cùng loại lõi với lõi 1: build mặc định thì cả hai là `rv32_core` (3 tầng), `CORE5=1` thì cả hai là `rv32_core5`. Hai lõi có cùng cổng và cùng tham số `RESET_PC`, nên chỉ cần đặt lõi 2 trong cùng khối `` `ifdef CORE5 `` với lõi 1 (sửa 03/12, vì nhóm nghiêng về giữ lõi 3 tầng, `sta_results.md` mục 8).
 
 | File | Thay đổi | Người |
 | --- | --- | --- |
 | `rtl/bus/soc_map.vh` | `SOC_IMEM1_BASE` `0x0000_8000`, `SOC_IMEM1_SIZE` 4096, `SOC_DMEM_HALF` `0x1000_2000` (nửa trên của DMEM cho lõi 2) | Phát |
 | `rtl/mem/imem_port.v` | Tham số `BASE` (mặc định 0) để so địa chỉ fetch với `BASE` thay vì 0, và `BOOT_EN` (mặc định 1) để IMEM1 không có boot ROM. IMEM1 là `imem_port #(.BANK_W(0), .BASE(32'h8000), .BOOT_EN(0))` tên `u_core1_imem`. Đã hoàn thành 02/12: boot ROM và flop chọn ROM nằm trong khối `g_boot`, nên tên trong netlist đổi thành `u_imem/g_boot.*` | Phát |
-| `rtl/bus/sys_bus.v` | Slave mới `imem1_*`, chọn khi vùng `0x0`, `addr[15] = 1` và địa chỉ dưới `0x0000_9000`, chỉ khi tham số `ENABLE_IMEM1 = 1`. Không đổi gì khi bằng 0 | Phát |
-| `rtl/bus/soc_top.v` | `ENABLE_CORE1`: thêm `rv32_core5 #(.RESET_PC(32'h0000_8000)) u_core1`, fetch vào `u_core1_imem`, cổng dữ liệu là master 2 của `sys_bus` (`N_MASTER = 4`: 0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống). Lõi 2 bị giữ reset khi `CORE1_CTRL.RUN = 0`: reset của lõi 2 là `rst_n_sync` AND với `RUN`, `RUN` ra từ flop nên nhả reset đồng bộ, Tempus kiểm recovery/removal như các đường reset khác | Phát |
+| `rtl/bus/sys_bus.v` | Slave mới `imem1_*`, chọn khi vùng `0x0`, `addr[15] = 1` và địa chỉ dưới `0x0000_9000`, chỉ khi tham số `ENABLE_IMEM1 = 1`. Không đổi gì khi bằng 0. Đã hoàn thành 03/12: `soc_top` nối tạm 4 cổng `imem1_*` ở mức tắt, `tb_sys_bus` có cấu hình 4 master với IMEM1 | Phát |
+| `rtl/bus/soc_top.v` | `ENABLE_CORE1`: thêm `u_core1` (`rv32_core` hoặc `rv32_core5` theo `CORE5`) với `RESET_PC = 32'h0000_8000`, fetch vào `u_core1_imem`, cổng dữ liệu là master 2 của `sys_bus` (`N_MASTER = 4`: 0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống). Lõi 2 bị giữ reset khi `CORE1_CTRL.RUN = 0`: reset của lõi 2 là `rst_n_sync` AND với `RUN`, `RUN` ra từ flop nên nhả reset đồng bộ, Tempus kiểm recovery/removal như các đường reset khác | Phát |
 | `rtl/core/rv32_csr.v`, `rtl/core5/rv32_core5.v` | Tham số `HART_ID` (mặc định 0) cho `mhartid`. Hiện `mhartid` luôn đọc 0 | Nhân (V2-27) |
 | `rtl/periph/timer_apb.v`, IRQC | `MTIMECMP1`, `MSIP1` ở `0x14` đến `0x1C`, ngắt riêng cho lõi 2 | Nhân (V2-28) |
 | `fw/common/link_core1.ld` | Chương trình lõi 2: `.text` ở IMEM1 `0x0000_8000`, dữ liệu và stack ở nửa trên DMEM. `link.ld` của lõi 1 giữ nguyên cho benchmark một lõi. Chương trình hai lõi dùng linker riêng cho lõi 1 với nửa dưới DMEM. Đã hoàn thành 02/12 | Phát |

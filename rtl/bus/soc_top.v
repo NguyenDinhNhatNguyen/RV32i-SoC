@@ -165,6 +165,8 @@ module soc_top #(
     wire        apb_v, apb_r, apb_rv, apb_e;
     wire [31:0] imem_rd, dmem_rd, apb_rd;
 
+    wire unused_imem1_v;
+
     sys_bus #(
         .N_MASTER    (NM),
         .IMEM_BANK_W (`SOC_IMEM_BANK_W),
@@ -197,7 +199,12 @@ module soc_top #(
         .apb_req_ready  (apb_r),
         .apb_rsp_valid  (apb_rv),
         .apb_rsp_rdata  (apb_rd),
-        .apb_rsp_err    (apb_e)
+        .apb_rsp_err    (apb_e),
+        // IMEM of the second core (V2-26), off until ENABLE_IMEM1 is set
+        .imem1_req_valid (unused_imem1_v),
+        .imem1_req_ready (1'b0),
+        .imem1_rsp_valid (1'b0),
+        .imem1_rsp_rdata (32'h0)
     );
 
     // Memories
