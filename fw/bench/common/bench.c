@@ -97,8 +97,23 @@ int bench_printf(const char *fmt, ...)
     return 0;
 }
 
+#ifdef BENCH_HPM
+static void read_hpm(uint32_t v[4])
+{
+    v[0] = read_csr(mhpmcounter3);
+    v[1] = read_csr(mhpmcounter4);
+    v[2] = read_csr(mhpmcounter5);
+    v[3] = read_csr(mhpmcounter6);
+}
+#endif
+
+// The HPM reads sit outside the mcycle/minstret reads, so the cycles and instret of the
+// region do not change with BENCH_HPM. The HPM window is a few instructions wider.
 void bench_start(bench_stats_t *s)
 {
+#ifdef BENCH_HPM
+    read_hpm(s->hpm);
+#endif
     s->instret = read_csr(minstret);
     s->cycles  = read_csr(mcycle);
 }
@@ -109,6 +124,13 @@ void bench_stop(bench_stats_t *s)
     uint32_t i = read_csr(minstret);
     s->cycles  = c - s->cycles;
     s->instret = i - s->instret;
+#ifdef BENCH_HPM
+    uint32_t h[4];
+    int      k;
+    read_hpm(h);
+    for (k = 0; k < 4; k++)
+        s->hpm[k] = h[k] - s->hpm[k];
+#endif
 }
 
 void bench_print_ratio(uint32_t a, uint32_t b)
@@ -128,6 +150,10 @@ void bench_report(const char *name, const bench_stats_t *s)
     bench_printf("BENCH %s: cycles %u, instret %u, CPI ", name, s->cycles, s->instret);
     bench_print_ratio(s->cycles, s->instret);
     bench_printf("\n");
+#ifdef BENCH_HPM
+    bench_printf("BENCH %s hpm: mem %u, redirect %u, md_hazard %u, wfi %u\n", name,
+                 s->hpm[0], s->hpm[1], s->hpm[2], s->hpm[3]);
+#endif
 }
 
 // Functions gcc may call (memcpy/memset for struct and array assignment) and the string

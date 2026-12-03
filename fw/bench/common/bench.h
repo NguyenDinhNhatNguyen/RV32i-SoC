@@ -20,9 +20,15 @@ int  bench_vprintf(const char *fmt, va_list ap);
 int  bench_printf(const char *fmt, ...);
 
 // Counters of the measured region. bench_report prints cycles, instructions and CPI (3 decimals).
+// With -DBENCH_HPM (rv32_core5 built with ENABLE_HPM = 1) bench_report also prints
+// mhpmcounter3-6 of the region (docs/spec/core5.md section 7). On a core without HPM the
+// reads trap, so do not build with BENCH_HPM for the 3-stage core.
 typedef struct {
     uint32_t cycles;
     uint32_t instret;
+#ifdef BENCH_HPM
+    uint32_t hpm[4];
+#endif
 } bench_stats_t;
 
 void bench_start(bench_stats_t *s);
