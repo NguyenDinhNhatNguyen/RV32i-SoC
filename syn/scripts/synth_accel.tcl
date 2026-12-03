@@ -59,6 +59,13 @@ proc try_cmd {cmd} {
 # in favor of an attribute with the same name.
 try_cmd {set_db remove_assigns true}
 
+# Keep equivalent flops apart so that LEC maps 1:1 with the RTL (V2-04). Every row of the
+# array gets valid_in = busy, so the valid_out flops of one column are equivalent. On 02/12
+# Genus merged rows 1 to 3 into row 0 (GLO-42) and LEC gave 63 non-equivalent points.
+# Same setting as synth_soc.tcl.
+try_cmd {set_db optimize_merge_flops false}
+try_cmd {set_db optimize_merge_latches false}
+
 syn_generic
 syn_map
 syn_opt

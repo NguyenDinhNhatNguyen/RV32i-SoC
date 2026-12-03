@@ -119,6 +119,29 @@ bash scripts/save_reports.sh syn/out_accel/reports appendix/synth_accel_v2
 cp syn/out_accel/lec.txt syn/out_accel/gls/xrun.log appendix/synth_accel_v2/
 ```
 
+### 7b. Chạy lại sau khi tắt gộp flop (03/12)
+
+Lần chạy 02/12 (9f49d87) LEC FAIL 63 Non-eq. Nguyên nhân đã xác nhận trên log và netlist cũ (03/12):
+
+- Cả 4 hàng của mảng có `valid_in = busy`, nên 4 flop `valid_out` cùng một cột tương đương nhau.
+- Log Genus có 3 lần `GLO-42` (Equivalent sequential instances have been merged), một lần cho mỗi cột 0
+  đến 2. Netlist chỉ còn `ROW[0].COL[0..2].u_pe_valid_out_reg`, các hàng 1 đến 3 bị gộp vào hàng 0.
+- Flop `valid_out` của `COL[3]` không nối đi đâu nên bị xoá như V1 (`GLO-34`, 68 flop gồm cả `a_out`
+  ở cột cuối và `b_out` ở hàng cuối). Phần này không ảnh hưởng LEC.
+- Các dòng `Merged ... CDN_DP_region` (`RTLOPT-30`) là chia sẻ bộ cộng, không liên quan.
+
+`synth_accel.tcl` giờ tắt `optimize_merge_flops` giống `synth_soc.tcl`. `git pull`, kiểm
+`git log --oneline -1` có commit sửa `synth_accel.tcl`, rồi chạy lại các lệnh của mục 7 (cả bước cất
+report). Sau đó kiểm:
+
+```bash
+grep -o "[A-Za-z_]*ROW\[[0-9]\][^ ]*valid_out_reg[^ ]*" syn/out_accel/accel_wrapper_netlist.v | sort -u | wc -l
+grep -c "GLO-42" syn/run_accel/genus.log
+```
+
+Đúng khi: LEC 0 Non-eq, GLS `PASS`, lệnh đầu ra 12 (4 hàng, cột 0 đến 2), lệnh thứ hai ra 0, diện tích
+tăng rất ít so với 15 373,6 µm².
+
 ## 8. Timing RTL trên `main`, lõi 3 tầng (CRC32 và accelerator mới)
 
 Lõi 3 tầng, RTL của `main`. Đây là lần đo đầu tiên cho CRC32 của V2-22.
