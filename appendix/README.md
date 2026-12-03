@@ -6,6 +6,7 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | --- | --- |
 | `server_check/` | Kết quả kiểm tra server (HT-01) |
 | `synth_accel/` | Genus cho accelerator, `cg0` không clock gating và `cg1` có clock gating, kèm LEC và GLS |
+| `synth_accel_v2/` | Genus, LEC và GLS của accelerator tự cộng dồn (V2-04, 03/12), sau khi tắt gộp flop |
 | `synth_blocks/` | Genus tổng hợp thử từng khối của SoC (STA-02), mỗi khối một thư mục và `summary.txt` |
 | `synth_soc/` | Genus cho cả `soc_top` với `soc.sdc`, report và `summary.txt` (29/10) |
 | `synth_soc_keepflop/` | Genus `soc_top` giữ mọi flop cho LEC (30/10), mạng reset chưa có buffer |

@@ -124,23 +124,37 @@ cp syn/out_accel/lec.txt syn/out_accel/gls/xrun.log appendix/synth_accel_v2/
 Lần chạy 02/12 (9f49d87) LEC FAIL 63 Non-eq. Nguyên nhân đã xác nhận trên log và netlist cũ (03/12):
 
 - Cả 4 hàng của mảng có `valid_in = busy`, nên 4 flop `valid_out` cùng một cột tương đương nhau.
-- Log Genus có 3 lần `GLO-42` (Equivalent sequential instances have been merged), một lần cho mỗi cột 0
-  đến 2. Netlist chỉ còn `ROW[0].COL[0..2].u_pe_valid_out_reg`, các hàng 1 đến 3 bị gộp vào hàng 0.
+- Log Genus có 3 lần `GLO-42` (Equivalent sequential instances have been merged). Netlist thiếu 3 flop
+  `ROW[1..3].COL[0].u_pe_valid_out_reg`, gộp vào `ROW[0].COL[0]`. Đây đúng là 3 flop LEC không ghép được.
 - Flop `valid_out` của `COL[3]` không nối đi đâu nên bị xoá như V1 (`GLO-34`, 68 flop gồm cả `a_out`
   ở cột cuối và `b_out` ở hàng cuối). Phần này không ảnh hưởng LEC.
 - Các dòng `Merged ... CDN_DP_region` (`RTLOPT-30`) là chia sẻ bộ cộng, không liên quan.
 
-`synth_accel.tcl` giờ tắt `optimize_merge_flops` giống `synth_soc.tcl`. `git pull`, kiểm
-`git log --oneline -1` có commit sửa `synth_accel.tcl`, rồi chạy lại các lệnh của mục 7 (cả bước cất
-report). Sau đó kiểm:
+`synth_accel.tcl` giờ tắt `optimize_merge_flops` giống `synth_soc.tcl` (commit `ae0c3eb`). `git pull`, kiểm
+`git log --oneline -1` có commit này, rồi chạy lại các lệnh của mục 7 (cả bước cất report). Sau đó kiểm:
 
 ```bash
-grep -o "[A-Za-z_]*ROW\[[0-9]\][^ ]*valid_out_reg[^ ]*" syn/out_accel/accel_wrapper_netlist.v | sort -u | wc -l
 grep -c "GLO-42" syn/run_accel/genus.log
+grep -B2 -A8 "Mapped points" syn/out_accel/lec.txt | head -12
 ```
 
-Đúng khi: LEC 0 Non-eq, GLS `PASS`, lệnh đầu ra 12 (4 hàng, cột 0 đến 2), lệnh thứ hai ra 0, diện tích
-tăng rất ít so với 15 373,6 µm².
+Đúng khi: LEC 0 Non-eq, GLS `PASS`, lệnh đầu ra 0, số DFF được ghép của Golden và Revised bằng nhau.
+Không đếm flop theo tên trong netlist, vì Genus đổi tên một số flop `valid_out` nên `grep` theo tên thiếu.
+
+Kết quả chạy lại 03/12 (`ae0c3eb`, report ở `appendix/synth_accel_v2/`):
+
+| Kiểm | 02/12 | 03/12 |
+| --- | --- | --- |
+| LEC | FAIL, 63 Non-eq | PASS, 830 điểm Equivalent, 0 Abort |
+| Ghép DFF (Golden / Revised) | thiếu 3 | 796 / 796 |
+| `GLO-42` | 3 | 0 |
+| GLS | PASS 40/40 | PASS 40/40 |
+| Diện tích | 4 931 cell, 15 373,6 µm² | 4 935 cell, 15 393,8 µm² |
+| Slack ở 20 ns | +9 291 ps | +9 291 ps |
+
+- 69 flop Golden không ghép là loại Unreachable: 68 flop không nối ra đâu bị Genus xoá (`GLO-34`), giống V1.
+- 17 DLAT Revised không ghép là latch của cell clock gating, dofile đã mô hình hoá thành enable.
+- So với V1 (`appendix/synth_accel/cg1`, 14 665,4 µm²), diện tích tăng 5,0 %.
 
 ## 8. Timing RTL trên `main`, lõi 3 tầng (CRC32 và accelerator mới)
 
