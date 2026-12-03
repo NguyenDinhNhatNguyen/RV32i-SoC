@@ -180,7 +180,15 @@ ifeq ($(CORE5),1)
 IVERILOG  += -DCORE5 $(addprefix -D,$(CORE5_DEFS))
 VERILATOR += -DCORE5 -y rtl/core5 $(addprefix -D,$(CORE5_DEFS))
 endif
-BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))
+# MUL_PIPE=1 sets the default of MUL_PIPE in rv32_muldiv (operand register stage) with -D,
+# for both cores. The build key only changes when MUL_PIPE is not 0.
+MUL_PIPE ?= 0
+ifneq ($(MUL_PIPE),0)
+IVERILOG  += -DRV_MUL_PIPE_DEFAULT=$(MUL_PIPE)
+VERILATOR += -DRV_MUL_PIPE_DEFAULT=$(MUL_PIPE)
+endif
+BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))$\
+             $(if $(filter-out 0,$(MUL_PIPE)),/MUL_PIPE=$(MUL_PIPE))
 ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out -name '*.vvp' -delete 2>/dev/null; \
         mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)
@@ -209,6 +217,7 @@ CORE_LINT_CFG_rv32_core       := ENABLE_M=0,ENABLE_WFI_SLEEP=0 ENABLE_M=0,ENABLE
                                  ENABLE_M=0,ENABLE_BTB=2 ENABLE_M=1,ENABLE_BTB=2
 CORE_LINT_CFG_rv32_btb        := ENTRIES=8 ENTRIES=16
 CORE_LINT_CFG_rv32_csr        := ENABLE_M=0 ENABLE_M=1
+CORE_LINT_CFG_rv32_muldiv     := MUL_PIPE=0 MUL_PIPE=1
 CORE_LINT_CFG_rv32_core5      := $(CORE_LINT_CFG_rv32_core) ENABLE_M=1,LOAD_FWD=0
 CORE_UNIT_CFG_tb_rv32_decoder := ENABLE_M=0 ENABLE_M=1
 CORE_UNIT_CFG_tb_rv32_csr     := ENABLE_M=0 ENABLE_M=1

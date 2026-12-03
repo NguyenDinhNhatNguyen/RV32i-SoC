@@ -18,9 +18,22 @@
 // instruction is killed or traps, and the unit returns to idle). The op starts in the
 // cycle with req_i = 1 and hold_i = 0 (operands are valid). done_o = 1 when result_o
 // is valid, and the unit is idle again after the cycle with done_o && go_i.
+//
+// MUL_PIPE = 1 adds an operand register stage: the start cycle only latches a_i, b_i and
+// the operand signs, and the next cycle (load cycle, done_o = 0) feeds them to the
+// multiplier or loads the divider. The path from a_i/b_i to the first flop is then only
+// the enable mux. MUL takes 3 cycles (EX stalls 2), DIV 35 (EX stalls 34). The cores see
+// the longer latency through done_o only. MUL_PIPE = 0 (default) is the old logic with
+// no extra flop. RV_MUL_PIPE_DEFAULT sets the default with -D (Makefile MUL_PIPE=1).
 `include "rv32_defs.vh"
 
-module rv32_muldiv (
+`ifndef RV_MUL_PIPE_DEFAULT
+`define RV_MUL_PIPE_DEFAULT 0
+`endif
+
+module rv32_muldiv #(
+    parameter MUL_PIPE = `RV_MUL_PIPE_DEFAULT  // 1: register the operands before use
+) (
     input  wire        clk,
     input  wire        rst_n,
 
@@ -46,7 +59,69 @@ module rv32_muldiv (
     reg [5:0]  cnt_q;          // Division steps left
 
     wire start = req_i & ~busy_q & ~hold_i;
-    assign done_o = busy_q & (~div_q | (cnt_q == 6'd0));
+
+    // ---- Operand stage (MUL_PIPE = 1) -------------------------------------------------
+    // a_u, b_u, a_sg, b_sg: operands and signs the datapath uses. ld = load cycle (no
+    // result, no divide step). ld_go = latch the partial products or load the divider.
+    // ld_div = the op being loaded is a divide.
+    wire [31:0] a_u;
+    wire [31:0] b_u;
+    wire        a_sg;
+    wire        b_sg;
+    wire        ld;
+    wire        ld_go;
+    wire        ld_div;
+
+    generate
+        if (MUL_PIPE != 0) begin : g_pipe
+            reg [31:0] opa_q;
+            reg [31:0] opb_q;
+            reg        sa_q;
+            reg        sb_q;
+            reg        ld_q;
+
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n) begin
+                    opa_q <= 32'h0;
+                    opb_q <= 32'h0;
+                    sa_q  <= 1'b0;
+                    sb_q  <= 1'b0;
+                end else if (start) begin
+                    opa_q <= a_i;
+                    opb_q <= b_i;
+                    sa_q  <= a_signed;
+                    sb_q  <= b_signed;
+                end
+            end
+
+            // Load cycle = the cycle after start. A kill in that cycle clears busy_q, so
+            // the load only touches datapath registers of an op that is gone
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n)
+                    ld_q <= 1'b0;
+                else
+                    ld_q <= start;
+            end
+
+            assign a_u    = opa_q;
+            assign b_u    = opb_q;
+            assign a_sg   = sa_q;
+            assign b_sg   = sb_q;
+            assign ld     = ld_q;
+            assign ld_go  = busy_q & ld_q;
+            assign ld_div = div_q;
+        end else begin : g_nopipe
+            assign a_u    = a_i;
+            assign b_u    = b_i;
+            assign a_sg   = a_signed;
+            assign b_sg   = b_signed;
+            assign ld     = 1'b0;
+            assign ld_go  = start;
+            assign ld_div = is_div;
+        end
+    endgenerate
+
+    assign done_o = busy_q & ~ld & (~div_q | (cnt_q == 6'd0));
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -64,7 +139,7 @@ module rv32_muldiv (
             cnt_q  <= 6'd32;
         end else if (done_o & go_i) begin
             busy_q <= 1'b0;
-        end else if (busy_q & div_q & (cnt_q != 6'd0)) begin
+        end else if (busy_q & div_q & ~ld & (cnt_q != 6'd0)) begin
             cnt_q  <= cnt_q - 6'd1;
         end
     end
@@ -72,8 +147,8 @@ module rv32_muldiv (
     // ---- Multiply: two 33 x 17 bit partial products ----------------------------------
     // A and B are 33-bit signed operands. Product = A * B[15:0] + (A * B[32:16]) << 16.
     // Only the low 64 bits of the product are needed, so the high partial keeps 48 bits.
-    wire [32:0] ma = {a_signed & a_i[31], a_i};
-    wire [32:0] mb = {b_signed & b_i[31], b_i};
+    wire [32:0] ma = {a_sg & a_u[31], a_u};
+    wire [32:0] mb = {b_sg & b_u[31], b_u};
 
     wire [48:0] p_lo = $signed({{16{ma[32]}}, ma}) * $signed({33'h0, mb[15:0]});
     wire [47:0] p_hi = $signed({{15{ma[32]}}, ma}) * $signed({{31{mb[32]}}, mb[32:16]});
@@ -85,7 +160,7 @@ module rv32_muldiv (
         if (!rst_n) begin
             p_lo_q <= 49'h0;
             p_hi_q <= 48'h0;
-        end else if (start & ~is_div) begin
+        end else if (ld_go & ~ld_div) begin
             p_lo_q <= p_lo;
             p_hi_q <= p_hi;
         end
@@ -93,15 +168,15 @@ module rv32_muldiv (
 
     wire [63:0] prod = {{15{p_lo_q[48]}}, p_lo_q} + {p_hi_q, 16'h0};
 
-    // ---- Chia ---------------------------------------------------------------------------
+    // ---- Divide ---------------------------------------------------------------------------
     reg  [31:0] rem_q;         // Partial remainder
     reg  [31:0] quo_q;         // Dividend shifts out while the quotient shifts in
     reg  [31:0] dvs_q;         // |divisor|
     reg         neg_q_q;       // Negate the quotient
     reg         neg_r_q;       // Negate the remainder
 
-    wire [31:0] a_abs = (a_signed & a_i[31]) ? (32'h0 - a_i) : a_i;
-    wire [31:0] b_abs = (b_signed & b_i[31]) ? (32'h0 - b_i) : b_i;
+    wire [31:0] a_abs = (a_sg & a_u[31]) ? (32'h0 - a_u) : a_u;
+    wire [31:0] b_abs = (b_sg & b_u[31]) ? (32'h0 - b_u) : b_u;
 
     // One step: shift {rem, quo} left by 1 bit, then try subtracting the divisor
     wire [32:0] rem_sh = {rem_q, quo_q[31]};
@@ -115,14 +190,14 @@ module rv32_muldiv (
             dvs_q   <= 32'h0;
             neg_q_q <= 1'b0;
             neg_r_q <= 1'b0;
-        end else if (start & is_div) begin
+        end else if (ld_go & ld_div) begin
             rem_q   <= 32'h0;
             quo_q   <= a_abs;
             dvs_q   <= b_abs;
             // Divide by 0: the quotient stays all ones and is not negated
-            neg_q_q <= a_signed & (a_i[31] ^ b_i[31]) & (b_i != 32'h0);
-            neg_r_q <= a_signed & a_i[31];
-        end else if (busy_q & div_q & (cnt_q != 6'd0)) begin
+            neg_q_q <= a_sg & (a_u[31] ^ b_u[31]) & (b_u != 32'h0);
+            neg_r_q <= a_sg & a_u[31];
+        end else if (busy_q & div_q & ~ld & (cnt_q != 6'd0)) begin
             rem_q   <= fits ? trial[31:0] : rem_sh[31:0];
             quo_q   <= {quo_q[30:0], fits};
         end
