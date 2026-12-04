@@ -58,6 +58,7 @@ Mục lục tài liệu của đồ án, xếp theo chủ đề. Kế hoạch, p
 | `eva03_ppa.md` | Bảng PPA chính thức của `soc_top` và `rv32_core`: diện tích, GE, F_max, công suất, EPI, CPI, số cập nhật ở EVA-04 (EVA-03) |
 | `eva05_eval.md` | Đánh giá kết quả: đối chiếu yêu cầu đề bài, điểm cộng, hiệu quả các tối ưu, so sánh, giới hạn đo, hướng phát triển (EVA-05) |
 | `v2_cpi_estimate.md` | Ước lượng CPI của lõi 5 tầng V2 từ trace lõi 3 tầng, tần số tối thiểu để hơn V1 (V2-01, cổng C0) |
+| `v2_ppa_survey.md` | Khảo sát PPA của V2: 15 điểm tổng hợp và layout, lõi 3 và 5 tầng, thư viện chuẩn và LVT, đường Pareto, điểm đề xuất cho G2 (V2-15) |
 | `v2_bench_flags.md` | Cờ `-O3` và `strcpy` theo word trên `soc_top`, lõi 3 tầng và 5 tầng (V2-16) |
 | `v2_btb_eval.md` | BTB 16 entry so với 8 trên lõi 3 tầng và 5 tầng: hiệu năng `soc_top`, diện tích (V2-21) |
 | `v2_hpm.md` | Bộ đếm hiệu năng lõi 5 tầng: kiểm chức năng, chu kỳ mất ở Dhrystone và CoreMark, `MEM_OVERLAP=1`, diện tích (V2-05) |
