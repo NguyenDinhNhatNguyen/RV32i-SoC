@@ -246,4 +246,4 @@ Chỉ có khi `ENABLE_CORE1 = 1` (khe 11). Phát chốt spec ngày 04/12. Truy c
 - `sys_bus` chỉ có 1 yêu cầu chờ phản hồi, nên phép đọc `LOCKn` là nguyên tử giữa hai lõi và DMA. Lõi không cần lệnh atomic (RV32I không có phần mở rộng A).
 - Ghi vào mailbox đang đầy thì ghi đè. Phần mềm đọc `MBOX_STATUS` trước khi gửi.
 
-Test: `tb/unit/tb_smp_apb.v` (8 khoá, hai mailbox, ngắt, `PSLVERR`). Mức SoC: `fw/tests/soc/dual_core.S` test 11 (hai lõi cùng tăng bộ đếm chung 50 lần mỗi lõi dưới `LOCK0`, kết quả phải là 100, cấy lỗi đọc không chiếm khoá thì FAIL) và test 12 (mailbox 0 ngắt lõi 2, lõi 2 trả lời qua mailbox 1, lõi 1 thấy IRQC bit 6).
+Test: `tb/unit/tb_smp_apb.v` (8 khoá, hai mailbox, ngắt, `PSLVERR`). Mức SoC: `fw/tests/soc/dual_core.S` test 11 (hai lõi cùng tăng bộ đếm chung 50 lần mỗi lõi dưới `LOCK0`, kết quả phải là 100, cấy lỗi đọc không chiếm khoá thì FAIL) và test 12 (mailbox 0 ngắt lõi 2, lõi 2 trả lời qua mailbox 1, lõi 1 thấy IRQC bit 6). `fw/tests/soc/dual_bus.S` (V2-29) thêm vùng găng dài dưới `LOCK1` và kiểm hai khoá độc lập.

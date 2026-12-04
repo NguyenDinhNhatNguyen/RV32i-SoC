@@ -40,6 +40,7 @@ help:
 	@echo "make bench-soc-accel-modes - accel_bench one version per image (fill, sw, poll, irq, acc), for GLS power"
 	@echo "make boot-gen      - assemble fw/boot/boot.S and regenerate rtl/mem/boot_rom_init.vh"
 	@echo "make sim-boot      - UART bootloader on soc_top: load, C ELF, bad CRC, bad address, timeout, strap (T=load)"
+	@echo "                     CORE1=1 adds dual_boot: the loaded program starts the second core"
 	@echo "make arch-core-dut - riscv-arch-test on the core side only, writes signatures (T=add-01)"
 	@echo "make arch-core     - riscv-arch-test through RISCOF, compared with Spike (needs riscof, spike)"
 	@echo "make synth-core-yosys - trial Yosys synthesis of rv32_core, trends only"
@@ -565,7 +566,7 @@ bench-soc: $(SOC_BENCH_OUT)/tb_soc_M0W1.vvp $(SOC_BENCH_OUT)/tb_soc_M1W1.vvp \
 # ---------------------------------------------------------------------------
 # UART bootloader (P8): fw/boot/boot.S in the boot ROM at 0x0001_0000. Docs: docs/boot.md.
 #   make boot-gen                           assemble boot.S, regenerate rtl/mem/boot_rom_init.vh
-#   make sim-boot                           tb/boot/tb_boot.v on soc_top, 7 tests
+#   make sim-boot                           tb/boot/tb_boot.v on soc_top, 7 tests (CORE1=1: 8)
 #   make sim-boot T=timeout                 one test
 # BOOT_CLK_HZ, BOOT_BAUD and BOOT_TIMEOUT (cycles) set the committed ROM, the IMEM and DMEM
 # ranges come from soc_map.vh. sim-boot builds the ROM again and fails if the committed
@@ -609,8 +610,14 @@ BOOT_TESTS := load|sim|hello.bin~--addr~0x2000@A|+jump=2000~+magic_delay=10000 \
               hello.bin~--addr~0x3f00~--pad~256@A|+jump=3f00 \
               timeout|sim||+jump=0~+min_jump=$(BOOT_SIM_TIMEOUT)~+max_jump=$(BOOT_SIM_TIMEOUT)00 \
               fastboot|rtl||+strap=0~+jump=0~+max_jump=100 \
-              rtl_load|rtl|hello.bin~--addr~0x0@A|+jump=0
-BOOT_LIST  := $(if $(T),$(T),load celf badcrc badaddr timeout fastboot rtl_load)
+              rtl_load|rtl|hello.bin~--addr~0x0@A|+jump=0 \
+              dual_boot|sim|dual_hello.bin~--addr~0x8000~--no-check@H,$\
+              dual_hello.bin~--addr~0x0~--entry~0x8000~--no-check@H,dual_hello.bin~--addr~0x0@A|$\
+              +jump=0
+# dual_boot (V2-29) needs the second core: IMEM1 is not a boot target (header NAK), the program
+# loaded into IMEM0 copies the code of core 1 into IMEM1 and starts it
+BOOT_DUAL  := $(if $(filter 1,$(CORE1)),dual_boot)
+BOOT_LIST  := $(if $(T),$(T),load celf badcrc badaddr timeout fastboot rtl_load $(BOOT_DUAL))
 
 .PHONY: boot-gen sim-boot
 sim-boot: SHELL := /bin/bash
@@ -642,6 +649,14 @@ $(BOOT_OUT)/hello.bin: $(BOOT_OUT)/hello.elf scripts/elf2hex.py
 	@$(PYTHON) scripts/elf2hex.py $< --imem $(BOOT_OUT)/hello.imem.hex \
 	  --dmem $(BOOT_OUT)/hello.dmem.hex > /dev/null
 
+# Two-core program of dual_boot (V2-29), position independent like hello.S
+$(BOOT_OUT)/dual_hello.elf: tb/boot/dual_hello.S fw/common/link.ld
+	@mkdir -p $(@D)
+	$(RV_PREFIX)-gcc $(CORE_RV_ASFLAGS) -o $@ $<
+
+$(BOOT_OUT)/dual_hello.bin: $(BOOT_OUT)/dual_hello.elf
+	$(RV_PREFIX)-objcopy -O binary -j .text $< $@
+
 # C program with .text in IMEM and .rodata, .data in DMEM, loaded from its ELF.
 # cprog.tohost holds +tohost=<address of the tohost symbol>.
 $(BOOT_OUT)/cprog.elf: tb/boot/cprog.c fw/bench/common/crt0.S fw/common/link.ld scripts/elf2hex.py
@@ -659,7 +674,7 @@ $(BOOT_OUT)/tb_boot_%.vvp: tb/boot/tb_boot.v $(BOOT_RTL) tb/models/sram_2k_macro
 	  $(BOOT_RTL) tb/models/sram_2k_macro.v tb/boot/tb_boot.v
 
 sim-boot: $(BOOT_OUT)/tb_boot_rtl.vvp $(BOOT_OUT)/tb_boot_sim.vvp $(BOOT_OUT)/hello.bin \
-          $(BOOT_OUT)/cprog.elf
+          $(BOOT_OUT)/cprog.elf $(if $(BOOT_DUAL),$(BOOT_OUT)/dual_hello.bin)
 	@cmp -s $(BOOT_OUT)/rtl/boot_rom_init.vh rtl/mem/boot_rom_init.vh || \
 	  { echo "FAIL: rtl/mem/boot_rom_init.vh does not match fw/boot/boot.S, run make boot-gen"; \
 	    exit 1; }
@@ -1118,9 +1133,12 @@ lint-soc:
 # fw/tests/soc, bus.S (reuses the bus rule) and riscv-tests.
 SOC_FW_TESTS  := smoke hazard
 SOC_DMA_TESTS := dma
-# Dual-core tests (V2-26) run only when soc_top has the second core (CORE1=1)
-SOC_CORE1_TESTS := $(if $(filter 1,$(CORE1)),dual_core)
-SOC_OWN_TESTS := $(filter-out $(SOC_DMA_TESTS) dual_core,\
+# Dual-core tests fw/tests/soc/dual_*.S (V2-26, V2-29) run only when soc_top has the second core
+# (CORE1=1). They link with link_dual.ld, and elf2hex writes <name>.imem1.hex from the section
+# .core1, which soc_run.sh passes to tb_soc as +imem1=.
+SOC_DUAL_TESTS  := $(basename $(notdir $(wildcard fw/tests/soc/dual_*.S)))
+SOC_CORE1_TESTS := $(if $(filter 1,$(CORE1)),$(SOC_DUAL_TESTS))
+SOC_OWN_TESTS := $(filter-out $(SOC_DMA_TESTS) dual_%,\
                    $(basename $(notdir $(wildcard fw/tests/soc/*.S))))
 SOC_OWN_TESTS += $(SOC_CORE1_TESTS)
 SOC_OWN_OUT   := $(SOC_OUT)/fw
@@ -1140,13 +1158,18 @@ soc_tests = $(addprefix $(CORE_FW_OUT)/,$(SOC_FW_TESTS)) \
 SOC_FW_RUNS   := $(foreach c,$(SOC_FW_CFGS),$(foreach t,$(call soc_tests,$(c)),$(t)@$(c)))
 
 .PRECIOUS: $(SOC_OWN_OUT)/%.elf
-$(SOC_OWN_OUT)/%.elf: fw/tests/soc/%.S fw/tests/asm/test_macros.h fw/common/link.ld
+soc_dual = $(filter dual_%,$(1))
+$(SOC_OWN_OUT)/%.elf: fw/tests/soc/%.S fw/tests/asm/test_macros.h fw/common/link.ld \
+                      fw/common/link_dual.ld
 	@mkdir -p $(@D)
 	@test -n "$(RV_PREFIX)" || { echo "ERROR: riscv gcc not found"; exit 1; }
-	$(RV_PREFIX)-gcc $(CORE_RV_ASFLAGS) -o $@ $<
+	$(RV_PREFIX)-gcc $(if $(call soc_dual,$*),$(subst link.ld,link_dual.ld,$(CORE_RV_ASFLAGS)),$\
+	  $(CORE_RV_ASFLAGS)) -o $@ $<
 
 $(SOC_OWN_OUT)/%.tohost: $(SOC_OWN_OUT)/%.elf scripts/elf2hex.py tb/core/core_tb_map.vh
-	@$(PYTHON) scripts/elf2hex.py $< --imem $(SOC_OWN_OUT)/$*.imem.hex --dmem $(SOC_OWN_OUT)/$*.dmem.hex > $@
+	@$(PYTHON) scripts/elf2hex.py $< --imem $(SOC_OWN_OUT)/$*.imem.hex \
+	  --dmem $(SOC_OWN_OUT)/$*.dmem.hex \
+	  $(if $(call soc_dual,$*),--imem1 $(SOC_OWN_OUT)/$*.imem1.hex) > $@
 
 $(SOC_OUT)/tb_soc_%.vvp: tb/soc/tb_soc.v $(SOC_RTL) $(BUS_MODELS) tb/models/i2c_slave_model.v \
                          rtl/core/rv32_defs.vh rtl/bus/soc_map.vh
@@ -1249,7 +1272,8 @@ cov-soc:
 #   make gls-soc-home              at home: the same flow on a Yosys netlist with Icarus,
 #                                  checks tb_soc -DGLS and the scripts (T="soc rv32ui-p-add")
 # ---------------------------------------------------------------------------
-GLS_HOME_OUT := tb/soc/out/gls_home
+# CORE1=1: netlist with the second core and its IMEM1 macro in its own folder (V2-29)
+GLS_HOME_OUT := tb/soc/out/gls_home$(if $(filter 1,$(CORE1)),_core1)
 GLS_HOME_NET := $(GLS_HOME_OUT)/soc_top_yosys_hier.v
 
 .PHONY: gls-soc gls-soc-pack gls-soc-home
@@ -1263,11 +1287,12 @@ gls-soc-pack:
 	@echo "gls-soc-pack: $$(bash scripts/gls_soc.sh --list | wc -l) files in tb/soc/out/gls_images.tgz"
 
 $(GLS_HOME_NET): $(wildcard rtl/*/*.v) syn/yosys/sram_2k_macro_bb.v syn/yosys/gls_home.tcl
-	YS_OUT=$(GLS_HOME_OUT) yosys -q -c syn/yosys/gls_home.tcl > $(GLS_HOME_OUT).log 2>&1 || \
+	YS_OUT=$(GLS_HOME_OUT) CORE1=$(CORE1) yosys -q -c syn/yosys/gls_home.tcl \
+	  > $(GLS_HOME_OUT).log 2>&1 || \
 	  { echo "ERROR: Yosys failed, see $(GLS_HOME_OUT).log"; exit 1; }
 
 gls-soc-home: $(GLS_HOME_NET)
-	@SIM=iverilog NETLIST=$(GLS_HOME_NET) GLS_LIB=$$(yosys-config --datdir)/simcells.v \
+	@SIM=iverilog CORE1=$(CORE1) NETLIST=$(GLS_HOME_NET) GLS_LIB=$$(yosys-config --datdir)/simcells.v \
 	  OUT=$(GLS_HOME_OUT)/run T="$${T:-soc rv32ui-p-add}" bash scripts/gls_soc.sh
 
 # ---------------------------------------------------------------------------

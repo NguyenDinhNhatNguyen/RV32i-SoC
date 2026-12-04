@@ -30,6 +30,7 @@
 // words the DMA wrote and how many cycles it was busy.
 //
 // Plusargs: +imem=<hex> +dmem=<hex> +tohost=<hex> +test=<name> +timeout=<cycles>
+//           +imem1=<hex> (4 KB image of IMEM1, only when soc_top has the second core, V2-29)
 //
 // With -DGLS (scripts/gls_soc.sh, VER-07) the DUT is the soc_top netlist from Genus (default
 // parameters: ENABLE_M=1, ENABLE_WFI_SLEEP=1, ENABLE_DMA=1). The netlist has no internal
@@ -40,7 +41,8 @@
 // the UART decoder (it needs BAUDDIV, the UART tests check the loopback data themselves),
 // the DMA statistics and the reset synchronizer checks.
 // -DGLS_HALF=<ns> sets half the clock period (default 5 ns), -DGLS_SDF=<file> annotates
-// the netlist with that SDF (VER-08).
+// the netlist with that SDF (VER-08). With the second core the netlist has a ninth macro
+// (IMEM1), gls_paths.vh then also defines GLS_C1 and +imem1 loads it.
 
 module tb_soc;
 
@@ -49,6 +51,7 @@ module tb_soc;
     parameter ENABLE_DMA       = 1;     // Same default as soc_top
     localparam BANK_W          = 2;     // Matches SOC_IMEM_BANK_W, SOC_DMEM_BANK_W and link.ld
     localparam WORDS           = 1024 << BANK_W;
+    localparam WORDS1          = 1024;  // IMEM1, one macro (SOC_IMEM1_SIZE = 4 KB)
     localparam [31:0] PAD_IN   = 32'hA5C3_0F96;
 
     reg clk   = 1'b0;
@@ -108,6 +111,8 @@ module tb_soc;
     // ---------------------------------------------------------- memory load
     reg [31:0] img_i [0:WORDS-1];
     reg [31:0] img_d [0:WORDS-1];
+    reg [31:0] img_i1 [0:WORDS1-1];
+    reg        has_i1 = 1'b0;
     reg [8*512-1:0] file;
     integer i;
 
@@ -116,8 +121,13 @@ module tb_soc;
             img_i[i] = 32'h0;
             img_d[i] = 32'h0;
         end
+        for (i = 0; i < WORDS1; i = i + 1) img_i1[i] = 32'h0;
         if ($value$plusargs("imem=%s", file)) $readmemh(file, img_i);
         if ($value$plusargs("dmem=%s", file)) $readmemh(file, img_d);
+        if ($value$plusargs("imem1=%s", file)) begin
+            $readmemh(file, img_i1);
+            has_i1 = 1'b1;
+        end
     end
 
     // The macro model clears itself at time 0, so copy after that
@@ -140,8 +150,17 @@ module tb_soc;
             `GLS_D2 .`GLS_MEM [j] = img_d[2*1024 + j];
             `GLS_D3 .`GLS_MEM [j] = img_d[3*1024 + j];
         end
+`ifdef GLS_C1
+        for (j = 0; j < WORDS1; j = j + 1) `GLS_C1 .`GLS_MEM [j] = img_i1[j];
+`else
+        if (has_i1) begin
+            $display("ERROR: +imem1 given but the netlist has no IMEM1 macro (GLS_C1)");
+            $finish;
+        end
+`endif
     end
 `else
+`include "soc_map.vh"
     genvar gb;
     generate
         for (gb = 0; gb < (1 << BANK_W); gb = gb + 1) begin : g_load
@@ -151,6 +170,23 @@ module tb_soc;
                 for (j = 0; j < 1024; j = j + 1) begin
                     dut.u_imem.u_sram.u_arr.g_multi.g_bank[gb].u_mac.mem[j] = img_i[gb*1024 + j];
                     dut.u_dmem.u_arr.g_multi.g_bank[gb].u_mac.mem[j]        = img_d[gb*1024 + j];
+                end
+            end
+        end
+        // IMEM1 of the second core (V2-29), same default as soc_top.ENABLE_CORE1
+        if (`SOC_ENABLE_CORE1_DEFAULT != 0) begin : g_load1
+            integer j;
+            initial begin
+                #2;
+                for (j = 0; j < WORDS1; j = j + 1)
+                    dut.g_core1.u_core1_imem.u_sram.u_arr.g_one.u_mac.mem[j] = img_i1[j];
+            end
+        end else begin : g_no_load1
+            initial begin
+                #1;
+                if (has_i1) begin
+                    $display("ERROR: +imem1 given but soc_top has no second core (CORE1=1)");
+                    $finish;
                 end
             end
         end

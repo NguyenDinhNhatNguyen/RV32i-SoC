@@ -56,10 +56,10 @@ SKIP="rv32ui-p-ma_data rv32mi-p-breakpoint rv32mi-p-pmpaddr"   # CORE_ISA_SKIP i
 # ENABLE_DMA=1): <image dir>/<name>, same lists as the Makefile
 list_tests() {
     local f g t
-    # dual_core needs the second core, built and run only with CORE1=1 (same as the Makefile)
+    # dual_* need the second core, built and run only with CORE1=1 (same as the Makefile)
     for f in fw/tests/soc/*.S; do
         t=$(basename "$f" .S)
-        if [ "$t" = dual_core ] && [ "${CORE1:-0}" != 1 ]; then continue; fi
+        case $t in dual_*) [ "${CORE1:-0}" = 1 ] || continue ;; esac
         echo "tb/soc/out/soc/fw/$t"
     done
     for f in fw/tests/bus/*.S; do echo "tb/soc/out/fw/$(basename "$f" .S)"; done
@@ -88,7 +88,10 @@ list_bench() {
 }
 
 if [ "${1:-}" = "--list" ]; then
-    { list_tests; list_bench; } | while read -r p; do echo "$p.imem.hex $p.dmem.hex $p.tohost"; done | tr ' ' '\n'
+    { list_tests; list_bench; } | while read -r p; do
+        echo "$p.imem.hex $p.dmem.hex $p.tohost"
+        case ${p##*/} in dual_*) echo "$p.imem1.hex" ;; esac
+    done | tr ' ' '\n'
     exit 0
 fi
 
@@ -214,6 +217,7 @@ for p in $progs; do
     log=$OUT/$t.log
     args=(+imem="$REPO/$p.imem.hex" +dmem="$REPO/$p.dmem.hex" +"$(cat "$p.tohost")"
           +test="$t/gls" +timeout="${TIMEOUT:-2000000}")
+    [ ! -f "$p.imem1.hex" ] || args+=(+imem1="$REPO/$p.imem1.hex")
     [ "${TRACE:-0}" -gt 0 ] && args+=(+trace="$TRACE")
     if [ "$VCD" = 1 ]; then mkdir -p "$OUT/vcd"; args+=(+vcd="$(absp "$OUT")/vcd/$t.vcd"); fi
     rm -f "$OUT/gls.saif"

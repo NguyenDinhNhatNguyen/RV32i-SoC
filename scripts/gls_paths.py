@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gls_paths.py - find the 8 sram_2k_macro instances of a soc_top netlist (VER-07).
+"""gls_paths.py - find the 8 (or 9) sram_2k_macro instances of a soc_top netlist (VER-07).
 
 Usage: gls_paths.py <netlist.v> [-o gls_paths.vh] [--top soc_top]
 
@@ -9,10 +9,13 @@ hierarchical names for tb_soc -DGLS:
 
     `define GLS_I0 dut.<path of IMEM bank 0>   ... GLS_I3
     `define GLS_D0 dut.<path of DMEM bank 0>   ... GLS_D3
+    `define GLS_C1 dut.<path of the IMEM1 macro>   only with the second core (V2-29)
 
 Works with a flat netlist (one escaped name per macro) and with a netlist that keeps the
 hierarchy. IMEM or DMEM comes from "imem" or "dmem" in the path, the bank from the last
-"bank" followed by a number. Exits 1 if it does not find exactly 4 IMEM and 4 DMEM banks.
+"bank" followed by a number. The one macro under u_core1_imem (CORE1=1, V2-26) is IMEM1, it
+has no bank number. Exits 1 if it does not find exactly 4 IMEM and 4 DMEM banks and at most one
+IMEM1 macro.
 """
 import argparse
 import re
@@ -76,6 +79,11 @@ def main():
     banks = {}
     for p in found:
         flat = " ".join(p).lower()
+        if "core1_imem" in flat:
+            if "C1" in banks:
+                sys.exit(f"ERROR: two IMEM1 macros: {'.'.join(banks['C1'])} and {'.'.join(p)}")
+            banks["C1"] = p
+            continue
         kind = "I" if "imem" in flat else "D" if "dmem" in flat else None
         nums = re.findall(r"bank\D{0,4}?(\d+)", flat)
         if kind is None or not nums:
@@ -86,9 +94,11 @@ def main():
         banks[key] = p
 
     want = [f"{k}{b}" for k in "ID" for b in range(4)]
-    if sorted(banks) != sorted(want):
+    if sorted(k for k in banks if k != "C1") != sorted(want):
         names = "\n  ".join(".".join(p) for p in found)
         sys.exit(f"ERROR: expected 4 IMEM and 4 DMEM macros, found {len(found)}:\n  {names}")
+    if "C1" in banks:
+        want.append("C1")
 
     # tb_soc writes `GLS_D0 .CEN (space before the dot), so a last escaped name still ends
     # at whitespace even if the preprocessor drops trailing spaces of the define.

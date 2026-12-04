@@ -9,7 +9,7 @@ Chủ: Hiếu. Mô phỏng mức cổng netlist `soc_top` của Genus bằng `tb
 Bật bằng define `GLS` (`tb/soc/tb_soc.v`). Chế độ RTL không đổi.
 
 - Top là `soc_top` của netlist, không truyền parameter. Netlist chính thức có `ENABLE_M=1`, `ENABLE_WFI_SLEEP=1`, `ENABLE_DMA=1`, nên chỉ chạy các chương trình của cấu hình M1W1.
-- Netlist giữ 8 macro `sram_2k_macro` (4 IMEM, 4 DMEM). `scripts/gls_paths.py` đọc netlist, tìm đường dẫn của từng macro và ghi `gls_paths.vh`. Tên sau Genus có thể là tên escape hoặc phẳng. Script xử lý cả hai.
+- Netlist giữ 8 macro `sram_2k_macro` (4 IMEM, 4 DMEM). `scripts/gls_paths.py` đọc netlist, tìm đường dẫn của từng macro và ghi `gls_paths.vh`. Tên sau Genus có thể là tên escape hoặc phẳng. Script xử lý cả hai. Với `CORE1=1` netlist có thêm macro thứ 9 (IMEM1 của lõi 2, `u_core1_imem`), script ghi thêm `GLS_C1` và `tb_soc` nạp nó bằng `+imem1=` (V2-29).
 - Chương trình được nạp thẳng vào mảng word của từng macro sau thời điểm 0. Bank chọn theo bit [11:10] của địa chỉ word, như RTL.
 - tb không đọc được tín hiệu bên trong lõi. Kết quả lấy từ lệnh ghi vào `tohost` ở chân của macro chứa địa chỉ đó (`CEN`, `WEN`, `A`, `D`). Ghi 1 là PASS. Giá trị khác là FAIL kèm số test.
 - Chương trình fw-soc đặt `tohost` trong DMEM. riscv-tests đặt `tohost` trong IMEM (ví dụ `0x6c0`). tb chọn macro IMEM hay DMEM theo địa chỉ `tohost`.
@@ -136,7 +136,7 @@ Phép thử âm: sửa lệnh `li gp,1` của `RVTEST_PASS` trong file hex thàn
 |------|----------|
 | `tb/soc/tb_soc.v` | Nhánh `` `ifdef GLS `` (nạp chương trình qua macro, bắt `tohost` ở chân DMEM) |
 | `scripts/gls_soc.sh` | Dịch một lần, chạy từng test, in bảng PASS/FAIL (`make gls-soc`) |
-| `scripts/gls_paths.py` | Tìm 8 macro trong netlist, ghi `gls_paths.vh` |
+| `scripts/gls_paths.py` | Tìm 8 macro (9 với `CORE1=1`) trong netlist, ghi `gls_paths.vh` |
 | `syn/yosys/gls_home.tcl` | Netlist Yosys để thử ở nhà (`make gls-soc-home`) |
 
 ## 8. GLS có SDF (VER-08)

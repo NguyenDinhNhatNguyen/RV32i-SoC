@@ -4,11 +4,13 @@
 Each image covers the whole region, one little-endian 32-bit word per line,
 word 0 = the region base (addresses relative to the region). Sections with contents
 are placed at their run address (VMA). .bss is left to the memory model, which starts at 0.
-Region bases and sizes come from tb/core/core_tb_map.vh (single source).
+Region bases and sizes come from tb/core/core_tb_map.vh (single source). With --imem1 the IMEM
+of the second core (V2-29) is a third region, base and size from SOC_IMEM1_* in
+rtl/bus/soc_map.vh. The file is always written, all zeros when the ELF has nothing there.
 
 Prints "tohost=<hex>" when the ELF has a `tohost` symbol (used as +tohost=).
 
-Usage: elf2hex.py prog.elf --imem imem.hex --dmem dmem.hex
+Usage: elf2hex.py prog.elf --imem imem.hex --dmem dmem.hex [--imem1 imem1.hex]
                       [--imem-size N] [--dmem-size N]
 """
 import argparse
@@ -19,23 +21,26 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP_FILE = os.path.join(ROOT, "tb", "core", "core_tb_map.vh")
+SOC_MAP_FILE = os.path.join(ROOT, "rtl", "bus", "soc_map.vh")
 
 SHF_ALLOC = 0x2
 SHT_NOBITS = 8
 SHT_SYMTAB = 2
 
 
-def map_define(name):
-    """Value of `define CORE_TB_<name> in core_tb_map.vh (Verilog number syntax)."""
-    with open(MAP_FILE, encoding="utf-8") as f:
+def map_define(name, path=MAP_FILE, prefix="CORE_TB_"):
+    """Value of `define <prefix><name> in path (Verilog number syntax)."""
+    with open(path, encoding="utf-8") as f:
         for line in f:
-            m = re.match(r"\s*`define\s+CORE_TB_%s\s+(\S+)" % name, line)
+            m = re.match(r"\s*`define\s+%s%s\s+(\S+)" % (prefix, name), line)
             if m:
                 tok = m.group(1).replace("_", "")
                 if "'h" in tok:
                     return int(tok.split("'h")[1], 16)
+                if "'d" in tok:
+                    return int(tok.split("'d")[1], 10)
                 return int(tok, 0)
-    sys.exit("elf2hex: CORE_TB_%s not found in %s" % (name, MAP_FILE))
+    sys.exit("elf2hex: %s%s not found in %s" % (prefix, name, path))
 
 
 def read_elf(path):
@@ -86,6 +91,7 @@ def main():
     ap.add_argument("elf")
     ap.add_argument("--imem", required=True)
     ap.add_argument("--dmem", required=True)
+    ap.add_argument("--imem1", help="image of IMEM1, the IMEM of the second core")
     ap.add_argument("--imem-base", type=lambda v: int(v, 0), default=map_define("IMEM_BASE"))
     ap.add_argument("--imem-size", type=int, default=map_define("IMEM_SIZE"))
     ap.add_argument("--dmem-size", type=int, default=map_define("DMEM_SIZE"))
@@ -95,6 +101,9 @@ def main():
         "imem": (args.imem_base, args.imem_size, bytearray()),
         "dmem": (map_define("DMEM_BASE"), args.dmem_size, bytearray()),
     }
+    if args.imem1:
+        regions["imem1"] = (map_define("IMEM1_BASE", SOC_MAP_FILE, "SOC_"),
+                            map_define("IMEM1_SIZE", SOC_MAP_FILE, "SOC_"), bytearray())
 
     sections, symbols = read_elf(args.elf)
     for name, flags, stype, addr, size, body in sections:
@@ -105,7 +114,8 @@ def main():
             if base <= addr and addr + size <= base + rsize:
                 hit = rname
         if hit is None:
-            sys.exit("elf2hex: section %s [0x%08x, +%d] is outside IMEM/DMEM" % (name, addr, size))
+            sys.exit("elf2hex: section %s [0x%08x, +%d] is outside IMEM/DMEM%s"
+                     % (name, addr, size, "/IMEM1" if args.imem1 else ""))
         if stype == SHT_NOBITS:
             continue
         base, _, image = regions[hit]
@@ -116,6 +126,8 @@ def main():
 
     write_hex(args.imem, regions["imem"][2], args.imem_size)
     write_hex(args.dmem, regions["dmem"][2], args.dmem_size)
+    if args.imem1:
+        write_hex(args.imem1, regions["imem1"][2], regions["imem1"][1])
     if "tohost" in symbols:
         print("tohost=%08x" % symbols["tohost"])
 

@@ -4,7 +4,8 @@
 #   soc_run.sh <vvp dir> <test dir>/<name>@<config>
 #
 # Memory images and the tohost address come from <test dir>/<name>.{imem.hex,dmem.hex,tohost}
-# (made by the elf2hex rule). An ERROR line from the macro model (X on a pin) is also a FAIL.
+# (made by the elf2hex rule), and IMEM1 from <name>.imem1.hex when it exists (dual-core tests).
+# An ERROR line from the macro model (X on a pin) is also a FAIL.
 # Prints exactly one PASS line, or a [FAIL] line with the last 20 log lines.
 set -u
 
@@ -15,10 +16,12 @@ cfg=${run#*@}
 dir=${dt%/*}
 t=${dt##*/}
 log=$vvp_dir/$t.$cfg.log
+imem1=""
+[ -f "$dir/$t.imem1.hex" ] && imem1="+imem1=$dir/$t.imem1.hex"
 
-# shellcheck disable=SC2086 # Splitting plusargs on spaces is intended
+# shellcheck disable=SC2086 # Splitting plusargs on spaces is intended, imem1 has no space
 if ${VVP:-vvp} -n "$vvp_dir/tb_soc_$cfg.vvp" +imem="$dir/$t.imem.hex" +dmem="$dir/$t.dmem.hex" \
-       +"$(cat "$dir/$t.tohost")" +test="$t/$cfg" ${PLUSARGS:-} > "$log" 2>&1 &&
+       +"$(cat "$dir/$t.tohost")" +test="$t/$cfg" $imem1 ${PLUSARGS:-} > "$log" 2>&1 &&
    grep -q '^PASS' "$log" && ! grep -q '^FAIL\|^ERROR' "$log"; then
     msg="  $(grep '^PASS' "$log" | tail -n 1)"
 else
