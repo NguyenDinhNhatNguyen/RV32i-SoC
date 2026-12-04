@@ -36,6 +36,7 @@ help:
 	@echo "make fw-core       - assembly tests on tb_core (T=name runs one test)"
 	@echo "make isa-core      - riscv-tests (rv32ui/rv32mi/rv32um, env p) on tb_core (T=rv32ui-p-add)"
 	@echo "make bench-core    - Dhrystone and CoreMark on tb_core (ENABLE_M=0 and 1), prints CPI (T=coremark)"
+	@echo "make trace-core    - same instructions and results on the 3- and 5-stage cores (T=smoke)"
 	@echo "make bench-soc     - Dhrystone, CoreMark and accelerator speedup on soc_top (tb_soc), T=accel_bench"
 	@echo "make bench-soc-accel-modes - accel_bench one version per image (fill, sw, poll, irq, acc), for GLS power"
 	@echo "make boot-gen      - assemble fw/boot/boot.S and regenerate rtl/mem/boot_rom_init.vh"
@@ -469,6 +470,60 @@ bench-core: $(CORE_OUT)/tb_core_M0W1.vvp $(CORE_OUT)/tb_core_M1W1.vvp \
 	      echo "  [FAIL] $$t: CoreMark could not verify its result"; fail=1; fi;; \
 	  esac; \
 	done; [ $$fail = 0 ]
+
+# ---------------------------------------------------------------------------
+# Trace comparison of the two cores (Hieu, V2-11). Docs: docs/v2_trace_cmp.md.
+# Every fw-core, isa-core and bench-core program runs on the 3-stage core and on the 5-stage
+# core with +trace, scripts/trace_cmp.py compares the retired instructions and their results.
+# The 3-stage core runs in the nominal mode, the 5-stage core in the 4 modes of fw-core (the
+# trace must not depend on bus stalls). The benchmarks run once on each core.
+#   make trace-core                 every program, both cores built here whatever CORE5 is
+#   make trace-core T=smoke         one program
+#   make trace-core TRACE_BENCH=0   without Dhrystone and CoreMark (the slow part)
+#   make trace-core CORE5_DEFS=...  5-stage knobs, as for CORE5=1
+#   TRACE_KEEP=1                    keep the logs of passing runs (a CoreMark trace is ~100 MB)
+# Results in $(CORE_OUT)/trace.
+# ---------------------------------------------------------------------------
+TRACE_OUT   := $(CORE_OUT)/trace
+TRACE_BENCH ?= 1
+TRACE_IV    := $(filter-out -DCORE5 $(addprefix -D,$(CORE5_DEFS)),$(IVERILOG))
+TRACE_MODES := nominal:stall1:stall2:stall3
+TRACE_RUNS  := $(foreach c,$(CORE_FW_CFGS),$(foreach t,$(CORE_FW_TESTS),\
+                 $(CORE_FW_OUT)/$(t)@$(c)@nominal@$(TRACE_MODES))) \
+               $(foreach c,$(CORE_ISA_CFGS),$(foreach t,$(call core_isa_tests,$(c)),\
+                 $(CORE_ISA_OUT)/$(t)@$(c)@nominal@$(TRACE_MODES))) \
+               $(if $(filter 1,$(TRACE_BENCH)),$(foreach r,$(CORE_BENCH_RUNS),\
+                 $(CORE_BENCH_OUT)/$(subst @bench,@bench@bench,$(r))))
+export PYTHON
+
+$(TRACE_OUT)/tb_core3_%.vvp: tb/core/tb_core.v tb/core/core_tb_map.vh $(wildcard rtl/core/*.v) \
+                             $(CORE_MODELS) rtl/core/rv32_defs.vh
+	@mkdir -p $(@D)
+	$(TRACE_IV) $(CORE_IVFLAGS) -s tb_core -Ptb_core.ENABLE_M=$(call core_cfg_m,$*) \
+	  -Ptb_core.ENABLE_WFI_SLEEP=$(call core_cfg_w,$*) -o $@ $(wildcard rtl/core/*.v) \
+	  $(CORE_MODELS) tb/core/tb_core.v
+
+$(TRACE_OUT)/tb_core5_%.vvp: tb/core/tb_core.v tb/core/core_tb_map.vh $(wildcard rtl/core/*.v) \
+                             $(wildcard rtl/core5/*.v) $(CORE_MODELS) rtl/core/rv32_defs.vh
+	@mkdir -p $(@D)
+	$(TRACE_IV) -DCORE5 $(addprefix -D,$(CORE5_DEFS)) $(CORE_IVFLAGS) -s tb_core \
+	  -Ptb_core.ENABLE_M=$(call core_cfg_m,$*) -Ptb_core.ENABLE_WFI_SLEEP=$(call core_cfg_w,$*) \
+	  -o $@ $(wildcard rtl/core/*.v) $(wildcard rtl/core5/*.v) $(CORE_MODELS) tb/core/tb_core.v
+
+.PHONY: trace-core
+trace-core: SHELL := /bin/bash
+trace-core: .SHELLFLAGS := -o pipefail -c
+trace-core: $(foreach c,$(CORE_FW_CFGS),\
+              $(TRACE_OUT)/tb_core3_$(c).vvp $(TRACE_OUT)/tb_core5_$(c).vvp) \
+            $(foreach r,$(TRACE_RUNS),$(firstword $(subst @, ,$(r))).tohost)
+	@printf '%s\n' $(TRACE_RUNS) | xargs -P $(CORE_JOBS) -n 1 bash scripts/trace_run.sh \
+	  $(TRACE_OUT) > $(TRACE_OUT)/trace-core.summary; \
+	cat $(TRACE_OUT)/trace-core.summary; \
+	pass=$$(grep -c '^  PASS' $(TRACE_OUT)/trace-core.summary); \
+	fail=$$(grep -c '^  \[FAIL\]' $(TRACE_OUT)/trace-core.summary); \
+	full=$$(grep -c '^  PASS: .*: all ' $(TRACE_OUT)/trace-core.summary); \
+	echo "trace-core: $$pass passed ($$full full traces), $$fail failed"; \
+	[ $$fail = 0 ] && [ $$pass -gt 0 ]
 
 # ---------------------------------------------------------------------------
 # Benchmarks on soc_top (EVA-01): Dhrystone, CoreMark and the accelerator speedup
