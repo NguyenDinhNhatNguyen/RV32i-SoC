@@ -113,6 +113,11 @@ try_cmd {setRouteMode -earlyGlobalMaxRouteLayer $TOP_LAYER}
 if {[info exists ::env(VIA_EFFORT)]} {
     try_cmd [list setNanoRouteMode -drouteUseMultiCutViaEffort $::env(VIA_EFFORT)]
 }
+# VIA_RESERVE=1 reserves space for multi-cut vias before routing (V2-31, second attempt).
+if {[info exists ::env(VIA_RESERVE)]} {
+    try_cmd {setNanoRouteMode -routeReserveSpaceForMultiCut true}
+    try_cmd {setNanoRouteMode -routeConcurrentMinimizeViaCountEffort high}
+}
 place_opt_design
 try_cmd {checkPlace $RPT/placement_check.rpt}                                  ;# 0 unplaced/overlap/off-grid
 try_cmd {reportCongestion -overflow > $RPT/placement_congestion.rpt}           ;# overflow < 0.5%
