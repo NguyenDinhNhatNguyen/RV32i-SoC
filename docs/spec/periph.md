@@ -194,7 +194,7 @@ CRC-32 như zlib và bootloader: đa thức đảo `0xEDB88320`, giá trị đ�
 | `0x08` | `DATA_B` | W | Đưa byte `[7:0]`. Đọc ra 0 |
 | `0x0C` | `RESULT` | R | CRC của các byte đã đưa từ lần bắt đầu lại gần nhất. Ghi trả `PSLVERR` |
 
-- Mỗi lần ghi xử lý xong trong 1 chu kỳ, không có wait state và không có ngắt. Genus khối (04/12, `make synth-block B=crc32_apb`, 20 ns): 1 202,5 µm², 32 flop, 1 ICG, setup +9,951 ns. Report ở `appendix/synth_blocks_v2/crc32_apb/`.
+- Mỗi lần ghi xử lý xong trong 1 chu kỳ, không có wait state và không có ngắt. Diện tích và timing trên GPDK45: **TBD**.
 - Test: `tb/unit/tb_crc32_apb.v`, `fw/tests/soc/crc_irq.S` (kiểm cả ngắt GPIO và SPI trên `soc_top`).
 
 ## 12. SYSCTRL (`rtl/periph/sysctrl_apb.v`, 0x2000_7000, V2-06)
@@ -223,4 +223,4 @@ Mạch reset (`docs/soc_top.md`):
 - `wdt_rst_n` lấy từ flop, xuống 0 trong `RST_CYCLES` (8) chu kỳ. `soc_top` AND nó với chân `rst_n` ở đầu vào `u_rst`, nên mọi khối vẫn dùng `rst_n_sync` (assert bất đồng bộ, deassert đồng bộ) như V1. STA kiểm đường từ flop này tới hai flop của `u_rst` như đường recovery/removal thường.
 - Flop tạo xung reset và `RESET_CAUSE` dùng reset riêng `POR_RESETn`, lấy từ chân `rst_n` qua bộ đồng bộ thứ hai `u_rst_por`. Vì vậy reset do watchdog không xoá chúng, xung không tự ngắt sớm. Các flop còn lại (`BOOT_LOCK`, watchdog, `CORE1_CTRL`) dùng `rst_n_sync`, nên sau reset do watchdog thì watchdog tắt và khoá IMEM mở.
 
-Test: `tb/unit/tb_sysctrl_apb.v` (giá trị reset, `PSLVERR`, khoá IMEM, đếm và kick, hai giai đoạn, độ rộng xung, `RESET_CAUSE` sau reset do watchdog và do chân, `WDT_LOAD = 0`). Test mức SoC: `fw/tests/soc/sysctrl.S` (chạy trong `make fw-soc`): giá trị reset, lỗi bus, khoá IMEM với `sw` và `sb`, đếm và kick, `TIMEOUT`, rồi reset do watchdog thật, chương trình chạy lại và kiểm `RESET_CAUSE = WDT`, watchdog tắt, khoá IMEM mở, dữ liệu DMEM còn nguyên. Genus khối (01/12, `make synth-block B=sysctrl_apb`, 20 ns): 1 098,8 µm², 78 flop, 4 ICG, setup +9,811 ns. Report ở `appendix/synth_blocks_v2/sysctrl_apb/`.
+Test: `tb/unit/tb_sysctrl_apb.v` (giá trị reset, `PSLVERR`, khoá IMEM, đếm và kick, hai giai đoạn, độ rộng xung, `RESET_CAUSE` sau reset do watchdog và do chân, `WDT_LOAD = 0`). Test mức SoC: `fw/tests/soc/sysctrl.S` (chạy trong `make fw-soc`): giá trị reset, lỗi bus, khoá IMEM với `sw` và `sb`, đếm và kick, `TIMEOUT`, rồi reset do watchdog thật, chương trình chạy lại và kiểm `RESET_CAUSE = WDT`, watchdog tắt, khoá IMEM mở, dữ liệu DMEM còn nguyên. Diện tích và timing trên GPDK45: chạy `make synth-block B=sysctrl_apb`.

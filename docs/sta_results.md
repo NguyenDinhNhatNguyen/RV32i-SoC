@@ -73,13 +73,8 @@ Chạy bằng `make synth-blocks` (`syn/scripts/synth_block.tcl`), clock gating 
 | 14/11 | `uart_apb` | 2 169,6 | 223 | 28 | +9,320 | Commit `e60437a` (`tx_sh` 8 bit), Genus đọc được RTL mới |
 | 14/11 | `spi_apb` | 619,4 | 50 | 5 | +9,890 | Commit `e60437a` (`ctrl_div` 8 bit, bớt 8 flop) |
 | 14/11 | `i2c_apb` | 835,5 | 68 | 6 | +9,592 | Commit `e60437a` (`state` 3 bit, bớt 1 flop) |
-| 01/12 | `sysctrl_apb` | 1 098,8 | 78 | 4 | +9,811 | V2-06 |
-| 04/12 | `crc32_apb` | 1 202,5 | 32 | 1 | +9,951 | V2-22 |
-| 04/12 | `spi_apb` | 541,0 | 42 | 5 | +9,673 | V2 với `ENABLE_IRQ = 0` mặc định của module. `clk_cnt` 8 bit (V2-07) bớt 8 flop so với 14/11 |
-| 04/12 | `spi_apb_irq` | 579,7 | 44 | 6 | +9,628 | `spi_apb` với `ENABLE_IRQ = 1` như `soc_top` V2 (V2-22): thêm `DONE`, `IE` |
-| 04/12 | `gpio_apb_irq` | 2 347,5 | 224 | 3 | +9,656 | `gpio_apb` với `ENABLE_IRQ = 1` như `soc_top` V2 (V2-22): thêm 96 flop (`irq_en`, `irq_st`, `in_s3` bắt sườn) |
 
-Mọi khối đạt tiêu chí: 0 scan flop, 0 latch, 0 unconstrained, setup ≥ 0. Ba khối 12/11 có report trong `appendix/synth_blocks/<khối>/`. Ba dòng 14/11 có report trong `appendix/synth_blocks_e60437a/<khối>/` (chép về 19/11). So với 12/11, `spi_apb` bớt 63 µm² và `i2c_apb` bớt 47 µm² nhờ bỏ các bit hằng. Chạy lại 30/10 sau khi thêm driving cell cho cổng reset: số liệu không đổi, lint sạch. Report trong `appendix/synth_blocks/` là của lần này (trừ `sram_wrap1`). Các dòng 01/12 và 04/12 (V2) có report trong `appendix/synth_blocks_v2/<khối>/`. Hai mục `spi_apb_irq` và `gpio_apb_irq` của bảng khối trong `synth_block.tcl` chỉ đặt `ENABLE_IRQ = 1`, các mục `spi_apb`, `gpio_apb` giữ mặc định của module (cấu hình V1).
+Mọi khối đạt tiêu chí: 0 scan flop, 0 latch, 0 unconstrained, setup ≥ 0. Ba khối 12/11 có report trong `appendix/synth_blocks/<khối>/`. Ba dòng 14/11 có report trong `appendix/synth_blocks_e60437a/<khối>/` (chép về 19/11). So với 12/11, `spi_apb` bớt 63 µm² và `i2c_apb` bớt 47 µm² nhờ bỏ các bit hằng. Chạy lại 30/10 sau khi thêm driving cell cho cổng reset: số liệu không đổi, lint sạch. Report trong `appendix/synth_blocks/` là của lần này (trừ `sram_wrap1`).
 
 ### So với PicoRV32 cùng flow Genus (EVA-02, 19/11)
 

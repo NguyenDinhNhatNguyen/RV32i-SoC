@@ -1,1 +1,0 @@
-block=gpio_apb_irq top=gpio_apb cg=1 scan_flops=0 flops=224 latches=0 icg=3 wns_ps=9655.8
