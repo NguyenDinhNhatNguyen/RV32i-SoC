@@ -43,13 +43,15 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
                                  ├─► sram_wrap (DMEM 4 macro)
                                  └─► apb_bridge ─┬─ khe 0 timer_apb ── irq_timer, irq_software, mtime ─► core
                                                  ├─ khe 1 uart_apb ─── uart_rx/tx, irq ─► IRQC bit 0
-                                                 ├─ khe 2 gpio_apb ─── gpio_i/o/oe
-                                                 ├─ khe 3 spi_apb ──── spi_sclk/mosi/miso/cs_n (ENABLE_SPI = 1)
+                                                 ├─ khe 2 gpio_apb ─── gpio_i/o/oe, irq ─► IRQC bit 2 (ENABLE_IO_IRQ = 1)
+                                                 ├─ khe 3 spi_apb ──── spi_sclk/mosi/miso/cs_n, irq ─► IRQC bit 3 (ENABLE_SPI = 1)
                                                  ├─ khe 4 i2c_apb ──── i2c_scl_i/oe, i2c_sda_i/oe (ENABLE_I2C = 1)
                                                  ├─ khe 5 pwm_apb ──── pwm_o (ENABLE_PWM = 1)
                                                  ├─ khe 6 irqc_apb ─── irq ─► irq_external của core
                                                  ├─ khe 7 accel_apb ── irq ─► IRQC bit 1
-                                                 └─ khe 8 dma_apb ──── irq ─► IRQC bit 4 (ENABLE_DMA = 1)
+                                                 ├─ khe 8 dma_apb ──── irq ─► IRQC bit 4 (ENABLE_DMA = 1)
+                                                 ├─ khe 9 trống (SYSCTRL, V2-06)
+                                                 └─ khe 10 crc32_apb (ENABLE_CRC = 1, V2-22)
  dma_apb ── cổng master ─► sys_bus master 1 (ENABLE_DMA = 1, trọng tài round-robin)
 ```
 
@@ -68,7 +70,7 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 | --- | --- |
 | `irq_timer_i` | `timer_apb.irq_timer` (mtime ≥ mtimecmp) |
 | `irq_software_i` | `timer_apb.irq_software` (MSIP) |
-| `irq_external_i` | `irqc_apb.irq`. IRQC gom `irq` của UART (bit 0), accelerator (bit 1) và DMA (bit 4, khi `ENABLE_DMA = 1`). Bit 2, 3 (GPIO, SPI) tạm nối 0 |
+| `irq_external_i` | `irqc_apb.irq`. IRQC gom `irq` của UART (bit 0), accelerator (bit 1), GPIO (bit 2), SPI (bit 3) và DMA (bit 4, khi `ENABLE_DMA = 1`). Bit 2, 3 có từ V2-22, bằng 0 khi `ENABLE_IO_IRQ = 0` |
 | `mtime_i` | `timer_apb.mtime_o`, để CSR `time`, `timeh` đọc đúng mtime |
 
 ### 4.3 Khe APB
@@ -78,16 +80,18 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 | 0 | Timer | Đã nối |
 | 1 | UART | Đã nối (RTL-10) |
 | 2 | GPIO | Đã nối, `W = 32` |
-| 3 | SPI | Đã nối khi `ENABLE_SPI = 1` (RTL-13, mặc định). Không có ngắt nên IRQC bit 3 vẫn nối 0 |
+| 3 | SPI | Đã nối khi `ENABLE_SPI = 1` (RTL-13, mặc định). Ngắt vào IRQC bit 3 từ V2-22 |
 | 4 | I2C | Đã nối khi `ENABLE_I2C = 1` (RTL-14, Tầng 2, mặc định từ 10/11). Không có ngắt, không có clock stretching |
 | 5 | PWM | Đã nối khi `ENABLE_PWM = 1` (RTL-13, mặc định) |
 | 6 | IRQC | Đã nối (RTL-11) |
 | 7 | Accelerator | Đã nối qua `accel_apb` |
 | 8 | DMA | Đã nối khi `ENABLE_DMA = 1` (RTL-15). Với `ENABLE_DMA = 0` khe trả err |
+| 9 | SYSCTRL (`0x2000_7000`) | Chưa có khối (V2-06), khe trả err |
+| 10 | CRC32 (`0x2000_8000`) | Đã nối khi `ENABLE_CRC = 1` (V2-22, mặc định) |
 
 Khe chưa có RTL hoặc bị tắt bằng tham số có bit `APB_EN = 0` nên `apb_bridge` trả err mà không tạo giao dịch APB. Khi tắt SPI, PWM hay I2C, `soc_top` không khởi tạo khối mà tự nối khe về trạng thái rảnh và giữ chân ra ở mức nghỉ (`spi_cs_n = 1`, I2C nhả cả hai đường dây, các chân khác 0), như cách làm với DMA.
 
-Từ 10/11 cả 9 khe đều đã có khối. Muốn thêm khối mới thì phải thêm khe trong `soc_map.vh` và `apb_bridge`, rồi làm giống cách đã nối SPI, PWM, I2C:
+Từ 10/11 cả 9 khe đầu đều đã có khối. V2 thêm khe 9 (SYSCTRL) và 10 (CRC32), tổng 11 khe (`SOC_APB_N`). Muốn thêm khối mới thì phải thêm khe trong `soc_map.vh` và `apb_bridge`, rồi làm giống cách đã nối SPI, PWM, I2C:
 
 1. Khởi tạo khối, nối `psel[SOC_APB_<khe>]`, `penable`, `pwrite`, `paddr`, `pwdata`.
 2. Nối `prdata`, `pready`, `pslverr` của khe.
@@ -106,6 +110,8 @@ Từ 10/11 cả 9 khe đều đã có khối. Muốn thêm khối mới thì ph�
 | `ENABLE_PWM` | 1 | PWM ở khe 5 (RTL-13, Tầng 1) |
 | `ENABLE_I2C` | 1 | I2C master ở khe 4 (RTL-14, Tầng 2). Bật mặc định từ 10/11 |
 | `GPIO_W` | 32 | Số chân GPIO. `gpio_apb` chỉ lint sạch với 32 |
+| `ENABLE_CRC` | 1 | CRC32 ở khe 10 (V2-22) |
+| `ENABLE_IO_IRQ` | 1 | Ngắt GPIO và SPI vào IRQC bit 2, 3 (V2-22) |
 
 Kích thước IMEM, DMEM lấy từ `SOC_IMEM_BANK_W`, `SOC_DMEM_BANK_W` trong `rtl/bus/soc_map.vh`.
 
@@ -212,7 +218,7 @@ Kết quả ngày 10/11 (DMA và I2C bật mặc định). `fw-soc` dựng M0W0 
 
 ## 6. Còn lại
 
-- GPIO chưa có ngõ ra ngắt, bit 2 của IRQC đang nối 0.
+- GPIO chưa có ngõ ra ngắt, bit 2 của IRQC đang nối 0 (đã hoàn thành 30/11, V2-22: ngắt GPIO và SPI vào IRQC bit 2, 3).
 - I2C chưa có clock stretching (`i2c_scl_i` không dùng) và chưa có ngắt. Slave nào kéo dài SCL sẽ bị sai.
 - Removal của mạng reset dư ít: 28 ps trước layout (12/11, `docs/sta_results.md` mục 1) và 29 ps sau route thử (PD-04, `docs/pnr_soc_status.md` mục 4), 33 ps trên layout thử lõi 420 µm (PD-07, `docs/sta_results.md` mục 6), 23 ps sau route và 19 ps sau CTS trên layout chính thức `_p9` (STA-05, 19/11). Removal dương ở cả 4 view, nhưng biên vẫn mỏng nên giữ theo dõi ở STA-06.
 - GLS với `sram_2k_macro.v` thật (đã hoàn thành 19/11): Hiếu chạy Xcelium trên netlist chính thức, 71/71 PASS (VER-07, `docs/gls_soc.md`).

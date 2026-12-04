@@ -1,5 +1,5 @@
 # mmmc.view - read by Innovus through init_mmmc_file (like <design>.view in Lab 02).
-# Hai corner: slow cho setup, fast cho hold.
+# Two corners: slow for setup, fast for hold.
 # Variables come from config.tcl and run_all.tcl.
 
 create_library_set -name libs_slow -timing [concat [list $LIB_DIR/$LIB_SLOW] $SRAM_LIB_SLOW]

@@ -7,10 +7,11 @@ Script Innovus, chỉ chạy trên server trường.
 | `scripts/config.tcl` | Đường dẫn PDK, thư viện, tên net nguồn |
 | `scripts/mmmc.view` | Corner slow và fast cho MMMC |
 | `scripts/run_all.tcl` | Flow trọn: floorplan, power, place, CTS, route, kiểm tra. Chọn khối bằng biến `TOP` (`accel_wrapper` hoặc `soc_top`) |
-| `scripts/soc_floorplan.tcl` | Floorplan SoC: lõi mặc định 405 × 405 µm (đổi bằng `CORE_W`, `CORE_H`), 8 SRAM macro, pin plan, power plan (PD-02) |
+| `scripts/soc_floorplan.tcl` | Floorplan SoC: lõi mặc định 405 × 405 µm (đổi bằng `CORE_W`, `CORE_H`), 8 SRAM macro, pin plan, power plan (PD-02). Từ V2-30 macro thứ 9 `u_core1_imem` (nếu có) xếp cuối hàng IMEM, script dừng với `ERROR` khi lõi hẹp hơn hàng macro |
 | `scripts/estimate_die.py` | Ước lượng kích thước die |
 | `run_signoff_reports.sh`, `scripts/signoff_reports.tcl` | Xuất 8 report sign-off theo checklist (thiết kế, cây clock, QoR, vi phạm ràng buộc, công suất, DRC, connectivity, antenna) từ database layout cuối, chỉ đọc (V2-14). Chạy trên server: `bash pnr/run_signoff_reports.sh` |
 | `scripts/pd08_vss_fix.tcl` | Ghi lại các lệnh sửa lưới `VSS` của PD-08 (26/11) trên `_p9`. Chạy lại thì lưu sang database mới, không ghi đè `route_trim.enc` |
+| `scripts/via_opt_eco.tcl` | Thử đổi via đơn thành via nhiều lỗ trên database đã route cho luật Pegasus `VIAk.X.3_VIAk.X.4` (V2-31, 03/12). Đọc `VIA_DB`, ghi sang `VIA_OUT`, không đụng database gốc (`docs/pnr_soc_status.md` mục 9) |
 
 Chạy: `make pnr-accel` hoặc `make pnr-soc`. Thư mục `run*/`, `out*/` bị ignore. Netlist, SPEF, SDF, GDS trong `out*/` dựng từ thư viện của trường, không bao giờ commit. Chỉ copy report văn bản vào `appendix/`. Hướng dẫn: `docs/flow_notes.md`, floorplan SoC: `docs/pd02_floorplan.md`.
 

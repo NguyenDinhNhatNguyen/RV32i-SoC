@@ -11,7 +11,7 @@ if {[info exists ::env(PDK_DIR)]} {
 }
 
 set LIB_DIR   $PDK_DIR/lib
-set LIB_SLOW  slow_vdd1v0_basiccells.lib   ;# Setup corner (1.0 V, 125 C), same name as Lab 1
+set LIB_SLOW  slow_vdd1v0_basiccells.lib   ;# Setup corner (nom_voltage 0.9 V, 125 C), same name as Lab 1
 set LIB_FAST  fast_vdd1v0_basicCells.lib   ;# Hold corner. Capital C, unlike the slow file (HT-01, 21/10)
 set TECH_LEF  $PDK_DIR/lef/gsclib045_tech.lef
 set CELL_LEF  $PDK_DIR/lef/gsclib045_macro.lef

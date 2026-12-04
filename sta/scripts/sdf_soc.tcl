@@ -24,9 +24,15 @@ proc try_cmd {cmd} {
 }
 
 set TOP        soc_top
-set NETLIST    [file normalize [env_or NETLIST ""]]
-set SPEF       [file normalize [env_or SPEF ""]]
-set DESIGN_SDC [file normalize [env_or SDC ""]]
+# file normalize turns an empty string into the current folder, so normalize only set values
+proc env_path {name} {
+    set v [env_or $name ""]
+    if {$v eq ""} { return "" }
+    return [file normalize $v]
+}
+set NETLIST    [env_path NETLIST]
+set SPEF       [env_path SPEF]
+set DESIGN_SDC [env_path SDC]
 set OUT        [file normalize [env_or SDF_OUT $REPO/sta/run_soc/sdf]]
 file mkdir $OUT
 foreach f [list $NETLIST $SPEF $DESIGN_SDC $SRAM_LIB_SLOW] {

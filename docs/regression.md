@@ -134,6 +134,19 @@ Toggle thấp hầu hết do bit không bao giờ đổi trong hệ thống này
 - Ngoại vi APB: các bit cao của `PWDATA`, `PRDATA` và của thanh ghi cấu hình ít khi dùng (chia tần UART, chu kỳ PWM 32 bit, giá trị so sánh timer 64 bit).
 - `pwm_apb.v` (34%): bộ đếm 32 bit chỉ chạy vài chu kỳ PWM ngắn trong `spi_pwm.S`.
 
+### Đo lại 04/12/2026 (`c95b5ef` cùng các sửa comment chưa commit)
+
+RTL của V2 ở bản mặc định (lõi 3 tầng, có CRC32, ngắt GPIO và SPI, `imem_port` có `BASE`, `sys_bus` có `ENABLE_IMEM1 = 0`). 75/75 chương trình PASS trên Verilator.
+
+| | Điểm phủ | Tỉ lệ |
+| --- | ---: | ---: |
+| Line | 372/390 | **95,4%** |
+| Toggle | 18 728/23 496 | **79,7%** |
+
+- `crc32_apb` line 100%, toggle 85,0%. `gpio_apb` line 100% (có cả phần ngắt).
+- 18 điểm chưa phủ trên 16 dòng: 7 dòng `default` không tới được, hàm `is_hpm` (chỉ dùng khi `ENABLE_HPM = 1`), và 8 dòng là tình huống thật chưa có test mức SoC: DMA gặp lỗi khi đọc (`dma_apb.v:151`, đã có ở `tb_dma_apb`), lỗi lấy lệnh `ex_ferr` (`rv32_core.v:322`), lệnh SYSTEM không hợp lệ (`rv32_decoder.v:180`), ghi `mcycle` và `mcycleh` (`rv32_csr.v:276`, `285`), I2C START kèm READ trong một lệnh (`i2c_apb.v:143`), UART tắt cả TX và RX (`uart_apb.v:101`), UART chờ đường dây lên 1 sau khung lỗi (`uart_apb.v:236`).
+- Toggle thấp nhất: `pwm_apb` 34,1%, `rv32_btb` 43,1%, `rv32_csr` 54,5%, `i2c_apb` 61,2%, `dma_apb` 64,1%. Phần lớn do thanh ghi 32 bit chỉ được ghi giá trị nhỏ trong test.
+
 ## Xác nhận RTL freeze
 
 Ngày 17/11/2026, trên commit `3289802` của `main` (sau PR #12 bỏ bit hằng):
