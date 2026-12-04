@@ -25,6 +25,20 @@
 `define SOC_DMEM_BASE       32'h1000_0000
 `define SOC_DMEM_SIZE       32'd16384
 
+// IMEM of the second core (V2-26, docs/spec/v2_map.md sections 5 to 7): 1 macro at 0x0000_8000,
+// fetch port of core 1 and data bus slave of sys_bus (ENABLE_IMEM1). It needs IMEM0 <= 32 KB.
+// SOC_DMEM_HALF is the upper half of DMEM, the data and stack of core 1 (fw/common/link_core1.ld).
+`define SOC_IMEM1_BASE      32'h0000_8000
+`define SOC_IMEM1_BANK_W    0
+`define SOC_IMEM1_SIZE      32'd4096
+`define SOC_DMEM_HALF       32'h1000_2000
+
+// Second core on or off for every simulation, lint and synthesis run (Makefile and synth_soc.tcl
+// set -DSOC_ENABLE_CORE1_DEFAULT=1 when CORE1=1). It is the default of soc_top.ENABLE_CORE1.
+`ifndef SOC_ENABLE_CORE1_DEFAULT
+`define SOC_ENABLE_CORE1_DEFAULT 0
+`endif
+
 // Peripherals, 4 KB each
 `define SOC_TIMER_BASE      32'h2000_0000
 `define SOC_UART_BASE       32'h2000_1000

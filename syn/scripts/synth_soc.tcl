@@ -11,11 +11,15 @@
 # Parameters are the soc_top defaults: ENABLE_M=1, ENABLE_WFI_SLEEP=1, ENABLE_DMA=1, and the
 # core picks ENABLE_BTB=1 and RESET_PC = boot ROM. 8 sram_2k_macro (4 IMEM, 4 DMEM) stay as
 # black boxes with timing from sram_2k_macro.lib.
+# CORE1=1 (V2-26) adds the second core and its IMEM (define SOC_ENABLE_CORE1_DEFAULT=1, the same
+# as make ... CORE1=1), so the netlist must hold 9 macros. N_MACRO=<n> overrides the expected
+# count.
 #
 # Scan flops are forbidden, as in synth_block.tcl:
 #   1. every SDFF* library cell gets dont_use and use_scan_seqs_for_non_dft is false
 #   2. after synthesis the netlist is searched for SDFF* cells, and any hit is an ERROR.
-# The netlist must also hold exactly 8 sram_2k_macro instances, otherwise ERROR.
+# The netlist must also hold exactly N_MACRO sram_2k_macro instances (8, or 9 with CORE1=1),
+# otherwise ERROR.
 
 set REPO [file normalize [file dirname [info script]]/../..]
 source $REPO/pnr/scripts/config.tcl
@@ -32,7 +36,8 @@ set AUDIT $OUT/reports/audit
 set RPT   $OUT/reports/synthesis
 file mkdir $OUT $AUDIT $RPT
 set CG [env_or CG 1]
-set N_MACRO 8
+set CORE1 [expr {[env_or CORE1 0] ? 1 : 0}]
+set N_MACRO [env_or N_MACRO [expr {8 + $CORE1}]]
 
 # Try a command: on error only warn and keep going (names differ between Genus versions)
 proc try_cmd {cmd} {
@@ -79,12 +84,19 @@ set RTL [concat \
 # CORE5=1 (V2-02) adds the 5-stage core and makes soc_top instantiate it,
 # CORE5_OVERLAP=1 also sets MEM_OVERLAP=1 of rv32_core5 (RV5_MEM_OVERLAP_DEFAULT in rv32_core5.v)
 # CORE5_DEFS="RV5_LOAD_FWD_DEFAULT=0 ..." adds more defines, the knob table in docs/spec/core5.md
+set defs {}
 if {[env_or CORE5 0]} {
     lappend RTL {*}[lsort [glob -directory $REPO/rtl/core5 *.v]]
-    set defs CORE5
+    lappend defs CORE5
     if {[env_or CORE5_OVERLAP 0]} { lappend defs RV5_MEM_OVERLAP_DEFAULT=1 }
     lappend defs {*}[env_or CORE5_DEFS ""]
     puts "SYN: rv32_core5 defines $defs"
+}
+if {$CORE1} {
+    lappend defs SOC_ENABLE_CORE1_DEFAULT=1
+    puts "SYN: second core on (CORE1=1), $N_MACRO macros expected"
+}
+if {[llength $defs] > 0} {
     read_hdl -language v2001 -define $defs $RTL
 } else {
     read_hdl -language v2001 $RTL
@@ -178,7 +190,7 @@ if {$wns eq ""} { set wns "n/a" }
 
 set fp [open $OUT/summary.txt w]
 puts $fp "top=$TOP period=$PERIOD cg=$CG macros=$n_macro scan_flops=$n_scan flops=$n_flop\
-latches=$n_latch icg=$n_icg wns_ps=$wns"
+latches=$n_latch icg=$n_icg wns_ps=$wns core1=$CORE1"
 close $fp
 
 if {$n_scan > 0} {

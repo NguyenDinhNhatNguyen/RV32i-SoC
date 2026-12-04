@@ -181,7 +181,16 @@ ifeq ($(CORE5),1)
 IVERILOG  += -DCORE5 $(addprefix -D,$(CORE5_DEFS))
 VERILATOR += -DCORE5 -y rtl/core5 $(addprefix -D,$(CORE5_DEFS))
 endif
-BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))
+# CORE1=1 adds the second core of V2-26 to soc_top (SOC_ENABLE_CORE1_DEFAULT, docs/spec/v2_map.md
+# section 7.1) for every simulation and lint, the same variable as synth_soc.tcl reads. fw-soc then
+# also runs the dual-core tests (SOC_CORE1_TESTS).
+CORE1     ?= 0
+ifeq ($(CORE1),1)
+IVERILOG  += -DSOC_ENABLE_CORE1_DEFAULT=1
+VERILATOR += -DSOC_ENABLE_CORE1_DEFAULT=1
+endif
+BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))$\
+             $(if $(filter 1,$(CORE1)),/CORE1)
 ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out -name '*.vvp' -delete 2>/dev/null; \
         mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)
@@ -1071,6 +1080,8 @@ SOC_LINT_DMA  := 0 1
 # One more build with every optional APB block off, so the disabled branches stay lint clean
 SOC_LINT_MIN  := -GENABLE_M=1 -GENABLE_WFI_SLEEP=1 -GENABLE_DMA=0 -GENABLE_SPI=0 -GENABLE_PWM=0 \
                  -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0 -GENABLE_SYSCTRL=0
+# Two more builds with the second core (V2-26), with and without the DMA on master 1
+SOC_LINT_CORE1 := 0 1
 
 lint-soc fw-soc: SHELL := /bin/bash
 lint-soc fw-soc: .SHELLFLAGS := -o pipefail -c
@@ -1093,13 +1104,25 @@ lint-soc:
 	else \
 	  echo "  [FAIL] lint soc_top (M1W1, SPI, PWM, I2C, DMA, CRC, IO IRQ and SYSCTRL off)"; fail=1; \
 	fi; \
+	for d in $(SOC_LINT_CORE1); do \
+	  if $(VERILATOR) $(SOC_VLFLAGS) --top-module soc_top -GENABLE_CORE1=1 -GENABLE_DMA=$$d \
+	       rtl/bus/soc_top.v; then \
+	    echo "  [ OK ] lint soc_top (M1W1, ENABLE_CORE1=1, ENABLE_DMA=$$d)"; \
+	  else \
+	    echo "  [FAIL] lint soc_top (M1W1, ENABLE_CORE1=1, ENABLE_DMA=$$d)"; fail=1; \
+	  fi; \
+	done; \
 	if [ $$fail = 0 ]; then echo "LINT-SOC PASS"; else echo "LINT-SOC FAIL"; exit 1; fi
 
 # Assembly tests that do not use the tb_core control block, the SoC tests in
 # fw/tests/soc, bus.S (reuses the bus rule) and riscv-tests.
 SOC_FW_TESTS  := smoke hazard
 SOC_DMA_TESTS := dma
-SOC_OWN_TESTS := $(filter-out $(SOC_DMA_TESTS),$(basename $(notdir $(wildcard fw/tests/soc/*.S))))
+# Dual-core tests (V2-26) run only when soc_top has the second core (CORE1=1)
+SOC_CORE1_TESTS := $(if $(filter 1,$(CORE1)),dual_core)
+SOC_OWN_TESTS := $(filter-out $(SOC_DMA_TESTS) dual_core,\
+                   $(basename $(notdir $(wildcard fw/tests/soc/*.S))))
+SOC_OWN_TESTS += $(SOC_CORE1_TESTS)
 SOC_OWN_OUT   := $(SOC_OUT)/fw
 ifneq ($(T),)
 SOC_FW_TESTS  := $(filter $(T),$(SOC_FW_TESTS))
@@ -1400,7 +1423,8 @@ synth-soc:
 	  genus -batch -files ../scripts/synth_soc.tcl -log genus.log
 	@test -f $(SYN_SOC_NET) || \
 	  { echo "ERROR: Genus produced no netlist, see syn/run_soc/genus.log"; exit 1; }
-	@grep -q 'macros=8 scan_flops=0 ' syn/out_soc/summary.txt || \
+	@grep -q 'macros=$(if $(N_MACRO),$(N_MACRO),$(if $(filter 1,$(CORE1)),9,8)) scan_flops=0 ' \
+	  syn/out_soc/summary.txt || \
 	  { echo "ERROR: wrong macro count or scan flops, see syn/out_soc/summary.txt"; exit 1; }
 	@cat syn/out_soc/summary.txt
 

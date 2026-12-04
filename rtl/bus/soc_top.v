@@ -46,6 +46,15 @@
 // masks req_we of the IMEM data port, so writes to IMEM are dropped (no bus error: the IMEM
 // slave has no error response). With ENABLE_SYSCTRL = 0, wdt_rst_n = 1 and boot_lock = 0, the
 // same logic as before.
+//
+// ENABLE_CORE1 = 1 (V2-26, tier S3, default SOC_ENABLE_CORE1_DEFAULT = 0) adds a second core of
+// the same type as the first (rv32_core, or rv32_core5 with CORE5) and its IMEM u_core1_imem
+// (1 macro at SOC_IMEM1_BASE, 9 macros in all). sys_bus then has 4 masters: 0 core 0, 1 DMA,
+// 2 core 1, 3 unused, and IMEM1 as an extra slave, so core 0 or the DMA loads its program over
+// the bus. Core 1 starts at RESET_PC = SOC_IMEM1_BASE and stays in reset until SYSCTRL
+// CORE1_CTRL.RUN = 1 (needs ENABLE_SYSCTRL = 1). Its reset comes from a flop, so the release
+// is synchronous and timed like the other reset paths. BOOT_LOCK also drops writes to IMEM1.
+// Core 1 has no interrupts yet (V2-28) and reads mhartid = 0 like core 0.
 `include "soc_map.vh"
 
 module soc_top #(
@@ -58,7 +67,8 @@ module soc_top #(
     parameter GPIO_W           = 32,    // gpio_apb is lint clean only with W = 32
     parameter ENABLE_CRC       = 1,     // CRC-32 unit, slot 10 (V2-22)
     parameter ENABLE_IO_IRQ    = 1,     // GPIO and SPI interrupts, IRQC bits 2 and 3 (V2-22)
-    parameter ENABLE_SYSCTRL   = 1      // SYSCTRL, slot 9 (V2-06, tier S2)
+    parameter ENABLE_SYSCTRL   = 1,     // SYSCTRL, slot 9 (V2-06, tier S2)
+    parameter ENABLE_CORE1     = `SOC_ENABLE_CORE1_DEFAULT  // Second core, tier S3 (V2-26)
 ) (
     input  wire              clk,
     input  wire              rst_n,     // External reset, asynchronous, active low
@@ -95,12 +105,14 @@ module soc_top #(
                                  ((ENABLE_DMA != 0) ? (11'b1 << `SOC_APB_DMA) : 11'b0) |
                                  ((ENABLE_CRC != 0) ? (11'b1 << `SOC_APB_CRC) : 11'b0) |
                                  ((ENABLE_SYSCTRL != 0) ? (11'b1 << `SOC_APB_SYSCTRL) : 11'b0);
-    localparam NM = (ENABLE_DMA != 0) ? 2 : 1;     // sys_bus masters: 0 core, 1 DMA
+    // sys_bus masters: 0 core, 1 DMA, and with ENABLE_CORE1 2 core 1 and 3 unused
+    localparam NM = (ENABLE_CORE1 != 0) ? 4 : ((ENABLE_DMA != 0) ? 2 : 1);
 
     // Reset. wdt_rst_n comes from a flop in sysctrl_apb, 1 when ENABLE_SYSCTRL = 0
     wire rst_n_sync;
     wire wdt_rst_n;
     wire boot_lock;             // SYSCTRL BOOT_LOCK, 0 when ENABLE_SYSCTRL = 0
+    wire core1_run;             // SYSCTRL CORE1_CTRL.RUN, 0 when ENABLE_SYSCTRL = 0
 
     reset_sync u_rst (
         .clk     (clk),
@@ -152,7 +164,7 @@ module soc_top #(
         .core_sleep_o   (core_sleep)
     );
 
-    // Bus masters, flattened: master 0 is the core data port, master 1 the DMA
+    // Bus masters, flattened: master 0 is the core data port, master 1 the DMA, master 2 core 1
     wire [NM-1:0]    m_req_valid, m_req_ready, m_we, m_rsp_valid, m_rsp_err;
     wire [NM*32-1:0] m_addr, m_wdata;
     wire [NM*4-1:0]  m_be;
@@ -177,12 +189,16 @@ module soc_top #(
     wire        apb_v, apb_r, apb_rv, apb_e;
     wire [31:0] imem_rd, dmem_rd, apb_rd;
 
-    wire unused_imem1_v;
+    wire        imem1_v, imem1_r, imem1_rv;
+    wire [31:0] imem1_rd;
 
     sys_bus #(
-        .N_MASTER    (NM),
-        .IMEM_BANK_W (`SOC_IMEM_BANK_W),
-        .DMEM_BANK_W (`SOC_DMEM_BANK_W)
+        .N_MASTER     (NM),
+        .IMEM_BANK_W  (`SOC_IMEM_BANK_W),
+        .DMEM_BANK_W  (`SOC_DMEM_BANK_W),
+        .ENABLE_IMEM1 (ENABLE_CORE1),
+        .IMEM1_BANK_W (`SOC_IMEM1_BANK_W),
+        .IMEM1_BASE   (`SOC_IMEM1_BASE)
     ) u_bus (
         .clk            (clk),
         .rst_n          (rst_n_sync),
@@ -212,11 +228,11 @@ module soc_top #(
         .apb_rsp_valid  (apb_rv),
         .apb_rsp_rdata  (apb_rd),
         .apb_rsp_err    (apb_e),
-        // IMEM of the second core (V2-26), off until ENABLE_IMEM1 is set
-        .imem1_req_valid (unused_imem1_v),
-        .imem1_req_ready (1'b0),
-        .imem1_rsp_valid (1'b0),
-        .imem1_rsp_rdata (32'h0)
+        // IMEM of the second core (V2-26), used only with ENABLE_CORE1
+        .imem1_req_valid (imem1_v),
+        .imem1_req_ready (imem1_r),
+        .imem1_rsp_valid (imem1_rv),
+        .imem1_rsp_rdata (imem1_rd)
     );
 
     // Memories
@@ -420,6 +436,15 @@ module soc_top #(
             assign pslverr[`SOC_APB_DMA]          = 1'b0;
             assign irq_src[`SOC_IRQ_DMA]          = 1'b0;
             wire unused_dma = psel[`SOC_APB_DMA];
+            // With ENABLE_CORE1 the bus keeps 4 masters, master 1 then never requests
+            if (NM > 1) begin : g_no_dma_master
+                assign m_req_valid[1]  = 1'b0;
+                assign m_addr[63:32]   = 32'h0;
+                assign m_we[1]         = 1'b0;
+                assign m_be[7:4]       = 4'h0;
+                assign m_wdata[63:32]  = 32'h0;
+                wire unused_dma_master = &{1'b0, m_req_ready[1], m_rsp_valid[1], m_rsp_err[1]};
+            end
         end
     endgenerate
 
@@ -545,7 +570,6 @@ module soc_top #(
         if (ENABLE_SYSCTRL != 0) begin : g_sysctrl
             wire por_rst_n;             // Pin reset only, not cleared by the watchdog
             wire wdt_irq;               // Not wired to IRQC yet (IRQC keeps SOC_IRQ_N = 5)
-            wire core1_run;             // Tier S3, no second core yet
 
             reset_sync u_rst_por (
                 .clk     (clk),
@@ -570,7 +594,7 @@ module soc_top #(
                 .boot_lock  (boot_lock),
                 .core1_run  (core1_run)
             );
-            wire unused_sysctrl = &{1'b0, wdt_irq, core1_run};
+            wire unused_sysctrl = wdt_irq;
         end else begin : g_no_sysctrl
             // Never selected (APB_EN = 0), tied to idle values
             assign prdata [`SOC_APB_SYSCTRL*32 +: 32] = 32'h0;
@@ -578,7 +602,92 @@ module soc_top #(
             assign pslverr[`SOC_APB_SYSCTRL]          = 1'b0;
             assign wdt_rst_n = 1'b1;
             assign boot_lock = 1'b0;
+            assign core1_run = 1'b0;
             wire unused_sysctrl = psel[`SOC_APB_SYSCTRL];
+        end
+    endgenerate
+
+    // Second core and its IMEM (V2-26, tier S3), only with ENABLE_CORE1 = 1
+    generate
+        if (ENABLE_CORE1 != 0) begin : g_core1
+            wire        c1_if_req, c1_if_gnt, c1_if_err;
+            wire [31:0] c1_if_addr, c1_if_rdata;
+            wire        c1_sleep;
+            reg         c1_rst_n_q;     // Core 1 reset from a flop: 0 until CORE1_CTRL.RUN = 1
+
+            always @(posedge clk or negedge rst_n_sync) begin
+                if (!rst_n_sync)
+                    c1_rst_n_q <= 1'b0;
+                else
+                    c1_rst_n_q <= core1_run;
+            end
+
+`ifdef CORE5
+            rv32_core5 #(
+`else
+            rv32_core #(
+`endif
+                .ENABLE_M         (ENABLE_M),
+                .ENABLE_WFI_SLEEP (ENABLE_WFI_SLEEP),
+                .RESET_PC         (`SOC_IMEM1_BASE)
+            ) u_core1 (
+                .clk            (clk),
+                .rst_n          (c1_rst_n_q),
+                .if_req_o       (c1_if_req),
+                .if_addr_o      (c1_if_addr),
+                .if_gnt_i       (c1_if_gnt),
+                .if_rdata_i     (c1_if_rdata),
+                .if_err_i       (c1_if_err),
+                .d_req_valid_o  (m_req_valid[2]),
+                .d_req_ready_i  (m_req_ready[2]),
+                .d_addr_o       (m_addr[95:64]),
+                .d_we_o         (m_we[2]),
+                .d_be_o         (m_be[11:8]),
+                .d_wdata_o      (m_wdata[95:64]),
+                .d_rsp_valid_i  (m_rsp_valid[2]),
+                .d_rsp_rdata_i  (m_rsp_rdata),
+                .d_rsp_err_i    (m_rsp_err[2]),
+                .irq_software_i (1'b0),         // Per-core interrupts come with V2-28
+                .irq_timer_i    (1'b0),
+                .irq_external_i (1'b0),
+                .mtime_i        (mtime),
+                .core_sleep_o   (c1_sleep)
+            );
+
+            imem_port #(
+                .BANK_W  (`SOC_IMEM1_BANK_W),
+                .BASE    (`SOC_IMEM1_BASE),
+                .BOOT_EN (0)
+            ) u_core1_imem (
+                .clk       (clk),
+                .rst_n     (rst_n_sync),
+                .if_req    (c1_if_req),
+                .if_addr   (c1_if_addr),
+                .if_gnt    (c1_if_gnt),
+                .if_rdata  (c1_if_rdata),
+                .if_err    (c1_if_err),
+                .req_valid (imem1_v),
+                .req_ready (imem1_r),
+                .req_addr  (s_addr),
+                .req_we    (s_we & ~boot_lock),    // BOOT_LOCK also drops writes to IMEM1
+                .req_be    (s_be),
+                .req_wdata (s_wdata),
+                .rsp_valid (imem1_rv),
+                .rsp_rdata (imem1_rd)
+            );
+
+            // Master 3 is not used
+            assign m_req_valid[3]  = 1'b0;
+            assign m_addr[127:96]  = 32'h0;
+            assign m_we[3]         = 1'b0;
+            assign m_be[15:12]     = 4'h0;
+            assign m_wdata[127:96] = 32'h0;
+            wire unused_core1 = &{1'b0, c1_sleep, m_req_ready[3], m_rsp_valid[3], m_rsp_err[3]};
+        end else begin : g_no_core1
+            assign imem1_r  = 1'b0;
+            assign imem1_rv = 1'b0;
+            assign imem1_rd = 32'h0;
+            wire unused_core1 = &{1'b0, imem1_v, core1_run};
         end
     endgenerate
 

@@ -73,10 +73,10 @@ Mọi thay đổi đặt sau tham số `ENABLE_CORE1` (mặc định 0), nên V1
 
 | File | Thay đổi | Người |
 | --- | --- | --- |
-| `rtl/bus/soc_map.vh` | `SOC_IMEM1_BASE` `0x0000_8000`, `SOC_IMEM1_SIZE` 4096, `SOC_DMEM_HALF` `0x1000_2000` (nửa trên của DMEM cho lõi 2) | Phát |
+| `rtl/bus/soc_map.vh` | `SOC_IMEM1_BASE` `0x0000_8000`, `SOC_IMEM1_SIZE` 4096, `SOC_DMEM_HALF` `0x1000_2000` (nửa trên của DMEM cho lõi 2). Đã hoàn thành 04/12, thêm `SOC_IMEM1_BANK_W` 0 và `SOC_ENABLE_CORE1_DEFAULT` (mặc định 0) | Phát |
 | `rtl/mem/imem_port.v` | Tham số `BASE` (mặc định 0) để so địa chỉ fetch với `BASE` thay vì 0, và `BOOT_EN` (mặc định 1) để IMEM1 không có boot ROM. IMEM1 là `imem_port #(.BANK_W(0), .BASE(32'h8000), .BOOT_EN(0))` tên `u_core1_imem`. Đã hoàn thành 02/12: boot ROM và flop chọn ROM nằm trong khối `g_boot`, nên tên trong netlist đổi thành `u_imem/g_boot.*` | Phát |
 | `rtl/bus/sys_bus.v` | Slave mới `imem1_*`, chọn khi vùng `0x0`, `addr[15] = 1` và địa chỉ dưới `0x0000_9000`, chỉ khi tham số `ENABLE_IMEM1 = 1`. Không đổi gì khi bằng 0. Đã hoàn thành 03/12: `soc_top` nối tạm 4 cổng `imem1_*` ở mức tắt, `tb_sys_bus` có cấu hình 4 master với IMEM1 | Phát |
-| `rtl/bus/soc_top.v` | `ENABLE_CORE1`: thêm `u_core1` (`rv32_core` hoặc `rv32_core5` theo `CORE5`) với `RESET_PC = 32'h0000_8000`, fetch vào `u_core1_imem`, cổng dữ liệu là master 2 của `sys_bus` (`N_MASTER = 4`: 0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống). Lõi 2 bị giữ reset khi `CORE1_CTRL.RUN = 0`: reset của lõi 2 là `rst_n_sync` AND với `RUN`, `RUN` ra từ flop nên nhả reset đồng bộ, Tempus kiểm recovery/removal như các đường reset khác | Phát |
+| `rtl/bus/soc_top.v` | `ENABLE_CORE1`: thêm `u_core1` (`rv32_core` hoặc `rv32_core5` theo `CORE5`) với `RESET_PC = 32'h0000_8000`, fetch vào `u_core1_imem`, cổng dữ liệu là master 2 của `sys_bus` (`N_MASTER = 4`: 0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống). Lõi 2 bị giữ reset khi `CORE1_CTRL.RUN = 0`: reset của lõi 2 là `rst_n_sync` AND với `RUN`, `RUN` ra từ flop nên nhả reset đồng bộ, Tempus kiểm recovery/removal như các đường reset khác. Đã hoàn thành 04/12: reset của lõi 2 là flop `c1_rst_n_q` (reset bởi `rst_n_sync`, nạp `core1_run`), `BOOT_LOCK` chặn cả đường ghi IMEM1, lõi 2 chưa có ngắt (V2-28). Bật bằng `CORE1=1` ở Makefile và `synth_soc.tcl`, Genus khi đó đòi 9 macro (`N_MACRO` tự suy ra) | Phát |
 | `rtl/core/rv32_csr.v`, `rtl/core5/rv32_core5.v` | Tham số `HART_ID` (mặc định 0) cho `mhartid`. Hiện `mhartid` luôn đọc 0 | Nhân (V2-27) |
 | `rtl/periph/timer_apb.v`, IRQC | `MTIMECMP1`, `MSIP1` ở `0x14` đến `0x1C`, ngắt riêng cho lõi 2 | Nhân (V2-28) |
 | `fw/common/link_core1.ld` | Chương trình lõi 2: `.text` ở IMEM1 `0x0000_8000`, dữ liệu và stack ở nửa trên DMEM. `link.ld` của lõi 1 giữ nguyên cho benchmark một lõi. Chương trình hai lõi dùng linker riêng cho lõi 1 với nửa dưới DMEM. Đã hoàn thành 02/12 | Phát |
@@ -88,7 +88,7 @@ Kiểm giữa S3 ngày 05/12:
 
 1. `tb_sys_bus` 4 master PASS, có kiểm thứ tự round-robin (đã có từ 02/12).
 2. Test đơn vị `imem_port` với `BASE = 0x8000`, `BOOT_EN = 0`: fetch trong IMEM1 đúng, ngoài vùng trả lỗi, đường ghi từ bus đúng (đã hoàn thành 02/12, `make unit-bus`).
-3. Một chương trình hai lõi trên `tb_soc`: lõi 1 chép chương trình vào IMEM1 qua bus, ghi `CORE1_CTRL.RUN = 1`, lõi 2 ghi một giá trị vào nửa trên DMEM, lõi 1 đọc thấy rồi ghi `tohost`.
-4. `fw-soc`, `fw-bus`, `isa-core` với `ENABLE_CORE1 = 0` không đổi số PASS.
+3. Một chương trình hai lõi trên `tb_soc`: lõi 1 chép chương trình vào IMEM1 qua bus, ghi `CORE1_CTRL.RUN = 1`, lõi 2 ghi một giá trị vào nửa trên DMEM, lõi 1 đọc thấy rồi ghi `tohost`. Đã hoàn thành 04/12: `fw/tests/soc/dual_core.S` (`make fw-soc CORE1=1`), PASS ở M0W0, M1W1 với cả lõi 3 tầng và `CORE5=1`. Thêm bắt tay hai chiều và kiểm `BOOT_LOCK` chặn IMEM1. Cấy lỗi lõi 2 không ra khỏi reset thì FAIL ở test 5, `BOOT_LOCK` không chặn IMEM1 thì FAIL ở test 7.
+4. `fw-soc`, `fw-bus`, `isa-core` với `ENABLE_CORE1 = 0` không đổi số PASS (đã hoàn thành 04/12: fw-soc 135, fw-bus 124, lint-all 0 warning ở cả `CORE1=0` và `CORE1=1`).
 
-Phụ thuộc: `CORE1_CTRL` có trong SYSCTRL của Phúc (chờ push). Chưa có `HART_ID` thì lõi 2 vẫn chạy được, phân biệt hai lõi bằng `RESET_PC`.
+Phụ thuộc: `CORE1_CTRL` có trong SYSCTRL của Phúc (đã push 04/12). Chưa có `HART_ID` thì lõi 2 vẫn chạy được, phân biệt hai lõi bằng `RESET_PC`.

@@ -114,6 +114,7 @@ Từ 10/11 cả 9 khe đầu đều đã có khối. V2 thêm khe 9 (SYSCTRL) v�
 | `ENABLE_I2C` | 1 | I2C master ở khe 4 (RTL-14, Tầng 2). Bật mặc định từ 10/11 |
 | `GPIO_W` | 32 | Số chân GPIO. `gpio_apb` chỉ lint sạch với 32 |
 | `ENABLE_SYSCTRL` | 1 | SYSCTRL ở khe 9 (V2-06, bậc S2) |
+| `ENABLE_CORE1` | `SOC_ENABLE_CORE1_DEFAULT` (0) | Lõi thứ hai và IMEM1 (V2-26, bậc S3). `sys_bus` có 4 master (0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống), 9 macro. Lõi 2 chờ `CORE1_CTRL.RUN`, cần `ENABLE_SYSCTRL = 1`. Bật bằng `make ... CORE1=1` (`docs/spec/v2_map.md` mục 7.1) |
 | `ENABLE_CRC` | 1 | CRC32 ở khe 10 (V2-22) |
 | `ENABLE_IO_IRQ` | 1 | Ngắt GPIO và SPI vào IRQC bit 2, 3 (V2-22) |
 
@@ -164,7 +165,7 @@ File `syn/constraints/soc.sdc`. Mỗi ràng buộc có chú thích lý do ngay t
 | False path ở chân vào (19/11) | `set_false_path -from` cho `gpio_i[*]`, `uart_rx`, `i2c_scl_i`. `set_false_path -hold -from` cho `spi_miso`, `i2c_sda_i` | `gpio_i`, `uart_rx` bất đồng bộ, đi thẳng vào bộ đồng bộ 2 flop, nên kiểm setup và hold ở flop đầu là vô nghĩa. `i2c_scl_i` không ai đọc. `spi_miso`, `i2c_sda_i` vẫn kiểm setup, nhưng chỉ đổi sau sườn lấy mẫu ít nhất 1 chu kỳ clock (MISO đổi ở sườn SCLK ngược lại, SDA chỉ đổi khi SCL thấp) nên bỏ kiểm hold. Thêm sau khi kiểm chéo corner (STA-05) báo 50 vi phạm hold giả ở corner slow |
 | Output delay | Max 4,0 ns, min 0,2 ns cho `gpio_o[*]`, `gpio_oe[*]`, `uart_tx`, các chân SPI, `pwm_o`, `i2c_scl_oe`, `i2c_sda_oe` | Max bằng 20% chu kỳ. Mọi ngõ ra đều lấy từ flop (`i2c_*_oe` qua 1 cổng đảo) |
 | Input slew, output load | `set_input_transition 0,1`, `set_load -pin_load 0,05` | Không ghi tên cell thư viện, để chạy được cả GPDK45 lẫn Nangate45 |
-| Reset | `set_false_path -from rst_n`, kèm input delay 0 | `rst_n` chỉ vào 2 flop của `u_rst`. Đường deassert từ `u_rst` tới chân reset các flop là đường thường, tool kiểm recovery và removal |
+| Reset | `set_false_path -from rst_n`, kèm input delay 0 | `rst_n` chỉ vào các bộ đồng bộ reset: `u_rst` (qua cổng AND với `wdt_rst_n` của SYSCTRL) và `u_rst_por` (V2-06). Đường từ flop `wdt_rst_n` vào `u_rst` là đường thường, được kiểm recovery và removal. Đường deassert từ `u_rst` tới chân reset các flop là đường thường, tool kiểm recovery và removal |
 | Design rules | `set_max_transition 0.5`, `set_max_fanout 32` cho cả thiết kế | Thêm 30/10 để Genus buffer các net fanout lớn. Riêng mạng reset còn cần `ideal_seq_async_pins false` trong `synth_soc.tcl` (31/10), xem lưu ý dưới mục này |
 
 Khác với `accel.sdc`:
