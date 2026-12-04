@@ -60,8 +60,10 @@ set_input_transition 0.1 [get_ports {rst_n gpio_i[*] uart_rx spi_miso i2c_scl_i 
 set_load -pin_load 0.05 $out_ports
 
 # 6. Asynchronous reset (docs/spec/soc_spec.md section 1).
-# rst_n only drives the two flops of reset_sync (u_rst), so this false path covers exactly
-# the pin to the synchronizer. rst_n is asynchronous to clk and those flops only resample it.
+# rst_n only drives reset synchronizers: u_rst (through an AND with wdt_rst_n of SYSCTRL, V2-06)
+# and u_rst_por (pin reset of SYSCTRL), so this false path covers exactly the pin to the
+# synchronizers. rst_n is asynchronous to clk and those flops only resample it. wdt_rst_n comes
+# from a flop in sysctrl_apb, so its path into u_rst is a normal timed path (recovery/removal).
 # The deassert path from u_rst (sync_q) to the reset pin of every other flop is NOT a false
 # path: it is a normal timed path, and STA checks recovery (like setup) and removal (like hold)
 # on it. Report it with report_timing -check_type recovery / removal (Tempus, Innovus)
