@@ -91,6 +91,24 @@ module tb_sysctrl_apb;
         end
     endtask
 
+    // APB write whose access cycle is the cycle where WDT_COUNT is 0 (at_zero), for the
+    // same-cycle cases. Waits until the count is 1, so the next rising edge makes it 0, then
+    // the access phase (PENABLE = 1) covers the following rising edge. Checks the alignment.
+    task apb_write_at_zero;
+        input [11:0] a;
+        input [31:0] d;
+        integer i;
+        begin
+            @(negedge PCLK);
+            i = 0;
+            while (dut.cnt_q != 32'd1 && i < 2000) begin @(negedge PCLK); i = i + 1; end
+            PSEL = 1; PWRITE = 1; PADDR = a; PWDATA = d; PENABLE = 0;
+            @(negedge PCLK); PENABLE = 1;
+            check(dut.cnt_q == 32'd0 && dut.en_q, "write aligned to WDT_COUNT = 0");
+            @(negedge PCLK); PSEL = 0; PENABLE = 0; PWRITE = 0;
+        end
+    endtask
+
     // Wait for the system reset to be released (PRESETn = 1), at most 100 cycles
     task wait_run;
         integer i;
@@ -234,9 +252,74 @@ module tb_sysctrl_apb;
         wait_run;
         apb_read(A_CAUSE);             check(rd == 32'h2, "RESET_CAUSE = WDT, LOAD = 0");
 
+        // ---- 12. LOAD = 0, RST_EN = 0: each stage lasts 1 cycle ----
+        // EN 0 -> 1 loads COUNT = 0, the next edge is stage 1 (TIMEOUT), the one after it is
+        // stage 2, with no reset while RST_EN = 0. COUNT keeps reloading 0.
+        apb_write(A_LOAD, 32'd0);
+        apb_write(A_CTRL, 32'h3);      // EN, IRQ_EN. Returns right after the access edge
+        check(!dut.timeout_q && dut.cnt_q == 32'd0, "LOAD = 0: COUNT = 0 at the EN edge");
+        wait_clks(1);                  // The next edge is stage 1
+        check(dut.timeout_q, "LOAD = 0: TIMEOUT one cycle after EN");
+        check(irq, "LOAD = 0: irq with IRQ_EN");
+        low_cycles = 0;
+        for (k = 0; k < 20; k = k + 1) begin
+            @(negedge PCLK); if (!wdt_rst_n) low_cycles = low_cycles + 1;
+        end
+        check(low_cycles == 0, "LOAD = 0, RST_EN = 0: no reset");
+        apb_read(A_COUNT);             check(rd == 32'd0, "LOAD = 0: COUNT stays 0");
+        apb_write(A_CTRL, 32'h0);
+        apb_write(A_STATUS, 32'h1);
+        apb_read(A_STATUS);            check(rd == 32'h0, "TIMEOUT cleared with EN = 0");
+
+        // ---- 13. Kick in the cycle COUNT reaches 0: the kick wins, TIMEOUT is not cleared ----
+        apb_write(A_LOAD, 32'd30);
+        apb_write(A_CTRL, 32'h1);      // EN only
+        apb_write_at_zero(A_KICK, KEY);
+        apb_read(A_STATUS);            check(rd == 32'h0, "kick at zero: no stage 1");
+        apb_read(A_COUNT);             check(rd >= 32'd20 && rd <= 32'd30, "kick at zero reloads");
+        wait_clks(40);                 // Let stage 1 happen, TIMEOUT = 1
+        apb_read(A_STATUS);            check(rd == 32'h1, "stage 1 after the kick");
+        apb_write(A_CTRL, 32'h5);      // EN, RST_EN: the next zero would be a reset
+        apb_write_at_zero(A_KICK, KEY);
+        low_cycles = 0;
+        for (k = 0; k < 10; k = k + 1) begin
+            @(negedge PCLK); if (!wdt_rst_n) low_cycles = low_cycles + 1;
+        end
+        check(low_cycles == 0, "kick at zero: no stage 2 reset");
+        apb_read(A_STATUS);            check(rd == 32'h1, "kick does not clear TIMEOUT");
+        apb_write(A_CTRL, 32'h0);
+        apb_write(A_STATUS, 32'h1);
+
+        // ---- 14. TIMEOUT set in the cycle of a write-1-to-clear: the set wins ----
+        apb_write(A_LOAD, 32'd30);
+        apb_write(A_CTRL, 32'h1);
+        apb_write_at_zero(A_STATUS, 32'h1);
+        apb_read(A_STATUS);            check(rd == 32'h1, "set wins over W1C in the same cycle");
+        apb_write(A_STATUS, 32'h1);
+        apb_read(A_STATUS);            check(rd == 32'h0, "W1C in another cycle clears");
+        apb_write(A_CTRL, 32'h0);
+
+        // ---- 15. A new WDT_LOAD only applies at the next reload ----
+        apb_write(A_LOAD, 32'd1000);
+        apb_write(A_CTRL, 32'h1);
+        wait_clks(20);
+        apb_read(A_COUNT); c2 = rd;
+        apb_write(A_LOAD, 32'd50);
+        apb_read(A_COUNT);
+        check(rd > 32'd900 && rd < c2, "new LOAD does not reload COUNT");
+        apb_write(A_KICK, KEY);
+        apb_read(A_COUNT);             check(rd <= 32'd50, "next reload uses the new LOAD");
+        apb_write(A_LOAD, 32'd20);
+        apb_read(A_COUNT); c1 = rd;
+        wait_clks(60);                 // Reload at zero, also with the new value
+        apb_read(A_COUNT);             check(rd <= 32'd20, "reload at zero uses the new LOAD");
+        check(c1 <= 32'd50, "count kept running between the LOAD writes");
+        apb_write(A_CTRL, 32'h0);
+
         // ---- Result ----
         if (errors == 0)
-            $display("PASS: sysctrl_apb - registers, PSLVERR, BOOT_LOCK, two-stage watchdog, reset pulse, RESET_CAUSE correct");
+            $display({"PASS: sysctrl_apb - registers, PSLVERR, BOOT_LOCK, two-stage watchdog, ",
+                      "reset pulse, RESET_CAUSE, 4 edge cases correct"});
         else
             $display("FAIL: sysctrl_apb - %0d errors", errors);
         $finish;

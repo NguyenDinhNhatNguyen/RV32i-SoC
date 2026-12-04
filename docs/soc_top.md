@@ -73,7 +73,7 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 | --- | --- |
 | `irq_timer_i` | `timer_apb.irq_timer` (mtime ≥ mtimecmp) |
 | `irq_software_i` | `timer_apb.irq_software` (MSIP) |
-| `irq_external_i` | `irqc_apb.irq`. IRQC gom `irq` của UART (bit 0), accelerator (bit 1), GPIO (bit 2), SPI (bit 3) và DMA (bit 4, khi `ENABLE_DMA = 1`). Bit 2, 3 có từ V2-22, bằng 0 khi `ENABLE_IO_IRQ = 0` |
+| `irq_external_i` | `irqc_apb.irq`. IRQC gom `irq` của UART (bit 0), accelerator (bit 1), GPIO (bit 2), SPI (bit 3), DMA (bit 4, khi `ENABLE_DMA = 1`) và watchdog của SYSCTRL (bit 5, khi `ENABLE_SYSCTRL = 1`, nối 04/12). Bit 2, 3 có từ V2-22, bằng 0 khi `ENABLE_IO_IRQ = 0` |
 | `mtime_i` | `timer_apb.mtime_o`, để CSR `time`, `timeh` đọc đúng mtime |
 
 ### 4.3 Khe APB
@@ -89,7 +89,7 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 | 6 | IRQC | Đã nối (RTL-11) |
 | 7 | Accelerator | Đã nối qua `accel_apb` |
 | 8 | DMA | Đã nối khi `ENABLE_DMA = 1` (RTL-15). Với `ENABLE_DMA = 0` khe trả err |
-| 9 | SYSCTRL (`0x2000_7000`) | Đã nối khi `ENABLE_SYSCTRL = 1` (V2-06, mặc định). `BOOT_LOCK = 1` thì `req_we` của cổng dữ liệu IMEM bị chặn, lệnh ghi IMEM bị bỏ, không báo lỗi bus. Ngắt watchdog chưa nối IRQC |
+| 9 | SYSCTRL (`0x2000_7000`) | Đã nối khi `ENABLE_SYSCTRL = 1` (V2-06, mặc định). `BOOT_LOCK = 1` thì `req_we` của cổng dữ liệu IMEM bị chặn, lệnh ghi IMEM bị bỏ, không báo lỗi bus. Ngắt watchdog vào IRQC bit 5 (04/12) |
 | 10 | CRC32 (`0x2000_8000`) | Đã nối khi `ENABLE_CRC = 1` (V2-22, mặc định) |
 
 Khe chưa có RTL hoặc bị tắt bằng tham số có bit `APB_EN = 0` nên `apb_bridge` trả err mà không tạo giao dịch APB. Khi tắt SPI, PWM hay I2C, `soc_top` không khởi tạo khối mà tự nối khe về trạng thái rảnh và giữ chân ra ở mức nghỉ (`spi_cs_n = 1`, I2C nhả cả hai đường dây, các chân khác 0), như cách làm với DMA.
@@ -208,7 +208,7 @@ Kết quả ngày 10/11 (DMA và I2C bật mặc định). `fw-soc` dựng M0W0 
 - UART: `CTRL`, `BAUDDIV` sau reset, gửi "soc ok" qua TX và nhận lại đủ ở RX, không có cờ OVR, FE, TXOVF. Log in ra "soc ok".
 - GPIO: `DIR`, `DATA_OUT`, `DATA_IN` đọc lại qua pad của tb, ghi `DATA_IN` thành store access fault.
 - Accelerator: nhân ma trận 4x4 đúng kết quả tính sẵn.
-- IRQC: giá trị reset, `ENABLE` chỉ giữ 5 bit, `PENDING` thấy nguồn accelerator kể cả khi `ENABLE` tắt và không có ngắt, bật `ENABLE` thì có ngắt ngoài (`mcause = 0x8000000B`). Ngắt ngoài từ UART khi nhận byte (`RXIE`), handler đọc `DATA` để xoá. Mỗi lần chỉ vào handler đúng 1 lần.
+- IRQC: giá trị reset, `ENABLE` chỉ giữ 6 bit (5 bit trước 04/12), `PENDING` thấy nguồn accelerator kể cả khi `ENABLE` tắt và không có ngắt, bật `ENABLE` thì có ngắt ngoài (`mcause = 0x8000000B`). Ngắt ngoài từ UART khi nhận byte (`RXIE`), handler đọc `DATA` để xoá. Mỗi lần chỉ vào handler đúng 1 lần.
 - `sb` vào UART, ghi `PENDING` của IRQC, offset lạ của Timer, UART, IRQC thành access fault.
 
 `dma.S` kiểm: giá trị reset, `LEN = 0`, chép DMEM sang DMEM so với vòng lặp CPU (in số chu kỳ ra UART), DMEM sang bộ đệm A/B của accelerator rồi kết quả C_BUF về DMEM, DMA ghi vào IMEM, CPU đọc ghi DMEM trong lúc DMA chạy, ghi `SRC` khi bận bị bỏ qua, ngắt DMA qua IRQC, lỗi bus và offset lạ.

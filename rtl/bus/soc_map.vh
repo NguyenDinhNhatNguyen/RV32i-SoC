@@ -73,6 +73,7 @@
 `define SOC_IRQ_GPIO        2               // 0 when ENABLE_IO_IRQ = 0
 `define SOC_IRQ_SPI         3               // 0 when ENABLE_IO_IRQ = 0 or ENABLE_SPI = 0
 `define SOC_IRQ_DMA         4               // dma_apb irq, tied to 0 when ENABLE_DMA = 0
-`define SOC_IRQ_N           5
+`define SOC_IRQ_WDT         5               // sysctrl_apb watchdog, 0 when ENABLE_SYSCTRL = 0
+`define SOC_IRQ_N           6
 
 `endif

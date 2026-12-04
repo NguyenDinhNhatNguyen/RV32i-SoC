@@ -74,7 +74,7 @@ Thanh ghi đã chốt ở `docs/spec/soc_spec.md` mục 5:
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
 | 0x00 | PENDING | R | — | Mỗi bit là mức hiện tại của một nguồn ngắt. Ghi trả `PSLVERR` |
-| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Chỉ giữ 5 bit thấp |
+| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Chỉ giữ 6 bit thấp (`SOC_IRQ_N = 6` từ 04/12) |
 
 - `irq = |(PENDING & ENABLE)`, qua 1 flop, nối `irq_external_i` của lõi.
 - `PENDING` đi theo mức của nguồn kể cả khi `ENABLE` tắt, nên phần mềm đọc được nguồn nào đang chờ.
@@ -89,6 +89,7 @@ Gán bit nguồn ngắt (macro `SOC_IRQ_*` trong `rtl/bus/soc_map.vh`):
 | 2 | GPIO | `gpio_irq` khi `ENABLE_IO_IRQ = 1`, ngược lại 0 |
 | 3 | SPI | `spi_irq` khi `ENABLE_IO_IRQ = 1` và `ENABLE_SPI = 1`, ngược lại 0 |
 | 4 | DMA | `dma_irq` khi `ENABLE_DMA = 1`, ngược lại 0 |
+| 5 | Watchdog | `irq` của `sysctrl_apb` (`TIMEOUT & IRQ_EN`) khi `ENABLE_SYSCTRL = 1`, ngược lại 0 (V2-06, nối 04/12) |
 
 Khe APB 6 đã bật trong `soc_top`. Thêm nguồn mới thì nối vào bit tương ứng của `irq_src` trong `soc_top` và tăng `SOC_IRQ_N`.
 
@@ -205,16 +206,16 @@ Khối điều khiển hệ thống ở khe 9, bậc S2. Tham số `ENABLE_SYSCT
 | 0x00 | `SOC_ID` | R | `0x0036_0200` | Mã SoC (nhóm 36, V2.0), tham số `SOC_ID`. Ghi trả `PSLVERR` |
 | 0x04 | `RESET_CAUSE` | R, W1C | `0x1` | bit0 PIN: lần reset gần nhất từ chân `rst_n`. bit1 WDT: từ watchdog. Ghi 1 để xoá. Chỉ chân `rst_n` đặt lại thanh ghi này, reset do watchdog thì không |
 | 0x08 | `BOOT_LOCK` | R, W1S | 0 | bit0 LOCK. Ghi 1 để bật, ghi 0 bị bỏ qua, giữ tới lần reset sau. **Khi bật, mọi lệnh ghi IMEM từ bus dữ liệu (core và DMA) bị bỏ, không báo lỗi bus** (cổng IMEM không có đường trả lỗi, firmware không nhận trap). Reset về 0 nên riscv-tests (`tohost`, `fence_i`), bootloader và DMA ghi IMEM không bị ảnh hưởng nếu firmware không bật. IMEM1 của bậc S3 dùng chung bit này |
-| 0x0C | `WDT_CTRL` | RW | 0 | bit0 EN, bit1 IRQ_EN, bit2 RST_EN. Ghi EN từ 0 lên 1 thì nạp `WDT_COUNT` từ `WDT_LOAD`. **IRQ_EN hiện chưa có tác dụng**: bit đọc ghi được nhưng ngắt watchdog chưa nối vào IRQC bit 5 |
+| 0x0C | `WDT_CTRL` | RW | 0 | bit0 EN, bit1 IRQ_EN, bit2 RST_EN. Ghi EN từ 0 lên 1 thì nạp `WDT_COUNT` từ `WDT_LOAD`. `IRQ_EN = 1` cho ngắt watchdog vào IRQC bit 5 (nối 04/12) |
 | 0x10 | `WDT_LOAD` | RW | `0xFFFF_FFFF` | Giá trị nạp lại |
 | 0x14 | `WDT_KICK` | W | — | Ghi đúng khoá `0x5A5A_A5A5` thì nạp `WDT_COUNT` từ `WDT_LOAD`, giá trị khác bị bỏ qua. Đọc ra 0 |
 | 0x18 | `WDT_COUNT` | R | `0xFFFF_FFFF` | Bộ đếm, giảm 1 mỗi chu kỳ khi EN = 1. Ghi trả `PSLVERR` |
 | 0x1C | `WDT_STATUS` | R, W1C | 0 | bit0 TIMEOUT |
-| 0x20 | `CORE1_CTRL` | RW | 0 | bit0 RUN. Reset về 0: lõi 2 đứng yên tới khi firmware đặt RUN = 1 (bậc S3, chưa nối vì chưa có lõi 2) |
+| 0x20 | `CORE1_CTRL` | RW | 0 | bit0 RUN. Reset về 0: lõi 2 đứng yên tới khi firmware đặt RUN = 1 (bậc S3, nối vào lõi 2 từ 04/12 khi `ENABLE_CORE1 = 1`) |
 
 Watchdog hai giai đoạn. Mỗi lần `WDT_COUNT` về 0 thì nạp lại từ `WDT_LOAD` và:
 
-- `TIMEOUT = 0`: bật `TIMEOUT`. Ngõ `irq = TIMEOUT & IRQ_EN` (mức). Ngõ này chưa nối vào IRQC vì IRQC đang giữ `SOC_IRQ_N = 5` (`soc.S` kiểm `ENABLE` giữ 5 bit). Firmware đọc `WDT_STATUS` để biết.
+- `TIMEOUT = 0`: bật `TIMEOUT`. Ngõ `irq = TIMEOUT & IRQ_EN` (mức). Ngõ này nối vào IRQC bit 5 từ 04/12 (`SOC_IRQ_WDT`, test `fw/tests/soc/wdt_irq.S`). Handler xoá ngắt bằng cách ghi 1 vào `WDT_STATUS` bit 0, hoặc tắt `IRQ_EN`.
 - `TIMEOUT = 1` (chưa xoá từ lần trước) và `RST_EN = 1`: reset do watchdog.
 
 Mạch reset (`docs/soc_top.md`):

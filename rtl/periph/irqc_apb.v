@@ -6,7 +6,7 @@
 // Sources are level interrupts, so PENDING follows them directly and has no write-1-to-clear
 // (docs/spec/soc_spec.md section 5). Software clears an interrupt at the peripheral itself.
 // Bit map in soc_top (docs/spec/periph.md section 4): 0 UART, 1 accelerator, 2 GPIO, 3 SPI,
-// 4 DMA. N <= 31.
+// 4 DMA, 5 watchdog (SYSCTRL, V2-06). N <= 31.
 `timescale 1ns/1ps
 module irqc_apb #(
     parameter N = 5                         // Number of interrupt sources

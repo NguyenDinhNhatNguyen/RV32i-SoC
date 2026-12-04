@@ -217,7 +217,7 @@ TEST_CODE_BEGIN
     li   a0, -1
     sw   a0, 4(s10)
     lw   a0, 4(s10)
-    CHECK(27, a0, 0x1F)                 // ENABLE keeps 5 bits
+    CHECK(27, a0, 0x3F)                 // ENABLE keeps 6 bits (bit 5 watchdog, V2-06)
     sw   zero, 4(s10)
 
     // Accelerator done with IRQ_EN while ENABLE = 0: PENDING shows it, no interrupt

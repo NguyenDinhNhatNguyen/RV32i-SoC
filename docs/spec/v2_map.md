@@ -22,7 +22,7 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | 0, 1, 4 | UART, accelerator, DMA | Như V1 |
 | 2 | GPIO | Đã chừa từ V1, V2-22 nối vào |
 | 3 | SPI | Đã chừa từ V1, V2-22 nối vào |
-| 5 | Watchdog | Chưa nối: `sysctrl_apb` có ngõ `irq`, IRQC giữ 5 bit (mục 3) |
+| 5 | Watchdog | Đã nối 04/12: `SOC_IRQ_WDT`, `SOC_IRQ_N = 6`, bằng 0 khi `ENABLE_SYSCTRL = 0` (mục 3) |
 
 Ngắt theo lõi ở bậc S3 (`ENABLE` riêng, mailbox) là **TBD** (V2-28).
 
@@ -38,7 +38,7 @@ Phúc đề xuất, Phát chốt 01/12. Thanh ghi ở `periph.md` mục 12, RTL 
 | `WDT_CTRL`, `WDT_LOAD`, `WDT_KICK`, `WDT_COUNT`, `WDT_STATUS` | 0x0C đến 0x1C | Watchdog hai giai đoạn, khoá kick `0x5A5A_A5A5`. Reset AND với `rst_n` ở đầu vào `reset_sync` |
 | `CORE1_CTRL` | 0x20 | bit0 RUN, reset 0 giữ lõi 2 đứng (bậc S3) |
 
-Ngắt watchdog (IRQC bit 5) chưa nối, vì phải tăng `SOC_IRQ_N` và sửa `soc.S` (kiểm `ENABLE` giữ 5 bit).
+Ngắt watchdog (IRQC bit 5) chưa nối, vì phải tăng `SOC_IRQ_N` và sửa `soc.S` (kiểm `ENABLE` giữ 5 bit) (đã hoàn thành 04/12: `SOC_IRQ_N = 6`, `soc.S` kiểm 6 bit, test `wdt_irq.S`. `tb_sysctrl_apb` thêm 4 trường hợp biên: `WDT_LOAD = 0` mỗi tầng 1 chu kỳ, kick trùng chu kỳ về 0 thì kick thắng và không xoá `TIMEOUT`, set trùng chu kỳ với W1C thì set thắng, `WDT_LOAD` mới chỉ có hiệu lực ở lần nạp lại kế tiếp).
 
 ## 4. CRC32
 

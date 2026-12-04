@@ -24,7 +24,7 @@
 //
 // Interrupts: irq_timer and irq_software come from timer_apb (mtime >= mtimecmp, MSIP).
 // irq_external comes from the IRQC interrupt controller (RTL-11, slot 6), which gathers the
-// UART, accelerator, GPIO, SPI and DMA irq lines (bit map SOC_IRQ_* in soc_map.vh).
+// UART, accelerator, GPIO, SPI, DMA and watchdog irq lines (bit map SOC_IRQ_* in soc_map.vh).
 // ENABLE_IO_IRQ = 0 removes the GPIO and SPI interrupts (V2-22).
 //
 // ENABLE_DMA = 1 (RTL-15, tier 2, default since 07/11) adds the DMA: sys_bus gets a second
@@ -569,7 +569,7 @@ module soc_top #(
     generate
         if (ENABLE_SYSCTRL != 0) begin : g_sysctrl
             wire por_rst_n;             // Pin reset only, not cleared by the watchdog
-            wire wdt_irq;               // Not wired to IRQC yet (IRQC keeps SOC_IRQ_N = 5)
+            wire wdt_irq;               // Watchdog first stage, IRQC bit 5
 
             reset_sync u_rst_por (
                 .clk     (clk),
@@ -594,7 +594,7 @@ module soc_top #(
                 .boot_lock  (boot_lock),
                 .core1_run  (core1_run)
             );
-            wire unused_sysctrl = wdt_irq;
+            assign irq_src[`SOC_IRQ_WDT] = wdt_irq;
         end else begin : g_no_sysctrl
             // Never selected (APB_EN = 0), tied to idle values
             assign prdata [`SOC_APB_SYSCTRL*32 +: 32] = 32'h0;
@@ -603,6 +603,7 @@ module soc_top #(
             assign wdt_rst_n = 1'b1;
             assign boot_lock = 1'b0;
             assign core1_run = 1'b0;
+            assign irq_src[`SOC_IRQ_WDT] = 1'b0;
             wire unused_sysctrl = psel[`SOC_APB_SYSCTRL];
         end
     endgenerate
