@@ -26,6 +26,9 @@ source $REPO/pnr/scripts/config.tcl
 # changed) with the same three configurations as make synth-ref-yosys (docs/yosys_compare.md),
 # for the EVA-02 comparison with rv32_core under the same Genus flow. They are not in make
 # synth-blocks either. Run git submodule update --init ref/picorv32 first if the file is missing.
+# gpio_apb_irq and spi_apb_irq are gpio_apb and spi_apb with ENABLE_IRQ = 1, as soc_top builds them
+# with ENABLE_IO_IRQ = 1 (V2-22). The plain entries keep the module default ENABLE_IRQ = 0, the
+# V1 configuration. Neither variant is in make synth-blocks.
 set ACCEL [list $REPO/rtl/accel/pe.v $REPO/rtl/accel/accelerator_top.v \
                 $REPO/rtl/accel/accel_wrapper.v $REPO/rtl/accel/accel_apb.v]
 set BLOCKS [dict create \
@@ -48,6 +51,9 @@ set BLOCKS [dict create \
     pwm_apb    [list pwm_apb    [list $REPO/rtl/periph/pwm_apb.v]   PCLK PRESETn {} 0] \
     i2c_apb    [list i2c_apb    [list $REPO/rtl/periph/i2c_apb.v]   PCLK PRESETn {} 0] \
     sysctrl_apb [list sysctrl_apb [list $REPO/rtl/periph/sysctrl_apb.v] PCLK PRESETn {} 0] \
+    crc32_apb  [list crc32_apb  [list $REPO/rtl/periph/crc32_apb.v] PCLK PRESETn {} 0] \
+    gpio_apb_irq [list gpio_apb [list $REPO/rtl/periph/gpio_apb.v] PCLK PRESETn {{ENABLE_IRQ 1}} 0] \
+    spi_apb_irq  [list spi_apb  [list $REPO/rtl/periph/spi_apb.v]  PCLK PRESETn {{ENABLE_IRQ 1}} 0] \
     accel_apb  [list accel_apb  $ACCEL pclk presetn {} 0] \
     picorv32    [list picorv32 [list $REPO/ref/picorv32/picorv32.v] clk resetn {} 0] \
     picorv32_I  [list picorv32 [list $REPO/ref/picorv32/picorv32.v] clk resetn \

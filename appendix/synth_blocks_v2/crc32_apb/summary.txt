@@ -1,0 +1,1 @@
+block=crc32_apb top=crc32_apb cg=1 scan_flops=0 flops=32 latches=0 icg=1 wns_ps=9951.0

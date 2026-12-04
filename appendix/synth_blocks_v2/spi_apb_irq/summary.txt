@@ -1,0 +1,1 @@
+block=spi_apb_irq top=spi_apb cg=1 scan_flops=0 flops=44 latches=0 icg=6 wns_ps=9628.2
