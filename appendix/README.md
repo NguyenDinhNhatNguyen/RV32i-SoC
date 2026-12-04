@@ -33,11 +33,13 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | `sta_soc_p9_post/` | Tempus sau layout `_p9` (sau ECO, 18/11): `sdc_10` là signoff 100 MHz, `sdc_9` để đối chiếu, kèm `tempus.log` |
 | `sta_soc_p9_sta05/` | STA-05 trên layout `_p9` (19/11): sau CTS và sau route với 4 view (`VIEWS=cross`), lần trước khi sửa SDC (`route_10_cross_before_fix`), F_max sau layout ở 9, 8,5, 8 ns, kèm `soc_10ns.sdc` mới |
 | `synth_picorv32/` | Genus PicoRV32 (`ref/picorv32`, 3 cấu hình mặc định, I, IM) cùng flow với các khối, để so với `rv32_core` (EVA-02, 19/11) |
+| `synth_blocks_v2/` | Genus từng khối của V2: `sysctrl_apb/` (V2-06, 01/12), kèm `sysctrl_xrun.log` |
 | `synth_blocks_e60437a/` | Genus từng khối `uart_apb`, `spi_apb`, `i2c_apb` trên RTL `e60437a` (14/11) |
 | `pnr_soc_u75/`, `pnr_soc_u70/`, `pnr_soc_u65/` | Innovus `soc_top` ở ba cỡ lõi khác (PD-07, 13/11), có `drc_after_eco.rpt` khi ECO sửa DRC |
 | `macro_check/` | Thông tin macro `sram_2k_macro` đọc từ LEF và `.lib` trên server (29/10, 30/10) |
 | `lec_soc/` | Conformal LEC của `soc_top`: `run2/` (LEC-01, netlist 12/11), `run3/` và `run4_seqfb/` (LEC-02, netlist chính thức 14/11, 20/11), `run5_seqeff/` (LEC-02 với `SEQ_EFFORT=high`, 25/11), `g2g/` (LEC-03, netlist tổng hợp với netlist sau layout, 20/11). `apb_bridge/` là LEC riêng khối (14/11) |
 | `lec_soc/g2g_lec05/` | LEC-05 (26/11): netlist tổng hợp với netlist layout cuối `route_trim`, 4078 Equivalent, `PASS` |
+| `pv_signoff_v1/` | Pegasus trên layout V1 cuối `route_trim` (V2-31, 01/12 và 02/12): `drc/` (32 lỗi via chồng), `ant/` (23), `drc_obs/` (lần macro có OBS, để so), `nets/`, `lvs/` (MATCH, macro hộp đen), `docs/pv_signoff.md` |
 | `ir_drop_trim/` | LEC-06 (26/11): IR drop tĩnh VDD trên layout cuối `route_trim`, `act0.1/` và `act0.5/`, 0 vi phạm, hình IR và tổng công suất |
 | `layout_trim_stats/` | 27/11: số liệu bổ sung trên layout cuối `route_trim` (Innovus chỉ đọc): dây và via, slack 6000 endpoint, diện tích, số cell theo khối |
 | `lint_hal/` | HAL lint của `soc_top` trên main `7008da2` (VER-03, 13/11): `summary.txt` và `xrun.log` |

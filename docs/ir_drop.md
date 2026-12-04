@@ -149,3 +149,47 @@ EM: thêm `IR_EM=1` vào `power/run_ir.sh` (bật `-avg_em_analysis true` trong 
 ERA dựng dữ liệu công nghệ từ QRC tech file, không đọc 22 bảng `DCCURRENTDENSITY` của tech LEF. "0 vi phạm" ở đây là không có giới hạn để so, không phải EM đạt. Tính tay theo LEF không thay được: giới hạn của via là 0,1 mA/µm² diện tích lỗ, khoảng 0,5 µA cho một lỗ 0,07 × 0,07 µm, cùng cỡ với dòng trung bình qua mỗi điểm nối followpin và dải nguồn (khoảng 1,3 µA, chưa biết số lỗ), nên ước lượng không kết luận được.
 
 Kết luận: IR tĩnh V2-09 đạt. EM chưa kiểm được với dữ liệu của PDK GPDK045 trên server.
+
+## 10. V2-10: IR động không vector trên layout V2-09 (04/12)
+
+Database `~/via_opt_run2/route_viaopt.enc.dat` (Nguyên, `routeDesign -viaOpt` trên `route_drcfix`, lõi cũ, 6,667 ns), chỉ đọc. Phúc chạy.
+
+### Cách chạy
+
+`power/ir_dyn.tcl` có cùng khung với `ir_static.tcl`, chỉ đổi hai chế độ:
+
+| Bước | IR tĩnh (mục 7, 9) | IR động |
+| --- | --- | --- |
+| Công suất | `-method static`, ghi `static_VDD.ptiavg` | `-method dynamic_vectorless`, ghi `dynamic_VDD.ptiavg`, bước thời gian 50 ps trong một chu kỳ clock |
+| Rail | `-method era_static` | `-method era_dynamic` |
+
+Hai chế độ này có trong `help set_power_analysis_mode` và `help set_rail_analysis_mode` của Innovus 21.1 trên server. Nguồn cấp dùng lại file 12 nguồn trên vòng VDD mà `run_ir.sh` đã ghi.
+
+```bash
+IR_DB=$HOME/via_opt_run2/route_viaopt.enc.dat IR_PERIOD=6.667 bash power/run_ir_dyn.sh             # A, hoạt độ 0,1
+IR_DB=$HOME/via_opt_run2/route_viaopt.enc.dat IR_PERIOD=6.667 IR_ACT=0.5 bash power/run_ir_dyn.sh  # B, hoạt độ 0,5
+```
+
+Chạy `power/run_ir.sh` trên cùng database trước, để có file nguồn `power/run_ir_act0.1/reports/VDD.pp`. Mỗi lần mất khoảng 5 phút. Kết quả ở `power/run_ir_dyn_act<hoạt độ>/`.
+
+### Thư viện lưới nguồn
+
+PDK không có thư viện lưới nguồn (PGV) của cell, chỉ có `gsclib045/celtic/*.cdb` (thư viện nhiễu cho CeltIC). Không có PGV thì ERA mô hình mọi cell, kể cả macro SRAM, bằng view `Tech` (`VDD.pgv_table.rpt`): nguồn dòng đặt ở chân nguồn, dựng từ dữ liệu công nghệ của file QRC. View này không có tụ nội của cell, nên sụt áp động thiên về bi quan. Muốn chính xác hơn phải tự tạo PGV bằng `generate_pg_library` từ SPICE của cell (`gsclib045/spectre`, model trong `gpdk045_v_6_0/models`), chưa làm.
+
+### Kết quả
+
+| | A (hoạt độ 0,1) | B (hoạt độ 0,5) | IR tĩnh, mục 9 (A / B) |
+| --- | ---: | ---: | ---: |
+| Sụt áp lớn nhất (Metal1) | 9,6 mV | 12,8 mV | 0,97 / 2,42 mV |
+| Metal2 đến Metal8 | 1,16 đến 1,19 mV | 1,47 đến 1,51 mV | 0,14 / 0,31 mV |
+| VDD thấp nhất | 0,890 V | 0,887 V | 0,899 / 0,898 V |
+| Công suất (`report_power` động) | 1,747 mW | 3,83 mW | |
+| Số vi phạm (ngưỡng 0,855 V) | 0 | 0 | 0 / 0 |
+
+- Sụt động lớn hơn sụt tĩnh khoảng 5 đến 10 lần, vì phân tích động lấy dòng tức thời khi nhiều flop cùng đổi trạng thái ở sườn clock, còn phân tích tĩnh lấy dòng trung bình cả chu kỳ.
+- Kịch bản B dùng 1,4% VDD, dưới ngưỡng 5% (45 mV) của nhóm và dưới mức 10% VDD thường dùng cho IR động.
+- Dòng đã được nạp: `VDD.main.rpt` ghi 45 044 điểm nạp dòng (`Current Taps`). Hai dòng `Peak Dynamic Current Specified` và `Loaded` bằng 0 là ô dòng đỉnh do người dùng tự khai cho ERA, không đặt ở đây.
+- Khoảng thời gian xấu nhất là bước 134 (6,700 ns), ngay sau sườn clock tiếp theo.
+- Công suất A (1,747 mW ở 150 MHz) gấp khoảng 1,5 lần công suất IR tĩnh trên layout V1 cuối (1,182 mW ở 100 MHz, mục 7), đúng tỉ lệ tần số.
+
+Kết luận: IR động không vector của layout V2-09 đạt, với giới hạn là mọi cell dùng view `Tech`. Chạy lại trên layout V2 cuối (V2-13) bằng cùng lệnh.

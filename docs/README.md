@@ -8,7 +8,7 @@ Mục lục tài liệu của đồ án, xếp theo chủ đề. Kế hoạch, p
 | --- | --- |
 | `spec/requirements.md` | Yêu cầu đề bài và nơi đáp ứng |
 | `spec/soc_spec.md` | Clock, reset, bus, bản đồ địa chỉ, bộ nhớ, ngắt, các quyết định đã chốt |
-| `spec/periph.md` | Thanh ghi Timer, UART, GPIO, IRQC, DMA, SPI, PWM, I2C, boot ROM, chân ngoài của `soc_top` |
+| `spec/periph.md` | Thanh ghi Timer, UART, GPIO, IRQC, DMA, SPI, PWM, I2C, CRC32, SYSCTRL, boot ROM, chân ngoài của `soc_top` |
 | `spec/accel.md` | Accelerator nhân ma trận: thanh ghi, firmware, ghép lõi Lab 2 |
 | `spec/v2_map.md` | Địa chỉ, slot APB, ngắt và bộ nhớ mới của V2 (chốt V2-25 ngày 01/12), kế hoạch bus hai lõi V2-26 (mục 7) |
 | `spec/core.md` | Lõi RV32I: pipeline, CSR, ngắt, giao diện bus |
@@ -36,8 +36,9 @@ Mục lục tài liệu của đồ án, xếp theo chủ đề. Kế hoạch, p
 | `genus_core.md` | Genus, Conformal, GLS cho `rv32_core` ở trường, quét chu kỳ tìm F_max |
 | `pd02_floorplan.md` | Ước lượng die, đặt macro, pin plan, power plan |
 | `pnr_soc_status.md` | Theo dõi các việc PnR của `soc_top`, so cỡ lõi (PD-07, mục 7), kiểm cuối và GDS (PD-08, mục 8) |
-| `ir_drop.md` | IR drop tĩnh của `soc_top` bằng Voltus: cách chạy, kết quả 20/11, số chính xác 25/11, ngưỡng 45 mV, sign-off trên layout cuối 26/11, giới hạn (LEC-04, LEC-06) |
+| `ir_drop.md` | IR drop của `soc_top` bằng Voltus: cách chạy, kết quả 20/11, số chính xác 25/11, ngưỡng 45 mV, sign-off trên layout cuối 26/11, giới hạn (LEC-04, LEC-06), layout V2-09 và thử EM (mục 9), IR động không vector (mục 10, V2-10) |
 | `lec_soc.md` | LEC Conformal của `soc_top` và `apb_bridge`: flow, cách chạy, kết quả LEC-01, LEC-02, LEC-03, LEC-05 |
+| `pv_signoff.md` | Sign-off vật lý bằng Pegasus: DRC, antenna, LVS với macro hộp đen, xử lý macro không có GDS, kết quả layout V1 cuối và layout V2-09 (V2-31, V2-32) |
 
 ## Kiểm chứng và đánh giá
 
