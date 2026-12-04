@@ -1,0 +1,196 @@
+
+ 	 Check Design Report (c)
+	 ------------------- 
+No subdesign's name is greater than 1.5k in length.
+
+ Feedthrough Module(s)
+ -------------------------
+No feed through module in 'gpio_apb_ENABLE_IRQ1'
+
+  Unresolved References & Empty Modules
+  ------------------------------------- 
+No unresolved references in design 'gpio_apb_ENABLE_IRQ1'
+
+No empty modules in design 'gpio_apb_ENABLE_IRQ1'
+
+ Unloaded Pin(s), Port(s)
+ -------------------------
+No unloaded sequential element in 'gpio_apb_ENABLE_IRQ1'
+
+No unloaded port in 'gpio_apb_ENABLE_IRQ1'
+
+ Unloaded Combinational Pin(s)
+ -------------------------------
+No unloaded combinational element in 'gpio_apb_ENABLE_IRQ1'
+
+ Assigns
+ ------- 
+Encountered an assign statement at port 'port:gpio_apb_ENABLE_IRQ1/PREADY' in design gpio_apb_ENABLE_IRQ1
+Total number of assign statements in design 'gpio_apb_ENABLE_IRQ1' : 1
+
+ Undriven Port(s)/Pin(s)
+ ------------------------
+No undriven combinational pin in 'gpio_apb_ENABLE_IRQ1'
+
+No undriven sequential pin in 'gpio_apb_ENABLE_IRQ1'
+
+No undriven hierarchical pin in 'gpio_apb_ENABLE_IRQ1'
+
+No undriven port in 'gpio_apb_ENABLE_IRQ1'
+
+ Multidriven Port(s)/Pin(s)
+--------------------------
+
+No multidriven combinational pin in 'gpio_apb_ENABLE_IRQ1'
+
+No multidriven sequential pin in 'gpio_apb_ENABLE_IRQ1'
+
+No multidriven hierarchical pin in 'gpio_apb_ENABLE_IRQ1'
+
+No multidriven ports in 'gpio_apb_ENABLE_IRQ1'
+
+No multidriven unloaded nets in 'gpio_apb_ENABLE_IRQ1'
+
+  Constant Pin(s)
+  ----------------
+No constant combinational pin(s) in design 'gpio_apb_ENABLE_IRQ1'
+
+No constant sequential pin(s) in design 'gpio_apb_ENABLE_IRQ1'
+
+design 'gpio_apb_ENABLE_IRQ1' has the following constant input hierarchical pin(s)
+hpin:gpio_apb_ENABLE_IRQ1/lte_43_32/B[2] 	 (fanout : 2)
+hpin:gpio_apb_ENABLE_IRQ1/lte_43_32/B[1] 	 (fanout : 2)
+hpin:gpio_apb_ENABLE_IRQ1/lte_43_32/B[0] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_45_50/B 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_60_31/B 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_61_31/B[1] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_61_31/B[0] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_86_39/B[1] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_86_39/B[0] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_76_47/B[2] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_76_47/B[1] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/eq_76_47/B[0] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[31] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[30] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[29] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[28] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[27] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[26] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[25] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[24] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[23] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[22] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[21] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[20] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[19] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[18] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[17] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[16] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[15] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[14] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[13] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[12] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[11] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[10] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[9] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[8] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[7] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[6] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[5] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[4] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[3] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[2] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[1] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_76_39/in_0[0] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[31] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[30] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[29] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[28] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[27] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[26] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[25] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[24] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[23] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[22] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[21] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[20] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[19] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[18] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[17] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[16] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[15] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[14] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[13] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[12] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[11] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[10] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[9] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[8] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[7] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[6] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[5] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[4] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[3] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[2] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[1] 	 (fanout : 1)
+hpin:gpio_apb_ENABLE_IRQ1/mux_PRDATA_101_15/in_5[0] 	 (fanout : 1)
+Total number of constant hierarchical pins in design 'gpio_apb_ENABLE_IRQ1' : 76
+
+design 'gpio_apb_ENABLE_IRQ1' has the following constant port(s)
+port:gpio_apb_ENABLE_IRQ1/PREADY
+Total number of constant port(s) in design 'gpio_apb_ENABLE_IRQ1' : 1
+
+  Preserved instances(s)
+  ----------------
+No preserved combinational instance(s) in design 'gpio_apb_ENABLE_IRQ1'
+No preserved sequential instance(s) in design 'gpio_apb_ENABLE_IRQ1'
+No preserved hierarchical instance(s) in design 'gpio_apb_ENABLE_IRQ1'
+
+  Physical only instances(s)
+  ----------------
+No physical only instance(s) in design 'gpio_apb_ENABLE_IRQ1'
+
+  Logical only instance(s) and linked libcells
+    -----------------------------------------
+No logical only instance(s) in design 'gpio_apb_ENABLE_IRQ1'
+
+Libcells with no corresponding LEF
+----------------------------------
+No libcell(s) found.
+
+LEF cells with no corresponding libcell
+---------------------------------------
+
+No physical (LEF) cells found.
+
+ Summary
+ ------- 
+
+              Name                       Total
+----------------------------------------------
+Unresolved References                        0
+Empty Modules                                0
+Unloaded Port(s)                             0
+Unloaded Sequential Pin(s)                   0
+Unloaded Combinational Pin(s)                0
+Assigns                                      1
+Undriven Port(s)                             0
+Undriven Leaf Pin(s)                         0
+Undriven hierarchical pin(s)                 0
+Multidriven Port(s)                          0
+Multidriven Leaf Pin(s)                      0
+Multidriven hierarchical Pin(s)              0
+Multidriven unloaded net(s)                  0
+Constant Port(s)                             1
+Constant Leaf Pin(s)                         0
+Constant hierarchical Pin(s)                76
+Preserved leaf instance(s)                   0
+Preserved hierarchical instance(s)           0
+Feedthrough Modules(s)                       0
+Libcells with no LEF cell                    0
+Physical (LEF) cells with no libcell         0
+Subdesigns with long module name             0
+Physical only instance(s)                    0
+Logical only instance(s)                     0
+
+  Done Checking the design.
