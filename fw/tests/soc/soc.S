@@ -217,7 +217,7 @@ TEST_CODE_BEGIN
     li   a0, -1
     sw   a0, 4(s10)
     lw   a0, 4(s10)
-    CHECK(27, a0, 0x3F)                 // ENABLE keeps 6 bits (bit 5 watchdog, V2-06)
+    CHECK(27, a0, 0x7F)                 // ENABLE keeps 7 bits (5 watchdog, 6 mailbox, V2)
     sw   zero, 4(s10)
 
     // Accelerator done with IRQ_EN while ENABLE = 0: PENDING shows it, no interrupt
@@ -284,7 +284,7 @@ TEST_CODE_BEGIN
     EXPECT_TRAP(24, 5, 0x20001010, lw a0, 0x10(a5))     // UART: PSLVERR
     EXPECT_TRAP(18, 7, 0x20006000, sw a0, 0(s10))       // IRQC: PENDING is read only
     EXPECT_TRAP(33, 5, 0x20006008, lw a0, 8(s10))       // IRQC: PSLVERR
-    EXPECT_TRAP(19, 5, 0x20000014, lw a0, 0x14(s0))     // Timer: PSLVERR
+    EXPECT_TRAP(19, 5, 0x20000020, lw a0, 0x20(s0))     // Timer: PSLVERR (0x14-0x1C is hart 1)
 
     TEST_PASS
     TEST_FAIL

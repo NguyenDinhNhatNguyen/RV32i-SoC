@@ -19,8 +19,12 @@ Timer kiểu CLINT rút gọn, đếm mỗi chu kỳ clock.
 | 0x08 | MTIMECMP_LO | RW | 0xFFFF_FFFF | 32 bit thấp của giá trị so sánh |
 | 0x0C | MTIMECMP_HI | RW | 0xFFFF_FFFF | 32 bit cao |
 | 0x10 | MSIP | RW | 0 | bit0 nối `irq_software_i` của lõi |
+| 0x14 | MTIMECMP1_LO | RW | 0xFFFF_FFFF | Lõi 2, chỉ có khi `N_HART = 2` (`ENABLE_CORE1 = 1`) |
+| 0x18 | MTIMECMP1_HI | RW | 0xFFFF_FFFF | Lõi 2 |
+| 0x1C | MSIP1 | RW | 0 | bit0 nối `irq_software_i` của lõi 2 |
 
 - `irq_timer = (mtime >= mtimecmp)`, nối thẳng `irq_timer_i` của lõi.
+- Lõi 2 (V2-26, 04/12): tham số `N_HART` (mặc định 1). Với 2, `irq_timer1 = (mtime >= mtimecmp1)` và `irq_software1 = MSIP1` vào lõi 2, dùng chung `mtime`. Với 1, offset `0x14` đến `0x1C` trả `PSLVERR` như V1. Test: `tb_timer_hart1`, `fw/tests/soc/dual_core.S` test 8 và 9.
 - Ghi mtimecmp 64 bit không gây ngắt giả: ghi HI = 0xFFFF_FFFF, rồi LO, rồi HI.
 - Đọc mtime 64 bit: đọc HI, LO, HI rồi so hai lần HI để bắt trường hợp nhớ giữa chừng.
 
@@ -74,7 +78,7 @@ Thanh ghi đã chốt ở `docs/spec/soc_spec.md` mục 5:
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
 | 0x00 | PENDING | R | — | Mỗi bit là mức hiện tại của một nguồn ngắt. Ghi trả `PSLVERR` |
-| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Chỉ giữ 6 bit thấp (`SOC_IRQ_N = 6` từ 04/12) |
+| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Chỉ giữ 7 bit thấp (`SOC_IRQ_N = 7` từ 04/12) |
 
 - `irq = |(PENDING & ENABLE)`, qua 1 flop, nối `irq_external_i` của lõi.
 - `PENDING` đi theo mức của nguồn kể cả khi `ENABLE` tắt, nên phần mềm đọc được nguồn nào đang chờ.
@@ -90,6 +94,7 @@ Gán bit nguồn ngắt (macro `SOC_IRQ_*` trong `rtl/bus/soc_map.vh`):
 | 3 | SPI | `spi_irq` khi `ENABLE_IO_IRQ = 1` và `ENABLE_SPI = 1`, ngược lại 0 |
 | 4 | DMA | `dma_irq` khi `ENABLE_DMA = 1`, ngược lại 0 |
 | 5 | Watchdog | `irq` của `sysctrl_apb` (`TIMEOUT & IRQ_EN`) khi `ENABLE_SYSCTRL = 1`, ngược lại 0 (V2-06, nối 04/12) |
+| 6 | Mailbox 1 | `irq1` của `smp_apb` (`FULL1 & IRQ_EN[1]`, lõi 2 gửi cho lõi 1) khi `ENABLE_CORE1 = 1`, ngược lại 0 (V2-28, 04/12) |
 
 Khe APB 6 đã bật trong `soc_top`. Thêm nguồn mới thì nối vào bit tương ứng của `irq_src` trong `soc_top` và tăng `SOC_IRQ_N`.
 
@@ -224,3 +229,21 @@ Mạch reset (`docs/soc_top.md`):
 - Flop tạo xung reset và `RESET_CAUSE` dùng reset riêng `POR_RESETn`, lấy từ chân `rst_n` qua bộ đồng bộ thứ hai `u_rst_por`. Vì vậy reset do watchdog không xoá chúng, xung không tự ngắt sớm. Các flop còn lại (`BOOT_LOCK`, watchdog, `CORE1_CTRL`) dùng `rst_n_sync`, nên sau reset do watchdog thì watchdog tắt và khoá IMEM mở.
 
 Test: `tb/unit/tb_sysctrl_apb.v` (giá trị reset, `PSLVERR`, khoá IMEM, đếm và kick, hai giai đoạn, độ rộng xung, `RESET_CAUSE` sau reset do watchdog và do chân, `WDT_LOAD = 0`). Test mức SoC: `fw/tests/soc/sysctrl.S` (chạy trong `make fw-soc`): giá trị reset, lỗi bus, khoá IMEM với `sw` và `sb`, đếm và kick, `TIMEOUT`, rồi reset do watchdog thật, chương trình chạy lại và kiểm `RESET_CAUSE = WDT`, watchdog tắt, khoá IMEM mở, dữ liệu DMEM còn nguyên. Diện tích và timing trên GPDK45: chạy `make synth-block B=sysctrl_apb`.
+
+## 13. Spinlock và mailbox (`rtl/periph/smp_apb.v`, 0x2000_9000, V2-28)
+
+Chỉ có khi `ENABLE_CORE1 = 1` (khe 11). Phát chốt spec ngày 04/12. Truy cập theo word, offset khác trả `PSLVERR`.
+
+| Offset | Tên | Truy cập | Reset | Ý nghĩa |
+| --- | --- | --- | --- | --- |
+| `0x00` đến `0x1C` | `LOCK0` đến `LOCK7` | R/W | 0 | Đọc là thử lấy khoá: trả 0 và chiếm khoá nếu đang rảnh, trả 1 nếu đã có người giữ. Ghi bit0 = 0 thì nhả, bit0 = 1 thì chiếm luôn không thử |
+| `0x20` | `MBOX0` | R/W | 0 | Lõi 1 gửi cho lõi 2. Ghi thì lưu word và bật `FULL0`. Đọc thì trả word và xoá `FULL0` |
+| `0x24` | `MBOX1` | R/W | 0 | Lõi 2 gửi cho lõi 1, như `MBOX0` với `FULL1` |
+| `0x28` | `MBOX_STATUS` | R | 0 | bit0 `FULL0`, bit1 `FULL1`. Ghi trả `PSLVERR` |
+| `0x2C` | `MBOX_IRQ_EN` | RW | 0 | bit0 cho `FULL0` ngắt lõi 2, bit1 cho `FULL1` ngắt lõi 1 |
+
+- `irq0 = FULL0 & IRQ_EN[0]` nối thẳng `irq_external_i` của lõi 2. `irq1 = FULL1 & IRQ_EN[1]` vào IRQC bit 6 của lõi 1. Hai ngắt là mức.
+- `sys_bus` chỉ có 1 yêu cầu chờ phản hồi, nên phép đọc `LOCKn` là nguyên tử giữa hai lõi và DMA. Lõi không cần lệnh atomic (RV32I không có phần mở rộng A).
+- Ghi vào mailbox đang đầy thì ghi đè. Phần mềm đọc `MBOX_STATUS` trước khi gửi.
+
+Test: `tb/unit/tb_smp_apb.v` (8 khoá, hai mailbox, ngắt, `PSLVERR`). Mức SoC: `fw/tests/soc/dual_core.S` test 11 (hai lõi cùng tăng bộ đếm chung 50 lần mỗi lõi dưới `LOCK0`, kết quả phải là 100, cấy lỗi đọc không chiếm khoá thì FAIL) và test 12 (mailbox 0 ngắt lõi 2, lõi 2 trả lời qua mailbox 1, lõi 1 thấy IRQC bit 6).

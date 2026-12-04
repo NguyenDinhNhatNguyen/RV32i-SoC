@@ -1016,7 +1016,7 @@ PERIPH_IVFLAGS  := -g2012 -Wall
 PERIPH_VLFLAGS  := --lint-only -Wall -y rtl/periph
 PERIPH_MODELS   := tb/models/i2c_slave_model.v
 PERIPH_UNIT_TBS := tb_timer_apb tb_gpio_apb tb_uart_apb tb_irqc_apb tb_spi_apb tb_pwm_apb tb_i2c_apb \
-                   tb_crc32_apb tb_sysctrl_apb
+                   tb_crc32_apb tb_sysctrl_apb tb_timer_hart1 tb_smp_apb
 ifneq ($(TB),)
 PERIPH_UNIT_TBS := $(filter $(TB),$(PERIPH_UNIT_TBS))
 endif

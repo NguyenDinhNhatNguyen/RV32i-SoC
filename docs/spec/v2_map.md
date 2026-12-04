@@ -10,7 +10,7 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | --- | --- | --- | --- | --- |
 | `0x2000_7000` | SYSCTRL | 9 | S2 | Phúc (V2-06) |
 | `0x2000_8000` | CRC32 | 10 | S2 | Nguyên (V2-22) |
-| `0x2000_9000` | Spinlock, mailbox | 11 | S3 | Nhân (V2-28) |
+| `0x2000_9000` | Spinlock, mailbox (`smp_apb`, chỉ khi `ENABLE_CORE1 = 1`) | 11 | S3 | Phát làm thay Nhân 04/12 (V2-28) |
 
 - `SOC_APB_N` chỉ tăng tới số slot đã có RTL. Slot chưa có RTL thì bit `APB_EN` bằng 0 và bridge trả lỗi như địa chỉ không ánh xạ.
 - `fw/tests/bus/bus.S` và `fw/tests/soc/crc_irq.S` đã đổi địa chỉ không có slot từ `0x2000_7000` sang `0x2000_F000` (V2-06).
@@ -22,9 +22,10 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | 0, 1, 4 | UART, accelerator, DMA | Như V1 |
 | 2 | GPIO | Đã chừa từ V1, V2-22 nối vào |
 | 3 | SPI | Đã chừa từ V1, V2-22 nối vào |
-| 5 | Watchdog | Đã nối 04/12: `SOC_IRQ_WDT`, `SOC_IRQ_N = 6`, bằng 0 khi `ENABLE_SYSCTRL = 0` (mục 3) |
+| 5 | Watchdog | Đã nối 04/12: `SOC_IRQ_WDT`, bằng 0 khi `ENABLE_SYSCTRL = 0` (mục 3) |
+| 6 | Mailbox 1 (lõi 2 gửi lõi 1) | Đã nối 04/12: `SOC_IRQ_MBOX`, `SOC_IRQ_N = 7`, bằng 0 khi không có lõi 2 (mục 8) |
 
-Ngắt theo lõi ở bậc S3 (`ENABLE` riêng, mailbox) là **TBD** (V2-28).
+Ngắt theo lõi ở bậc S3 (`ENABLE` riêng, mailbox) là **TBD** (V2-28) (đã chốt 04/12, mục 8: không nhân đôi IRQC. Lõi 2 có ngắt timer và phần mềm riêng trong Timer, ngắt ngoài của lõi 2 lấy thẳng từ mailbox 0. Các ngắt ngoại vi vẫn chỉ về lõi 1).
 
 ## 3. SYSCTRL
 
@@ -78,7 +79,7 @@ Mọi thay đổi đặt sau tham số `ENABLE_CORE1` (mặc định 0), nên V1
 | `rtl/bus/sys_bus.v` | Slave mới `imem1_*`, chọn khi vùng `0x0`, `addr[15] = 1` và địa chỉ dưới `0x0000_9000`, chỉ khi tham số `ENABLE_IMEM1 = 1`. Không đổi gì khi bằng 0. Đã hoàn thành 03/12: `soc_top` nối tạm 4 cổng `imem1_*` ở mức tắt, `tb_sys_bus` có cấu hình 4 master với IMEM1 | Phát |
 | `rtl/bus/soc_top.v` | `ENABLE_CORE1`: thêm `u_core1` (`rv32_core` hoặc `rv32_core5` theo `CORE5`) với `RESET_PC = 32'h0000_8000`, fetch vào `u_core1_imem`, cổng dữ liệu là master 2 của `sys_bus` (`N_MASTER = 4`: 0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống). Lõi 2 bị giữ reset khi `CORE1_CTRL.RUN = 0`: reset của lõi 2 là `rst_n_sync` AND với `RUN`, `RUN` ra từ flop nên nhả reset đồng bộ, Tempus kiểm recovery/removal như các đường reset khác. Đã hoàn thành 04/12: reset của lõi 2 là flop `c1_rst_n_q` (reset bởi `rst_n_sync`, nạp `core1_run`), `BOOT_LOCK` chặn cả đường ghi IMEM1, lõi 2 chưa có ngắt (V2-28). Bật bằng `CORE1=1` ở Makefile và `synth_soc.tcl`, Genus khi đó đòi 9 macro (`N_MACRO` tự suy ra) | Phát |
 | `rtl/core/rv32_csr.v`, `rtl/core5/rv32_core5.v` | Tham số `HART_ID` (mặc định 0) cho `mhartid`. Hiện `mhartid` luôn đọc 0 | Nhân (V2-27) |
-| `rtl/periph/timer_apb.v`, IRQC | `MTIMECMP1`, `MSIP1` ở `0x14` đến `0x1C`, ngắt riêng cho lõi 2 | Nhân (V2-28) |
+| `rtl/periph/timer_apb.v`, IRQC | `MTIMECMP1`, `MSIP1` ở `0x14` đến `0x1C`, ngắt riêng cho lõi 2. Phần Timer đã hoàn thành 04/12 (Phát làm thay): tham số `N_HART`, `soc_top` nối `irq_timer1`, `irq_software1` vào lõi 2. Phần ngắt ngoài theo lõi đã chốt 04/12 (mục 8) | Nhân (V2-28) |
 | `fw/common/link_core1.ld` | Chương trình lõi 2: `.text` ở IMEM1 `0x0000_8000`, dữ liệu và stack ở nửa trên DMEM. `link.ld` của lõi 1 giữ nguyên cho benchmark một lõi. Chương trình hai lõi dùng linker riêng cho lõi 1 với nửa dưới DMEM. Đã hoàn thành 02/12 | Phát |
 | `tb/soc/tb_soc.v` | Nạp ảnh IMEM1 (`+imem1=`) và đường dẫn macro thứ 9 cho GLS | Hiếu (V2-29) |
 
@@ -92,3 +93,17 @@ Kiểm giữa S3 ngày 05/12:
 4. `fw-soc`, `fw-bus`, `isa-core` với `ENABLE_CORE1 = 0` không đổi số PASS (đã hoàn thành 04/12: fw-soc 135, fw-bus 124, lint-all 0 warning ở cả `CORE1=0` và `CORE1=1`).
 
 Phụ thuộc: `CORE1_CTRL` có trong SYSCTRL của Phúc (đã push 04/12). Chưa có `HART_ID` thì lõi 2 vẫn chạy được, phân biệt hai lõi bằng `RESET_PC`.
+
+## 8. Spinlock, mailbox và ngắt theo lõi (Phát chốt 04/12)
+
+Phát chốt và làm thay Nhân (V2-28). Thanh ghi ở `periph.md` mục 13.
+
+| Phần | Chốt | RTL |
+| --- | --- | --- |
+| Spinlock | 8 khoá `LOCK0..7` ở `0x2000_9000`. Đọc là thử lấy (trả 0 khi lấy được), ghi 0 là nhả. Nguyên tử vì `sys_bus` chỉ có 1 yêu cầu chờ | `rtl/periph/smp_apb.v`, khe 11 |
+| Mailbox | `MBOX0` (lõi 1 gửi lõi 2), `MBOX1` (lõi 2 gửi lõi 1), `MBOX_STATUS`, `MBOX_IRQ_EN`. Ghi thì đầy, đọc thì rỗng | Cùng khối |
+| Ngắt theo lõi | Không nhân đôi IRQC. Lõi 2: timer và phần mềm qua `MTIMECMP1`, `MSIP1` (mục 6), ngắt ngoài từ mailbox 0. Lõi 1: thêm IRQC bit 6 cho mailbox 1. Mọi ngắt ngoại vi vẫn chỉ về lõi 1 | `timer_apb` (`N_HART`), `soc_top`, `soc_map.vh` (`SOC_IRQ_MBOX`, `SOC_IRQ_N = 7`) |
+
+Mọi phần đều sau `ENABLE_CORE1` hoặc có mặc định giữ nguyên V1: với `CORE1=0` khe 11 trả lỗi như địa chỉ không ánh xạ, IRQC bit 6 bằng 0.
+
+`HART_ID` (V2-27) chưa làm: muốn có thì phải sửa `rtl/core/rv32_core.v`, mà quy tắc repo đang cấm (`v2_plan.md` mục 4). Lõi 2 vẫn chạy được, hai lõi phân biệt bằng `RESET_PC`. Chờ nhóm quyết.

@@ -16,7 +16,8 @@
 //                                                ├─ slot 7 accel_apb
 //                                                ├─ slot 8 dma_apb (ENABLE_DMA = 1)
 //                                                ├─ slot 9 sysctrl_apb (ENABLE_SYSCTRL = 1)
-//                                                └─ slot 10 crc32_apb (ENABLE_CRC = 1)
+//                                                ├─ slot 10 crc32_apb (ENABLE_CRC = 1)
+//                                                └─ slot 11 smp_apb (ENABLE_CORE1 = 1)
 //   dma_apb ── master port 1 of sys_bus (ENABLE_DMA = 1)
 //
 // One clock domain. The external reset rst_n goes through reset_sync, and every block
@@ -54,7 +55,10 @@
 // the bus. Core 1 starts at RESET_PC = SOC_IMEM1_BASE and stays in reset until SYSCTRL
 // CORE1_CTRL.RUN = 1 (needs ENABLE_SYSCTRL = 1). Its reset comes from a flop, so the release
 // is synchronous and timed like the other reset paths. BOOT_LOCK also drops writes to IMEM1.
-// Core 1 has no interrupts yet (V2-28) and reads mhartid = 0 like core 0.
+// Core 1 gets its own timer and software interrupts (mtimecmp1, msip1 of timer_apb, V2-28), its
+// external interrupt from mailbox 0 of smp_apb (slot 11, spinlocks and mailboxes). It reads
+// mhartid = 0 like core 0, software tells the cores apart by RESET_PC. Mailbox 1 interrupts
+// core 0 through IRQC bit 6 (SOC_IRQ_MBOX).
 `include "soc_map.vh"
 
 module soc_top #(
@@ -94,17 +98,19 @@ module soc_top #(
 );
 
     localparam NS = `SOC_APB_N;
-    localparam [NS-1:0] APB_EN = (11'b1 << `SOC_APB_TIMER) |
-                                 (11'b1 << `SOC_APB_UART)  |
-                                 (11'b1 << `SOC_APB_GPIO)  |
-                                 (11'b1 << `SOC_APB_IRQC)  |
-                                 (11'b1 << `SOC_APB_ACCEL) |
-                                 ((ENABLE_SPI != 0) ? (11'b1 << `SOC_APB_SPI) : 11'b0) |
-                                 ((ENABLE_PWM != 0) ? (11'b1 << `SOC_APB_PWM) : 11'b0) |
-                                 ((ENABLE_I2C != 0) ? (11'b1 << `SOC_APB_I2C) : 11'b0) |
-                                 ((ENABLE_DMA != 0) ? (11'b1 << `SOC_APB_DMA) : 11'b0) |
-                                 ((ENABLE_CRC != 0) ? (11'b1 << `SOC_APB_CRC) : 11'b0) |
-                                 ((ENABLE_SYSCTRL != 0) ? (11'b1 << `SOC_APB_SYSCTRL) : 11'b0);
+    localparam [NS-1:0] S1 = 1;         // One slot bit, shifted to the slot index
+    localparam [NS-1:0] APB_EN = (S1 << `SOC_APB_TIMER) |
+                                 (S1 << `SOC_APB_UART)  |
+                                 (S1 << `SOC_APB_GPIO)  |
+                                 (S1 << `SOC_APB_IRQC)  |
+                                 (S1 << `SOC_APB_ACCEL) |
+                                 ((ENABLE_SPI != 0) ? (S1 << `SOC_APB_SPI) : {NS{1'b0}}) |
+                                 ((ENABLE_PWM != 0) ? (S1 << `SOC_APB_PWM) : {NS{1'b0}}) |
+                                 ((ENABLE_I2C != 0) ? (S1 << `SOC_APB_I2C) : {NS{1'b0}}) |
+                                 ((ENABLE_DMA != 0) ? (S1 << `SOC_APB_DMA) : {NS{1'b0}}) |
+                                 ((ENABLE_CRC != 0) ? (S1 << `SOC_APB_CRC) : {NS{1'b0}}) |
+                                 ((ENABLE_SYSCTRL != 0) ? (S1 << `SOC_APB_SYSCTRL) : {NS{1'b0}}) |
+                                 ((ENABLE_CORE1 != 0) ? (S1 << `SOC_APB_SMP) : {NS{1'b0}});
     // sys_bus masters: 0 core, 1 DMA, and with ENABLE_CORE1 2 core 1 and 3 unused
     localparam NM = (ENABLE_CORE1 != 0) ? 4 : ((ENABLE_DMA != 0) ? 2 : 1);
 
@@ -304,8 +310,11 @@ module soc_top #(
         .pslverr   (pslverr)
     );
 
-    // Slot 0: CLINT-style timer (RTL-04)
-    timer_apb u_timer (
+    // Slot 0: CLINT-style timer (RTL-04). With the second core it also holds mtimecmp1 and msip1
+    wire irq_timer1, irq_software1;     // Hart 1, 0 without ENABLE_CORE1
+    wire mbox_irq0;                     // Mailbox 0 full, external interrupt of core 1
+
+    timer_apb #(.N_HART((ENABLE_CORE1 != 0) ? 2 : 1)) u_timer (
         .PCLK         (clk),
         .PRESETn      (rst_n_sync),
         .PSEL         (psel[`SOC_APB_TIMER]),
@@ -318,7 +327,9 @@ module soc_top #(
         .PSLVERR      (pslverr[`SOC_APB_TIMER]),
         .irq_timer    (irq_timer),
         .irq_software (irq_software),
-        .mtime_o      (mtime)
+        .mtime_o      (mtime),
+        .irq_timer1    (irq_timer1),
+        .irq_software1 (irq_software1)
     );
 
     // Slot 1: UART 8N1 (RTL-10)
@@ -648,9 +659,9 @@ module soc_top #(
                 .d_rsp_valid_i  (m_rsp_valid[2]),
                 .d_rsp_rdata_i  (m_rsp_rdata),
                 .d_rsp_err_i    (m_rsp_err[2]),
-                .irq_software_i (1'b0),         // Per-core interrupts come with V2-28
-                .irq_timer_i    (1'b0),
-                .irq_external_i (1'b0),
+                .irq_software_i (irq_software1),    // MSIP1 of the timer
+                .irq_timer_i    (irq_timer1),       // mtime >= mtimecmp1
+                .irq_external_i (mbox_irq0),        // Mailbox 0 (smp_apb), V2-28
                 .mtime_i        (mtime),
                 .core_sleep_o   (c1_sleep)
             );
@@ -677,6 +688,26 @@ module soc_top #(
                 .rsp_rdata (imem1_rd)
             );
 
+            // Slot 11: spinlocks and mailboxes (V2-28)
+            wire mbox_irq1;
+
+            smp_apb u_smp (
+                .PCLK    (clk),
+                .PRESETn (rst_n_sync),
+                .PSEL    (psel[`SOC_APB_SMP]),
+                .PENABLE (penable),
+                .PWRITE  (pwrite),
+                .PADDR   (paddr),
+                .PWDATA  (pwdata),
+                .PRDATA  (prdata[`SOC_APB_SMP*32 +: 32]),
+                .PREADY  (pready[`SOC_APB_SMP]),
+                .PSLVERR (pslverr[`SOC_APB_SMP]),
+                .irq0    (mbox_irq0),
+                .irq1    (mbox_irq1)
+            );
+
+            assign irq_src[`SOC_IRQ_MBOX] = mbox_irq1;
+
             // Master 3 is not used
             assign m_req_valid[3]  = 1'b0;
             assign m_addr[127:96]  = 32'h0;
@@ -688,7 +719,14 @@ module soc_top #(
             assign imem1_r  = 1'b0;
             assign imem1_rv = 1'b0;
             assign imem1_rd = 32'h0;
-            wire unused_core1 = &{1'b0, imem1_v, core1_run};
+            // Slot 11 never selected (APB_EN = 0), tied to idle values
+            assign prdata [`SOC_APB_SMP*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_SMP]          = 1'b1;
+            assign pslverr[`SOC_APB_SMP]          = 1'b0;
+            assign mbox_irq0                      = 1'b0;
+            assign irq_src[`SOC_IRQ_MBOX]         = 1'b0;
+            wire unused_smp = psel[`SOC_APB_SMP];
+            wire unused_core1 = &{1'b0, imem1_v, core1_run, irq_timer1, irq_software1, mbox_irq0};
         end
     endgenerate
 

@@ -56,7 +56,12 @@ SKIP="rv32ui-p-ma_data rv32mi-p-breakpoint rv32mi-p-pmpaddr"   # CORE_ISA_SKIP i
 # ENABLE_DMA=1): <image dir>/<name>, same lists as the Makefile
 list_tests() {
     local f g t
-    for f in fw/tests/soc/*.S; do echo "tb/soc/out/soc/fw/$(basename "$f" .S)"; done
+    # dual_core needs the second core, built and run only with CORE1=1 (same as the Makefile)
+    for f in fw/tests/soc/*.S; do
+        t=$(basename "$f" .S)
+        if [ "$t" = dual_core ] && [ "${CORE1:-0}" != 1 ]; then continue; fi
+        echo "tb/soc/out/soc/fw/$t"
+    done
     for f in fw/tests/bus/*.S; do echo "tb/soc/out/fw/$(basename "$f" .S)"; done
     echo tb/core/out/fw/smoke
     echo tb/core/out/fw/hazard

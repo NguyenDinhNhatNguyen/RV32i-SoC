@@ -73,7 +73,7 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 | --- | --- |
 | `irq_timer_i` | `timer_apb.irq_timer` (mtime ≥ mtimecmp) |
 | `irq_software_i` | `timer_apb.irq_software` (MSIP) |
-| `irq_external_i` | `irqc_apb.irq`. IRQC gom `irq` của UART (bit 0), accelerator (bit 1), GPIO (bit 2), SPI (bit 3), DMA (bit 4, khi `ENABLE_DMA = 1`) và watchdog của SYSCTRL (bit 5, khi `ENABLE_SYSCTRL = 1`, nối 04/12). Bit 2, 3 có từ V2-22, bằng 0 khi `ENABLE_IO_IRQ = 0` |
+| `irq_external_i` | `irqc_apb.irq`. IRQC gom `irq` của UART (bit 0), accelerator (bit 1), GPIO (bit 2), SPI (bit 3), DMA (bit 4, khi `ENABLE_DMA = 1`) watchdog của SYSCTRL (bit 5, khi `ENABLE_SYSCTRL = 1`, nối 04/12) và mailbox 1 của `smp_apb` (bit 6, khi `ENABLE_CORE1 = 1`). Bit 2, 3 có từ V2-22, bằng 0 khi `ENABLE_IO_IRQ = 0` |
 | `mtime_i` | `timer_apb.mtime_o`, để CSR `time`, `timeh` đọc đúng mtime |
 
 ### 4.3 Khe APB
@@ -91,10 +91,11 @@ Tổng cộng 109 chân tín hiệu (thêm 5 chân SPI, PWM ngày 07/11 và 4 ch
 | 8 | DMA | Đã nối khi `ENABLE_DMA = 1` (RTL-15). Với `ENABLE_DMA = 0` khe trả err |
 | 9 | SYSCTRL (`0x2000_7000`) | Đã nối khi `ENABLE_SYSCTRL = 1` (V2-06, mặc định). `BOOT_LOCK = 1` thì `req_we` của cổng dữ liệu IMEM bị chặn, lệnh ghi IMEM bị bỏ, không báo lỗi bus. Ngắt watchdog vào IRQC bit 5 (04/12) |
 | 10 | CRC32 (`0x2000_8000`) | Đã nối khi `ENABLE_CRC = 1` (V2-22, mặc định) |
+| 11 | Spinlock, mailbox (`0x2000_9000`) | Đã nối khi `ENABLE_CORE1 = 1` (V2-28, 04/12). Mailbox 0 ngắt lõi 2, mailbox 1 vào IRQC bit 6 |
 
 Khe chưa có RTL hoặc bị tắt bằng tham số có bit `APB_EN = 0` nên `apb_bridge` trả err mà không tạo giao dịch APB. Khi tắt SPI, PWM hay I2C, `soc_top` không khởi tạo khối mà tự nối khe về trạng thái rảnh và giữ chân ra ở mức nghỉ (`spi_cs_n = 1`, I2C nhả cả hai đường dây, các chân khác 0), như cách làm với DMA.
 
-Từ 10/11 cả 9 khe đầu đều đã có khối. V2 thêm khe 9 (SYSCTRL) và 10 (CRC32), tổng 11 khe (`SOC_APB_N`). Muốn thêm khối mới thì phải thêm khe trong `soc_map.vh` và `apb_bridge`, rồi làm giống cách đã nối SPI, PWM, I2C:
+Từ 10/11 cả 9 khe đầu đều đã có khối. V2 thêm khe 9 (SYSCTRL), 10 (CRC32) và 11 (spinlock, mailbox), tổng 12 khe (`SOC_APB_N`). Muốn thêm khối mới thì phải thêm khe trong `soc_map.vh` và `apb_bridge`, rồi làm giống cách đã nối SPI, PWM, I2C:
 
 1. Khởi tạo khối, nối `psel[SOC_APB_<khe>]`, `penable`, `pwrite`, `paddr`, `pwdata`.
 2. Nối `prdata`, `pready`, `pslverr` của khe.
@@ -114,7 +115,7 @@ Từ 10/11 cả 9 khe đầu đều đã có khối. V2 thêm khe 9 (SYSCTRL) v�
 | `ENABLE_I2C` | 1 | I2C master ở khe 4 (RTL-14, Tầng 2). Bật mặc định từ 10/11 |
 | `GPIO_W` | 32 | Số chân GPIO. `gpio_apb` chỉ lint sạch với 32 |
 | `ENABLE_SYSCTRL` | 1 | SYSCTRL ở khe 9 (V2-06, bậc S2) |
-| `ENABLE_CORE1` | `SOC_ENABLE_CORE1_DEFAULT` (0) | Lõi thứ hai và IMEM1 (V2-26, bậc S3). `sys_bus` có 4 master (0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống), 9 macro. Lõi 2 chờ `CORE1_CTRL.RUN`, cần `ENABLE_SYSCTRL = 1`. Bật bằng `make ... CORE1=1` (`docs/spec/v2_map.md` mục 7.1) |
+| `ENABLE_CORE1` | `SOC_ENABLE_CORE1_DEFAULT` (0) | Lõi thứ hai và IMEM1 (V2-26, bậc S3). `sys_bus` có 4 master (0 lõi 1, 1 DMA, 2 lõi 2, 3 bỏ trống), 9 macro. Lõi 2 chờ `CORE1_CTRL.RUN`, cần `ENABLE_SYSCTRL = 1`. Lõi 2 nhận ngắt timer và phần mềm riêng (`MTIMECMP1`, `MSIP1` của Timer), ngắt ngoài từ mailbox 0 của `smp_apb`. Lõi 2 đọc `mhartid = 0` như lõi 1, phần mềm phân biệt hai lõi bằng `RESET_PC`. Bật bằng `make ... CORE1=1` (`docs/spec/v2_map.md` mục 7.1) |
 | `ENABLE_CRC` | 1 | CRC32 ở khe 10 (V2-22) |
 | `ENABLE_IO_IRQ` | 1 | Ngắt GPIO và SPI vào IRQC bit 2, 3 (V2-22) |
 

@@ -8,7 +8,7 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
 | --- | --- |
 | `rtl/bus/soc_map.vh` | Bản đồ địa chỉ, chỉ số khe APB, số macro mặc định. Nguồn duy nhất cho mọi khối |
 | `rtl/bus/sys_bus.v` | Interconnect valid/ready, giải mã địa chỉ, trọng tài round-robin `N_MASTER`, slave lỗi. `ENABLE_IMEM1 = 1` thêm slave IMEM của lõi 2 ở `0x0000_8000` (V2-26, mặc định 0) |
-| `rtl/bus/apb_bridge.v` | Cầu bus sang APB3, 11 khe PSEL (`SOC_APB_N`), khe tắt bằng `APB_EN` |
+| `rtl/bus/apb_bridge.v` | Cầu bus sang APB3, 12 khe PSEL (`SOC_APB_N`), khe tắt bằng `APB_EN` |
 | `rtl/mem/sram_array.v` | Ghép 2^`BANK_W` macro `sram_2k_macro` thành một mảng |
 | `rtl/mem/sram_wrap.v` | Slave valid/ready cho mảng SRAM (DMEM), đọc-sửa-ghi cho SB/SH |
 | `rtl/mem/imem_port.v` | IMEM dùng chung cho cổng lệnh và bus dữ liệu, kèm boot ROM. Tham số `BASE` dời cửa sổ lấy lệnh, `BOOT_EN = 0` bỏ boot ROM, dùng cho IMEM của lõi 2 (V2-26) |
@@ -30,7 +30,7 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
      │                                    sram_wrap ── 4 macro DMEM
      │ apb_req
      ▼
-  apb_bridge ── PSEL[0..10] ── Timer, UART, GPIO, SPI, I2C, PWM, IRQC, accel_apb, DMA, SYSCTRL, CRC32
+  apb_bridge ── PSEL[0..11] ── Timer, UART, GPIO, SPI, I2C, PWM, IRQC, accel_apb, DMA, SYSCTRL, CRC32, SMP
 ```
 
 ## 3. Giải mã địa chỉ
@@ -53,6 +53,7 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
 | 0x4000_0000 .. 0x4000_0FFF | 8 | DMA (`dma_apb`, Tầng 2, khi `ENABLE_DMA = 1`) |
 | 0x2000_7000 | 9 | SYSCTRL (V2-06, chưa có khối) |
 | 0x2000_8000 | 10 | CRC32 (`crc32_apb`, V2-22, khi `ENABLE_CRC = 1`) |
+| 0x2000_9000 | 11 | Spinlock và mailbox (`smp_apb`, V2-28, khi `ENABLE_CORE1 = 1`) |
 
 PADDR là 12 bit offset trong khe, khớp `accel_apb`, `timer_apb`, `gpio_apb`.
 

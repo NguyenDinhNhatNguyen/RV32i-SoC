@@ -4,7 +4,7 @@
 //   - Slots 0, 1, 2, 5, 6: APB slave model with registers and random wait states
 //     (PREADY = 0 for 0 to 3 cycles), PSLVERR when offset >= 0x100.
 //   - Slot 7: the real accel_apb (Lab 2 accelerator behind the wrapper).
-//   - Slots 3, 4, 8 disabled by APB_EN: must return err with no APB transfer.
+//   - Slots 3, 4, 8, 9, 11 disabled by APB_EN: must return err with no APB transfer.
 //   - Addresses outside every slot and partial-word accesses: err at once, no APB transfer.
 //   - APB3 protocol checks: one-hot PSEL, SETUP then ACCESS, signals held
 //     while PREADY = 0, a disabled slot is never selected.
@@ -16,9 +16,11 @@
 module tb_apb_bridge;
 
     localparam NS = `SOC_APB_N;
+    localparam [NS-1:0] S1 = 1;
     // Disable SPI, I2C, DMA
-    localparam [NS-1:0] APB_EN = ~((11'b1 << `SOC_APB_SPI) | (11'b1 << `SOC_APB_I2C) |
-                                   (11'b1 << `SOC_APB_DMA) | (11'b1 << `SOC_APB_SYSCTRL));
+    localparam [NS-1:0] APB_EN = ~((S1 << `SOC_APB_SPI) | (S1 << `SOC_APB_I2C) |
+                                   (S1 << `SOC_APB_DMA) | (S1 << `SOC_APB_SYSCTRL) |
+                                   (S1 << `SOC_APB_SMP));
 
     reg clk   = 1'b0;
     reg rst_n = 1'b0;
@@ -234,7 +236,7 @@ module tb_apb_bridge;
                 n_slverr = n_slverr + 1;
             end else if (kind < 16) begin               // Outside every slot
                 case ($unsigned($random(seed)) % 5)
-                    0: a = 32'h2000_9000 + ($unsigned($random(seed)) % 7) * 32'h1000;
+                    0: a = 32'h2000_A000 + ($unsigned($random(seed)) % 6) * 32'h1000;
                     1: a = 32'h2001_0000;
                     2: a = 32'h3000_1000;
                     3: a = 32'h4001_0000;
@@ -246,7 +248,8 @@ module tb_apb_bridge;
                 case ($unsigned($random(seed)) % 4)
                     0: a = `SOC_SPI_BASE;
                     1: a = `SOC_I2C_BASE + 32'h10;
-                    2: a = 32'h2000_7000;                       // SYSCTRL slot, off
+                    2: a = (($unsigned($random(seed)) % 2) != 0) ? 32'h2000_7000 :   // SYSCTRL off
+                                                                     `SOC_SMP_BASE;  // SMP off
                     default: a = `SOC_DMA_BASE;
                 endcase
                 exp_err = 1'b1; exp_apb = 1'b0;
