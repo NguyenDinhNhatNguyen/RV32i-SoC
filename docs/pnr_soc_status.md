@@ -207,6 +207,22 @@ Innovus báo 0 vi phạm antenna ở cả hai layout, nên hai công cụ khác 
 | Connectivity | 2 và 17 | 2 và 17 |
 
 - Pegasus của Phúc trên `route_viaopt.enc` (04/12): DRC `VIAk` **55** lỗi (33, 11, 9, 2), trước là 50 (33, 10, 6, 1), 0 lỗi ở macro. Antenna 396, LVS MATCH, IR tĩnh 0,967 và 2,42 mV, LEC g2g PASS (4078 Equivalent, 0 Non-eq), đều không đổi. Số via đơn M2_M1 toàn chip không phải số lỗi, vì luật chỉ bắt chồng đi lên tới Metal6.
-- Kết luận: `routeDesign -viaOpt` sau route không sửa được các chồng via này, còn làm setup xấu thêm 13 ps. Phải bật via nhiều lỗ ngay lúc route: `VIA_EFFORT=high` trong `run_all.tcl` (đặt `-drouteUseMultiCutViaEffort` trước `place_opt_design`, không đặt thì flow cũ không đổi). Chưa chạy.
+- Kết luận: `routeDesign -viaOpt` sau route không sửa được các chồng via này, còn làm setup xấu thêm 13 ps. Hướng bật via nhiều lỗ lúc route đã chạy ở ba bước dưới đây và cũng không giúp.
 - Layout này làm từ `route_drcfix`, trước `3978e11`, chưa có cell TIE và còn route lên Metal10 và 11. Bản nộp cuối phải PnR lại đầy đủ sau RTL freeze.
 
+### Ba lần PnR đầy đủ so sánh option via (04/12)
+
+Cùng netlist 02/12, lõi 420 x 420,7 µm, `SKEW=0,050`, theo `3978e11` (TOP_LAYER 9, cell TIE), chạy trong `~/rv32i-v2b`. Chỉ khác option via. Pegasus của Nguyên chạy bằng `pnr/run_pv_*.sh`, mỗi bước dưới 2 phút.
+
+| Lần chạy | Option | Database sign-off | DRC `VIAk` | Antenna | LVS |
+| --- | --- | --- | ---: | ---: | --- |
+| `_ctrl` | không | `route.enc` | **40** (27, 11, 2) | 49 | MATCH |
+| `_via_high` | `VIA_EFFORT=high` (commit `9fb2cfc`) | `route.enc` | 108 (61, 34, 12, 1) | 49 | MATCH |
+| `_via_res` | `VIA_EFFORT=high` và `VIA_RESERVE=1` (commit `99c7111`) | `route_drcfix.enc` | 130 (76, 46, 7, 1) | 49 | MATCH |
+
+- Cả ba có 0 lỗi ở macro, toàn bộ lỗi ở vùng cell chuẩn. Innovus báo 0 DRC ở cả ba (riêng `_via_res` có 2 lỗi trước ECO, sau ECO còn 0).
+- Mỗi cấu hình chỉ chạy một lần, chưa kiểm dao động giữa các lần chạy của Innovus.
+- Setup `postroute_async` của Innovus: `_ctrl` -0,048, `_via_high` -0,014, `_via_res` -0,055 ns. Chưa rõ đường "async" gồm những nhóm nào, nên chưa dùng để so timing. Setup chính thức phải lấy từ Tempus 4 view.
+- Antenna giảm từ 396 (V2-09 cũ) xuống 49 ở cả ba lần, nên đến từ `3978e11` (cell TIE), không phải option via.
+- Các số trước đó cùng luật: V1 32, V2-09 cũ 50, `route_viaopt` 55.
+- Kết luận: option via làm lỗi `VIAk` tăng chứ không giảm. Chọn `_ctrl` làm layout V2-09. Lần PnR cuối sau RTL freeze chạy không đặt `VIA_EFFORT` và `VIA_RESERVE`. Hai biến vẫn nằm trong `run_all.tcl`, mặc định tắt. Còn khoảng 40 lỗi `VIAk`, mức gần V1, ghi nhận trong báo cáo.
