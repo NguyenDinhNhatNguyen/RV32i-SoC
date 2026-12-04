@@ -108,6 +108,11 @@ if {$FIX_FANOUT} { try_cmd {setOptMode -fixFanoutLoad true} }
 set TOP_LAYER [expr {[info exists ::env(TOP_LAYER)] ? $::env(TOP_LAYER) : 9}]
 try_cmd {setNanoRouteMode -routeTopRoutingLayer $TOP_LAYER}
 try_cmd {setRouteMode -earlyGlobalMaxRouteLayer $TOP_LAYER}
+# VIA_EFFORT=high asks the router for multi-cut vias from the start (V2-31, Pegasus rule
+# VIAk.X.3_VIAk.X.4). Unset keeps the Innovus default (low) and the old flow.
+if {[info exists ::env(VIA_EFFORT)]} {
+    try_cmd [list setNanoRouteMode -drouteUseMultiCutViaEffort $::env(VIA_EFFORT)]
+}
 place_opt_design
 try_cmd {checkPlace $RPT/placement_check.rpt}                                  ;# 0 unplaced/overlap/off-grid
 try_cmd {reportCongestion -overflow > $RPT/placement_congestion.rpt}           ;# overflow < 0.5%

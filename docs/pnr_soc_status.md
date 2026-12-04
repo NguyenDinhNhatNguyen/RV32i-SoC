@@ -206,6 +206,7 @@ Innovus báo 0 vi phạm antenna ở cả hai layout, nên hai công cụ khác 
 | `max_tran` | 4 net, -0,198 ns | 5 net, -0,218 ns |
 | Connectivity | 2 và 17 | 2 và 17 |
 
-- Số lỗi `VIAk` thật sự phải đợi Pegasus của Phúc trên `route_viaopt.enc`. Số via đơn M2_M1 toàn chip không phải số lỗi, vì luật chỉ bắt chồng đi lên tới Metal6.
+- Pegasus của Phúc trên `route_viaopt.enc` (04/12): DRC `VIAk` **55** lỗi (33, 11, 9, 2), trước là 50 (33, 10, 6, 1), 0 lỗi ở macro. Antenna 396, LVS MATCH, IR tĩnh 0,967 và 2,42 mV, LEC g2g PASS (4078 Equivalent, 0 Non-eq), đều không đổi. Số via đơn M2_M1 toàn chip không phải số lỗi, vì luật chỉ bắt chồng đi lên tới Metal6.
+- Kết luận: `routeDesign -viaOpt` sau route không sửa được các chồng via này, còn làm setup xấu thêm 13 ps. Phải bật via nhiều lỗ ngay lúc route: `VIA_EFFORT=high` trong `run_all.tcl` (đặt `-drouteUseMultiCutViaEffort` trước `place_opt_design`, không đặt thì flow cũ không đổi). Chưa chạy.
 - Layout này làm từ `route_drcfix`, trước `3978e11`, chưa có cell TIE và còn route lên Metal10 và 11. Bản nộp cuối phải PnR lại đầy đủ sau RTL freeze.
 
