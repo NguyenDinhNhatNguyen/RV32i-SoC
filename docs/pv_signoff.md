@@ -158,7 +158,25 @@ Cả hai bản không có cell TIEHI/TIELO: 137 chân hằng (phần lớn là c
 
 Hướng sửa (chưa thử): chèn cell TIEHI/TIELO (`setTieHiLoMode`, `addTieHiLo` sau place) để chân hằng không route thẳng vào lưới nguồn.
 
-### 6.3 Còn mở
+### 6.3 Ba lần thử sửa via chồng của Nguyên (04/12)
 
-- LEC g2g (PASS, 4078 Equivalent), IR tĩnh (2,42 mV ở hoạt độ 0,5) và EM (chưa kiểm được vì PDK thiếu dữ liệu EM) của cùng layout: `docs/ir_drop.md` mục 9.
-- Phụ lục V2 chưa chép vào repo: chờ database cuối của V2-09.
+Cùng các script, chỉ đọc database của Nguyên (`~/via_opt_run2`, `~/rv32i-v2b/pnr/run_soc_via_high`, `~/rv32i-v2b/pnr/run_soc_via_res`). Vị trí macro đọc từ log Innovus của từng lần chạy. Hai PnR đầy đủ dùng cùng netlist 6,667 ns ngày 02/12 với `route_drcfix`, lõi 420 × 420,7 µm.
+
+| Layout | Cách làm | DRC `VIAk` (`_X.4`, `_2`, `_3`, `_4`) | Antenna | LVS |
+| --- | --- | ---: | ---: | --- |
+| `route_drcfix` (mục 6) | Gốc | 50 (33, 10, 6, 1) | 396 | MATCH |
+| `route_viaopt`, tag `v2via` | `routeDesign -viaOpt` sau route trên `route_drcfix` (`pnr/scripts/via_opt_eco.tcl`) | 55 (33, 11, 9, 2) | 396 | MATCH |
+| `_via_high`, tag `v2vh` | PnR đầy đủ với `VIA_EFFORT=high`, sau `3978e11` (route dưới Metal10, cell TIE), database `route.enc` | **108** (61, 34, 12, 1) | **49** | MATCH |
+| `_via_res`, tag `v2vr` | Như `_via_high`, thêm `VIA_RESERVE=1` (`-routeReserveSpaceForMultiCut`, `-routeConcurrentMinimizeViaCountEffort high`, `99c7111`), database cuối `route_drcfix.enc` | **130** (76, 46, 7, 1) | **49** | MATCH |
+
+- `route_viaopt`: các chồng lỗi cũ còn nguyên (ví dụ (24,06; 200,315), (41,66; 212,335)), thêm 5 lỗi. LEC g2g, IR tĩnh và IR động của layout này ở `docs/ir_drop.md` mục 9 và 10.
+- `_via_high` và `_via_res`: DRC tăng lên 108 và 130. Tăng nỗ lực via nhiều lỗ hay giữ chỗ cho via nhiều lỗ lúc route đều không gỡ được luật chồng via, vì luật này chỉ bắt chồng đi từ Metal1 lên Metal6 có tầng `M2_M1` một lỗ, mà router không biết luật đó. Mọi lỗi vẫn ở vùng cell chuẩn, 0 ở macro. Hai layout này cũng khác `route_drcfix` ở `TOP_LAYER 9` và cell TIE, nên không tách được phần tăng do từng thay đổi.
+- `_via_high` và `_via_res`: antenna giảm từ 396 xuống 49 ở cả hai. Lỗi trên lưới VSS của mục 6.2 không còn, đúng như dự kiến khi có cell TIE. Ở `_via_high`: `ANT.4.M7` 31, `ANT.4.M5` 13, `ANT.4.M3` 3, `ANT.4.M4` 1, `ANT.4.M6` 1, 8 hộp ở gần macro và 41 hộp ở vùng cell chuẩn.
+- `_via_high` và `_via_res`: LVS MATCH, 0 cảnh báo `NVN-13267`. LEC g2g, IR tĩnh và IR động của `_via_high` ở `docs/ir_drop.md` mục 10, phần `_via_high`.
+
+Kết luận của V2-31 (04/12): flow Pegasus DRC, antenna và LVS với macro hộp đen chạy được trên mọi layout của nhóm. LVS luôn MATCH. Lỗi DRC còn lại chỉ thuộc một luật chồng via mà tech LEF không mô tả, nên NanoRoute không tránh được. V1 cũng còn 32 lỗi cùng luật. Nhóm ghi nhận số lỗi còn lại cho layout nộp.
+
+### 6.4 Còn mở
+
+- LEC g2g (PASS, 4078 Equivalent), IR tĩnh (2,42 mV ở hoạt độ 0,5) và EM (chưa kiểm được vì PDK thiếu dữ liệu EM) của `route_drcfix`: `docs/ir_drop.md` mục 9.
+- Phụ lục V2 chưa chép vào repo: chờ layout V2 cuối (V2-13).
