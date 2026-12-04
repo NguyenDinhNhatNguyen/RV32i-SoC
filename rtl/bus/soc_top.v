@@ -293,7 +293,7 @@ module soc_top #(
         .mtime_o      (mtime)
     );
 
-    // Khe 1: UART 8N1 (RTL-10)
+    // Slot 1: UART 8N1 (RTL-10)
     wire uart_irq;
 
     uart_apb u_uart (
@@ -312,7 +312,7 @@ module soc_top #(
         .irq      (uart_irq)
     );
 
-    // Khe 2: GPIO (RTL-04)
+    // Slot 2: GPIO (RTL-04)
     wire gpio_irq, spi_irq;
 
     gpio_apb #(.W(GPIO_W), .ENABLE_IRQ(ENABLE_IO_IRQ)) u_gpio (

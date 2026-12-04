@@ -211,7 +211,7 @@ module tb_imem_port;
             @(posedge clk);
         @(negedge clk) req_valid = 1'b0;
         repeat (3) @(posedge clk);
-        if (cycle >= timeout) fail("qua thoi gian");
+        if (cycle >= timeout) fail("timeout");
         if (n_imem == 0 || (n_rom == 0 && BOOT_EN != 0) || (n_rom != 0 && BOOT_EN == 0) ||
             n_err == 0 || n_blocked == 0 || n_bus == 0)
             fail("missing transaction type");

@@ -110,12 +110,12 @@ module tb_sram_wrap;
             if (exp_q && !exp_rd_q && rsp_rdata !== 32'h0)
                 fail("rsp_rdata of a write is not 0");
             if (f_exp_q && f_rdata !== f_exp_data_q) begin
-                $display("      f_rdata %h, mong doi %h", f_rdata, f_exp_data_q);
+                $display("      f_rdata %h, expected %h", f_rdata, f_exp_data_q);
                 fail("wrong fetch read");
             end
             // Ready
             if (f_gnt !== ~req_valid)
-                fail("f_gnt khac ~req_valid");
+                fail("f_gnt differs from ~req_valid");
             if (req_valid) begin
                 if (!part && req_ready !== 1'b1)
                     fail("full-word read/write must have ready = 1");
@@ -199,14 +199,14 @@ module tb_sram_wrap;
         while ((issued < n_req || req_valid) && cycle < timeout)
             @(posedge clk);
         repeat (3) @(posedge clk);
-        if (cycle >= timeout) fail("qua thoi gian");
+        if (cycle >= timeout) fail("timeout");
         if (n_wr_part == 0 || n_wr_full == 0 || n_rd == 0 || n_fetch == 0 || n_back2back == 0)
             fail("missing transaction type");
         if (errors == 0)
             $display("PASS: tb_sram_wrap BANK_W=%0d: %0d requests (%0d reads, %0d word writes, %0d byte/half writes), %0d fetches, %0d back-to-back requests (seed %0d)",
                      BANK_W, n_acc, n_rd, n_wr_full, n_wr_part, n_fetch, n_back2back, seed0);
         else
-            $display("FAIL: tb_sram_wrap BANK_W=%0d: %0d loi (seed %0d)", BANK_W, errors, seed0);
+            $display("FAIL: tb_sram_wrap BANK_W=%0d: %0d errors (seed %0d)", BANK_W, errors, seed0);
         $finish;
     end
 

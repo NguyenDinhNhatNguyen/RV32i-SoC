@@ -230,14 +230,15 @@ module tb_sys_bus;
                 if (m_rsp_valid[m]) begin
                     if (!mp[m]) fail("response while the master was not waiting");
                     if (m_rsp_err[m] !== exp_err[m]) begin
-                        $display("      master %0d: err %b, mong doi %b", m, m_rsp_err[m], exp_err[m]);
+                        $display("      master %0d: err %b, expected %b", m, m_rsp_err[m],
+                                 exp_err[m]);
                         fail("wrong err");
                     end
                     if (!exp_err[m] && exp_rd[m] && m_rsp_rdata !== exp_data[m]) begin
                         $display("      master %0d: read %h, expected %h", m, m_rsp_rdata, exp_data[m]);
                         fail("wrong read data");
                     end
-                    if (exp_err[m] && m_rsp_rdata !== 32'h0) fail("err nhung rdata khac 0");
+                    if (exp_err[m] && m_rsp_rdata !== 32'h0) fail("err but rdata is not 0");
                     mp[m] = 1'b0;
                 end
             end
@@ -362,7 +363,7 @@ module tb_sys_bus;
                 if (issued[i] < n_req) busy = 1;
         end
         repeat (3) @(posedge clk);
-        if (busy) fail("qua thoi gian");
+        if (busy) fail("timeout");
         total = 0;
         for (i = 0; i < NM; i = i + 1) begin
             total = total + accepted[i];

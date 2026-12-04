@@ -136,7 +136,7 @@ module tb_apb_bridge;
         if (rst_n) begin
             cycle = cycle + 1;
             if ((psel & (psel - 1'b1)) != 0)          fail("PSEL not one-hot");
-            if ((psel & ~APB_EN) != 0)                fail("chon khe dang tat");
+            if ((psel & ~APB_EN) != 0)                fail("a disabled slot was selected");
             if (penable && psel == 0)                 fail("PENABLE without PSEL");
             if (psel_q != 0 && !penable_q && !done_q) begin
                 if (psel !== psel_q || !penable)      fail("SETUP did not move to ACCESS");
@@ -144,7 +144,7 @@ module tb_apb_bridge;
             if (psel_q != 0 && penable_q && !done_q) begin
                 if (psel !== psel_q || paddr !== paddr_q || pwrite !== pwrite_q ||
                     (pwrite && pwdata !== pwdata_q) || !penable)
-                    fail("tin hieu APB doi khi PREADY = 0");
+                    fail("APB signals changed while PREADY = 0");
             end
             if (psel != 0 && !penable) n_apb = n_apb + 1;
             done_q    <= (sel_idx >= 0) && penable && pready[sel_idx];
@@ -265,7 +265,7 @@ module tb_apb_bridge;
 
             xfer(we, a, be, w);
             if (er !== exp_err) begin
-                $display("      addr %h we %b be %b: err %b, mong doi %b", a, we, be, er, exp_err);
+                $display("      addr %h we %b be %b: err %b, expected %b", a, we, be, er, exp_err);
                 fail("wrong err");
             end
             if (!exp_err && !we && rd !== exp_rd) begin
@@ -302,11 +302,11 @@ module tb_apb_bridge;
                  ma[(k/4)*4+2] * mb[2*4 + k%4] + ma[(k/4)*4+3] * mb[3*4 + k%4];
             xfer(1'b0, `SOC_ACCEL_BASE + 32'h300 + 4*k, 4'hF, 32'h0);
             if (er || rd !== mc) begin
-                $display("      C[%0d] = %h, mong doi %h", k, rd, mc);
+                $display("      C[%0d] = %h, expected %h", k, rd, mc);
                 fail("wrong accelerator result");
             end
         end
-        xfer(1'b1, `SOC_ACCEL_BASE + 32'h300, 4'hF, 32'h0);         // ghi C_BUF: PSLVERR
+        xfer(1'b1, `SOC_ACCEL_BASE + 32'h300, 4'hF, 32'h0);         // Write to C_BUF: PSLVERR
         if (!er) fail("a C_BUF write must fail");
 
         repeat (3) @(posedge clk);
@@ -314,7 +314,7 @@ module tb_apb_bridge;
             $display("PASS: tb_apb_bridge: %0d normal slot reads/writes, %0d PSLVERR, %0d outside slots, %0d disabled slot, %0d partial word, %0d INFO reads, matrix multiply on accel_apb correct (seed %0d)",
                      n_ok, n_slverr, n_off, n_dis, n_be, n_info, seed0);
         else
-            $display("FAIL: tb_apb_bridge: %0d loi (seed %0d)", errors, seed0);
+            $display("FAIL: tb_apb_bridge: %0d errors (seed %0d)", errors, seed0);
         $finish;
     end
 
