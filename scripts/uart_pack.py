@@ -20,6 +20,7 @@ Test options: --entry A (other jump address), --pad N (pad .bin data to N bytes)
 --no-check (allow segments or jump addresses that the bootloader must NAK).
 """
 import argparse
+import hashlib
 import os
 import struct
 import sys
@@ -106,6 +107,8 @@ def main():
     ap.add_argument("--pad", type=int, default=0, help="pad .bin data with zeros to this many bytes")
     ap.add_argument("--bad-crc", action="store_true", help="flip one CRC bit of the last packet")
     ap.add_argument("--no-check", action="store_true", help="skip the address checks (test)")
+    ap.add_argument("--secure", action="store_true", help="prepend 40-byte SECB SHA-256 header")
+    ap.add_argument("--tamper", action="store_true", help="flip one payload bit after SHA-256 signing (test)")
     args = ap.parse_args()
 
     with open(args.prog, "rb") as f:
@@ -118,6 +121,18 @@ def main():
         data += bytes(max(args.pad - len(data), 0))
         segs, entry = [(args.addr, data)], args.addr
     segs = [(addr, data + bytes(-len(data) % 4)) for addr, data in segs]
+    if args.secure:
+        if len(segs) != 1:
+            sys.exit("ERROR: uart_pack: --secure requires a single-segment image")
+        addr, payload = segs[0]
+        if not payload:
+            sys.exit("ERROR: uart_pack: --secure payload is empty")
+        h_be = struct.unpack(">8I", hashlib.sha256(payload).digest())
+        sec_hdr = struct.pack("<II8I", 0x53454342, len(payload), *reversed(h_be))
+        if args.tamper:
+            payload = bytes([payload[0] ^ 1]) + payload[1:]
+        segs = [(addr, sec_hdr + payload)]
+        entry = addr
     if args.entry is not None:
         entry = args.entry
     if not args.no_check:

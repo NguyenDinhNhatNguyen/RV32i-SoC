@@ -76,6 +76,9 @@ module soc_top #(
 `ifndef SOC_NO_IPC_FIFO
     , parameter ENABLE_IPC_FIFO = `SOC_HAS_IPC_FIFO         // 4x32 message FIFO, slot 12
 `endif
+`ifndef SOC_NO_SHA256
+    , parameter ENABLE_SHA256   = `SOC_HAS_SHA256           // SHA-256 accelerator, slot 13
+`endif
 ) (
     input  wire              clk,
     input  wire              rst_n,     // External reset, asynchronous, active low
@@ -116,6 +119,9 @@ module soc_top #(
                                  ((ENABLE_CORE1 != 0) ? (S1 << `SOC_APB_SMP) : {NS{1'b0}})
 `ifndef SOC_NO_IPC_FIFO
                                  | ((ENABLE_IPC_FIFO != 0) ? (S1 << `SOC_APB_IPC_FIFO) : {NS{1'b0}})
+`endif
+`ifndef SOC_NO_SHA256
+                                 | ((ENABLE_SHA256 != 0) ? (S1 << `SOC_APB_SHA256) : {NS{1'b0}})
 `endif
                                  ;
     // sys_bus masters: 0 core, 1 DMA, and with ENABLE_CORE1 2 core 1 and 3 unused
@@ -762,6 +768,39 @@ module soc_top #(
             assign pslverr[`SOC_APB_IPC_FIFO]          = 1'b0;
             assign irq_src[`SOC_IRQ_IPC_FIFO]          = 1'b0;
             wire unused_ipc_fifo = psel[`SOC_APB_IPC_FIFO];
+        end
+    endgenerate
+`endif
+
+`ifndef SOC_NO_SHA256
+    // Slot 13: SHA-256 1-round/cycle hardware accelerator
+    generate
+        if (ENABLE_SHA256 != 0) begin : g_sha256
+            wire sha256_irq;
+            wire sha256_busy;
+            sha256_apb u_sha256 (
+                .PCLK     (clk),
+                .PRESETn  (rst_n_sync),
+                .pmu_en_i (1'b1),
+                .PSEL     (psel[`SOC_APB_SHA256]),
+                .PENABLE  (penable),
+                .PWRITE   (pwrite),
+                .PADDR    (paddr),
+                .PWDATA   (pwdata),
+                .PRDATA   (prdata[`SOC_APB_SHA256*32 +: 32]),
+                .PREADY   (pready[`SOC_APB_SHA256]),
+                .PSLVERR  (pslverr[`SOC_APB_SHA256]),
+                .busy_o   (sha256_busy),
+                .irq      (sha256_irq)
+            );
+            assign irq_src[`SOC_IRQ_SHA256] = sha256_irq;
+            wire unused_sha256_busy = sha256_busy;
+        end else begin : g_no_sha256
+            assign prdata [`SOC_APB_SHA256*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_SHA256]          = 1'b1;
+            assign pslverr[`SOC_APB_SHA256]          = 1'b0;
+            assign irq_src[`SOC_IRQ_SHA256]          = 1'b0;
+            wire unused_sha256 = psel[`SOC_APB_SHA256];
         end
     endgenerate
 `endif

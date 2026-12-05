@@ -217,11 +217,17 @@ TEST_CODE_BEGIN
     li   a0, -1
     sw   a0, 4(s10)
     lw   a0, 4(s10)
-#ifndef SOC_NO_IPC_FIFO
-    CHECK(27, a0, 0xFF)                 // ENABLE keeps 8 bits (+ bit 7 ipc_fifo)
+#ifdef SOC_NO_IPC_FIFO
+#define HAS_IRQ_IPC 0
 #else
-    CHECK(27, a0, 0x7F)                 // ENABLE keeps 7 bits (5 watchdog, 6 mailbox, V2)
+#define HAS_IRQ_IPC 1
 #endif
+#ifdef SOC_NO_SHA256
+#define HAS_IRQ_SHA 0
+#else
+#define HAS_IRQ_SHA 1
+#endif
+    CHECK(27, a0, ((1 << (7 + HAS_IRQ_IPC + HAS_IRQ_SHA)) - 1))
     sw   zero, 4(s10)
 
     // Accelerator done with IRQ_EN while ENABLE = 0: PENDING shows it, no interrupt

@@ -148,3 +148,7 @@ Với ELF, `uart_pack.py` gửi mỗi section có nội dung (`.text`, `.rodata`
 
 - Phát: rule vvp của `fw-bus`, `fw-soc` không phụ thuộc `rtl/mem/boot_rom_init.vh`, nên đổi ROM xong phải xoá `tb/soc/out/**/*.vvp` thì mới build lại. Rule của `bench-soc` và `sim-boot` đã có phụ thuộc này.
 - Phát: nếu đổi `PAD_IN` của `tb_soc` thì giữ bit 0 bằng 0. Bit 0 bằng 1 thì mọi test chờ timeout 1 s và hết thời gian mô phỏng.
+
+## 9. Secure Boot với SHA-256 phần cứng (nhánh `extra-features`)
+
+Khi đóng gói ảnh bằng `python3 scripts/uart_pack.py prog.bin --addr 0x0 --secure`, công cụ gắn thêm header 40 byte ở đầu gói: `magic = 0x53454342` (`"SECB"`), `payload_len` (4 byte LE), và 8 từ SHA-256 tham chiếu (`H7..H0`). Trước khi nhảy ra khỏi ROM, `fw/boot/boot.S` nạp payload qua `sha256_apb` (`0x2000_B000`), so khớp đủ 256 bit hằng thời gian, khoá vùng lệnh bằng `SYSCTRL.BOOT_LOCK = 1` (`0x2000_7008`) rồi nhảy tới `addr + 0x28`. Ảnh thường không có `"SECB"` giữ nguyên luồng khởi động cũ. Nếu sửa 1 bit payload (`--tamper`), gói vẫn qua CRC-32 đường truyền nhưng bị `boot.S` chặn bằng `NAK` (`secboot_bad`) hoặc dừng `WFI` khi boot trực tiếp từ IMEM.

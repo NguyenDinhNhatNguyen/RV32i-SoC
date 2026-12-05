@@ -193,11 +193,13 @@ VERILATOR += -DSOC_ENABLE_CORE1_DEFAULT=1
 endif
 EXTRA            ?= 1
 SOC_HAS_IPC_FIFO ?= $(EXTRA)
-EXTRA_DEFS       := $(if $(filter 0,$(SOC_HAS_IPC_FIFO)),-DSOC_NO_IPC_FIFO)
+SOC_HAS_SHA256   ?= $(EXTRA)
+EXTRA_DEFS       := $(if $(filter 0,$(SOC_HAS_IPC_FIFO)),-DSOC_NO_IPC_FIFO) \
+                    $(if $(filter 0,$(SOC_HAS_SHA256)),-DSOC_NO_SHA256)
 IVERILOG         += $(EXTRA_DEFS)
 VERILATOR        += $(EXTRA_DEFS)
 BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))$\
-             $(if $(filter 1,$(CORE1)),/CORE1)/F$(SOC_HAS_IPC_FIFO)
+             $(if $(filter 1,$(CORE1)),/CORE1)/F$(SOC_HAS_IPC_FIFO)/S$(SOC_HAS_SHA256)
 ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out \( -name '*.vvp' -o -name '*.elf' -o -name '*.tohost' \) -delete 2>/dev/null; \
         mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)
@@ -673,11 +675,15 @@ BOOT_TESTS := load|sim|hello.bin~--addr~0x2000@A|+jump=2000~+magic_delay=10000 \
               rtl_load|rtl|hello.bin~--addr~0x0@A|+jump=0 \
               dual_boot|sim|dual_hello.bin~--addr~0x8000~--no-check@H,$\
               dual_hello.bin~--addr~0x0~--entry~0x8000~--no-check@H,dual_hello.bin~--addr~0x0@A|$\
-              +jump=0
+              +jump=0 \
+              secboot_ok|sim|hello.bin~--addr~0x0~--secure@A|+jump=28 \
+              secboot_bad|sim|hello.bin~--addr~0x0~--secure~--tamper@D,$\
+              hello.bin~--addr~0x0~--secure@A|+jump=28
 # dual_boot (V2-29) needs the second core: IMEM1 is not a boot target (header NAK), the program
 # loaded into IMEM0 copies the code of core 1 into IMEM1 and starts it
 BOOT_DUAL  := $(if $(filter 1,$(CORE1)),dual_boot)
-BOOT_LIST  := $(if $(T),$(T),load celf badcrc badaddr timeout fastboot rtl_load $(BOOT_DUAL))
+BOOT_SEC   := $(if $(filter-out 0,$(SOC_HAS_SHA256)),secboot_ok secboot_bad)
+BOOT_LIST  := $(if $(T),$(T),load celf badcrc badaddr timeout fastboot rtl_load $(BOOT_DUAL) $(BOOT_SEC))
 
 .PHONY: boot-gen sim-boot
 sim-boot: SHELL := /bin/bash
@@ -1091,7 +1097,7 @@ PERIPH_IVFLAGS  := -g2012 -Wall
 PERIPH_VLFLAGS  := --lint-only -Wall -y rtl/periph
 PERIPH_MODELS   := tb/models/i2c_slave_model.v
 PERIPH_UNIT_TBS := tb_timer_apb tb_gpio_apb tb_uart_apb tb_irqc_apb tb_spi_apb tb_pwm_apb tb_i2c_apb \
-                   tb_crc32_apb tb_sysctrl_apb tb_timer_hart1 tb_smp_apb tb_ipc_fifo_apb
+                   tb_crc32_apb tb_sysctrl_apb tb_timer_hart1 tb_smp_apb tb_ipc_fifo_apb tb_sha256_apb
 ifneq ($(TB),)
 PERIPH_UNIT_TBS := $(filter $(TB),$(PERIPH_UNIT_TBS))
 endif
@@ -1155,7 +1161,7 @@ SOC_LINT_DMA  := 0 1
 # One more build with every optional APB block off, so the disabled branches stay lint clean
 SOC_LINT_MIN  := -GENABLE_M=1 -GENABLE_WFI_SLEEP=1 -GENABLE_DMA=0 -GENABLE_SPI=0 -GENABLE_PWM=0 \
                  -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0 -GENABLE_SYSCTRL=0 \
-                 $(if $(filter-out 0,$(SOC_HAS_IPC_FIFO)),-GENABLE_IPC_FIFO=0)
+                 $(if $(filter-out 0,$(SOC_HAS_IPC_FIFO)),-GENABLE_IPC_FIFO=0) $(if $(filter-out 0,$(SOC_HAS_SHA256)),-GENABLE_SHA256=0)
 # Two more builds with the second core (V2-26), with and without the DMA on master 1
 SOC_LINT_CORE1 := 0 1
 

@@ -107,3 +107,10 @@ Phát chốt và làm thay Nhân (V2-28). Thanh ghi ở `periph.md` mục 13.
 Mọi phần đều sau `ENABLE_CORE1` hoặc có mặc định giữ nguyên V1: với `CORE1=0` khe 11 trả lỗi như địa chỉ không ánh xạ, IRQC bit 6 bằng 0.
 
 `HART_ID` (V2-27) chưa làm: muốn có thì phải sửa `rtl/core/rv32_core.v`, mà quy tắc repo đang cấm (`v2_plan.md` mục 4). Lõi 2 vẫn chạy được, hai lõi phân biệt bằng `RESET_PC`. Chờ nhóm quyết.
+
+## 9. Ngoại vi nhánh `extra-features` (bật/tắt qua `EXTRA` / `SOC_HAS_*`)
+
+| Địa chỉ | Khối | Khe APB | Bit IRQC | Cờ bật/tắt | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| `0x2000_A000` | `ipc_fifo_apb` | 12 | 7 (`SOC_IRQ_IPC_FIFO`) | `SOC_HAS_IPC_FIFO` | Hàng đợi thông điệp 4 × 32 bit có ngắt ngưỡng, bổ sung cho mailbox 1 từ của `smp_apb` |
+| `0x2000_B000` | `sha256_apb` | 13 | 8 (`SOC_IRQ_SHA256`) | `SOC_HAS_SHA256` | Gia tốc băm SHA-256 1 block 512 bit (1 vòng/chu kỳ, 64 vòng) phục vụ Secure Boot trong Boot ROM |

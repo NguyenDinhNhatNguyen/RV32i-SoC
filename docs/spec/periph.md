@@ -250,7 +250,7 @@ Test: `tb/unit/tb_smp_apb.v` (8 khoá, hai mailbox, ngắt, `PSLVERR`). Mức So
 
 ## 14. Hàng đợi thông điệp IPC FIFO (`rtl/periph/ipc_fifo_apb.v`, 0x2000_A000, nhánh `extra-features`)
 
-Khe APB 12, bật mặc định qua `SOC_HAS_IPC_FIFO = 1` (`EXTRA=0` hoặc `SOC_HAS_IPC_FIFO=0` loại bỏ hoàn toàn khối và bit IRQC). Dùng mảng 4 × 32 bit bằng flip-flop có clock-enable (không thêm macro SRAM), `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
+IPC có hàng đợi 4 từ, bổ sung cho mailbox 1 từ của `smp_apb`. Khe APB 12, bật mặc định qua `SOC_HAS_IPC_FIFO = 1` (`EXTRA=0` hoặc `SOC_HAS_IPC_FIFO=0` loại bỏ hoàn toàn khối và bit IRQC). Dùng mảng 4 × 32 bit bằng flip-flop có clock-enable (không thêm macro SRAM), `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
@@ -260,3 +260,18 @@ Khe APB 12, bật mặc định qua `SOC_HAS_IPC_FIFO = 1` (`EXTRA=0` hoặc `SO
 | `0x0C` | `PEEK` | R | 0 | Đọc phần tử đầu mà không lấy ra; ghi trả `PSLVERR` |
 
 Ngắt mức đăng ký qua flop nối vào IRQC bit 7 (`SOC_IRQ_IPC_FIFO`). Test: `tb/unit/tb_ipc_fifo_apb.v`, `fw/tests/soc/ipc_fifo.S`, `fw/tests/soc/dual_ipc_fifo.S` (`CORE1=1`).
+
+## 15. Gia tốc phần cứng SHA-256 và Secure Boot (`rtl/periph/sha256_apb.v`, 0x2000_B000, nhánh `extra-features`)
+
+Khe APB 13, bật mặc định qua `SOC_HAS_SHA256 = 1` (`EXTRA=0` hoặc `SOC_HAS_SHA256=0` tắt hoàn toàn). Xử lý 1 block 512 bit theo chuẩn FIPS 180-4 với tốc độ 1 vòng/chu kỳ (64 chu kỳ/block), lưu trữ `W[0..15]` và `[a..h]` bằng chuỗi dịch có enable-flop để triệt tiêu cây mux lớn và không toggle khi rảnh hoặc khi `pmu_en_i = 0`. `PRDATA`, `PSLVERR` và `irq` xuất trực tiếp từ flop, 0 chu kỳ chờ.
+
+| Offset | Tên | Truy cập | Reset | Ý nghĩa |
+| --- | --- | --- | --- | --- |
+| `0x00` | `CTRL` | R/W | 0 | `[0] INIT` (nạp hằng số IV FIPS 180-4 vào `[a..h]` trong 1 chu kỳ khi `!BUSY`), `[1] START` (chạy 64 vòng nén khi `!BUSY`), `[2] IRQ_EN` (bật ngắt mức khi `DONE = 1`) |
+| `0x04` | `STATUS` | R/W1C | 0 | `[0] BUSY` (chỉ đọc), `[1] DONE` (ghi 1 để xoá) |
+| `0x10` | `DIN_BE` | W | 0 | Dịch 1 từ 32 bit big-endian vào `W[0..15]` khi `!BUSY`; đọc trả 0 |
+| `0x14` | `DIN_LE` | W | 0 | Dịch 1 từ 32 bit little-endian (đảo thứ tự byte phần cứng) vào `W[0..15]` khi `!BUSY`; đọc trả 0 |
+| `0x18` | `STATE` | W | 0 | Dịch 1 từ 32 bit vào `[a..h]` (ghi 8 từ theo thứ tự `H7..H0` khi ghép nhiều block) khi `!BUSY`; đọc trả 0 |
+| `0x20` | `DIGEST` | R | 0 | Đọc tuần tự 8 từ kết quả `H7..H0` và dịch vòng khôi phục `[a..h]`; ghi trả `PSLVERR` |
+
+Ngắt mức nối vào IRQC bit 8 (`SOC_IRQ_SHA256`). Firmware Boot ROM (`fw/boot/boot.S`, đóng gói bằng `scripts/uart_pack.py --secure`) kiểm tra magic `"SECB"` (`0x53454342`), băm payload bằng `sha256_apb`, so khớp hằng thời gian 8 từ digest tham chiếu, bật `SYSCTRL.BOOT_LOCK = 1` rồi nhảy vào `entry + 0x28`; nếu sai chữ ký băm hoặc thiếu khối phần cứng thì từ chối boot (`NAK` ở chế độ UART, dừng `WFI` ở chế độ strap 0 / timeout). Test: `tb/unit/tb_sha256_apb.v`, `fw/tests/soc/sha256.S`, `make sim-boot` (`secboot_ok`, `secboot_bad`).

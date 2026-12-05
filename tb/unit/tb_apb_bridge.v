@@ -24,6 +24,9 @@ module tb_apb_bridge;
 `ifndef SOC_NO_IPC_FIFO
                                    | (S1 << `SOC_APB_IPC_FIFO)
 `endif
+`ifndef SOC_NO_SHA256
+                                   | (S1 << `SOC_APB_SHA256)
+`endif
                                    );
 
     reg clk   = 1'b0;
@@ -240,11 +243,7 @@ module tb_apb_bridge;
                 n_slverr = n_slverr + 1;
             end else if (kind < 16) begin               // Outside every slot
                 case ($unsigned($random(seed)) % 5)
-`ifndef SOC_NO_IPC_FIFO
-                    0: a = 32'h2000_B000 + ($unsigned($random(seed)) % 5) * 32'h1000;
-`else
-                    0: a = 32'h2000_A000 + ($unsigned($random(seed)) % 6) * 32'h1000;
-`endif
+                    0: a = 32'h2000_D000 + ($unsigned($random(seed)) % 3) * 32'h1000;
                     1: a = 32'h2001_0000;
                     2: a = 32'h3000_1000;
                     3: a = 32'h4001_0000;

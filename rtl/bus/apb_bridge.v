@@ -68,19 +68,21 @@ module apb_bridge #(
         case (req_addr[31:28])
             `SOC_RGN_PERIPH: begin
                 case (req_addr[15:12])
-                    4'h7:    slot = 4'd`SOC_APB_SYSCTRL;
-                    4'h8:    slot = 4'd`SOC_APB_CRC;
-                    4'h9:    slot = 4'd`SOC_APB_SMP;
+                    4'h0, 4'h1, 4'h2, 4'h3, 4'h4, 4'h5, 4'h6: begin
+                        slot = req_addr[15:12];
+                        hit  = (req_addr[27:16] == 12'h0);
+                    end
+                    4'h7: begin slot = 4'd`SOC_APB_SYSCTRL;  hit = (req_addr[27:16] == 12'h0); end
+                    4'h8: begin slot = 4'd`SOC_APB_CRC;      hit = (req_addr[27:16] == 12'h0); end
+                    4'h9: begin slot = 4'd`SOC_APB_SMP;      hit = (req_addr[27:16] == 12'h0); end
 `ifndef SOC_NO_IPC_FIFO
-                    4'hA:    slot = 4'd`SOC_APB_IPC_FIFO;
+                    4'hA: begin slot = 4'd`SOC_APB_IPC_FIFO; hit = (req_addr[27:16] == 12'h0); end
 `endif
-                    default: slot = req_addr[15:12];
+`ifndef SOC_NO_SHA256
+                    4'hB: begin slot = 4'd`SOC_APB_SHA256;   hit = (req_addr[27:16] == 12'h0); end
+`endif
+                    default: ;
                 endcase
-`ifndef SOC_NO_IPC_FIFO
-                hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'hA);
-`else
-                hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'h9);
-`endif
             end
             `SOC_RGN_ACCEL: begin
                 slot = 4'd`SOC_APB_ACCEL;

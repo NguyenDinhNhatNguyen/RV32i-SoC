@@ -39,6 +39,23 @@
 `define SOC_ENABLE_CORE1_DEFAULT 0
 `endif
 
+// Optional extra-features compile knobs
+`ifdef SOC_NO_IPC_FIFO
+`define SOC_HAS_IPC_FIFO    0
+`else
+`ifndef SOC_HAS_IPC_FIFO
+`define SOC_HAS_IPC_FIFO    1
+`endif
+`endif
+
+`ifdef SOC_NO_SHA256
+`define SOC_HAS_SHA256      0
+`else
+`ifndef SOC_HAS_SHA256
+`define SOC_HAS_SHA256      1
+`endif
+`endif
+
 // Peripherals, 4 KB each
 `define SOC_TIMER_BASE      32'h2000_0000
 `define SOC_UART_BASE       32'h2000_1000
@@ -49,21 +66,14 @@
 `define SOC_IRQC_BASE       32'h2000_6000   // Simple interrupt controller (RTL-11)
 `define SOC_SYSCTRL_BASE    32'h2000_7000   // System control, watchdog (V2-06)
 `define SOC_CRC_BASE        32'h2000_8000   // CRC-32 unit (V2-22)
-`ifdef SOC_NO_IPC_FIFO
-`define SOC_HAS_IPC_FIFO    0
-`else
-`ifndef SOC_HAS_IPC_FIFO
-`define SOC_HAS_IPC_FIFO    1
-`endif
-`endif
-
 `define SOC_SMP_BASE        32'h2000_9000   // Spinlocks and mailboxes, two cores only (V2-28)
 `define SOC_IPC_FIFO_BASE   32'h2000_A000   // 4x32 message FIFO with watermark irq (extra)
+`define SOC_SHA256_BASE     32'h2000_B000   // SHA-256 1-round/cycle accelerator (extra)
 `define SOC_ACCEL_BASE      32'h3000_0000
 `define SOC_DMA_BASE        32'h4000_0000
 
 // APB slot index (bit of PSEL in apb_bridge). Slots 0..6 equal addr[15:12] in region 0x2,
-// addr[15:12] = 7..A go to slots 9..12 (docs/spec/v2_map.md).
+// addr[15:12] = 7..B go to slots 9..13 (docs/spec/v2_map.md).
 `define SOC_APB_TIMER       0
 `define SOC_APB_UART        1
 `define SOC_APB_GPIO        2
@@ -78,9 +88,19 @@
 `define SOC_APB_SMP         11              // smp_apb, only with ENABLE_CORE1 = 1 (V2-28)
 `ifndef SOC_NO_IPC_FIFO
 `define SOC_APB_IPC_FIFO    12              // ipc_fifo_apb, gated by SOC_HAS_IPC_FIFO
+`ifndef SOC_NO_SHA256
+`define SOC_APB_SHA256      13              // sha256_apb, gated by SOC_HAS_SHA256
+`define SOC_APB_N           14
+`else
+`define SOC_APB_N           13
+`endif
+`else
+`ifndef SOC_NO_SHA256
+`define SOC_APB_SHA256      12
 `define SOC_APB_N           13
 `else
 `define SOC_APB_N           12
+`endif
 `endif
 
 // IRQC source bits (PENDING/ENABLE bit, docs/spec/periph.md section 4)
@@ -93,9 +113,19 @@
 `define SOC_IRQ_MBOX        6               // smp_apb mailbox 1 full (for core 0), 0 without core 1
 `ifndef SOC_NO_IPC_FIFO
 `define SOC_IRQ_IPC_FIFO    7               // ipc_fifo_apb watermark / non-empty
+`ifndef SOC_NO_SHA256
+`define SOC_IRQ_SHA256      8               // sha256_apb block digest done
+`define SOC_IRQ_N           9
+`else
+`define SOC_IRQ_N           8
+`endif
+`else
+`ifndef SOC_NO_SHA256
+`define SOC_IRQ_SHA256      7
 `define SOC_IRQ_N           8
 `else
 `define SOC_IRQ_N           7
+`endif
 `endif
 
 `endif
