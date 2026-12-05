@@ -194,17 +194,19 @@ PDK không có thư viện lưới nguồn (PGV) của cell, chỉ có `gsclib04
 
 Kết luận: IR động không vector của layout V2-09 đạt, với giới hạn là mọi cell dùng view `Tech`. Chạy lại trên layout V2 cuối (V2-13) bằng cùng lệnh.
 
-### Layout `_via_high` của V2-09 (04/12)
+### Các layout PnR đầy đủ theo `3978e11` (04/12, 05/12)
 
-Database `~/rv32i-v2b/pnr/run_soc_via_high/DBS/route.enc.dat` (Nguyên, PnR đầy đủ với `VIA_EFFORT=high`, sau `3978e11`: route dưới Metal10, có cell TIE). Cùng netlist 6,667 ns ngày 02/12 với `route_drcfix`, chỉ đọc. Phúc chạy. Pegasus của layout này ở `docs/pv_signoff.md` mục 6.3.
+Database của Nguyên trong `~/rv32i-v2b/pnr/run_soc_<tag>/DBS/route.enc.dat` (route dưới Metal10, có cell TIE, cùng netlist 6,667 ns ngày 02/12 với `route_drcfix`), chỉ đọc. Phúc chạy. `_ctrl` không đặt option via và là layout V2-09 Nguyên chọn. `_via_high` đặt `VIA_EFFORT=high`. Pegasus của các layout này ở `docs/pv_signoff.md` mục 6.3.
 
-| | `route_viaopt` (mục 9, 10) | `_via_high` |
-| --- | ---: | ---: |
-| LEC g2g (golden `syn/out_soc_lec_g2g_v2p6667/golden_netlist.v`) | PASS, 4078 Equivalent | PASS, 4078 Equivalent, 0 Non-eq |
-| IR tĩnh A / B (Metal1) | 0,967 / 2,42 mV | 0,879 / 2,51 mV |
-| IR động A / B (Metal1) | 9,6 / 12,8 mV | 10,8 / 14,1 mV |
-| VDD thấp nhất, IR động A / B | 0,890 / 0,887 V | 0,889 / 0,886 V |
-| Công suất động A / B | 1,747 / 3,83 mW | 1,369 / 3,295 mW |
-| Số vi phạm (ngưỡng 0,855 V) | 0 | 0 |
+| | `route_viaopt` (mục 9, trên) | `_via_high` | **`_ctrl`** |
+| --- | ---: | ---: | ---: |
+| LEC g2g (golden `syn/out_soc_lec_g2g_v2p6667/golden_netlist.v`) | PASS, 4078 Eq | PASS, 4078 Eq | PASS, 4078 Eq, 0 Non-eq |
+| IR tĩnh A / B (Metal1) | 0,967 / 2,42 mV | 0,879 / 2,51 mV | 1,30 / 3,41 mV |
+| IR động A / B (Metal1) | 9,6 / 12,8 mV | 10,8 / 14,1 mV | 11,0 / 14,8 mV |
+| VDD thấp nhất, IR động A / B | 0,890 / 0,887 V | 0,889 / 0,886 V | 0,889 / 0,885 V |
+| Công suất động A / B | 1,747 / 3,83 mW | 1,369 / 3,295 mW | 1,733 / 3,865 mW |
+| Số vi phạm (ngưỡng 0,855 V) | 0 | 0 | 0 |
 
-Netlist sau layout xuất bằng `saveNetlist` từ database (`~/v2vh_net/soc_top_pnr.v`, 8 macro). Sụt áp của hai layout cùng cỡ, vì lưới nguồn dựng bằng cùng lệnh. Công suất động của `_via_high` thấp hơn khoảng 20%. Chưa tìm nguyên nhân, có thể do khác cây clock và số buffer giữa hai lần PnR.
+- Netlist sau layout: `_via_high` xuất bằng `saveNetlist` từ database (`~/v2vh_net/soc_top_pnr.v`), `_ctrl` dùng netlist Nguyên xuất (`~/rv32i-v2b/pnr/out_soc_ctrl/soc_top_pnr.v`, 04/12 15:05). Cả hai có 8 macro.
+- Sụt áp của ba layout cùng cỡ vì lưới nguồn dựng bằng cùng lệnh. Lớn nhất là IR động B của `_ctrl`, 14,8 mV (1,6% VDD), dưới ngưỡng 45 mV.
+- Công suất động của `_via_high` thấp hơn hai layout còn lại khoảng 20%. Chưa tìm nguyên nhân, có thể do khác cây clock và số buffer giữa các lần PnR.
