@@ -260,17 +260,3 @@ Khe APB 12, bật mặc định qua `SOC_HAS_IPC_FIFO = 1` (`EXTRA=0` hoặc `SO
 | `0x0C` | `PEEK` | R | 0 | Đọc phần tử đầu mà không lấy ra; ghi trả `PSLVERR` |
 
 Ngắt mức đăng ký qua flop nối vào IRQC bit 7 (`SOC_IRQ_IPC_FIFO`). Test: `tb/unit/tb_ipc_fifo_apb.v`, `fw/tests/soc/ipc_fifo.S`, `fw/tests/soc/dual_ipc_fifo.S` (`CORE1=1`).
-
-## 15. Bộ định thời chia tần tuần hoàn / một lần (`rtl/periph/ptimer_apb.v`, 0x2000_B000, nhánh `extra-features`)
-
-Khe APB 13, bật mặc định qua `SOC_HAS_PTIMER = 1` (`EXTRA=0` hoặc `SOC_HAS_PTIMER=0` loại bỏ hoàn toàn khối và bit IRQC). Dùng bộ đếm lùi 16 bit kết hợp bộ chia tần 8 bit (chia `1..256`), chỉ cập nhật flop khi `EN = 1`; `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
-
-| Offset | Tên | Truy cập | Reset | Ý nghĩa |
-| --- | --- | --- | --- | --- |
-| `0x00` | `CTRL` | R/W | 0 | `[0] EN` (cạnh lên 0→1 nạp `COUNT = LOAD`), `[1] ONESHOT` (tự xoá `EN` khi về 0), `[2] IE`. Ghi bit `[8] = 1` nạp lại tức thì |
-| `0x04` | `LOAD` | R/W | `0xFFFF` | Giá trị nạp 16 bit; chu kỳ ngắt bằng `(LOAD + 1) × (PRESCALE + 1)` chu kỳ clock |
-| `0x08` | `PRESCALE` | R/W | 0 | Hệ số chia tần 8 bit trừ 1 (`0..255`) |
-| `0x0C` | `COUNT` | R | `0xFFFF` | Giá trị bộ đếm 16 bit hiện tại; ghi trả `PSLVERR` |
-| `0x10` | `STATUS` | R/W1C | 0 | `[0] WRAP`, bật khi đếm về 0, ghi 1 để xoá (sự kiện về 0 thắng nếu trùng chu kỳ) |
-
-Ngắt mức đăng ký qua flop nối vào IRQC bit 8 (`SOC_IRQ_PTIMER`). Test: `tb/unit/tb_ptimer_apb.v`, `fw/tests/soc/ptimer.S`.

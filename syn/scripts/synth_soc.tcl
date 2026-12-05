@@ -103,10 +103,6 @@ if {![env_or SOC_HAS_IPC_FIFO $EXTRA]} {
     lappend defs SOC_NO_IPC_FIFO
     puts "SYN: ipc_fifo_apb disabled (SOC_NO_IPC_FIFO)"
 }
-if {![env_or SOC_HAS_PTIMER $EXTRA]} {
-    lappend defs SOC_NO_PTIMER
-    puts "SYN: ptimer_apb disabled (SOC_NO_PTIMER)"
-}
 if {[llength $defs] > 0} {
     read_hdl -language v2001 -define $defs $RTL
 } else {

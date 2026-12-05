@@ -193,13 +193,11 @@ VERILATOR += -DSOC_ENABLE_CORE1_DEFAULT=1
 endif
 EXTRA            ?= 1
 SOC_HAS_IPC_FIFO ?= $(EXTRA)
-SOC_HAS_PTIMER   ?= $(EXTRA)
-EXTRA_DEFS       := $(if $(filter 0,$(SOC_HAS_IPC_FIFO)),-DSOC_NO_IPC_FIFO) \
-                    $(if $(filter 0,$(SOC_HAS_PTIMER)),-DSOC_NO_PTIMER)
+EXTRA_DEFS       := $(if $(filter 0,$(SOC_HAS_IPC_FIFO)),-DSOC_NO_IPC_FIFO)
 IVERILOG         += $(EXTRA_DEFS)
 VERILATOR        += $(EXTRA_DEFS)
 BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))$\
-             $(if $(filter 1,$(CORE1)),/CORE1)/F$(SOC_HAS_IPC_FIFO)P$(SOC_HAS_PTIMER)
+             $(if $(filter 1,$(CORE1)),/CORE1)/F$(SOC_HAS_IPC_FIFO)
 ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out \( -name '*.vvp' -o -name '*.elf' -o -name '*.tohost' \) -delete 2>/dev/null; \
         mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)
@@ -1093,8 +1091,7 @@ PERIPH_IVFLAGS  := -g2012 -Wall
 PERIPH_VLFLAGS  := --lint-only -Wall -y rtl/periph
 PERIPH_MODELS   := tb/models/i2c_slave_model.v
 PERIPH_UNIT_TBS := tb_timer_apb tb_gpio_apb tb_uart_apb tb_irqc_apb tb_spi_apb tb_pwm_apb tb_i2c_apb \
-                   tb_crc32_apb tb_sysctrl_apb tb_timer_hart1 tb_smp_apb tb_ipc_fifo_apb \
-                   tb_ptimer_apb
+                   tb_crc32_apb tb_sysctrl_apb tb_timer_hart1 tb_smp_apb tb_ipc_fifo_apb
 ifneq ($(TB),)
 PERIPH_UNIT_TBS := $(filter $(TB),$(PERIPH_UNIT_TBS))
 endif
@@ -1158,8 +1155,7 @@ SOC_LINT_DMA  := 0 1
 # One more build with every optional APB block off, so the disabled branches stay lint clean
 SOC_LINT_MIN  := -GENABLE_M=1 -GENABLE_WFI_SLEEP=1 -GENABLE_DMA=0 -GENABLE_SPI=0 -GENABLE_PWM=0 \
                  -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0 -GENABLE_SYSCTRL=0 \
-                 $(if $(filter-out 0,$(SOC_HAS_IPC_FIFO)),-GENABLE_IPC_FIFO=0) \
-                 $(if $(filter-out 0,$(SOC_HAS_PTIMER)),-GENABLE_PTIMER=0)
+                 $(if $(filter-out 0,$(SOC_HAS_IPC_FIFO)),-GENABLE_IPC_FIFO=0)
 # Two more builds with the second core (V2-26), with and without the DMA on master 1
 SOC_LINT_CORE1 := 0 1
 

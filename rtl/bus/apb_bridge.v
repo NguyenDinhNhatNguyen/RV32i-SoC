@@ -61,28 +61,26 @@ module apb_bridge #(
 
     // Slot decode
     reg       hit;
-    reg       slot_valid;
     reg [3:0] slot;
     always @(*) begin
-        hit        = 1'b0;
-        slot_valid = 1'b0;
-        slot       = 4'd0;
+        hit  = 1'b0;
+        slot = 4'd0;
         case (req_addr[31:28])
             `SOC_RGN_PERIPH: begin
-                slot_valid = (req_addr[15:12] <= 4'h9);
                 case (req_addr[15:12])
                     4'h7:    slot = 4'd`SOC_APB_SYSCTRL;
                     4'h8:    slot = 4'd`SOC_APB_CRC;
                     4'h9:    slot = 4'd`SOC_APB_SMP;
 `ifndef SOC_NO_IPC_FIFO
-                    4'hA:    begin slot = `SOC_APB_IPC_FIFO; slot_valid = 1'b1; end
-`endif
-`ifndef SOC_NO_PTIMER
-                    4'hB:    begin slot = `SOC_APB_PTIMER;   slot_valid = 1'b1; end
+                    4'hA:    slot = 4'd`SOC_APB_IPC_FIFO;
 `endif
                     default: slot = req_addr[15:12];
                 endcase
-                hit = (req_addr[27:16] == 12'h0) && slot_valid;
+`ifndef SOC_NO_IPC_FIFO
+                hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'hA);
+`else
+                hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'h9);
+`endif
             end
             `SOC_RGN_ACCEL: begin
                 slot = 4'd`SOC_APB_ACCEL;
