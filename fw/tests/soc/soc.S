@@ -217,8 +217,10 @@ TEST_CODE_BEGIN
     li   a0, -1
     sw   a0, 4(s10)
     lw   a0, 4(s10)
-#ifndef SOC_NO_IPC_FIFO
-    CHECK(27, a0, 0xFF)                 // ENABLE keeps 8 bits (+ bit 7 ipc_fifo)
+#if !defined(SOC_NO_IPC_FIFO) && !defined(SOC_NO_PTIMER)
+    CHECK(27, a0, 0x1FF)                // ENABLE keeps 9 bits (+ ipc_fifo, ptimer)
+#elif !defined(SOC_NO_IPC_FIFO) || !defined(SOC_NO_PTIMER)
+    CHECK(27, a0, 0xFF)                 // ENABLE keeps 8 bits
 #else
     CHECK(27, a0, 0x7F)                 // ENABLE keeps 7 bits (5 watchdog, 6 mailbox, V2)
 #endif

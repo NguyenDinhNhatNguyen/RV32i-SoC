@@ -57,8 +57,17 @@
 `endif
 `endif
 
+`ifdef SOC_NO_PTIMER
+`define SOC_HAS_PTIMER      0
+`else
+`ifndef SOC_HAS_PTIMER
+`define SOC_HAS_PTIMER      1
+`endif
+`endif
+
 `define SOC_SMP_BASE        32'h2000_9000   // Spinlocks and mailboxes, two cores only (V2-28)
 `define SOC_IPC_FIFO_BASE   32'h2000_A000   // 4x32 message FIFO with watermark irq (extra)
+`define SOC_PTIMER_BASE     32'h2000_B000   // 16-bit prescaled periodic/one-shot timer (extra)
 `define SOC_ACCEL_BASE      32'h3000_0000
 `define SOC_DMA_BASE        32'h4000_0000
 
@@ -78,10 +87,11 @@
 `define SOC_APB_SMP         11              // smp_apb, only with ENABLE_CORE1 = 1 (V2-28)
 `ifndef SOC_NO_IPC_FIFO
 `define SOC_APB_IPC_FIFO    12              // ipc_fifo_apb, gated by SOC_HAS_IPC_FIFO
-`define SOC_APB_N           13
-`else
-`define SOC_APB_N           12
 `endif
+`ifndef SOC_NO_PTIMER
+`define SOC_APB_PTIMER      (12 + `SOC_HAS_IPC_FIFO)
+`endif
+`define SOC_APB_N           (12 + `SOC_HAS_IPC_FIFO + `SOC_HAS_PTIMER)
 
 // IRQC source bits (PENDING/ENABLE bit, docs/spec/periph.md section 4)
 `define SOC_IRQ_UART        0
@@ -93,9 +103,10 @@
 `define SOC_IRQ_MBOX        6               // smp_apb mailbox 1 full (for core 0), 0 without core 1
 `ifndef SOC_NO_IPC_FIFO
 `define SOC_IRQ_IPC_FIFO    7               // ipc_fifo_apb watermark / non-empty
-`define SOC_IRQ_N           8
-`else
-`define SOC_IRQ_N           7
 `endif
+`ifndef SOC_NO_PTIMER
+`define SOC_IRQ_PTIMER      (7 + `SOC_HAS_IPC_FIFO)
+`endif
+`define SOC_IRQ_N           (7 + `SOC_HAS_IPC_FIFO + `SOC_HAS_PTIMER)
 
 `endif
