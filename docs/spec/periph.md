@@ -247,3 +247,16 @@ Chỉ có khi `ENABLE_CORE1 = 1` (khe 11). Phát chốt spec ngày 04/12. Truy c
 - Ghi vào mailbox đang đầy thì ghi đè. Phần mềm đọc `MBOX_STATUS` trước khi gửi.
 
 Test: `tb/unit/tb_smp_apb.v` (8 khoá, hai mailbox, ngắt, `PSLVERR`). Mức SoC: `fw/tests/soc/dual_core.S` test 11 (hai lõi cùng tăng bộ đếm chung 50 lần mỗi lõi dưới `LOCK0`, kết quả phải là 100, cấy lỗi đọc không chiếm khoá thì FAIL) và test 12 (mailbox 0 ngắt lõi 2, lõi 2 trả lời qua mailbox 1, lõi 1 thấy IRQC bit 6). `fw/tests/soc/dual_bus.S` (V2-29) thêm vùng găng dài dưới `LOCK1` và kiểm hai khoá độc lập.
+
+## 14. Hàng đợi thông điệp IPC FIFO (`rtl/periph/ipc_fifo_apb.v`, 0x2000_A000, nhánh `extra-features`)
+
+Khe APB 12, bật mặc định qua `SOC_HAS_IPC_FIFO = 1` (`EXTRA=0` hoặc `SOC_HAS_IPC_FIFO=0` loại bỏ hoàn toàn khối và bit IRQC). Dùng mảng 4 × 32 bit bằng flip-flop có clock-enable (không thêm macro SRAM), `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
+
+| Offset | Tên | Truy cập | Reset | Ý nghĩa |
+| --- | --- | --- | --- | --- |
+| `0x00` | `DATA` | R/W | 0 | Khi `EN = 1`: ghi đẩy word vào FIFO (nếu đầy thì giữ nguyên dữ liệu cũ và bật `OVF`); đọc trả phần tử đầu và lấy ra (nếu rỗng trả 0 và bật `UDF`) |
+| `0x04` | `STATUS` | R/W1C | `0x08` | `[2:0] LEVEL` (0..4), `[3] EMPTY`, `[4] FULL`, `[5] OVF` (W1C), `[6] UDF` (W1C) |
+| `0x08` | `CTRL` | R/W | 0 | `[0] EN`, `[1] IE_NE` (`LEVEL > 0`), `[2] IE_WM` (`LEVEL >= WM + 1`), `[4:3] WM` (ngưỡng 1..4). Ghi bit `[8] = 1` xoá nhanh con trỏ và cờ |
+| `0x0C` | `PEEK` | R | 0 | Đọc phần tử đầu mà không lấy ra; ghi trả `PSLVERR` |
+
+Ngắt mức đăng ký qua flop nối vào IRQC bit 7 (`SOC_IRQ_IPC_FIFO`). Test: `tb/unit/tb_ipc_fifo_apb.v`, `fw/tests/soc/ipc_fifo.S`, `fw/tests/soc/dual_ipc_fifo.S` (`CORE1=1`).

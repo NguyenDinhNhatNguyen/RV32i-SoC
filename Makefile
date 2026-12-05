@@ -191,10 +191,15 @@ ifeq ($(CORE1),1)
 IVERILOG  += -DSOC_ENABLE_CORE1_DEFAULT=1
 VERILATOR += -DSOC_ENABLE_CORE1_DEFAULT=1
 endif
+EXTRA            ?= 1
+SOC_HAS_IPC_FIFO ?= $(EXTRA)
+EXTRA_DEFS       := $(if $(filter 0,$(SOC_HAS_IPC_FIFO)),-DSOC_NO_IPC_FIFO)
+IVERILOG         += $(EXTRA_DEFS)
+VERILATOR        += $(EXTRA_DEFS)
 BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))$\
-             $(if $(filter 1,$(CORE1)),/CORE1)
+             $(if $(filter 1,$(CORE1)),/CORE1)/F$(SOC_HAS_IPC_FIFO)
 ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
-$(shell find tb/core/out tb/soc/out tb/boot/out -name '*.vvp' -delete 2>/dev/null; \
+$(shell find tb/core/out tb/soc/out tb/boot/out \( -name '*.vvp' -o -name '*.elf' -o -name '*.tohost' \) -delete 2>/dev/null; \
         mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)
 endif
 
@@ -277,7 +282,7 @@ unit-core:
 RV_PREFIX ?= $(firstword $(foreach p,riscv64-unknown-elf riscv-none-elf riscv32-unknown-elf,\
                $(if $(shell command -v $(p)-gcc 2>/dev/null),$(p))))
 CORE_RV_LDFLAGS := -mabi=ilp32 -nostdlib -nostartfiles -static -T fw/common/link.ld
-CORE_RV_ASFLAGS := -march=rv32i_zicsr_zifencei $(CORE_RV_LDFLAGS) -Ifw/tests/asm
+CORE_RV_ASFLAGS := -march=rv32i_zicsr_zifencei $(CORE_RV_LDFLAGS) -Ifw/tests/asm $(EXTRA_DEFS)
 
 # tb_core configuration: M<ENABLE_M>W<ENABLE_WFI_SLEEP>
 core_cfg_m = $(word 1,$(subst W, ,$(subst M,,$(1))))
@@ -1086,7 +1091,7 @@ PERIPH_IVFLAGS  := -g2012 -Wall
 PERIPH_VLFLAGS  := --lint-only -Wall -y rtl/periph
 PERIPH_MODELS   := tb/models/i2c_slave_model.v
 PERIPH_UNIT_TBS := tb_timer_apb tb_gpio_apb tb_uart_apb tb_irqc_apb tb_spi_apb tb_pwm_apb tb_i2c_apb \
-                   tb_crc32_apb tb_sysctrl_apb tb_timer_hart1 tb_smp_apb
+                   tb_crc32_apb tb_sysctrl_apb tb_timer_hart1 tb_smp_apb tb_ipc_fifo_apb
 ifneq ($(TB),)
 PERIPH_UNIT_TBS := $(filter $(TB),$(PERIPH_UNIT_TBS))
 endif
@@ -1149,7 +1154,8 @@ SOC_LINT_CFGS := M0W0 M0W1 M1W0 M1W1
 SOC_LINT_DMA  := 0 1
 # One more build with every optional APB block off, so the disabled branches stay lint clean
 SOC_LINT_MIN  := -GENABLE_M=1 -GENABLE_WFI_SLEEP=1 -GENABLE_DMA=0 -GENABLE_SPI=0 -GENABLE_PWM=0 \
-                 -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0 -GENABLE_SYSCTRL=0
+                 -GENABLE_I2C=0 -GENABLE_CRC=0 -GENABLE_IO_IRQ=0 -GENABLE_SYSCTRL=0 \
+                 $(if $(filter-out 0,$(SOC_HAS_IPC_FIFO)),-GENABLE_IPC_FIFO=0)
 # Two more builds with the second core (V2-26), with and without the DMA on master 1
 SOC_LINT_CORE1 := 0 1
 

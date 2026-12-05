@@ -98,6 +98,11 @@ if {$CORE1} {
     lappend defs SOC_ENABLE_CORE1_DEFAULT=1
     puts "SYN: second core on (CORE1=1), $N_MACRO macros expected"
 }
+set EXTRA [env_or EXTRA 1]
+if {![env_or SOC_HAS_IPC_FIFO $EXTRA]} {
+    lappend defs SOC_NO_IPC_FIFO
+    puts "SYN: ipc_fifo_apb disabled (SOC_NO_IPC_FIFO)"
+}
 if {[llength $defs] > 0} {
     read_hdl -language v2001 -define $defs $RTL
 } else {

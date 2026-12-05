@@ -73,6 +73,9 @@ module soc_top #(
     parameter ENABLE_IO_IRQ    = 1,     // GPIO and SPI interrupts, IRQC bits 2 and 3 (V2-22)
     parameter ENABLE_SYSCTRL   = 1,     // SYSCTRL, slot 9 (V2-06, tier S2)
     parameter ENABLE_CORE1     = `SOC_ENABLE_CORE1_DEFAULT  // Second core, tier S3 (V2-26)
+`ifndef SOC_NO_IPC_FIFO
+    , parameter ENABLE_IPC_FIFO = `SOC_HAS_IPC_FIFO         // 4x32 message FIFO, slot 12
+`endif
 ) (
     input  wire              clk,
     input  wire              rst_n,     // External reset, asynchronous, active low
@@ -110,7 +113,11 @@ module soc_top #(
                                  ((ENABLE_DMA != 0) ? (S1 << `SOC_APB_DMA) : {NS{1'b0}}) |
                                  ((ENABLE_CRC != 0) ? (S1 << `SOC_APB_CRC) : {NS{1'b0}}) |
                                  ((ENABLE_SYSCTRL != 0) ? (S1 << `SOC_APB_SYSCTRL) : {NS{1'b0}}) |
-                                 ((ENABLE_CORE1 != 0) ? (S1 << `SOC_APB_SMP) : {NS{1'b0}});
+                                 ((ENABLE_CORE1 != 0) ? (S1 << `SOC_APB_SMP) : {NS{1'b0}})
+`ifndef SOC_NO_IPC_FIFO
+                                 | ((ENABLE_IPC_FIFO != 0) ? (S1 << `SOC_APB_IPC_FIFO) : {NS{1'b0}})
+`endif
+                                 ;
     // sys_bus masters: 0 core, 1 DMA, and with ENABLE_CORE1 2 core 1 and 3 unused
     localparam NM = (ENABLE_CORE1 != 0) ? 4 : ((ENABLE_DMA != 0) ? 2 : 1);
 
@@ -729,6 +736,35 @@ module soc_top #(
             wire unused_core1 = &{1'b0, imem1_v, core1_run, irq_timer1, irq_software1, mbox_irq0};
         end
     endgenerate
+
+`ifndef SOC_NO_IPC_FIFO
+    // Slot 12: 4x32 message FIFO with watermark interrupt
+    generate
+        if (ENABLE_IPC_FIFO != 0) begin : g_ipc_fifo
+            wire ipc_fifo_irq;
+            ipc_fifo_apb u_ipc_fifo (
+                .PCLK    (clk),
+                .PRESETn (rst_n_sync),
+                .PSEL    (psel[`SOC_APB_IPC_FIFO]),
+                .PENABLE (penable),
+                .PWRITE  (pwrite),
+                .PADDR   (paddr),
+                .PWDATA  (pwdata),
+                .PRDATA  (prdata[`SOC_APB_IPC_FIFO*32 +: 32]),
+                .PREADY  (pready[`SOC_APB_IPC_FIFO]),
+                .PSLVERR (pslverr[`SOC_APB_IPC_FIFO]),
+                .irq     (ipc_fifo_irq)
+            );
+            assign irq_src[`SOC_IRQ_IPC_FIFO] = ipc_fifo_irq;
+        end else begin : g_no_ipc_fifo
+            assign prdata [`SOC_APB_IPC_FIFO*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_IPC_FIFO]          = 1'b1;
+            assign pslverr[`SOC_APB_IPC_FIFO]          = 1'b0;
+            assign irq_src[`SOC_IRQ_IPC_FIFO]          = 1'b0;
+            wire unused_ipc_fifo = psel[`SOC_APB_IPC_FIFO];
+        end
+    endgenerate
+`endif
 
     // Unused: core_sleep (IMEM is already off because if_req = 0 while asleep)
     wire unused_ok = &{1'b0, core_sleep};

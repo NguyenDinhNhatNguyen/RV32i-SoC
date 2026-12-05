@@ -20,7 +20,11 @@ module tb_apb_bridge;
     // Disable SPI, I2C, DMA
     localparam [NS-1:0] APB_EN = ~((S1 << `SOC_APB_SPI) | (S1 << `SOC_APB_I2C) |
                                    (S1 << `SOC_APB_DMA) | (S1 << `SOC_APB_SYSCTRL) |
-                                   (S1 << `SOC_APB_SMP));
+                                   (S1 << `SOC_APB_SMP)
+`ifndef SOC_NO_IPC_FIFO
+                                   | (S1 << `SOC_APB_IPC_FIFO)
+`endif
+                                   );
 
     reg clk   = 1'b0;
     reg rst_n = 1'b0;
@@ -236,7 +240,11 @@ module tb_apb_bridge;
                 n_slverr = n_slverr + 1;
             end else if (kind < 16) begin               // Outside every slot
                 case ($unsigned($random(seed)) % 5)
+`ifndef SOC_NO_IPC_FIFO
+                    0: a = 32'h2000_B000 + ($unsigned($random(seed)) % 5) * 32'h1000;
+`else
                     0: a = 32'h2000_A000 + ($unsigned($random(seed)) % 6) * 32'h1000;
+`endif
                     1: a = 32'h2001_0000;
                     2: a = 32'h3000_1000;
                     3: a = 32'h4001_0000;

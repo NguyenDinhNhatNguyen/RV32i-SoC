@@ -71,9 +71,16 @@ module apb_bridge #(
                     4'h7:    slot = 4'd`SOC_APB_SYSCTRL;
                     4'h8:    slot = 4'd`SOC_APB_CRC;
                     4'h9:    slot = 4'd`SOC_APB_SMP;
+`ifndef SOC_NO_IPC_FIFO
+                    4'hA:    slot = 4'd`SOC_APB_IPC_FIFO;
+`endif
                     default: slot = req_addr[15:12];
                 endcase
+`ifndef SOC_NO_IPC_FIFO
+                hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'hA);
+`else
                 hit  = (req_addr[27:16] == 12'h0) && (req_addr[15:12] <= 4'h9);
+`endif
             end
             `SOC_RGN_ACCEL: begin
                 slot = 4'd`SOC_APB_ACCEL;
