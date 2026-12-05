@@ -270,6 +270,17 @@ module tb_sysctrl_apb;
         apb_write(A_CTRL, 32'h0);
         apb_write(A_STATUS, 32'h1);
         apb_read(A_STATUS);            check(rd == 32'h0, "TIMEOUT cleared with EN = 0");
+        // Enable RST_EN while EN = 1 and TIMEOUT = 1 (LOAD still 0): stage 2 at the next edge
+        apb_write(A_CTRL, 32'h3);
+        wait_clks(1);
+        check(dut.timeout_q && wdt_rst_n, "LOAD = 0: stage 1 sets TIMEOUT again");
+        apb_write(A_CTRL, 32'h7);      // EN stays 1 (no reload), only RST_EN turns on
+        wait_clks(1);
+        check(dut.fire_q && wdt_rst_n, "LOAD = 0: stage 2 one cycle after RST_EN");
+        wait_clks(1);
+        check(!wdt_rst_n, "LOAD = 0: wdt_rst_n low one cycle after stage 2");
+        wait_run;
+        apb_write(A_CAUSE, 32'h2);
 
         // ---- 13. Kick in the cycle COUNT reaches 0: the kick wins, TIMEOUT is not cleared ----
         apb_write(A_LOAD, 32'd30);

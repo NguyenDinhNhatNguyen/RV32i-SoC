@@ -1187,7 +1187,7 @@ lint-soc:
 # Assembly tests that do not use the tb_core control block, the SoC tests in
 # fw/tests/soc, bus.S (reuses the bus rule) and riscv-tests.
 SOC_FW_TESTS  := smoke hazard
-SOC_DMA_TESTS := dma
+SOC_DMA_TESTS := dma dma_edge
 # Dual-core tests fw/tests/soc/dual_*.S (V2-26, V2-29) run only when soc_top has the second core
 # (CORE1=1). They link with link_dual.ld, and elf2hex writes <name>.imem1.hex from the section
 # .core1, which soc_run.sh passes to tb_soc as +imem1=.
