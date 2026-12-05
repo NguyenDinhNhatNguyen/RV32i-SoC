@@ -5,7 +5,8 @@
 # SYN_OUT=<dir> (default syn/out_soc). make synth-soc-sweep sets PERIOD and SYN_OUT (STA-03).
 # SYN_EXTRA_LIBS="<file.lib> ..." adds more standard cell libraries, for example LVT or HVT
 # (V2-20, Genus trial only: mmmc.view and Tempus do not read them yet). Use SYN_OUT outside
-# syn/out_soc for such a run.
+# syn/out_soc for such a run. SYN_LEAKAGE=1 also asks Genus to cut leakage power, so that it
+# trades positive slack for HVT cells (V2-20). summary.txt then counts the LVT and HVT cells.
 # The netlist and SDC are the input of soc_floorplan.tcl (PD-02, PD-03, docs/pd02_floorplan.md).
 #
 # Parameters are the soc_top defaults: ENABLE_M=1, ENABLE_WFI_SLEEP=1, ENABLE_DMA=1, and the
@@ -38,6 +39,7 @@ file mkdir $OUT $AUDIT $RPT
 set CG [env_or CG 1]
 set CORE1 [expr {[env_or CORE1 0] ? 1 : 0}]
 set N_MACRO [env_or N_MACRO [expr {8 + $CORE1}]]
+set LEAK [expr {[env_or SYN_LEAKAGE 0] ? 1 : 0}]
 
 # Try a command: on error only warn and keep going (names differ between Genus versions)
 proc try_cmd {cmd} {
@@ -137,6 +139,12 @@ set_db syn_map_effort     medium
 set_db syn_opt_effort     medium
 # assign statements in the netlist break Innovus (attribute since Genus 21.1)
 try_cmd {set_db remove_assigns true}
+# Leakage target 0 makes syn_opt swap cells on paths with slack to lower leakage ones (V2-20)
+if {$LEAK} {
+    puts "SYN: leakage optimisation on"
+    try_cmd {set_db [get_db designs] .max_leakage_power 0.0}
+    try_cmd {set_db leakage_power_effort medium}
+}
 
 # Keep every flop so that LEC (Phuc, LEC-01 and LEC-02) maps 1:1 with the RTL, same settings as
 # synth_core.tcl (D-042). Wrapped in catch because attribute names differ between versions
@@ -184,13 +192,16 @@ set n_flop  [regexp -all -line {^\s*S?DFF\w*\s+\S+\s*\(} $text]
 set n_icg   [regexp -all -line {^\s*(TLATNTSCA|TLATNCA)\w*\s+\S+\s*\(} $text]
 set n_latch [expr {[regexp -all -line {^\s*TLAT\w*\s+\S+\s*\(} $text] - $n_icg}]
 set n_macro [regexp -all -line {^\s*sram_2k_macro\s+\S+\s*\(} $text]
+# Cells of the extra libraries end in LVT or HVT (gsclib045_lvt, gsclib045_hvt)
+set n_lvt   [regexp -all -line {^\s*\w+LVT\s+\S+\s*\(} $text]
+set n_hvt   [regexp -all -line {^\s*\w+HVT\s+\S+\s*\(} $text]
 set wns ""
 catch {set wns [get_db [get_db designs] .slack]}
 if {$wns eq ""} { set wns "n/a" }
 
 set fp [open $OUT/summary.txt w]
 puts $fp "top=$TOP period=$PERIOD cg=$CG macros=$n_macro scan_flops=$n_scan flops=$n_flop\
-latches=$n_latch icg=$n_icg wns_ps=$wns core1=$CORE1"
+latches=$n_latch icg=$n_icg wns_ps=$wns core1=$CORE1 leak=$LEAK lvt_cells=$n_lvt hvt_cells=$n_hvt"
 close $fp
 
 if {$n_scan > 0} {
