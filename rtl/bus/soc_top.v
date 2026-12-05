@@ -79,6 +79,9 @@ module soc_top #(
 `ifndef SOC_NO_SHA256
     , parameter ENABLE_SHA256   = `SOC_HAS_SHA256           // SHA-256 accelerator, slot 13
 `endif
+`ifndef SOC_NO_PMU
+    , parameter ENABLE_PMU      = `SOC_HAS_PMU              // Enable-flop PMU, slot 14
+`endif
 ) (
     input  wire              clk,
     input  wire              rst_n,     // External reset, asynchronous, active low
@@ -122,6 +125,9 @@ module soc_top #(
 `endif
 `ifndef SOC_NO_SHA256
                                  | ((ENABLE_SHA256 != 0) ? (S1 << `SOC_APB_SHA256) : {NS{1'b0}})
+`endif
+`ifndef SOC_NO_PMU
+                                 | ((ENABLE_PMU != 0) ? (S1 << `SOC_APB_PMU) : {NS{1'b0}})
 `endif
                                  ;
     // sys_bus masters: 0 core, 1 DMA, and with ENABLE_CORE1 2 core 1 and 3 unused
@@ -743,23 +749,30 @@ module soc_top #(
         end
     endgenerate
 
+    wire pmu_en_ipc;
+    wire pmu_en_sha;
+    wire ipc_fifo_active;
+    wire sha256_busy;
+
 `ifndef SOC_NO_IPC_FIFO
     // Slot 12: 4x32 message FIFO with watermark interrupt
     generate
         if (ENABLE_IPC_FIFO != 0) begin : g_ipc_fifo
             wire ipc_fifo_irq;
             ipc_fifo_apb u_ipc_fifo (
-                .PCLK    (clk),
-                .PRESETn (rst_n_sync),
-                .PSEL    (psel[`SOC_APB_IPC_FIFO]),
-                .PENABLE (penable),
-                .PWRITE  (pwrite),
-                .PADDR   (paddr),
-                .PWDATA  (pwdata),
-                .PRDATA  (prdata[`SOC_APB_IPC_FIFO*32 +: 32]),
-                .PREADY  (pready[`SOC_APB_IPC_FIFO]),
-                .PSLVERR (pslverr[`SOC_APB_IPC_FIFO]),
-                .irq     (ipc_fifo_irq)
+                .PCLK     (clk),
+                .PRESETn  (rst_n_sync),
+                .pmu_en_i (pmu_en_ipc),
+                .PSEL     (psel[`SOC_APB_IPC_FIFO]),
+                .PENABLE  (penable),
+                .PWRITE   (pwrite),
+                .PADDR    (paddr),
+                .PWDATA   (pwdata),
+                .PRDATA   (prdata[`SOC_APB_IPC_FIFO*32 +: 32]),
+                .PREADY   (pready[`SOC_APB_IPC_FIFO]),
+                .PSLVERR  (pslverr[`SOC_APB_IPC_FIFO]),
+                .active_o (ipc_fifo_active),
+                .irq      (ipc_fifo_irq)
             );
             assign irq_src[`SOC_IRQ_IPC_FIFO] = ipc_fifo_irq;
         end else begin : g_no_ipc_fifo
@@ -767,9 +780,13 @@ module soc_top #(
             assign pready [`SOC_APB_IPC_FIFO]          = 1'b1;
             assign pslverr[`SOC_APB_IPC_FIFO]          = 1'b0;
             assign irq_src[`SOC_IRQ_IPC_FIFO]          = 1'b0;
-            wire unused_ipc_fifo = psel[`SOC_APB_IPC_FIFO];
+            assign ipc_fifo_active                     = 1'b0;
+            wire unused_ipc_fifo = &{1'b0, psel[`SOC_APB_IPC_FIFO], pmu_en_ipc};
         end
     endgenerate
+`else
+    assign ipc_fifo_active = 1'b0;
+    wire unused_pmu_en_ipc = pmu_en_ipc;
 `endif
 
 `ifndef SOC_NO_SHA256
@@ -777,11 +794,10 @@ module soc_top #(
     generate
         if (ENABLE_SHA256 != 0) begin : g_sha256
             wire sha256_irq;
-            wire sha256_busy;
             sha256_apb u_sha256 (
                 .PCLK     (clk),
                 .PRESETn  (rst_n_sync),
-                .pmu_en_i (1'b1),
+                .pmu_en_i (pmu_en_sha),
                 .PSEL     (psel[`SOC_APB_SHA256]),
                 .PENABLE  (penable),
                 .PWRITE   (pwrite),
@@ -794,19 +810,55 @@ module soc_top #(
                 .irq      (sha256_irq)
             );
             assign irq_src[`SOC_IRQ_SHA256] = sha256_irq;
-            wire unused_sha256_busy = sha256_busy;
         end else begin : g_no_sha256
             assign prdata [`SOC_APB_SHA256*32 +: 32] = 32'h0;
             assign pready [`SOC_APB_SHA256]          = 1'b1;
             assign pslverr[`SOC_APB_SHA256]          = 1'b0;
             assign irq_src[`SOC_IRQ_SHA256]          = 1'b0;
-            wire unused_sha256 = psel[`SOC_APB_SHA256];
+            assign sha256_busy                         = 1'b0;
+            wire unused_sha256 = &{1'b0, psel[`SOC_APB_SHA256], pmu_en_sha};
         end
     endgenerate
+`else
+    assign sha256_busy = 1'b0;
+    wire unused_pmu_en_sha = pmu_en_sha;
 `endif
 
-    // Unused: core_sleep (IMEM is already off because if_req = 0 while asleep)
-    wire unused_ok = &{1'b0, core_sleep};
+`ifndef SOC_NO_PMU
+    // Slot 14: Enable-flop Power Management Unit and WFI sleep counter
+    generate
+        if (ENABLE_PMU != 0) begin : g_pmu
+            pmu_apb u_pmu (
+                .PCLK         (clk),
+                .PRESETn      (rst_n_sync),
+                .PSEL         (psel[`SOC_APB_PMU]),
+                .PENABLE      (penable),
+                .PWRITE       (pwrite),
+                .PADDR        (paddr),
+                .PWDATA       (pwdata),
+                .PRDATA       (prdata[`SOC_APB_PMU*32 +: 32]),
+                .PREADY       (pready[`SOC_APB_PMU]),
+                .PSLVERR      (pslverr[`SOC_APB_PMU]),
+                .en_ipc_o     (pmu_en_ipc),
+                .en_sha_o     (pmu_en_sha),
+                .ipc_active_i (ipc_fifo_active),
+                .sha_busy_i   (sha256_busy),
+                .core_sleep_i (core_sleep)
+            );
+        end else begin : g_no_pmu
+            assign prdata [`SOC_APB_PMU*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_PMU]          = 1'b1;
+            assign pslverr[`SOC_APB_PMU]          = 1'b0;
+            assign pmu_en_ipc                     = 1'b1;
+            assign pmu_en_sha                     = 1'b1;
+            wire unused_pmu = &{1'b0, psel[`SOC_APB_PMU], ipc_fifo_active, sha256_busy, core_sleep};
+        end
+    endgenerate
+`else
+    assign pmu_en_ipc = 1'b1;
+    assign pmu_en_sha = 1'b1;
+    wire unused_ok = &{1'b0, ipc_fifo_active, sha256_busy, core_sleep};
+`endif
 
 endmodule
 

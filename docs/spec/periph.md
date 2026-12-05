@@ -275,3 +275,15 @@ Khe APB 13, bật mặc định qua `SOC_HAS_SHA256 = 1` (`EXTRA=0` hoặc `SOC_
 | `0x20` | `DIGEST` | R | 0 | Đọc tuần tự 8 từ kết quả `H7..H0` và dịch vòng khôi phục `[a..h]`; ghi trả `PSLVERR` |
 
 Ngắt mức nối vào IRQC bit 8 (`SOC_IRQ_SHA256`). Firmware Boot ROM (`fw/boot/boot.S`, đóng gói bằng `scripts/uart_pack.py --secure`) kiểm tra magic `"SECB"` (`0x53454342`), băm payload bằng `sha256_apb`, so khớp hằng thời gian 8 từ digest tham chiếu, bật `SYSCTRL.BOOT_LOCK = 1` rồi nhảy vào `entry + 0x28`; nếu sai chữ ký băm hoặc thiếu khối phần cứng thì từ chối boot (`NAK` ở chế độ UART, dừng `WFI` ở chế độ strap 0 / timeout). Test: `tb/unit/tb_sha256_apb.v`, `fw/tests/soc/sha256.S`, `make sim-boot` (`secboot_ok`, `secboot_bad`).
+
+## 16. Khối quản lý năng lượng PMU (`rtl/periph/pmu_apb.v`, 0x2000_C000, nhánh `extra-features`)
+
+Khe APB 14, bật mặc định qua `SOC_HAS_PMU = 1` (`EXTRA=0` hoặc `SOC_HAS_PMU=0` loại bỏ khối và nối cứng `pmu_en_* = 1`). Dùng hoàn toàn enable-flop (không chèn cell clock-gating thủ công để tương thích luồng ICG tự động của Genus) nhằm đóng băng hoạt động chuyển mạch của `ipc_fifo_apb` và `sha256_apb` khi không dùng, đồng thời đếm số chu kỳ ngủ `WFI` của lõi qua đường `core_sleep` sẵn có trong `soc_top`. `PRDATA` và `PSLVERR` xuất trực tiếp từ flop, 0 chu kỳ chờ.
+
+| Offset | Tên | Truy cập | Reset | Ý nghĩa |
+| --- | --- | --- | --- | --- |
+| `0x00` | `PERIPH_EN` | R/W | `0x03` | `[0] EN_IPC_FIFO`, `[1] EN_SHA256`. Khi bit tương ứng bằng 0, ngoại vi dừng toàn bộ flop nội bộ, hạ `irq = 0` và trả `PSLVERR` với mọi truy cập APB |
+| `0x04` | `STATUS` | R | `0x03` | `[1:0]` trạng thái enable hiện hành, `[8] IPC_ACTIVE`, `[9] SHA_BUSY`; ghi trả `PSLVERR` |
+| `0x08` | `SLEEP_CNT` | R/W1C | 0 | `[15:0]` bộ đếm 16 bit tăng khi `core_sleep = 1` (`WFI`), giữ nguyên khi lõi chạy; ghi bit `0 = 1` để xoá về 0 |
+
+Test: `tb/unit/tb_pmu_apb.v`, `fw/tests/soc/pmu.S`, `fw/tests/soc/dual_clint_pmu.S` (`CORE1=1`).

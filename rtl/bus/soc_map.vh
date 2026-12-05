@@ -56,6 +56,14 @@
 `endif
 `endif
 
+`ifdef SOC_NO_PMU
+`define SOC_HAS_PMU         0
+`else
+`ifndef SOC_HAS_PMU
+`define SOC_HAS_PMU         1
+`endif
+`endif
+
 // Peripherals, 4 KB each
 `define SOC_TIMER_BASE      32'h2000_0000
 `define SOC_UART_BASE       32'h2000_1000
@@ -69,6 +77,7 @@
 `define SOC_SMP_BASE        32'h2000_9000   // Spinlocks and mailboxes, two cores only (V2-28)
 `define SOC_IPC_FIFO_BASE   32'h2000_A000   // 4x32 message FIFO with watermark irq (extra)
 `define SOC_SHA256_BASE     32'h2000_B000   // SHA-256 1-round/cycle accelerator (extra)
+`define SOC_PMU_BASE        32'h2000_C000   // Enable-flop PMU and WFI sleep counter (extra)
 `define SOC_ACCEL_BASE      32'h3000_0000
 `define SOC_DMA_BASE        32'h4000_0000
 
@@ -90,16 +99,36 @@
 `define SOC_APB_IPC_FIFO    12              // ipc_fifo_apb, gated by SOC_HAS_IPC_FIFO
 `ifndef SOC_NO_SHA256
 `define SOC_APB_SHA256      13              // sha256_apb, gated by SOC_HAS_SHA256
+`ifndef SOC_NO_PMU
+`define SOC_APB_PMU         14              // pmu_apb, gated by SOC_HAS_PMU
+`define SOC_APB_N           15
+`else
+`define SOC_APB_N           14
+`endif
+`else
+`ifndef SOC_NO_PMU
+`define SOC_APB_PMU         13
+`define SOC_APB_N           14
+`else
+`define SOC_APB_N           13
+`endif
+`endif
+`else
+`ifndef SOC_NO_SHA256
+`define SOC_APB_SHA256      12
+`ifndef SOC_NO_PMU
+`define SOC_APB_PMU         13
 `define SOC_APB_N           14
 `else
 `define SOC_APB_N           13
 `endif
 `else
-`ifndef SOC_NO_SHA256
-`define SOC_APB_SHA256      12
+`ifndef SOC_NO_PMU
+`define SOC_APB_PMU         12
 `define SOC_APB_N           13
 `else
 `define SOC_APB_N           12
+`endif
 `endif
 `endif
 

@@ -8,12 +8,12 @@ module tb_ipc_fifo_apb;
     reg  [11:0] PADDR   = 12'h0;
     reg  [31:0] PWDATA  = 32'h0;
     wire [31:0] PRDATA;
-    wire        PREADY, PSLVERR, irq;
+    wire        PREADY, PSLVERR, active_o, irq;
 
     ipc_fifo_apb dut (
-        .PCLK(PCLK), .PRESETn(PRESETn), .PSEL(PSEL), .PENABLE(PENABLE),
+        .PCLK(PCLK), .PRESETn(PRESETn), .pmu_en_i(1'b1), .PSEL(PSEL), .PENABLE(PENABLE),
         .PWRITE(PWRITE), .PADDR(PADDR), .PWDATA(PWDATA),
-        .PRDATA(PRDATA), .PREADY(PREADY), .PSLVERR(PSLVERR), .irq(irq)
+        .PRDATA(PRDATA), .PREADY(PREADY), .PSLVERR(PSLVERR), .active_o(active_o), .irq(irq)
     );
 
     localparam HALF = 5;

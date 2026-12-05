@@ -127,6 +127,14 @@
 #define SHA256_ST_BUSY      (1u << 0)
 #define SHA256_ST_DONE      (1u << 1)
 
+/* Power Management Unit (extra-features), 0x2000_C000 */
+#define PMU_BASE            0x2000C000u
+#define PMU_PERIPH_EN       REG32(PMU_BASE + 0x00)
+#define PMU_STATUS          REG32(PMU_BASE + 0x04)
+#define PMU_SLEEP_CNT       REG32(PMU_BASE + 0x08)
+#define PMU_EN_IPC_FIFO     (1u << 0)
+#define PMU_EN_SHA256       (1u << 1)
+
 /* DMA controller, 0x4000_0000 */
 #define DMA_BASE            0x40000000u
 #define DMA_SRC             REG32(DMA_BASE + 0x00)

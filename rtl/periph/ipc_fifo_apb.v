@@ -2,7 +2,7 @@
 `default_nettype none
 // ipc_fifo_apb.v - 4-entry 32-bit message FIFO with watermark interrupt, APB3 slave.
 // Base: 0x2000_A000 (APB slot 12, 4 KB window), gated by SOC_HAS_IPC_FIFO / ENABLE_IPC_FIFO.
-// Word access only, other offsets or writes to read-only PEEK -> PSLVERR.
+// Word access only; unmapped offsets, writes to PEEK, or accesses with pmu_en_i=0 -> PSLVERR.
 //
 //   0x00 DATA    RW    W (when EN=1): push PWDATA if not full, else set OVF (data kept).
 //                      R: returns head word (0 when empty); if EN=1 pops when not empty,
@@ -11,15 +11,11 @@
 //   0x08 CTRL    RW    [0] EN, [1] IE_NE (level > 0), [2] IE_WM (level >= WM+1),
 //                      [4:3] WM (0..3 -> threshold 1..4). Writing [8]=1 flushes pointers/flags.
 //   0x0C PEEK    RO    Returns head word (0 when empty) without popping. Write -> PSLVERR.
-//
-// Low-power & timing:
-//   - 4 x 32-bit flop storage (no SRAM macro), each entry enabled only on push to its index.
-//   - Pointers and flags update only on active operations while EN=1 (or CTRL flush).
-//   - PRDATA, PSLVERR, and irq are all driven directly from flip-flops (0 wait states).
 
 module ipc_fifo_apb (
     input  wire        PCLK,
     input  wire        PRESETn,
+    input  wire        pmu_en_i,
     input  wire        PSEL,
     input  wire        PENABLE,
     input  wire        PWRITE,
@@ -28,6 +24,7 @@ module ipc_fifo_apb (
     output wire [31:0] PRDATA,
     output wire        PREADY,
     output wire        PSLVERR,
+    output wire        active_o,
     output wire        irq
 );
 
@@ -39,12 +36,12 @@ module ipc_fifo_apb (
     wire [9:0] widx    = PADDR[11:2];
     wire       addr_ok = (PADDR[1:0] == 2'b00) && (widx <= R_PEEK);
     wire       ro_wr   = PWRITE && addr_ok && (widx == R_PEEK);
-    wire       bad_req = ~addr_ok | ro_wr;
+    wire       bad_req = ~pmu_en_i | ~addr_ok | ro_wr;
 
     wire setup_ph  = PSEL & ~PENABLE;
     wire access_ph = PSEL & PENABLE;
     wire wr_ok     = access_ph & PWRITE & ~bad_req;
-    wire rd_data   = access_ph & ~PWRITE & addr_ok & (widx == R_DATA);
+    wire rd_data   = access_ph & ~PWRITE & ~bad_req & (widx == R_DATA);
 
     reg [31:0] mem0_q, mem1_q, mem2_q, mem3_q;
     reg [2:0]  wptr_q, rptr_q;
@@ -77,7 +74,7 @@ module ipc_fifo_apb (
             R_DATA:   rdata_mux = head_or_zero;
             R_STATUS: rdata_mux = {25'h0, udf_q, ovf_q, full, empty, level};
             R_CTRL:   rdata_mux = {27'h0, wm_q, ie_wm_q, ie_ne_q, en_q};
-            default:  rdata_mux = head_or_zero; // R_PEEK
+            default:  rdata_mux = head_or_zero;
         endcase
     end
 
@@ -111,7 +108,7 @@ module ipc_fifo_apb (
         end else begin
             pslverr_q <= setup_ph & bad_req;
             if (setup_ph & ~PWRITE)
-                prdata_q <= addr_ok ? rdata_mux : 32'h0;
+                prdata_q <= (~bad_req) ? rdata_mux : 32'h0;
 
             if (wr_ctrl) begin
                 en_q    <= PWDATA[0];
@@ -147,14 +144,15 @@ module ipc_fifo_apb (
             else if (wr_status && PWDATA[6])
                 udf_q <= 1'b0;
 
-            irq_q <= en_q & ((ie_ne_q & ~empty) | (ie_wm_q & (level >= ({1'b0, wm_q} + 3'd1))));
+            irq_q <= pmu_en_i & en_q & ((ie_ne_q & ~empty) | (ie_wm_q & (level >= ({1'b0, wm_q} + 3'd1))));
         end
     end
 
-    assign PREADY  = 1'b1;
-    assign PRDATA  = prdata_q;
-    assign PSLVERR = pslverr_q;
-    assign irq     = irq_q;
+    assign PREADY   = 1'b1;
+    assign PRDATA   = prdata_q;
+    assign PSLVERR  = pslverr_q;
+    assign active_o = pmu_en_i & en_q;
+    assign irq      = irq_q;
 
 endmodule
 

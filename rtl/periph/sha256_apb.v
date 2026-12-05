@@ -243,10 +243,7 @@ module sha256_apb (
             pslverr_q <= 1'b0;
             irq_q     <= 1'b0;
         end else begin
-            if (!pmu_en_i) begin
-                pslverr_q <= setup;
-                prdata_q  <= 32'd0;
-            end else if (setup) begin
+            if (setup) begin
                 pslverr_q <= bad_req;
                 prdata_q  <= ({32{~PWRITE & ~bad_req & is_digest}} & hw_q)
                            | {29'd0, ~PWRITE & ~bad_req & is_ctrl & irq_en_q,

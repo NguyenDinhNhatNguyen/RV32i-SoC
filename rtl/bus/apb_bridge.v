@@ -81,6 +81,9 @@ module apb_bridge #(
 `ifndef SOC_NO_SHA256
                     4'hB: begin slot = 4'd`SOC_APB_SHA256;   hit = (req_addr[27:16] == 12'h0); end
 `endif
+`ifndef SOC_NO_PMU
+                    4'hC: begin slot = 4'd`SOC_APB_PMU;      hit = (req_addr[27:16] == 12'h0); end
+`endif
                     default: ;
                 endcase
             end

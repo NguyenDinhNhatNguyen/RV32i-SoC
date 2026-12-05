@@ -107,6 +107,10 @@ if {![env_or SOC_HAS_SHA256 $EXTRA]} {
     lappend defs SOC_NO_SHA256
     puts "SYN: sha256_apb disabled (SOC_NO_SHA256)"
 }
+if {![env_or SOC_HAS_PMU $EXTRA]} {
+    lappend defs SOC_NO_PMU
+    puts "SYN: pmu_apb disabled (SOC_NO_PMU)"
+}
 if {[llength $defs] > 0} {
     read_hdl -language v2001 -define $defs $RTL
 } else {

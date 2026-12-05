@@ -27,6 +27,9 @@ module tb_apb_bridge;
 `ifndef SOC_NO_SHA256
                                    | (S1 << `SOC_APB_SHA256)
 `endif
+`ifndef SOC_NO_PMU
+                                   | (S1 << `SOC_APB_PMU)
+`endif
                                    );
 
     reg clk   = 1'b0;

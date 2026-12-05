@@ -114,3 +114,4 @@ Mọi phần đều sau `ENABLE_CORE1` hoặc có mặc định giữ nguyên V1
 | --- | --- | --- | --- | --- | --- |
 | `0x2000_A000` | `ipc_fifo_apb` | 12 | 7 (`SOC_IRQ_IPC_FIFO`) | `SOC_HAS_IPC_FIFO` | Hàng đợi thông điệp 4 × 32 bit có ngắt ngưỡng, bổ sung cho mailbox 1 từ của `smp_apb` |
 | `0x2000_B000` | `sha256_apb` | 13 | 8 (`SOC_IRQ_SHA256`) | `SOC_HAS_SHA256` | Gia tốc băm SHA-256 1 block 512 bit (1 vòng/chu kỳ, 64 vòng) phục vụ Secure Boot trong Boot ROM |
+| `0x2000_C000` | `pmu_apb` | 14 | — | `SOC_HAS_PMU` | Quản lý enable-flop cho ngoại vi mới (`PERIPH_EN`) và đếm chu kỳ ngủ `WFI` (`SLEEP_CNT`) |
