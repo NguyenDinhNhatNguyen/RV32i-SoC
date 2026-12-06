@@ -1,5 +1,5 @@
 // ipc_fifo.S - SoC test for ipc_fifo_apb (slot 12, 0x2000_A000, IRQC bit 7).
-// When SOC_NO_IPC_FIFO is defined (SOC_HAS_IPC_FIFO=0), verifies the slot returns an access fault.
+// When SOC_HAS_IPC_FIFO is not defined (default EXTRA=0), verifies the slot returns an access fault.
 #include "test_macros.h"
 
 #define FIFO        0x2000A000
@@ -31,7 +31,7 @@ TEST_CODE_BEGIN
     li   s0, FIFO
     li   s8, IRQC
 
-#ifdef SOC_NO_IPC_FIFO
+#ifndef SOC_HAS_IPC_FIFO
     EXPECT_FAULT(1, 5, lw a0, F_STATUS(s0))
     EXPECT_FAULT(2, 7, sw zero, F_CTRL(s0))
     TEST_PASS

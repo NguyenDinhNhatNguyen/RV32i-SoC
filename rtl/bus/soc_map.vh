@@ -39,32 +39,10 @@
 `define SOC_ENABLE_CORE1_DEFAULT 0
 `endif
 
-// Optional extra-features compile knobs
-`ifdef SOC_NO_IPC_FIFO
-`define SOC_HAS_IPC_FIFO    0
-`else
-`ifndef SOC_HAS_IPC_FIFO
-`define SOC_HAS_IPC_FIFO    1
-`endif
-`endif
-
-`ifdef SOC_NO_SHA256
-`define SOC_HAS_SHA256      0
-`else
-`ifndef SOC_HAS_SHA256
-`define SOC_HAS_SHA256      1
-`endif
-`endif
+// Optional extra-features compile knobs (opt-in: off by default so the default build matches main;
+// enable all with EXTRA=1 or individually via -DSOC_HAS_IPC_FIFO=1 / -DSOC_HAS_SHA256=1 / -DSOC_HAS_PMU=1)
 `ifndef SOC_SHA_ROUND_CYCLES_DEFAULT
 `define SOC_SHA_ROUND_CYCLES_DEFAULT 1
-`endif
-
-`ifdef SOC_NO_PMU
-`define SOC_HAS_PMU         0
-`else
-`ifndef SOC_HAS_PMU
-`define SOC_HAS_PMU         1
-`endif
 `endif
 
 // Peripherals, 4 KB each
@@ -101,13 +79,13 @@
 `define SOC_APB_IPC_FIFO    12              // 0x2000_A000, ipc_fifo_apb (SOC_HAS_IPC_FIFO = 1)
 `define SOC_APB_SHA256      13              // 0x2000_B000, sha256_apb (SOC_HAS_SHA256 = 1)
 `define SOC_APB_PMU         14              // 0x2000_C000, pmu_apb (SOC_HAS_PMU = 1)
-`ifndef SOC_NO_PMU
+`ifdef SOC_HAS_PMU
 `define SOC_APB_N           15
 `else
-`ifndef SOC_NO_SHA256
+`ifdef SOC_HAS_SHA256
 `define SOC_APB_N           14
 `else
-`ifndef SOC_NO_IPC_FIFO
+`ifdef SOC_HAS_IPC_FIFO
 `define SOC_APB_N           13
 `else
 `define SOC_APB_N           12
@@ -125,10 +103,10 @@
 `define SOC_IRQ_MBOX        6               // smp_apb mailbox 1 full (for core 0), 0 without core 1
 `define SOC_IRQ_IPC_FIFO    7               // ipc_fifo_apb watermark / non-empty
 `define SOC_IRQ_SHA256      8               // sha256_apb block digest done
-`ifndef SOC_NO_SHA256
+`ifdef SOC_HAS_SHA256
 `define SOC_IRQ_N           9
 `else
-`ifndef SOC_NO_IPC_FIFO
+`ifdef SOC_HAS_IPC_FIFO
 `define SOC_IRQ_N           8
 `else
 `define SOC_IRQ_N           7

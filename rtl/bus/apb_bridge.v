@@ -76,13 +76,13 @@ module apb_bridge #(
                     4'h7: begin slot = 4'd`SOC_APB_SYSCTRL;  hit = (req_addr[27:16] == 12'h0); end
                     4'h8: begin slot = 4'd`SOC_APB_CRC;      hit = (req_addr[27:16] == 12'h0); end
                     4'h9: begin slot = 4'd`SOC_APB_SMP;      hit = (req_addr[27:16] == 12'h0); end
-`ifndef SOC_NO_IPC_FIFO
+`ifdef SOC_HAS_IPC_FIFO
                     4'hA: begin slot = 4'd`SOC_APB_IPC_FIFO; hit = (req_addr[27:16] == 12'h0); end
 `endif
-`ifndef SOC_NO_SHA256
+`ifdef SOC_HAS_SHA256
                     4'hB: begin slot = 4'd`SOC_APB_SHA256;   hit = (req_addr[27:16] == 12'h0); end
 `endif
-`ifndef SOC_NO_PMU
+`ifdef SOC_HAS_PMU
                     4'hC: begin slot = 4'd`SOC_APB_PMU;      hit = (req_addr[27:16] == 12'h0); end
 `endif
                     default: ;

@@ -191,14 +191,14 @@ ifeq ($(CORE1),1)
 IVERILOG  += -DSOC_ENABLE_CORE1_DEFAULT=1
 VERILATOR += -DSOC_ENABLE_CORE1_DEFAULT=1
 endif
-EXTRA            ?= 1
+EXTRA            ?= 0
 SOC_HAS_IPC_FIFO ?= $(EXTRA)
 SOC_HAS_SHA256   ?= $(EXTRA)
 SOC_HAS_PMU      ?= $(EXTRA)
 SHA_ROUND_CYCLES ?= 1
-EXTRA_DEFS       := $(if $(filter 0,$(SOC_HAS_IPC_FIFO)),-DSOC_NO_IPC_FIFO) \
-                    $(if $(filter 0,$(SOC_HAS_SHA256)),-DSOC_NO_SHA256) \
-                    $(if $(filter 0,$(SOC_HAS_PMU)),-DSOC_NO_PMU) \
+EXTRA_DEFS       := $(if $(filter-out 0,$(SOC_HAS_IPC_FIFO)),-DSOC_HAS_IPC_FIFO=1) \
+                    $(if $(filter-out 0,$(SOC_HAS_SHA256)),-DSOC_HAS_SHA256=1) \
+                    $(if $(filter-out 0,$(SOC_HAS_PMU)),-DSOC_HAS_PMU=1) \
                     $(if $(filter-out 1,$(SHA_ROUND_CYCLES)),-DSOC_SHA_ROUND_CYCLES_DEFAULT=$(SHA_ROUND_CYCLES))
 IVERILOG         += $(EXTRA_DEFS)
 VERILATOR        += $(EXTRA_DEFS)
@@ -657,8 +657,8 @@ boot_asflags      = -march=rv32i_zicsr_zifencei -mabi=ilp32 -nostdlib -nostartfi
                     -DIMEM_SIZE=$(BOOT_IMEM_SIZE) -DDMEM_BASE=$(BOOT_DMEM_BASE) \
                     -DDMEM_SIZE=$(BOOT_DMEM_SIZE)
 BOOT_RTL         := $(CORE5_RTL) $(wildcard rtl/core/*.v rtl/bus/*.v rtl/mem/*.v rtl/periph/*.v rtl/accel/*.v)
-BOOT_ASM         := $(if $(filter 0,$(SOC_HAS_SHA256)),fw/boot/boot.S,fw/boot/boot_sec.S)
-BOOT_VH          := $(if $(filter 0,$(SOC_HAS_SHA256)),boot_rom_init.vh,boot_rom_sec_init.vh)
+BOOT_ASM         := $(if $(filter-out 0,$(SOC_HAS_SHA256)),fw/boot/boot_sec.S,fw/boot/boot.S)
+BOOT_VH          := $(if $(filter-out 0,$(SOC_HAS_SHA256)),boot_rom_sec_init.vh,boot_rom_init.vh)
 BOOT_SRC         := $(BOOT_ASM) fw/boot/boot.ld scripts/gen_boot_rom.py scripts/elf2hex.py \
                     rtl/bus/soc_map.vh Makefile
 

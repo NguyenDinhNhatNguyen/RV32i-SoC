@@ -29,7 +29,7 @@
 // Interrupts: irq_timer and irq_software come from timer_apb (mtime >= mtimecmp, MSIP).
 // irq_external comes from the IRQC interrupt controller (RTL-11, slot 6), which gathers the
 // UART, accelerator, GPIO, SPI, DMA, watchdog, mailbox 1 and optional ipc_fifo (7) / sha256 (8)
-// irq lines (SOC_IRQ_N = 9 with EXTRA=1, 7 with EXTRA=0; bit map SOC_IRQ_* in soc_map.vh).
+// irq lines (SOC_IRQ_N = 7 by default, 9 with EXTRA=1; bit map SOC_IRQ_* in soc_map.vh).
 // ENABLE_IO_IRQ = 0 removes the GPIO and SPI interrupts (V2-22).
 //
 // ENABLE_DMA = 1 (RTL-15, tier 2, default since 07/11) adds the DMA: sys_bus gets a second
@@ -77,15 +77,15 @@ module soc_top #(
     parameter ENABLE_IO_IRQ    = 1,     // GPIO and SPI interrupts, IRQC bits 2 and 3 (V2-22)
     parameter ENABLE_SYSCTRL   = 1,     // SYSCTRL, slot 9 (V2-06, tier S2)
     parameter ENABLE_CORE1     = `SOC_ENABLE_CORE1_DEFAULT  // Second core, tier S3 (V2-26)
-`ifndef SOC_NO_IPC_FIFO
-    , parameter ENABLE_IPC_FIFO = `SOC_HAS_IPC_FIFO         // 4x32 message FIFO, slot 12
+`ifdef SOC_HAS_IPC_FIFO
+    , parameter ENABLE_IPC_FIFO  = 1                        // 4x32 message FIFO, slot 12
 `endif
-`ifndef SOC_NO_SHA256
-    , parameter ENABLE_SHA256    = `SOC_HAS_SHA256           // SHA-256 accelerator, slot 13
+`ifdef SOC_HAS_SHA256
+    , parameter ENABLE_SHA256    = 1                        // SHA-256 accelerator, slot 13
     , parameter SHA_ROUND_CYCLES = `SOC_SHA_ROUND_CYCLES_DEFAULT
 `endif
-`ifndef SOC_NO_PMU
-    , parameter ENABLE_PMU      = `SOC_HAS_PMU              // Enable-flop PMU, slot 14
+`ifdef SOC_HAS_PMU
+    , parameter ENABLE_PMU       = 1                        // Enable-flop PMU, slot 14
 `endif
 ) (
     input  wire              clk,
@@ -125,13 +125,13 @@ module soc_top #(
                                  ((ENABLE_CRC != 0) ? (S1 << `SOC_APB_CRC) : {NS{1'b0}}) |
                                  ((ENABLE_SYSCTRL != 0) ? (S1 << `SOC_APB_SYSCTRL) : {NS{1'b0}}) |
                                  ((ENABLE_CORE1 != 0) ? (S1 << `SOC_APB_SMP) : {NS{1'b0}})
-`ifndef SOC_NO_IPC_FIFO
+`ifdef SOC_HAS_IPC_FIFO
                                  | ((ENABLE_IPC_FIFO != 0) ? (S1 << `SOC_APB_IPC_FIFO) : {NS{1'b0}})
 `endif
-`ifndef SOC_NO_SHA256
+`ifdef SOC_HAS_SHA256
                                  | ((ENABLE_SHA256 != 0) ? (S1 << `SOC_APB_SHA256) : {NS{1'b0}})
 `endif
-`ifndef SOC_NO_PMU
+`ifdef SOC_HAS_PMU
                                  | ((ENABLE_PMU != 0) ? (S1 << `SOC_APB_PMU) : {NS{1'b0}})
 `endif
                                  ;
@@ -759,7 +759,7 @@ module soc_top #(
     wire ipc_fifo_active;
     wire sha256_busy;
 
-`ifndef SOC_NO_IPC_FIFO
+`ifdef SOC_HAS_IPC_FIFO
     // Slot 12: 4x32 message FIFO with watermark interrupt
     generate
         if (ENABLE_IPC_FIFO != 0) begin : g_ipc_fifo
@@ -805,7 +805,7 @@ module soc_top #(
     endgenerate
 `endif
 
-`ifndef SOC_NO_SHA256
+`ifdef SOC_HAS_SHA256
     // Slot 13: SHA-256 1-round/cycle hardware accelerator
     generate
         if (ENABLE_SHA256 != 0) begin : g_sha256
@@ -848,7 +848,7 @@ module soc_top #(
     endgenerate
 `endif
 
-`ifndef SOC_NO_PMU
+`ifdef SOC_HAS_PMU
     // Slot 14: Enable-flop Power Management Unit and WFI sleep counter
     generate
         if (ENABLE_PMU != 0) begin : g_pmu

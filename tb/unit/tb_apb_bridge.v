@@ -21,13 +21,13 @@ module tb_apb_bridge;
     localparam [NS-1:0] APB_EN = ~((S1 << `SOC_APB_SPI) | (S1 << `SOC_APB_I2C) |
                                    (S1 << `SOC_APB_DMA) | (S1 << `SOC_APB_SYSCTRL) |
                                    (S1 << `SOC_APB_SMP)
-`ifndef SOC_NO_IPC_FIFO
+`ifdef SOC_HAS_IPC_FIFO
                                    | (S1 << `SOC_APB_IPC_FIFO)
 `endif
-`ifndef SOC_NO_SHA256
+`ifdef SOC_HAS_SHA256
                                    | (S1 << `SOC_APB_SHA256)
 `endif
-`ifndef SOC_NO_PMU
+`ifdef SOC_HAS_PMU
                                    | (S1 << `SOC_APB_PMU)
 `endif
                                    );

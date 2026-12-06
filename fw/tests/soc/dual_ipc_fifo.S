@@ -22,7 +22,7 @@ TEST_CODE_BEGIN
     li   s3, SYSCTRL
     li   s8, IRQC
 
-#ifdef SOC_NO_IPC_FIFO
+#ifndef SOC_HAS_IPC_FIFO
     TEST_PASS
     TEST_FAIL
 #else

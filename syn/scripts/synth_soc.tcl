@@ -98,21 +98,22 @@ if {$CORE1} {
     lappend defs SOC_ENABLE_CORE1_DEFAULT=1
     puts "SYN: second core on (CORE1=1), $N_MACRO macros expected"
 }
-set EXTRA [env_or EXTRA 1]
-if {![env_or SOC_HAS_IPC_FIFO $EXTRA]} {
-    lappend defs SOC_NO_IPC_FIFO
-    puts "SYN: ipc_fifo_apb disabled (SOC_NO_IPC_FIFO)"
+set EXTRA [env_or EXTRA 0]
+if {[env_or SOC_HAS_IPC_FIFO $EXTRA]} {
+    lappend defs SOC_HAS_IPC_FIFO=1
+    puts "SYN: ipc_fifo_apb enabled (SOC_HAS_IPC_FIFO=1)"
 }
-if {![env_or SOC_HAS_SHA256 $EXTRA]} {
-    lappend defs SOC_NO_SHA256
-    puts "SYN: sha256_apb disabled (SOC_NO_SHA256)"
-} elseif {[env_or SHA_ROUND_CYCLES 1] != 1} {
-    lappend defs SOC_SHA_ROUND_CYCLES_DEFAULT=[env_or SHA_ROUND_CYCLES 1]
-    puts "SYN: sha256_apb SHA_ROUND_CYCLES=[env_or SHA_ROUND_CYCLES 1]"
+if {[env_or SOC_HAS_SHA256 $EXTRA]} {
+    lappend defs SOC_HAS_SHA256=1
+    puts "SYN: sha256_apb enabled (SOC_HAS_SHA256=1)"
+    if {[env_or SHA_ROUND_CYCLES 1] != 1} {
+        lappend defs SOC_SHA_ROUND_CYCLES_DEFAULT=[env_or SHA_ROUND_CYCLES 1]
+        puts "SYN: sha256_apb SHA_ROUND_CYCLES=[env_or SHA_ROUND_CYCLES 1]"
+    }
 }
-if {![env_or SOC_HAS_PMU $EXTRA]} {
-    lappend defs SOC_NO_PMU
-    puts "SYN: pmu_apb disabled (SOC_NO_PMU)"
+if {[env_or SOC_HAS_PMU $EXTRA]} {
+    lappend defs SOC_HAS_PMU=1
+    puts "SYN: pmu_apb enabled (SOC_HAS_PMU=1)"
 }
 if {[llength $defs] > 0} {
     read_hdl -language v2001 -define $defs $RTL

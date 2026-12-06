@@ -20,7 +20,7 @@ TEST_CODE_BEGIN
     li   s4, SHARED_FLAG
     sw   zero, 0(s4)
 
-#ifndef SOC_NO_PMU
+#ifdef SOC_HAS_PMU
     li   t0, PMU
     li   a0, 1
     sw   a0, P_SLEEP(t0)                // Clear SLEEP_CNT
@@ -51,7 +51,7 @@ TEST_CODE_BEGIN
     lw   a0, 0(s4)
     CHECK(3, a0, 0xCAFE02)
 
-#ifndef SOC_NO_PMU
+#ifdef SOC_HAS_PMU
     li   t0, PMU
     li   a0, 1
     sw   a0, P_SLEEP(t0)

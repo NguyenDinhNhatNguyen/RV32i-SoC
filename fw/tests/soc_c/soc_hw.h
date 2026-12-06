@@ -77,13 +77,13 @@
 #define IRQ_DMA             (1u << 4)
 #define IRQ_WDT             (1u << 5)
 #define IRQ_MBOX            (1u << 6)
-#ifndef SOC_NO_IPC_FIFO
+#ifdef SOC_HAS_IPC_FIFO
 #define IRQ_IPC_FIFO        (1u << 7)
 #endif
-#ifndef SOC_NO_SHA256
+#ifdef SOC_HAS_SHA256
 #define IRQ_SHA256          (1u << 8)
 #define SOC_IRQ_N           9u
-#elif !defined(SOC_NO_IPC_FIFO)
+#elif defined(SOC_HAS_IPC_FIFO)
 #define SOC_IRQ_N           8u
 #else
 #define SOC_IRQ_N           7u
@@ -115,7 +115,7 @@
 #define SMP_MBOX_STATUS     REG32(SMP_BASE + 0x28)
 #define SMP_MBOX_IRQ_EN     REG32(SMP_BASE + 0x2C)
 
-#ifndef SOC_NO_IPC_FIFO
+#ifdef SOC_HAS_IPC_FIFO
 /* IPC 4x32 message FIFO (extra-features, slot 12), 0x2000_A000 */
 #define IPC_FIFO_BASE       0x2000A000u
 #define IPC_FIFO_DATA       REG32(IPC_FIFO_BASE + 0x00)
@@ -124,7 +124,7 @@
 #define IPC_FIFO_PEEK       REG32(IPC_FIFO_BASE + 0x0C)
 #endif
 
-#ifndef SOC_NO_SHA256
+#ifdef SOC_HAS_SHA256
 /* SHA-256 accelerator (extra-features, slot 13), 0x2000_B000 */
 #define SHA256_BASE         0x2000B000u
 #define SHA256_CTRL         REG32(SHA256_BASE + 0x00)
@@ -140,7 +140,7 @@
 #define SHA256_ST_DONE      (1u << 1)
 #endif
 
-#ifndef SOC_NO_PMU
+#ifdef SOC_HAS_PMU
 /* Power Management Unit (extra-features, slot 14), 0x2000_C000 */
 #define PMU_BASE            0x2000C000u
 #define PMU_PERIPH_EN       REG32(PMU_BASE + 0x00)

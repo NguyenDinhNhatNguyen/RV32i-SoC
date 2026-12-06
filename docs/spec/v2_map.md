@@ -113,7 +113,7 @@ Mọi phần đều sau `ENABLE_CORE1` hoặc có mặc định giữ nguyên V1
 
 `HART_ID` (V2-27) chưa làm: muốn có thì phải sửa `rtl/core/rv32_core.v`, mà quy tắc repo đang cấm (`v2_plan.md` mục 4). Lõi 2 vẫn chạy được, hai lõi phân biệt bằng `RESET_PC`. Chờ nhóm quyết.
 
-## 9. Ngoại vi nhánh `extra-features` (bật/tắt qua `EXTRA` / `SOC_HAS_*`)
+## 9. Ngoại vi nhánh `extra-features` (opt-in: mặc định tắt giống `main`, bật qua `EXTRA=1` hoặc `SOC_HAS_*=1`)
 
 | Địa chỉ | Khối | Khe APB | Bit IRQC | Cờ bật/tắt | Ghi chú |
 | --- | --- | --- | --- | --- | --- |

@@ -38,7 +38,7 @@ TEST_CODE_BEGIN
     li   s1, FIFO
     li   s3, SHA
 
-#ifdef SOC_NO_PMU
+#ifndef SOC_HAS_PMU
     EXPECT_FAULT(1, 5, lw a0, P_EN(s0))
     EXPECT_FAULT(2, 7, sw zero, P_EN(s0))
     TEST_PASS
@@ -50,7 +50,7 @@ TEST_CODE_BEGIN
     lw   a0, P_SLEEP(s0)
     CHECK(2, a0, 0x00)
 
-#ifndef SOC_NO_IPC_FIFO
+#ifdef SOC_HAS_IPC_FIFO
     // 2. Enable IPC FIFO, push magic word, verify PMU STATUS bit 8 (IPC_ACTIVE)
     li   a0, 1
     sw   a0, F_CTRL(s1)
@@ -77,7 +77,7 @@ TEST_CODE_BEGIN
     sw   zero, F_CTRL(s1)
 #endif
 
-#ifndef SOC_NO_SHA256
+#ifdef SOC_HAS_SHA256
     // 3. Load SHA-256 IV, disable EN_SHA256 (PERIPH_EN = 0x1) -> PSLVERR, re-enable -> IV intact
     li   a0, 1
     sw   a0, S_CTRL(s3)                 // INIT IV

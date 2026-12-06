@@ -252,7 +252,7 @@ Test: `tb/unit/tb_smp_apb.v` (8 khoá, hai mailbox, ngắt, `PSLVERR`). Mức So
 
 ## 14. Hàng đợi thông điệp IPC FIFO (`rtl/periph/ipc_fifo_apb.v`, 0x2000_A000, nhánh `extra-features`)
 
-IPC có hàng đợi 4 từ, bổ sung cho mailbox 1 từ của `smp_apb`. Khe APB 12, bật mặc định qua `SOC_HAS_IPC_FIFO = 1` (`EXTRA=0` hoặc `SOC_HAS_IPC_FIFO=0` loại bỏ hoàn toàn khối và bit IRQC). Dùng mảng 4 × 32 bit bằng flip-flop có clock-enable (không thêm macro SRAM), `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
+IPC có hàng đợi 4 từ, bổ sung cho mailbox 1 từ của `smp_apb`. Khe APB 12, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_IPC_FIFO=1`; mặc định không truyền cờ giữ nguyên như `main`). Dùng mảng 4 × 32 bit bằng flip-flop có clock-enable (không thêm macro SRAM), `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
@@ -265,7 +265,7 @@ Ngắt mức đăng ký qua flop nối vào IRQC bit 7 (`SOC_IRQ_IPC_FIFO`). Tes
 
 ## 15. Gia tốc phần cứng SHA-256 và Secure Boot (`rtl/periph/sha256_apb.v`, 0x2000_B000, nhánh `extra-features`)
 
-Khe APB 13, bật mặc định qua `SOC_HAS_SHA256 = 1` (`EXTRA=0` hoặc `SOC_HAS_SHA256=0` tắt hoàn toàn). Xử lý 1 block 512 bit theo chuẩn FIPS 180-4 với tham số `SHA_ROUND_CYCLES = 1` mặc định (1 vòng/chu kỳ, 64 chu kỳ/block; đặt `SHA_ROUND_CYCLES = 2` tách phép cộng `T1` thành 2 tầng qua flop `t1_q`, 128 chu kỳ/block để dự phòng timing mà không cần đổi firmware vì đọc cờ `DONE`), lưu trữ `W[0..15]` và `[a..h]` bằng chuỗi dịch có enable-flop để triệt tiêu cây mux lớn và không toggle khi rảnh hoặc khi `pmu_en_i = 0`. `PRDATA`, `PSLVERR` và `irq` xuất trực tiếp từ flop, 0 chu kỳ chờ.
+Khe APB 13, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_SHA256=1`; mặc định không truyền cờ giữ nguyên như `main`). Xử lý 1 block 512 bit theo chuẩn FIPS 180-4 với tham số `SHA_ROUND_CYCLES = 1` mặc định (1 vòng/chu kỳ, 64 chu kỳ/block; đặt `SHA_ROUND_CYCLES = 2` tách phép cộng `T1` thành 2 tầng qua flop `t1_q`, 128 chu kỳ/block để dự phòng timing mà không cần đổi firmware vì đọc cờ `DONE`), lưu trữ `W[0..15]` và `[a..h]` bằng chuỗi dịch có enable-flop để triệt tiêu cây mux lớn và không toggle khi rảnh hoặc khi `pmu_en_i = 0`. `PRDATA`, `PSLVERR` và `irq` xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
@@ -280,7 +280,7 @@ Ngắt mức nối vào IRQC bit 8 (`SOC_IRQ_SHA256`). Firmware Boot ROM (`fw/bo
 
 ## 16. Khối quản lý năng lượng PMU (`rtl/periph/pmu_apb.v`, 0x2000_C000, nhánh `extra-features`)
 
-Khe APB 14, bật mặc định qua `SOC_HAS_PMU = 1` (`EXTRA=0` hoặc `SOC_HAS_PMU=0` loại bỏ khối và nối cứng `pmu_en_* = 1`). Dùng hoàn toàn enable-flop (không chèn cell clock-gating thủ công để tương thích luồng ICG tự động của Genus) nhằm đóng băng hoạt động chuyển mạch của `ipc_fifo_apb` và `sha256_apb` khi không dùng, đồng thời đếm số chu kỳ ngủ `WFI` của lõi qua đường `core_sleep` sẵn có trong `soc_top`. `PRDATA` và `PSLVERR` xuất trực tiếp từ flop, 0 chu kỳ chờ.
+Khe APB 14, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_PMU=1`; mặc định không truyền cờ loại bỏ khối và nối cứng `pmu_en_* = 1`). Dùng hoàn toàn enable-flop (không chèn cell clock-gating thủ công để tương thích luồng ICG tự động của Genus) nhằm đóng băng hoạt động chuyển mạch của `ipc_fifo_apb` và `sha256_apb` khi không dùng, đồng thời đếm số chu kỳ ngủ `WFI` của lõi qua đường `core_sleep` sẵn có trong `soc_top`. `PRDATA` và `PSLVERR` xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |

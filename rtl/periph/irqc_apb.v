@@ -8,15 +8,17 @@
 // Bit map in soc_top (docs/spec/periph.md section 4): 0 UART, 1 accelerator, 2 GPIO, 3 SPI,
 // 4 DMA, 5 watchdog (SYSCTRL, V2-06), 6 mailbox 1 (SMP, V2-28), 7 ipc_fifo, 8 sha256. N <= 31.
 `timescale 1ns/1ps
-`ifndef SOC_NO_SHA256
+`ifdef SOC_HAS_SHA256
 `define IRQC_DEFAULT_N 9
-`elsif SOC_NO_IPC_FIFO
-`define IRQC_DEFAULT_N 7
 `else
+`ifdef SOC_HAS_IPC_FIFO
 `define IRQC_DEFAULT_N 8
+`else
+`define IRQC_DEFAULT_N 7
+`endif
 `endif
 module irqc_apb #(
-    parameter N = `IRQC_DEFAULT_N           // Number of interrupt sources (9 with EXTRA=1, 7 on main)
+    parameter N = `IRQC_DEFAULT_N           // Number of interrupt sources (default 7 on main, 9 with EXTRA=1)
 ) (
     input  wire         PCLK,
     input  wire         PRESETn,

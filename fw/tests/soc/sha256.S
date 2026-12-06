@@ -33,7 +33,7 @@ TEST_CODE_BEGIN
     li   s0, SHA
     li   s8, IRQC
 
-#ifdef SOC_NO_SHA256
+#ifndef SOC_HAS_SHA256
     EXPECT_FAULT(1, 5, lw a0, S_STATUS(s0))
     EXPECT_FAULT(2, 7, sw zero, S_CTRL(s0))
     TEST_PASS

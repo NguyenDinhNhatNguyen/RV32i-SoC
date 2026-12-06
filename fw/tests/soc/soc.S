@@ -217,12 +217,12 @@ TEST_CODE_BEGIN
     li   a0, -1
     sw   a0, 4(s10)
     lw   a0, 4(s10)
-#ifndef SOC_NO_SHA256
+#ifdef SOC_HAS_SHA256
 #define SOC_IRQ_N_EXP 9                     // EXTRA=1: bits 0..8 (0x1FF)
-#elif !defined(SOC_NO_IPC_FIFO)
+#elif defined(SOC_HAS_IPC_FIFO)
 #define SOC_IRQ_N_EXP 8                     // bits 0..7 (0xFF)
 #else
-#define SOC_IRQ_N_EXP 7                     // EXTRA=0: bits 0..6 (0x7F, matches main)
+#define SOC_IRQ_N_EXP 7                     // Default (EXTRA=0): bits 0..6 (0x7F, matches main)
 #endif
     CHECK(27, a0, ((1 << SOC_IRQ_N_EXP) - 1))
     sw   zero, 4(s10)
