@@ -265,7 +265,7 @@ Ngắt mức đăng ký qua flop nối vào IRQC bit 7 (`SOC_IRQ_IPC_FIFO`). Tes
 
 ## 15. Gia tốc phần cứng SHA-256 và Secure Boot (`rtl/periph/sha256_apb.v`, 0x2000_B000, nhánh `extra-features`)
 
-Khe APB 13, bật mặc định qua `SOC_HAS_SHA256 = 1` (`EXTRA=0` hoặc `SOC_HAS_SHA256=0` tắt hoàn toàn). Xử lý 1 block 512 bit theo chuẩn FIPS 180-4 với tốc độ 1 vòng/chu kỳ (64 chu kỳ/block), lưu trữ `W[0..15]` và `[a..h]` bằng chuỗi dịch có enable-flop để triệt tiêu cây mux lớn và không toggle khi rảnh hoặc khi `pmu_en_i = 0`. `PRDATA`, `PSLVERR` và `irq` xuất trực tiếp từ flop, 0 chu kỳ chờ.
+Khe APB 13, bật mặc định qua `SOC_HAS_SHA256 = 1` (`EXTRA=0` hoặc `SOC_HAS_SHA256=0` tắt hoàn toàn). Xử lý 1 block 512 bit theo chuẩn FIPS 180-4 với tham số `SHA_ROUND_CYCLES = 1` mặc định (1 vòng/chu kỳ, 64 chu kỳ/block; đặt `SHA_ROUND_CYCLES = 2` tách phép cộng `T1` thành 2 tầng qua flop `t1_q`, 128 chu kỳ/block để dự phòng timing mà không cần đổi firmware vì đọc cờ `DONE`), lưu trữ `W[0..15]` và `[a..h]` bằng chuỗi dịch có enable-flop để triệt tiêu cây mux lớn và không toggle khi rảnh hoặc khi `pmu_en_i = 0`. `PRDATA`, `PSLVERR` và `irq` xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |

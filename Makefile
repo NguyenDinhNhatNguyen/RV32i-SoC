@@ -195,13 +195,15 @@ EXTRA            ?= 1
 SOC_HAS_IPC_FIFO ?= $(EXTRA)
 SOC_HAS_SHA256   ?= $(EXTRA)
 SOC_HAS_PMU      ?= $(EXTRA)
+SHA_ROUND_CYCLES ?= 1
 EXTRA_DEFS       := $(if $(filter 0,$(SOC_HAS_IPC_FIFO)),-DSOC_NO_IPC_FIFO) \
                     $(if $(filter 0,$(SOC_HAS_SHA256)),-DSOC_NO_SHA256) \
-                    $(if $(filter 0,$(SOC_HAS_PMU)),-DSOC_NO_PMU)
+                    $(if $(filter 0,$(SOC_HAS_PMU)),-DSOC_NO_PMU) \
+                    $(if $(filter-out 1,$(SHA_ROUND_CYCLES)),-DSOC_SHA_ROUND_CYCLES_DEFAULT=$(SHA_ROUND_CYCLES))
 IVERILOG         += $(EXTRA_DEFS)
 VERILATOR        += $(EXTRA_DEFS)
 BUILD_KEY := $(BTB)/$(BTB_N)/$(CORE5)$(if $(strip $(CORE5_DEFS)),/$(strip $(CORE5_DEFS)))$\
-             $(if $(filter 1,$(CORE1)),/CORE1)/F$(SOC_HAS_IPC_FIFO)/S$(SOC_HAS_SHA256)/P$(SOC_HAS_PMU)
+             $(if $(filter 1,$(CORE1)),/CORE1)/F$(SOC_HAS_IPC_FIFO)/S$(SOC_HAS_SHA256)/P$(SOC_HAS_PMU)/RC$(SHA_ROUND_CYCLES)
 ifneq ($(BUILD_KEY),$(shell cat tb/core/out/btb.cfg 2>/dev/null || echo none))
 $(shell find tb/core/out tb/soc/out tb/boot/out \( -name '*.vvp' -o -name '*.elf' -o -name '*.tohost' \) -delete 2>/dev/null; \
         mkdir -p tb/core/out; echo '$(BUILD_KEY)' > tb/core/out/btb.cfg)
@@ -1119,7 +1121,8 @@ lint-periph:
 	  m=$$(basename $$f .v); \
 	  if [ ! -s $$f ]; then \
 	    echo "  [SKIP] lint $$m (empty file)"; \
-	  elif $(VERILATOR) $(PERIPH_VLFLAGS) --top-module $$m $$f; then \
+	  elif $(VERILATOR) $(PERIPH_VLFLAGS) --top-module $$m $$f && \
+	       ( [ "$$m" != "sha256_apb" ] || $(VERILATOR) $(PERIPH_VLFLAGS) -GSHA_ROUND_CYCLES=2 --top-module $$m $$f ); then \
 	    echo "  [ OK ] lint $$m"; \
 	  else \
 	    echo "  [FAIL] lint $$m"; fail=1; \

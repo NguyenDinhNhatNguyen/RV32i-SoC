@@ -55,6 +55,9 @@
 `define SOC_HAS_SHA256      1
 `endif
 `endif
+`ifndef SOC_SHA_ROUND_CYCLES_DEFAULT
+`define SOC_SHA_ROUND_CYCLES_DEFAULT 1
+`endif
 
 `ifdef SOC_NO_PMU
 `define SOC_HAS_PMU         0

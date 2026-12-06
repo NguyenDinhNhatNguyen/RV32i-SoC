@@ -4,8 +4,8 @@
 // Base: 0x2000_B000 (APB slot 13, 4 KB window), gated by SOC_HAS_SHA256 / ENABLE_SHA256.
 // Word access only; unmapped offsets, writes to DIGEST, or accesses with pmu_en_i=0 -> PSLVERR.
 //
-//   0x000 CTRL    RW    [0] INIT  (W: loads FIPS 180-4 IV into [a..h] in 1 cycle when !BUSY),
-//                       [1] START (W: runs 64 rounds at 1 round/cycle when !BUSY),
+//   0x000 CTRL    RW    [0] INIT  (W: shifts FIPS 180-4 IV into [a..h] in 8 cycles when !BUSY),
+//                       [1] START (W: runs 64 rounds at SHA_ROUND_CYCLES cycles/round when !BUSY),
 //                       [2] IRQ_EN (RW: enables level irq while DONE=1).
 //   0x004 STATUS  R/W1C [0] BUSY (RO), [1] DONE (R/W1C).
 //   0x010 DIN_BE  W     Shift one big-endian 32-bit message word into W[0..15]; reads 0.
@@ -14,7 +14,9 @@
 //   0x020 DIGEST  RO    Streaming read of hw_q: 8 reads return H7, H6, ..., H0 and circularly
 //                       restore [a..h]. Write -> PSLVERR.
 
-module sha256_apb (
+module sha256_apb #(
+    parameter SHA_ROUND_CYCLES = 1          // 1 (default): 64 cyc/block; 2: split T1 with flop (128 cyc)
+) (
     input  wire        PCLK,
     input  wire        PRESETn,
     input  wire        pmu_en_i,
@@ -146,7 +148,36 @@ module sha256_apb (
     wire [63:0] u0     = csa(s1_e, ch, k_rom(rnd_q));
     wire [63:0] u1     = csa(hw_q, w0_q, u0[31:0]);
     wire [63:0] u2     = csa(u1[31:0], u1[63:32], u0[63:32]);
-    wire [31:0] t1     = rca32(u2[31:0], u2[63:32]);
+    wire [31:0] t1_cmb = rca32(u2[31:0], u2[63:32]);
+
+    wire [31:0] t1;
+    wire        round_step;
+    generate
+        if (SHA_ROUND_CYCLES == 2) begin : g_rc2
+            reg        ph_q;
+            reg [31:0] t1_q;
+            always @(posedge PCLK or negedge PRESETn) begin
+                if (!PRESETn) begin
+                    ph_q <= 1'b0;
+                    t1_q <= 32'd0;
+                end else if (pmu_en_i) begin
+                    if (!running_q) begin
+                        ph_q <= 1'b0;
+                    end else begin
+                        ph_q <= ~ph_q;
+                        if (!ph_q)
+                            t1_q <= t1_cmb;
+                    end
+                end
+            end
+            assign t1         = t1_q;
+            assign round_step = running_q & ph_q;
+        end else begin : g_rc1
+            assign t1         = t1_cmb;
+            assign round_step = running_q;
+        end
+    endgenerate
+
     wire [63:0] ua     = csa(t1, s0_a, maj);
     wire [31:0] a_rnd  = rca32(ua[31:0], ua[63:32]);
     wire [31:0] e_rnd  = rca32(d_q, t1);
@@ -158,7 +189,7 @@ module sha256_apb (
     wire [31:0] w_nx  = rca32(uw1[31:0], uw1[63:32]);
 
     wire [31:0] bswap_w = {PWDATA[7:0], PWDATA[15:8], PWDATA[23:16], PWDATA[31:24]};
-    wire        w_sh_en = running_q | wr_din;
+    wire        w_sh_en = round_step | wr_din;
     wire [31:0] w_in    = running_q ? w_nx : (is_din_le ? bswap_w : PWDATA);
 
     always @(posedge PCLK or negedge PRESETn) begin
@@ -175,7 +206,7 @@ module sha256_apb (
         end
     end
 
-    wire        work_sh_en = init_q | running_q | wr_st | rd_dig;
+    wire        work_sh_en = init_q | round_step | wr_st | rd_dig;
     wire [31:0] a_in       = init_q ? iv_rom(rnd_q[2:0]) : (running_q ? a_rnd : (wr_st ? PWDATA : hw_q));
 
     always @(posedge PCLK or negedge PRESETn) begin
@@ -226,7 +257,7 @@ module sha256_apb (
                 end else if (wr_fire && is_status && PWDATA[1]) begin
                     done_q <= 1'b0;
                 end
-            end else begin
+            end else if (round_step) begin
                 if (rnd_q == 6'd63) begin
                     running_q <= 1'b0;
                     done_q    <= 1'b1;

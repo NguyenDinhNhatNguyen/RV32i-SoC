@@ -106,6 +106,9 @@ if {![env_or SOC_HAS_IPC_FIFO $EXTRA]} {
 if {![env_or SOC_HAS_SHA256 $EXTRA]} {
     lappend defs SOC_NO_SHA256
     puts "SYN: sha256_apb disabled (SOC_NO_SHA256)"
+} elseif {[env_or SHA_ROUND_CYCLES 1] != 1} {
+    lappend defs SOC_SHA_ROUND_CYCLES_DEFAULT=[env_or SHA_ROUND_CYCLES 1]
+    puts "SYN: sha256_apb SHA_ROUND_CYCLES=[env_or SHA_ROUND_CYCLES 1]"
 }
 if {![env_or SOC_HAS_PMU $EXTRA]} {
     lappend defs SOC_NO_PMU

@@ -81,7 +81,8 @@ module soc_top #(
     , parameter ENABLE_IPC_FIFO = `SOC_HAS_IPC_FIFO         // 4x32 message FIFO, slot 12
 `endif
 `ifndef SOC_NO_SHA256
-    , parameter ENABLE_SHA256   = `SOC_HAS_SHA256           // SHA-256 accelerator, slot 13
+    , parameter ENABLE_SHA256    = `SOC_HAS_SHA256           // SHA-256 accelerator, slot 13
+    , parameter SHA_ROUND_CYCLES = `SOC_SHA_ROUND_CYCLES_DEFAULT
 `endif
 `ifndef SOC_NO_PMU
     , parameter ENABLE_PMU      = `SOC_HAS_PMU              // Enable-flop PMU, slot 14
@@ -809,7 +810,7 @@ module soc_top #(
     generate
         if (ENABLE_SHA256 != 0) begin : g_sha256
             wire sha256_irq;
-            sha256_apb u_sha256 (
+            sha256_apb #(.SHA_ROUND_CYCLES(SHA_ROUND_CYCLES)) u_sha256 (
                 .PCLK     (clk),
                 .PRESETn  (rst_n_sync),
                 .pmu_en_i (pmu_en_sha),
