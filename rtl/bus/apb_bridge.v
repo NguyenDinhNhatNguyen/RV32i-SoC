@@ -8,6 +8,7 @@
 //   0x2000_0000 + n*0x1000, n = 0..6   -> slot n (Timer, UART, GPIO, SPI, I2C, PWM, IRQC)
 //   0x2000_7000, 0x2000_8000           -> slot SOC_APB_SYSCTRL, slot SOC_APB_CRC
 //   0x2000_9000                        -> slot SOC_APB_SMP (spinlocks, mailboxes, V2-28)
+//   0x2000_A000 .. 0x2000_C000         -> slots SOC_APB_IPC_FIFO (12), SOC_APB_SHA256 (13), SOC_APB_PMU (14)
 //   0x3000_0000 .. 0x3000_0FFF        -> slot SOC_APB_ACCEL
 //   0x4000_0000 .. 0x4000_0FFF        -> slot SOC_APB_DMA
 // PADDR is the 12-bit offset inside the 4 KB slot, matching accel_apb, timer_apb, gpio_apb.

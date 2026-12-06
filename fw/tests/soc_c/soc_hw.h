@@ -77,8 +77,17 @@
 #define IRQ_DMA             (1u << 4)
 #define IRQ_WDT             (1u << 5)
 #define IRQ_MBOX            (1u << 6)
+#ifndef SOC_NO_IPC_FIFO
 #define IRQ_IPC_FIFO        (1u << 7)
+#endif
+#ifndef SOC_NO_SHA256
 #define IRQ_SHA256          (1u << 8)
+#define SOC_IRQ_N           9u
+#elif !defined(SOC_NO_IPC_FIFO)
+#define SOC_IRQ_N           8u
+#else
+#define SOC_IRQ_N           7u
+#endif
 
 /* SYSCTRL & Watchdog, 0x2000_7000 */
 #define SYSCTRL_BASE        0x20007000u
@@ -106,14 +115,17 @@
 #define SMP_MBOX_STATUS     REG32(SMP_BASE + 0x28)
 #define SMP_MBOX_IRQ_EN     REG32(SMP_BASE + 0x2C)
 
-/* IPC 4x32 message FIFO (extra-features), 0x2000_A000 */
+#ifndef SOC_NO_IPC_FIFO
+/* IPC 4x32 message FIFO (extra-features, slot 12), 0x2000_A000 */
 #define IPC_FIFO_BASE       0x2000A000u
 #define IPC_FIFO_DATA       REG32(IPC_FIFO_BASE + 0x00)
 #define IPC_FIFO_STATUS     REG32(IPC_FIFO_BASE + 0x04)
 #define IPC_FIFO_CTRL       REG32(IPC_FIFO_BASE + 0x08)
 #define IPC_FIFO_PEEK       REG32(IPC_FIFO_BASE + 0x0C)
+#endif
 
-/* SHA-256 accelerator (extra-features), 0x2000_B000 */
+#ifndef SOC_NO_SHA256
+/* SHA-256 accelerator (extra-features, slot 13), 0x2000_B000 */
 #define SHA256_BASE         0x2000B000u
 #define SHA256_CTRL         REG32(SHA256_BASE + 0x00)
 #define SHA256_STATUS       REG32(SHA256_BASE + 0x04)
@@ -121,19 +133,22 @@
 #define SHA256_DIN_LE       REG32(SHA256_BASE + 0x14)
 #define SHA256_STATE        REG32(SHA256_BASE + 0x18)
 #define SHA256_DIGEST       REG32(SHA256_BASE + 0x20)
-#define SHA256_CTRL_INIT     (1u << 0)
+#define SHA256_CTRL_INIT    (1u << 0)
 #define SHA256_CTRL_START   (1u << 1)
 #define SHA256_CTRL_IRQ_EN  (1u << 2)
 #define SHA256_ST_BUSY      (1u << 0)
 #define SHA256_ST_DONE      (1u << 1)
+#endif
 
-/* Power Management Unit (extra-features), 0x2000_C000 */
+#ifndef SOC_NO_PMU
+/* Power Management Unit (extra-features, slot 14), 0x2000_C000 */
 #define PMU_BASE            0x2000C000u
 #define PMU_PERIPH_EN       REG32(PMU_BASE + 0x00)
 #define PMU_STATUS          REG32(PMU_BASE + 0x04)
 #define PMU_SLEEP_CNT       REG32(PMU_BASE + 0x08)
 #define PMU_EN_IPC_FIFO     (1u << 0)
 #define PMU_EN_SHA256       (1u << 1)
+#endif
 
 /* DMA controller, 0x4000_0000 */
 #define DMA_BASE            0x40000000u

@@ -11,6 +11,9 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | `0x2000_7000` | SYSCTRL | 9 | S2 | Phúc (V2-06) |
 | `0x2000_8000` | CRC32 | 10 | S2 | Nguyên (V2-22) |
 | `0x2000_9000` | Spinlock, mailbox (`smp_apb`, chỉ khi `ENABLE_CORE1 = 1`) | 11 | S3 | Phát làm thay Nhân 04/12 (V2-28) |
+| `0x2000_A000` | Hàng đợi thông điệp `ipc_fifo_apb` (`SOC_HAS_IPC_FIFO = 1`) | 12 | Mở rộng | Nhân (`extra-features`, mục 9) |
+| `0x2000_B000` | Gia tốc SHA-256 `sha256_apb` (`SOC_HAS_SHA256 = 1`) | 13 | Mở rộng | Nhân (`extra-features`, mục 9) |
+| `0x2000_C000` | Quản lý enable-flop & đếm WFI `pmu_apb` (`SOC_HAS_PMU = 1`) | 14 | Mở rộng | Nhân (`extra-features`, mục 9; `SOC_APB_N = 15` khi `EXTRA = 1`, `12` khi `EXTRA = 0`) |
 
 - `SOC_APB_N` chỉ tăng tới số slot đã có RTL. Slot chưa có RTL thì bit `APB_EN` bằng 0 và bridge trả lỗi như địa chỉ không ánh xạ.
 - `fw/tests/bus/bus.S` và `fw/tests/soc/crc_irq.S` đã đổi địa chỉ không có slot từ `0x2000_7000` sang `0x2000_F000` (V2-06).
@@ -23,7 +26,9 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | 2 | GPIO | Đã chừa từ V1, V2-22 nối vào |
 | 3 | SPI | Đã chừa từ V1, V2-22 nối vào |
 | 5 | Watchdog | Đã nối 04/12: `SOC_IRQ_WDT`, bằng 0 khi `ENABLE_SYSCTRL = 0` (mục 3) |
-| 6 | Mailbox 1 (lõi 2 gửi lõi 1) | Đã nối 04/12: `SOC_IRQ_MBOX`, `SOC_IRQ_N = 7`, bằng 0 khi không có lõi 2 (mục 8) |
+| 6 | Mailbox 1 (lõi 2 gửi lõi 1) | Đã nối 04/12: `SOC_IRQ_MBOX`, `SOC_IRQ_N = 7` trên `main`, bằng 0 khi không có lõi 2 (mục 8) |
+| 7 | IPC FIFO (`ipc_fifo_apb`) | Nhánh `extra-features`: `SOC_IRQ_IPC_FIFO`, khe 12 (`0x2000_A000`), bằng 0 khi `SOC_HAS_IPC_FIFO = 0` (mục 9) |
+| 8 | SHA-256 (`sha256_apb`) | Nhánh `extra-features`: `SOC_IRQ_SHA256`, khe 13 (`0x2000_B000`), `SOC_IRQ_N = 9` khi `EXTRA = 1` và giữ `7` khi `EXTRA = 0` (mục 9) |
 
 Ngắt theo lõi ở bậc S3 (`ENABLE` riêng, mailbox) là **TBD** (V2-28) (đã chốt 04/12, mục 8: không nhân đôi IRQC. Lõi 2 có ngắt timer và phần mềm riêng trong Timer, ngắt ngoài của lõi 2 lấy thẳng từ mailbox 0. Các ngắt ngoại vi vẫn chỉ về lõi 1).
 

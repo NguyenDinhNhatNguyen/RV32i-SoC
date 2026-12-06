@@ -78,7 +78,7 @@ Thanh ghi đã chốt ở `docs/spec/soc_spec.md` mục 5:
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
 | 0x00 | PENDING | R | — | Mỗi bit là mức hiện tại của một nguồn ngắt. Ghi trả `PSLVERR` |
-| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Chỉ giữ 7 bit thấp (`SOC_IRQ_N = 7` từ 04/12) |
+| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Giữ `SOC_IRQ_N = 9` bit thấp khi `EXTRA = 1` (giữ `7` bit như `main` khi `EXTRA = 0`) |
 
 - `irq = |(PENDING & ENABLE)`, qua 1 flop, nối `irq_external_i` của lõi.
 - `PENDING` đi theo mức của nguồn kể cả khi `ENABLE` tắt, nên phần mềm đọc được nguồn nào đang chờ.
@@ -95,6 +95,8 @@ Gán bit nguồn ngắt (macro `SOC_IRQ_*` trong `rtl/bus/soc_map.vh`):
 | 4 | DMA | `dma_irq` khi `ENABLE_DMA = 1`, ngược lại 0 |
 | 5 | Watchdog | `irq` của `sysctrl_apb` (`TIMEOUT & IRQ_EN`) khi `ENABLE_SYSCTRL = 1`, ngược lại 0 (V2-06, nối 04/12) |
 | 6 | Mailbox 1 | `irq1` của `smp_apb` (`FULL1 & IRQ_EN[1]`, lõi 2 gửi cho lõi 1) khi `ENABLE_CORE1 = 1`, ngược lại 0 (V2-28, 04/12) |
+| 7 | IPC FIFO | `irq` của `ipc_fifo_apb` (`SOC_IRQ_IPC_FIFO`, khe APB 12, `0x2000_A000`) khi `SOC_HAS_IPC_FIFO = 1`, ngược lại 0 |
+| 8 | SHA-256 | `irq` của `sha256_apb` (`SOC_IRQ_SHA256`, khe APB 13, `0x2000_B000`) khi `SOC_HAS_SHA256 = 1` (`SOC_IRQ_N = 9` khi `EXTRA = 1`; khi `EXTRA = 0` giữ `SOC_IRQ_N = 7`) |
 
 Khe APB 6 đã bật trong `soc_top`. Thêm nguồn mới thì nối vào bit tương ứng của `irq_src` trong `soc_top` và tăng `SOC_IRQ_N`.
 
@@ -267,14 +269,14 @@ Khe APB 13, bật mặc định qua `SOC_HAS_SHA256 = 1` (`EXTRA=0` hoặc `SOC_
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
-| `0x00` | `CTRL` | R/W | 0 | `[0] INIT` (nạp hằng số IV FIPS 180-4 vào `[a..h]` trong 1 chu kỳ khi `!BUSY`), `[1] START` (chạy 64 vòng nén khi `!BUSY`), `[2] IRQ_EN` (bật ngắt mức khi `DONE = 1`) |
+| `0x00` | `CTRL` | R/W | 0 | `[0] INIT` (nạp tuần tự 8 hằng số IV FIPS 180-4 vào chuỗi dịch `[a..h]` trong 8 chu kỳ khi `!BUSY`, không bật `DONE`), `[1] START` (chạy 64 vòng nén khi `!BUSY`), `[2] IRQ_EN` (bật ngắt mức khi `DONE = 1`) |
 | `0x04` | `STATUS` | R/W1C | 0 | `[0] BUSY` (chỉ đọc), `[1] DONE` (ghi 1 để xoá) |
 | `0x10` | `DIN_BE` | W | 0 | Dịch 1 từ 32 bit big-endian vào `W[0..15]` khi `!BUSY`; đọc trả 0 |
 | `0x14` | `DIN_LE` | W | 0 | Dịch 1 từ 32 bit little-endian (đảo thứ tự byte phần cứng) vào `W[0..15]` khi `!BUSY`; đọc trả 0 |
 | `0x18` | `STATE` | W | 0 | Dịch 1 từ 32 bit vào `[a..h]` (ghi 8 từ theo thứ tự `H7..H0` khi ghép nhiều block) khi `!BUSY`; đọc trả 0 |
 | `0x20` | `DIGEST` | R | 0 | Đọc tuần tự 8 từ kết quả `H7..H0` và dịch vòng khôi phục `[a..h]`; ghi trả `PSLVERR` |
 
-Ngắt mức nối vào IRQC bit 8 (`SOC_IRQ_SHA256`). Firmware Boot ROM (`fw/boot/boot.S`, đóng gói bằng `scripts/uart_pack.py --secure`) kiểm tra magic `"SECB"` (`0x53454342`), băm payload bằng `sha256_apb`, so khớp hằng thời gian 8 từ digest tham chiếu, bật `SYSCTRL.BOOT_LOCK = 1` rồi nhảy vào `entry + 0x28`; nếu sai chữ ký băm hoặc thiếu khối phần cứng thì từ chối boot (`NAK` ở chế độ UART, dừng `WFI` ở chế độ strap 0 / timeout). Test: `tb/unit/tb_sha256_apb.v`, `fw/tests/soc/sha256.S`, `make sim-boot` (`secboot_ok`, `secboot_bad`).
+Ngắt mức nối vào IRQC bit 8 (`SOC_IRQ_SHA256`). Firmware Boot ROM (`fw/boot/boot_sec.S` khi `SOC_HAS_SHA256 = 1`, đóng gói bằng `scripts/uart_pack.py --secure`; khi `EXTRA = 0` giữ nguyên `fw/boot/boot.S` `143/256` word của `main`) kiểm tra magic `"SECB"` (`0x53454342`), băm payload bằng `sha256_apb`, so khớp hằng thời gian 8 từ digest tham chiếu, bật `SYSCTRL.BOOT_LOCK = 1` rồi nhảy vào `entry + 0x28`; nếu sai chữ ký băm hoặc thiếu khối phần cứng thì từ chối boot (`NAK` ở chế độ UART, dừng `WFI` ở chế độ strap 0 / timeout). Test: `tb/unit/tb_sha256_apb.v`, `fw/tests/soc/sha256.S`, `make sim-boot` (`secboot_ok`, `secboot_bad`).
 
 ## 16. Khối quản lý năng lượng PMU (`rtl/periph/pmu_apb.v`, 0x2000_C000, nhánh `extra-features`)
 

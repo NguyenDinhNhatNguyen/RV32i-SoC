@@ -35,16 +35,22 @@ Giải mã bằng `addr[31:28]` chọn vùng, `addr[15:12]` chọn ngoại vi tr
 | Vùng | Địa chỉ gốc | Kích thước | Ghi chú |
 | --- | --- | --- | --- |
 | IMEM | 0x0000_0000 | xem mục 7.2 | `.text`, đọc/ghi được từ bus để nạp chương trình |
+| IMEM1 | 0x0000_8000 | 4 KB | V2-26 (`ENABLE_CORE1 = 1`), IMEM riêng của lõi 2 (`docs/spec/v2_map.md` mục 6) |
 | Boot ROM | 0x0001_0000 | 1 KB | Reset vector (mục 7.1), chỉ cổng nạp lệnh đọc. Xem `docs/spec/periph.md` |
 | DMEM | 0x1000_0000 | xem mục 7.2 | `.rodata`, `.data`, `.bss`, stack ở đỉnh |
-| Timer | 0x2000_0000 | 4 KB | mtime/mtimecmp kiểu CLINT. Thanh ghi ở `docs/spec/periph.md` |
-| UART | 0x2000_1000 | 4 KB | Thanh ghi ở `docs/spec/periph.md` |
-| GPIO | 0x2000_2000 | 4 KB | Thanh ghi ở `docs/spec/periph.md` |
-| SPI | 0x2000_3000 | 4 KB | Tầng 1 |
-| I2C | 0x2000_4000 | 4 KB | Tầng 2 |
-| PWM | 0x2000_5000 | 4 KB | Tầng 1 |
-| IRQ ctrl | 0x2000_6000 | 4 KB | Bộ gom ngắt rút gọn (RTL-11), xem mục 5 |
-| CRC32 | 0x2000_8000 | 4 KB | V2-22, thanh ghi ở `docs/spec/periph.md` mục 11. `0x2000_7000` chừa cho SYSCTRL (`docs/spec/v2_map.md`) |
+| Timer | 0x2000_0000 | 4 KB | Khe APB 0: mtime/mtimecmp kiểu CLINT. Thanh ghi ở `docs/spec/periph.md` |
+| UART | 0x2000_1000 | 4 KB | Khe APB 1, thanh ghi ở `docs/spec/periph.md` |
+| GPIO | 0x2000_2000 | 4 KB | Khe APB 2, thanh ghi ở `docs/spec/periph.md` |
+| SPI | 0x2000_3000 | 4 KB | Khe APB 3, tầng 1 |
+| I2C | 0x2000_4000 | 4 KB | Khe APB 4, tầng 2 |
+| PWM | 0x2000_5000 | 4 KB | Khe APB 5, tầng 1 |
+| IRQ ctrl | 0x2000_6000 | 4 KB | Khe APB 6: bộ gom ngắt rút gọn (RTL-11), xem mục 5 |
+| SYSCTRL | 0x2000_7000 | 4 KB | Khe APB 9: V2-06, watchdog, `BOOT_LOCK`, `CORE1_CTRL` (`docs/spec/periph.md` mục 12) |
+| CRC32 | 0x2000_8000 | 4 KB | Khe APB 10: V2-22, thanh ghi ở `docs/spec/periph.md` mục 11 |
+| SMP | 0x2000_9000 | 4 KB | Khe APB 11: V2-28 (`ENABLE_CORE1 = 1`), spinlock & mailbox (`docs/spec/periph.md` mục 13) |
+| IPC FIFO | 0x2000_A000 | 4 KB | Khe APB 12 (`extra-features`, `SOC_HAS_IPC_FIFO = 1`), xem `docs/spec/periph.md` mục 14 |
+| SHA-256 | 0x2000_B000 | 4 KB | Khe APB 13 (`extra-features`, `SOC_HAS_SHA256 = 1`), xem `docs/spec/periph.md` mục 15 |
+| PMU | 0x2000_C000 | 4 KB | Khe APB 14 (`extra-features`, `SOC_HAS_PMU = 1`), xem `docs/spec/periph.md` mục 16 |
 | Accelerator | 0x3000_0000 | 4 KB | Bản đồ thanh ghi ở `docs/spec/accel.md` |
 | DMA | 0x4000_0000 | 4 KB | Tầng 2 |
 
@@ -68,7 +74,7 @@ Kết quả HT-01 (21/10): trên server có macro `sram_2k_macro`.
 
 - Lõi có 3 ngõ vào mức: `irq_software_i`, `irq_timer_i`, `irq_external_i` (`docs/spec/core.md` mục 4.10).
 - `irq_timer_i` lấy từ Timer (mtime ≥ mtimecmp).
-- `irq_external_i` là OR của các nguồn ngoại vi qua bộ gom ngắt rút gọn (RTL-11): UART, accelerator (`irq` của wrapper), DMA (khi `ENABLE_DMA = 1`), GPIO và SPI (V2-22). Gán bit ở `docs/spec/periph.md` mục 4.
+- `irq_external_i` là OR của các nguồn ngoại vi qua bộ gom ngắt rút gọn (RTL-11): bit 0 UART, 1 accelerator (`irq` của wrapper), 2 GPIO và 3 SPI (V2-22), 4 DMA (`ENABLE_DMA = 1`), 5 watchdog (`ENABLE_SYSCTRL = 1`), 6 mailbox 1 (`ENABLE_CORE1 = 1`), và trên nhánh `extra-features` thêm bit 7 `ipc_fifo` (`SOC_HAS_IPC_FIFO = 1`), bit 8 `sha256` (`SOC_HAS_SHA256 = 1`, `SOC_IRQ_N = 9` khi `EXTRA = 1`, giữ `7` khi `EXTRA = 0`). Gán bit chi tiết ở `docs/spec/periph.md` mục 4.
 - Thanh ghi của bộ gom ngắt:
   - `PENDING` (0x00) chỉ đọc. Mỗi bit phản ánh trực tiếp mức của một nguồn ngắt.
   - `ENABLE` (0x04) đọc ghi.

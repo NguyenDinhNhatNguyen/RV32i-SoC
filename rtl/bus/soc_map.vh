@@ -82,7 +82,7 @@
 `define SOC_DMA_BASE        32'h4000_0000
 
 // APB slot index (bit of PSEL in apb_bridge). Slots 0..6 equal addr[15:12] in region 0x2,
-// addr[15:12] = 7..B go to slots 9..13 (docs/spec/v2_map.md).
+// addr[15:12] = 7..C go to slots 9..14 (docs/spec/v2_map.md).
 `define SOC_APB_TIMER       0
 `define SOC_APB_UART        1
 `define SOC_APB_GPIO        2
@@ -95,36 +95,16 @@
 `define SOC_APB_SYSCTRL     9               // sysctrl_apb, only with ENABLE_SYSCTRL = 1 (V2-06)
 `define SOC_APB_CRC         10
 `define SOC_APB_SMP         11              // smp_apb, only with ENABLE_CORE1 = 1 (V2-28)
-`ifndef SOC_NO_IPC_FIFO
-`define SOC_APB_IPC_FIFO    12              // ipc_fifo_apb, gated by SOC_HAS_IPC_FIFO
-`ifndef SOC_NO_SHA256
-`define SOC_APB_SHA256      13              // sha256_apb, gated by SOC_HAS_SHA256
+`define SOC_APB_IPC_FIFO    12              // 0x2000_A000, ipc_fifo_apb (SOC_HAS_IPC_FIFO = 1)
+`define SOC_APB_SHA256      13              // 0x2000_B000, sha256_apb (SOC_HAS_SHA256 = 1)
+`define SOC_APB_PMU         14              // 0x2000_C000, pmu_apb (SOC_HAS_PMU = 1)
 `ifndef SOC_NO_PMU
-`define SOC_APB_PMU         14              // pmu_apb, gated by SOC_HAS_PMU
 `define SOC_APB_N           15
 `else
-`define SOC_APB_N           14
-`endif
-`else
-`ifndef SOC_NO_PMU
-`define SOC_APB_PMU         13
-`define SOC_APB_N           14
-`else
-`define SOC_APB_N           13
-`endif
-`endif
-`else
 `ifndef SOC_NO_SHA256
-`define SOC_APB_SHA256      12
-`ifndef SOC_NO_PMU
-`define SOC_APB_PMU         13
 `define SOC_APB_N           14
 `else
-`define SOC_APB_N           13
-`endif
-`else
-`ifndef SOC_NO_PMU
-`define SOC_APB_PMU         12
+`ifndef SOC_NO_IPC_FIFO
 `define SOC_APB_N           13
 `else
 `define SOC_APB_N           12
@@ -140,17 +120,12 @@
 `define SOC_IRQ_DMA         4               // dma_apb irq, tied to 0 when ENABLE_DMA = 0
 `define SOC_IRQ_WDT         5               // sysctrl_apb watchdog, 0 when ENABLE_SYSCTRL = 0
 `define SOC_IRQ_MBOX        6               // smp_apb mailbox 1 full (for core 0), 0 without core 1
-`ifndef SOC_NO_IPC_FIFO
 `define SOC_IRQ_IPC_FIFO    7               // ipc_fifo_apb watermark / non-empty
-`ifndef SOC_NO_SHA256
 `define SOC_IRQ_SHA256      8               // sha256_apb block digest done
+`ifndef SOC_NO_SHA256
 `define SOC_IRQ_N           9
 `else
-`define SOC_IRQ_N           8
-`endif
-`else
-`ifndef SOC_NO_SHA256
-`define SOC_IRQ_SHA256      7
+`ifndef SOC_NO_IPC_FIFO
 `define SOC_IRQ_N           8
 `else
 `define SOC_IRQ_N           7

@@ -17,7 +17,10 @@
 //                                                ├─ slot 8 dma_apb (ENABLE_DMA = 1)
 //                                                ├─ slot 9 sysctrl_apb (ENABLE_SYSCTRL = 1)
 //                                                ├─ slot 10 crc32_apb (ENABLE_CRC = 1)
-//                                                └─ slot 11 smp_apb (ENABLE_CORE1 = 1)
+//                                                ├─ slot 11 smp_apb (ENABLE_CORE1 = 1)
+//                                                ├─ slot 12 ipc_fifo_apb (SOC_HAS_IPC_FIFO = 1)
+//                                                ├─ slot 13 sha256_apb (SOC_HAS_SHA256 = 1)
+//                                                └─ slot 14 pmu_apb (SOC_HAS_PMU = 1)
 //   dma_apb ── master port 1 of sys_bus (ENABLE_DMA = 1)
 //
 // One clock domain. The external reset rst_n goes through reset_sync, and every block
@@ -25,7 +28,8 @@
 //
 // Interrupts: irq_timer and irq_software come from timer_apb (mtime >= mtimecmp, MSIP).
 // irq_external comes from the IRQC interrupt controller (RTL-11, slot 6), which gathers the
-// UART, accelerator, GPIO, SPI, DMA and watchdog irq lines (bit map SOC_IRQ_* in soc_map.vh).
+// UART, accelerator, GPIO, SPI, DMA, watchdog, mailbox 1 and optional ipc_fifo (7) / sha256 (8)
+// irq lines (SOC_IRQ_N = 9 with EXTRA=1, 7 with EXTRA=0; bit map SOC_IRQ_* in soc_map.vh).
 // ENABLE_IO_IRQ = 0 removes the GPIO and SPI interrupts (V2-22).
 //
 // ENABLE_DMA = 1 (RTL-15, tier 2, default since 07/11) adds the DMA: sys_bus gets a second
@@ -787,6 +791,17 @@ module soc_top #(
 `else
     assign ipc_fifo_active = 1'b0;
     wire unused_pmu_en_ipc = pmu_en_ipc;
+    generate
+        if (NS > `SOC_APB_IPC_FIFO) begin : g_tie_ipc_slot
+            assign prdata [`SOC_APB_IPC_FIFO*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_IPC_FIFO]          = 1'b1;
+            assign pslverr[`SOC_APB_IPC_FIFO]          = 1'b0;
+            wire unused_psel_ipc = psel[`SOC_APB_IPC_FIFO];
+        end
+        if (`SOC_IRQ_N > `SOC_IRQ_IPC_FIFO) begin : g_tie_ipc_irq
+            assign irq_src[`SOC_IRQ_IPC_FIFO] = 1'b0;
+        end
+    endgenerate
 `endif
 
 `ifndef SOC_NO_SHA256
@@ -822,6 +837,14 @@ module soc_top #(
 `else
     assign sha256_busy = 1'b0;
     wire unused_pmu_en_sha = pmu_en_sha;
+    generate
+        if (NS > `SOC_APB_SHA256) begin : g_tie_sha_slot
+            assign prdata [`SOC_APB_SHA256*32 +: 32] = 32'h0;
+            assign pready [`SOC_APB_SHA256]          = 1'b1;
+            assign pslverr[`SOC_APB_SHA256]          = 1'b0;
+            wire unused_psel_sha = psel[`SOC_APB_SHA256];
+        end
+    endgenerate
 `endif
 
 `ifndef SOC_NO_PMU

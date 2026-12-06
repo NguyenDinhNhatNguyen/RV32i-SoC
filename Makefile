@@ -1276,7 +1276,7 @@ SOC_C_RUNS := soc_fw_rv32i@M0W0 soc_fw_rv32im@M1W1
 $(SOC_C_OUT)/soc_fw_%.elf: $(SOC_C_DEPS)
 	@mkdir -p $(@D)
 	@test -n "$(RV_PREFIX)" || { echo "ERROR: riscv gcc not found"; exit 1; }
-	$(RV_PREFIX)-gcc $(call bench_march,$*) $(BENCH_CFLAGS) -DBENCH_SOC -Ifw -Ifw/tests/soc_c -Wall \
+	$(RV_PREFIX)-gcc $(call bench_march,$*) $(BENCH_CFLAGS) -DBENCH_SOC $(EXTRA_DEFS) -Ifw -Ifw/tests/soc_c -Wall \
 	  $(BENCH_LDFLAGS) -o $@ $(BENCH_COMMON) $(SOC_C_SRC) -lgcc
 
 $(SOC_C_OUT)/%.tohost: $(SOC_C_OUT)/%.elf scripts/elf2hex.py

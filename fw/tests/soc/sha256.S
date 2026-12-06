@@ -13,11 +13,7 @@
 #define IRQC        0x20006000
 #define I_PENDING   0x00
 #define I_ENABLE    0x04
-#ifdef SOC_NO_IPC_FIFO
-#define IRQ_SHA     (1 << 7)
-#else
-#define IRQ_SHA     (1 << 8)
-#endif
+#define IRQ_SHA     (1 << 8)            // IRQC bit 8 (SOC_IRQ_SHA256)
 #define CAUSE_MEI   0x8000000B
 
 #define EXPECT_FAULT(n, cause, ...) \
