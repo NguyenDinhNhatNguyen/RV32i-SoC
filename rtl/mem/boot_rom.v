@@ -18,7 +18,11 @@ module boot_rom (
     reg [31:0] word;
     always @(*) begin
         case (addr)
+`ifndef SOC_NO_SHA256
+`include "boot_rom_sec_init.vh"
+`else
 `include "boot_rom_init.vh"
+`endif
             default: word = 32'h0;
         endcase
     end

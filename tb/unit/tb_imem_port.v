@@ -88,7 +88,11 @@ module tb_imem_port;
         reg [31:0] word;
         begin
             case (addr)
+`ifndef SOC_NO_SHA256
+`include "boot_rom_sec_init.vh"
+`else
 `include "boot_rom_init.vh"
+`endif
                 default: word = 32'h0;
             endcase
             boot_word = word;

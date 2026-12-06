@@ -557,7 +557,7 @@ SOC_BENCH_RTL  := $(CORE5_RTL) $(wildcard rtl/core/*.v rtl/bus/*.v rtl/mem/*.v r
 $(SOC_BENCH_OUT)/tb_soc_%.vvp: tb/soc/tb_soc.v scripts/bench_soc_mon.v $(SOC_BENCH_RTL) \
                                tb/models/sram_2k_macro.v tb/models/i2c_slave_model.v \
                                rtl/core/rv32_defs.vh rtl/bus/soc_map.vh \
-                               rtl/mem/boot_rom_init.vh
+                               rtl/mem/boot_rom_init.vh rtl/mem/boot_rom_sec_init.vh
 	@mkdir -p $(@D)
 	$(IVERILOG) -g2012 -Irtl/bus -Irtl/mem -Irtl/core -s tb_soc -s bench_soc_mon \
 	  -Ptb_soc.ENABLE_M=$(call core_cfg_m,$*) -Ptb_soc.ENABLE_WFI_SLEEP=$(call core_cfg_w,$*) \
@@ -655,7 +655,9 @@ boot_asflags      = -march=rv32i_zicsr_zifencei -mabi=ilp32 -nostdlib -nostartfi
                     -DIMEM_SIZE=$(BOOT_IMEM_SIZE) -DDMEM_BASE=$(BOOT_DMEM_BASE) \
                     -DDMEM_SIZE=$(BOOT_DMEM_SIZE)
 BOOT_RTL         := $(CORE5_RTL) $(wildcard rtl/core/*.v rtl/bus/*.v rtl/mem/*.v rtl/periph/*.v rtl/accel/*.v)
-BOOT_SRC         := fw/boot/boot.S fw/boot/boot.ld scripts/gen_boot_rom.py scripts/elf2hex.py \
+BOOT_ASM         := $(if $(filter 0,$(SOC_HAS_SHA256)),fw/boot/boot.S,fw/boot/boot_sec.S)
+BOOT_VH          := $(if $(filter 0,$(SOC_HAS_SHA256)),boot_rom_init.vh,boot_rom_sec_init.vh)
+BOOT_SRC         := $(BOOT_ASM) fw/boot/boot.ld scripts/gen_boot_rom.py scripts/elf2hex.py \
                     rtl/bus/soc_map.vh Makefile
 
 # <test>|<rom: rtl or sim>|<files: program in BOOT_OUT and uart_pack options@answer, ...>|
@@ -695,16 +697,16 @@ boot-gen:
 	@mkdir -p $(BOOT_OUT)
 	@test -n "$(RV_PREFIX)" || { echo "ERROR: riscv gcc not found"; exit 1; }
 	$(RV_PREFIX)-gcc $(call boot_asflags,$(BOOT_BAUD),$(BOOT_TIMEOUT)) \
-	  -o $(BOOT_OUT)/boot.elf fw/boot/boot.S
-	$(PYTHON) scripts/gen_boot_rom.py $(BOOT_OUT)/boot.elf -o rtl/mem/boot_rom_init.vh
+	  -o $(BOOT_OUT)/boot.elf $(BOOT_ASM)
+	$(PYTHON) scripts/gen_boot_rom.py $(BOOT_OUT)/boot.elf -o rtl/mem/$(BOOT_VH)
 
 # Fresh builds of both ROMs, rtl/ must equal the committed file
-BOOT_ROMS := $(BOOT_OUT)/rtl/boot_rom_init.vh $(BOOT_OUT)/sim/boot_rom_init.vh
-$(BOOT_ROMS): $(BOOT_OUT)/%/boot_rom_init.vh: $(BOOT_SRC)
+BOOT_ROMS := $(BOOT_OUT)/rtl/$(BOOT_VH) $(BOOT_OUT)/sim/$(BOOT_VH)
+$(BOOT_ROMS): $(BOOT_OUT)/%/$(BOOT_VH): $(BOOT_SRC)
 	@mkdir -p $(@D)
 	@test -n "$(RV_PREFIX)" || { echo "ERROR: riscv gcc not found"; exit 1; }
 	$(RV_PREFIX)-gcc $(if $(filter sim,$*),$(call boot_asflags,$(BOOT_SIM_BAUD),$(BOOT_SIM_TIMEOUT)),$\
-	  $(call boot_asflags,$(BOOT_BAUD),$(BOOT_TIMEOUT))) -o $(@D)/boot.elf fw/boot/boot.S
+	  $(call boot_asflags,$(BOOT_BAUD),$(BOOT_TIMEOUT))) -o $(@D)/boot.elf $(BOOT_ASM)
 	$(PYTHON) scripts/gen_boot_rom.py $(@D)/boot.elf -o $@ > /dev/null
 
 # The test program: linked at 0 for the IMEM preload, and as a raw .bin for uart_pack
@@ -734,17 +736,17 @@ $(BOOT_OUT)/cprog.elf: tb/boot/cprog.c fw/bench/common/crt0.S fw/common/link.ld 
 	@$(PYTHON) scripts/elf2hex.py $@ --imem $(BOOT_OUT)/cprog.imem.hex \
 	  --dmem $(BOOT_OUT)/cprog.dmem.hex | sed -n 's/^tohost=/+tohost=/p' > $(BOOT_OUT)/cprog.tohost
 
-# tb_boot_rtl uses rtl/mem/boot_rom_init.vh, tb_boot_sim the simulation ROM
+# tb_boot_rtl uses rtl/mem/$(BOOT_VH), tb_boot_sim the simulation ROM
 $(BOOT_OUT)/tb_boot_%.vvp: tb/boot/tb_boot.v $(BOOT_RTL) tb/models/sram_2k_macro.v \
-                           rtl/core/rv32_defs.vh rtl/bus/soc_map.vh $(BOOT_OUT)/%/boot_rom_init.vh \
-                           rtl/mem/boot_rom_init.vh
+                           rtl/core/rv32_defs.vh rtl/bus/soc_map.vh $(BOOT_OUT)/%/$(BOOT_VH) \
+                           rtl/mem/$(BOOT_VH)
 	$(IVERILOG) -g2012 -Wall -I$(BOOT_OUT)/$* -Irtl/bus -Irtl/mem -Irtl/core -s tb_boot -o $@ \
 	  $(BOOT_RTL) tb/models/sram_2k_macro.v tb/boot/tb_boot.v
 
 sim-boot: $(BOOT_OUT)/tb_boot_rtl.vvp $(BOOT_OUT)/tb_boot_sim.vvp $(BOOT_OUT)/hello.bin \
           $(BOOT_OUT)/cprog.elf $(if $(BOOT_DUAL),$(BOOT_OUT)/dual_hello.bin)
-	@cmp -s $(BOOT_OUT)/rtl/boot_rom_init.vh rtl/mem/boot_rom_init.vh || \
-	  { echo "FAIL: rtl/mem/boot_rom_init.vh does not match fw/boot/boot.S, run make boot-gen"; \
+	@cmp -s $(BOOT_OUT)/rtl/$(BOOT_VH) rtl/mem/$(BOOT_VH) || \
+	  { echo "FAIL: rtl/mem/$(BOOT_VH) does not match $(BOOT_ASM), run make boot-gen"; \
 	    exit 1; }
 	@for e in $(foreach t,$(BOOT_TESTS),'$(t)'); do \
 	  IFS='|' read -r t rom pk pa <<< "$${e//\~/ }"; \
@@ -768,7 +770,7 @@ sim-boot: $(BOOT_OUT)/tb_boot_rtl.vvp $(BOOT_OUT)/tb_boot_sim.vvp $(BOOT_OUT)/he
 	    echo "  [FAIL] $$t (log: $$log)"; tail -n 20 $$log | sed 's/^/      /'; fail=1; \
 	  fi; \
 	done; \
-	grep 'Size' rtl/mem/boot_rom_init.vh | sed 's/^\/\/ */  boot ROM: /'; \
+	grep 'Size' rtl/mem/$(BOOT_VH) | sed 's/^\/\/ */  boot ROM: /'; \
 	$(PYTHON) scripts/uart_pack.py $(BOOT_OUT)/hello.bin --pad $(BOOT_IMEM_SIZE) | \
 	  sed -n 's/^uart_pack: 1 segments, /  full IMEM load: /p'; \
 	if [ $$fail = 0 ]; then echo "SIM-BOOT PASS"; else echo "SIM-BOOT FAIL"; exit 1; fi
@@ -1550,7 +1552,7 @@ SOC_NG_NET := $(SOC_NG_DIR)/soc_top_nangate.v
 SOC_NG_SRC := $(SOC_RTL) syn/yosys/sram_2k_macro_bb.v
 STA_PERIOD ?= 20
 
-$(SOC_NG_NET): $(SOC_NG_SRC) rtl/core/rv32_defs.vh rtl/bus/soc_map.vh rtl/mem/boot_rom_init.vh \
+$(SOC_NG_NET): $(SOC_NG_SRC) rtl/core/rv32_defs.vh rtl/bus/soc_map.vh rtl/mem/boot_rom_init.vh rtl/mem/boot_rom_sec_init.vh \
                syn/yosys/synth_nangate.tcl
 	@bash scripts/get_nangate45.sh > /dev/null
 	@mkdir -p $(SOC_NG_DIR)
