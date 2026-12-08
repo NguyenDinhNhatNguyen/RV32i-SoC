@@ -120,11 +120,11 @@ module sha256_apb #(
 
     wire       setup     = PSEL & ~PENABLE;
     reg        init_q;
+    reg [5:0]  rnd_q;
     wire       pready_o  = ~init_q | (rnd_q[2:0] == 3'd7);
     wire       wr_fire   = PSEL & PENABLE & pready_o & PWRITE & ~bad_req;
 
     reg        running_q;
-    reg [5:0]  rnd_q;
     reg        done_q;
     reg        irq_en_q;
     reg        irq_q;
