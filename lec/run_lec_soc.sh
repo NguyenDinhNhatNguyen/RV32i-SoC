@@ -27,6 +27,16 @@
 #   LEC_XL=1                  start lec with -xl and run "analyze datapath -module -verbose"
 #                             before compare (licence not tried on the server yet)
 #   DRY_RUN=1                 only check the inputs and write the dofile, do not start lec
+#   CORE1=0|1                 second core (V2-26). Default: the core1= field of summary.txt, so the
+#                             golden RTL gets the same SOC_ENABLE_CORE1_DEFAULT as the netlist. A
+#                             CORE1 that differs from summary.txt stops the script
+#   CORE5=1, CORE5_OVERLAP=1, CORE5_DEFS="..."   same meaning as in synth_soc.tcl (5-stage core)
+#   EXTRA=1, SOC_HAS_IPC_FIFO=1, SOC_HAS_SHA256=1, SOC_HAS_PMU=1, SHA_ROUND_CYCLES=N
+#                             same meaning as in synth_soc.tcl (extra blocks, off by default).
+#                             summary.txt does not record these, so set them exactly as for
+#                             make synth-soc. One -define was checked on Conformal 24.1 (08/12,
+#                             -define NAME=VALUE works); several -define options in one read
+#                             design were not tried yet
 #
 # The script stops before lec while a TODO_MACRO marker is in the dofile template.
 # The netlist copy and the results stay in LEC_DIR and must not go to git.
@@ -78,6 +88,49 @@ mkdir -p "$LEC_DIR/reports"
 cp "$NETLIST_SRC" "$LEC_DIR/soc_top_netlist.v"
 cp "$SRC_DIR/summary.txt" "$LEC_DIR/synth_summary.txt" 2> /dev/null || true
 
+# 2b. Defines of the golden RTL: the same list as synth_soc.tcl builds from the environment
+sum_core1=""
+if [ -f "$SRC_DIR/summary.txt" ]; then
+    sum_core1=$(grep -o 'core1=[01]' "$SRC_DIR/summary.txt" | cut -d= -f2)
+fi
+if [ -z "${CORE1:-}" ]; then
+    CORE1=${sum_core1:-0}
+elif [ -n "$sum_core1" ] && [ "$CORE1" != "$sum_core1" ]; then
+    die "CORE1=$CORE1 but $SRC_DIR/summary.txt has core1=$sum_core1"
+fi
+case "$CORE1" in
+    0|1) ;;
+    *) die "CORE1 must be 0 or 1" ;;
+esac
+EXTRA=${EXTRA:-0}
+defs=""
+core5_files=""
+if [ "${CORE5:-0}" != 0 ]; then
+    core5_files=$(ls rtl/core5/*.v 2> /dev/null | sort)
+    defs="$defs CORE5"
+    [ "${CORE5_OVERLAP:-0}" != 0 ] && defs="$defs RV5_MEM_OVERLAP_DEFAULT=1"
+    defs="$defs ${CORE5_DEFS:-}"
+fi
+[ "$CORE1" = 1 ] && defs="$defs SOC_ENABLE_CORE1_DEFAULT=1"
+has_ipc=0; has_sha=0; has_pmu=0
+[ "${SOC_HAS_IPC_FIFO:-$EXTRA}" != 0 ] && has_ipc=1
+[ "${SOC_HAS_SHA256:-$EXTRA}" != 0 ] && has_sha=1
+[ "${SOC_HAS_PMU:-$EXTRA}" != 0 ] && has_pmu=1
+[ "$has_ipc" = 1 ] && defs="$defs SOC_HAS_IPC_FIFO=1"
+if [ "$has_sha" = 1 ]; then
+    defs="$defs SOC_HAS_SHA256=1"
+    [ "${SHA_ROUND_CYCLES:-1}" != 1 ] && defs="$defs SOC_SHA_ROUND_CYCLES_DEFAULT=$SHA_ROUND_CYCLES"
+fi
+[ "$has_pmu" = 1 ] && defs="$defs SOC_HAS_PMU=1"
+def_opts=""
+n_defs=0
+for d in $defs; do
+    def_opts="$def_opts -define $d"
+    n_defs=$((n_defs + 1))
+done
+echo "golden defs : ${defs:- (none)}"
+[ "$n_defs" -gt 1 ] && echo "WARNING: $n_defs -define options in one read design, not tried on the server yet"
+
 # 3. Golden file list: same set as synth_soc.tcl
 files=""
 add_files() {
@@ -90,16 +143,29 @@ add_files() {
 add_files $(ls rtl/core/rv32_*.v 2> /dev/null | sort)
 add_files $(ls rtl/bus/*.v 2> /dev/null | sort)
 add_files $(ls rtl/mem/*.v 2> /dev/null | sort)
-add_files $(ls rtl/periph/*.v 2> /dev/null | sort)
+# The extra blocks are read only when enabled. soc_top does not instantiate them otherwise, and
+# Conformal stops on any read error even in a module that is never elaborated (08/12:
+# VLG4.3 on rnd_q, used before its declaration under `default_nettype none in sha256_apb.v)
+periph_files=""
+for f in $(ls rtl/periph/*.v 2> /dev/null | sort); do
+    case "$f" in
+        rtl/periph/ipc_fifo_apb.v) [ "$has_ipc" = 1 ] || continue ;;
+        rtl/periph/sha256_apb.v)   [ "$has_sha" = 1 ] || continue ;;
+        rtl/periph/pmu_apb.v)      [ "$has_pmu" = 1 ] || continue ;;
+    esac
+    periph_files="$periph_files $f"
+done
+add_files $periph_files
 add_files rtl/accel/pe.v rtl/accel/accelerator_top.v rtl/accel/accel_wrapper.v rtl/accel/accel_apb.v
+[ -n "$core5_files" ] && add_files $core5_files
 
 tmp_reads=$(mktemp)
 trap 'rm -f "$tmp_reads"' EXIT
 if [ "$ONE_LINE" = 1 ]; then
-    echo "read design -golden -verilog$files" > "$tmp_reads"
+    echo "read design -golden -verilog$def_opts$files" > "$tmp_reads"
 else
     # One file per line, each line but the last ends with a backslash
-    echo "read design -golden -verilog \\" > "$tmp_reads"
+    echo "read design -golden -verilog$def_opts \\" > "$tmp_reads"
     set -- $files
     while [ $# -gt 1 ]; do
         echo " $1 \\" >> "$tmp_reads"
@@ -160,7 +226,7 @@ sed -e "s|@@NETLIST@@|$LEC_DIR/soc_top_netlist.v|g" \
     -e "d}" \
     -e "/^\/\/ @@SEQ_FEEDBACK@@\$/{r $tmp_seq" \
     -e "d}" "$TEMPLATE" > "$DO"
-echo "== Dofile written: $DO ($(echo $files | wc -w) golden RTL files, ONE_LINE=$ONE_LINE, MACRO_MODE=$MACRO_MODE, THREADS=${THREADS:-off}, SEQ_FEEDBACK=$SEQ_FEEDBACK, SEQ_EFFORT=${SEQ_EFFORT:-default}, LEC_XL=$LEC_XL)"
+echo "== Dofile written: $DO ($(echo $files | wc -w) golden RTL files, ONE_LINE=$ONE_LINE, MACRO_MODE=$MACRO_MODE, THREADS=${THREADS:-off}, SEQ_FEEDBACK=$SEQ_FEEDBACK, SEQ_EFFORT=${SEQ_EFFORT:-default}, LEC_XL=$LEC_XL, CORE1=$CORE1, defines:${defs:- none})"
 
 if grep -q 'TODO_MACRO' "$DO"; then
     echo "STOP: a TODO_MACRO marker is still in the dofile, lec was not started."
