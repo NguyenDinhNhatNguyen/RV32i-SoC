@@ -19,8 +19,9 @@ cd "$REPO" || exit 1
 
 OUT=${OUT:-tb/regress}
 SLOW="arch-core-dut bench-core bench-soc"
+DUAL="fw-soc-core1 sim-boot-core1"
 FULL="lint-all unit-core unit-bus unit-periph sim-accel sim-accel-apb \
-fw-core isa-core fw-bus fw-soc fw-soc-c sim-boot $SLOW"
+fw-core isa-core fw-bus fw-soc fw-soc-c sim-boot $SLOW $DUAL"
 if [ -n "${LIST:-}" ]; then
     list=$LIST
 elif [ "${QUICK:-0}" = 1 ]; then
@@ -59,7 +60,11 @@ t_all=$(date +%s)
 for t in $list; do
     log=$OUT/$t.log
     t0=$(date +%s)
-    make --no-print-directory "$t" > "$log" 2>&1
+    case "$t" in
+        fw-soc-core1)   make --no-print-directory fw-soc CORE1=1 > "$log" 2>&1 ;;
+        sim-boot-core1) make --no-print-directory sim-boot CORE1=1 > "$log" 2>&1 ;;
+        *)              make --no-print-directory "$t" > "$log" 2>&1 ;;
+    esac
     rc=$?
     dt=$(( $(date +%s) - t0 ))
     if [ $rc -eq 0 ] && ! grep -qE '^FAIL' "$log"; then
