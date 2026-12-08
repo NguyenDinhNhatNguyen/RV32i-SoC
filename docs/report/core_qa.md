@@ -167,3 +167,41 @@ EPI = P / (f / CPI) = P × CPI / f. P là công suất trung bình khi chạy Co
 
 **47. Vì sao số timing ở nhà chỉ là xu hướng?**
 Dùng Nangate45 chứ không phải GPDK45, không đặt cell và đi dây, abc dao động ±3%. Chỉ đổi `abc -fast` thành `abc` đã làm ENABLE_M=0 chậm 10,9% dù RTL không đổi. Số chính thức (F_max, area, GE, power, EPI) chờ Genus và Innovus (`docs/timing_core.md`).
+
+## V2: hai lõi, RV32IM và khối mở rộng
+
+**48. Đã làm lõi 5 tầng, vì sao vẫn nộp lõi 3 tầng?**
+Lõi 5 tầng cần nhiều chu kỳ hơn: CoreMark rv32im 1 100 950 so với 934 641, gấp 1,178 lần (`docs/v2_cpi_estimate.md` mục 8). Tần số cao hơn không bù được, nên hiệu năng vẫn thua mà diện tích lớn hơn. Lõi 5 tầng giữ làm tuỳ chọn `CORE5=1` (`docs/sta_results.md` mục 8.4).
+
+**49. Lõi 5 tầng mất chu kỳ ở đâu?**
+Ba chỗ: mỗi lần chuyển hướng tốn 3 chu kỳ thay vì 1, có stall load-use, và hai truy cập bộ nhớ liền nhau tốn thêm 1 chu kỳ khi `MEM_OVERLAP=0`. Đo bằng bộ đếm `mhpmcounter3` đến `mhpmcounter5`, chúng giải thích hết số chu kỳ dư (V2-05, `docs/v2_hpm.md` mục 3, 4).
+
+**50. Lõi 2 boot thế nào?**
+Sau reset lõi 2 bị giữ reset. Lõi 1 boot từ ROM như thường, chép code của lõi 2 vào IMEM1 (`0x0000_8000`, 4 KB) qua bus dữ liệu, rồi ghi `CORE1_CTRL.RUN = 1` ở SYSCTRL. Lõi 2 bắt đầu ở `RESET_PC` = `0x0000_8000`. Bootloader UART không nạp thẳng vào IMEM1 (`docs/spec/v2_map.md` mục 6, 7.1, `docs/v2_dual_test.md` mục 2.3).
+
+**51. Làm sao phần mềm biết mình đang ở lõi nào?**
+Theo địa chỉ code. `mhartid` của cả hai lõi đều đọc ra 0, vì thêm `HART_ID` phải sửa `rv32_core.v` mà quy tắc repo cấm (V2-27). Lõi 2 chỉ lấy lệnh từ IMEM1 nên chương trình của hai lõi tách hẳn nhau (`docs/spec/v2_map.md` mục 6, 8).
+
+**52. Không có phần mở rộng A thì spinlock nguyên tử bằng cách nào?**
+Phần cứng `smp_apb` làm thay. Một lệnh `lw` vào `LOCKn` vừa đọc giá trị cũ vừa chiếm khoá: đọc ra 0 là lấy được, ra 1 là đã có người giữ. `sys_bus` chỉ có 1 yêu cầu chờ phản hồi, nên lõi kia và DMA không chen vào giữa được. Ghi 0 để nhả. Cấy lỗi "đọc không chiếm khoá" thì `dual_core` và `dual_bus` đều FAIL (`docs/spec/periph.md` mục 13, `docs/v2_dual_test.md` mục 4).
+
+**53. Mailbox và MSIP khác nhau thế nào?**
+Mailbox gửi kèm 1 word, còn MSIP chỉ báo hiệu. Ghi `MBOX0` thì cờ `FULL0` bật, gây ngắt ngoài (MEI) cho lõi 2 nếu đã cho phép, đọc ra thì cờ tắt. `MBOX1` đi chiều ngược lại, vào IRQC bit 6 của lõi 1. Ghi vào hộp đang đầy thì đè dữ liệu cũ, nên phải đọc `MBOX_STATUS` trước. MSIP là bit trong Timer, gây ngắt phần mềm (MSI), trình xử lý phải tự ghi 0 để xoá (`docs/spec/periph.md` mục 1, 13).
+
+**54. Hai lõi dùng chung Timer ra sao?**
+Chung một `mtime`, nhưng mỗi lõi có `mtimecmp` và `msip` riêng: `0x08` đến `0x10` cho lõi 1, `0x14` đến `0x1C` cho lõi 2. Hai ngắt này đi thẳng vào MTIP và MSIP của từng lõi, không qua IRQC. Với `CORE1=0` thì `0x14` đến `0x1C` trả `PSLVERR` (`docs/spec/periph.md` mục 1).
+
+**55. Lệnh nhân và chia mất bao nhiêu chu kỳ?**
+Nhân 2 chu kỳ (EX dừng 1). Chia và lấy dư 34 chu kỳ (EX dừng 33): 1 chu kỳ nạp, 32 bước, 1 chu kỳ sửa dấu. Số chu kỳ cố định, không phụ thuộc toán hạng. Ngắt tới giữa phép chia thì bỏ phép đó và chạy lại sau MRET (D-031, D-032, D-033).
+
+**56. Vì sao có lúc báo CoreMark 3,210, có lúc 2,967?**
+Do phiên bản GCC, RTL và cờ dịch như nhau. GCC 16.1 trong Docker chạy 854 541 lệnh, 934 641 chu kỳ, ra 3,210 CoreMark/MHz. GCC 13.2 trên WSL chạy 939 989 lệnh, 1 011 045 chu kỳ, ra 2,967 (chạy lại tại `fbf81ab`, 08/12). Khi báo số phải kèm phiên bản GCC và cờ (báo cáo mục X.11, `docs/bench_soc.md`).
+
+**57. Vì sao 3 khối mở rộng để mặc định tắt?**
+Để bản mặc định giữ nguyên boot ROM, số khe APB (12) và số nguồn ngắt (7), nên các kết quả đã kiểm không bị ảnh hưởng. Cần thì bật `EXTRA=1` hoặc từng `SOC_HAS_*`. Khi tắt, `make regress` đạt 17 target pass, 0 fail. Khi bật, `make fw-soc EXTRA=1` đạt 146 pass, 0 fail và `make sim-boot EXTRA=1` đạt 9 pass, 0 fail, 1 skip (`dual_boot` cần `CORE1=1`), chạy lại tại `fbf81ab`, GCC 13.2.0, 08/12 (`docs/spec/v2_map.md` mục 9, báo cáo mục X.11).
+
+**58. `SHA_ROUND_CYCLES` để làm gì?**
+Chọn số chu kỳ cho mỗi vòng SHA-256. Bằng 1 (mặc định) thì 64 chu kỳ mỗi block. Bằng 2 thì phép cộng `T1` được chốt qua flop `t1_q`, đường tổ hợp ngắn hơn nhưng mất 128 chu kỳ mỗi block. Firmware không phải đổi vì chỉ chờ cờ `DONE` (`docs/spec/periph.md` mục 15, `rtl/periph/sha256_apb.v`).
+
+**59. ROM `boot_sec.S` thêm gì so với `boot.S`, và giới hạn ở đâu?**
+Trước khi nhảy, ROM tìm magic `"SECB"` ở đầu ảnh. Có thì băm payload bằng `sha256_apb` và so đủ 8 word. Đúng thì bật `BOOT_LOCK` rồi nhảy tới địa chỉ ảnh + `0x28`. Sai thì NAK (UART) hoặc dừng ở WFI (boot từ IMEM). Giới hạn: ảnh không có `"SECB"` vẫn chạy như thường, và mã băm nằm ngay trong ảnh, không có khoá. Vì vậy ROM chỉ phát hiện ảnh bị hỏng hay bị sửa, chưa xác thực được người phát hành (`fw/boot/boot_sec.S`, `docs/boot.md` mục 9).

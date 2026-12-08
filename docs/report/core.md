@@ -27,6 +27,8 @@ ISA (mục 4.1, 4.7):
 
 Cổng của core (mục 4.10): cổng lấy lệnh `if_*` (đọc đồng bộ từ IMEM hoặc boot ROM), bus dữ liệu valid/ready `d_req_*`, `d_rsp_*`, 3 đường ngắt mức, `mtime_i[63:0]`, `core_sleep_o`. Tham số `ENABLE_M`, `ENABLE_WFI_SLEEP`, `RESET_PC` (mặc định 0x0001_0000, boot ROM). Thêm `ENABLE_BTB` (mặc định 1) và `BTB_ENTRIES` (mặc định 8), xem mục X.8.
 
+Bản V2 (RV32IM, hai lõi và các khối tuỳ chọn): xem mục X.11.
+
 ## X.2 Vi kiến trúc 3 tầng
 
 ![Vi kiến trúc rv32_core](../figures/core_microarch.svg)
@@ -510,3 +512,136 @@ BTB đã chốt bật (mục X.8), nên bảng này lấy số của cấu hình
 - **Dự đoán nhánh chỉ đoán nhánh và JAL.** BTB 8 entry đã chốt bật (mục X.8) và lấy lại 7 đến 10%. JALR (lệnh `ret`) vẫn không được đoán, nên vẫn mất 1 chu kỳ.
 - **Bootloader không xác thực chương trình** và không còn timeout sau NAK (mục X.5).
 - **Số timing ở nhà chỉ là xu hướng.** Số chính thức: [CHỜ GENUS].
+
+## X.11 Bản V2: RV32IM, hai lõi và các tuỳ chọn
+
+Các mục trên tả lõi của V1. Mục này tả phần lõi và phần hai lõi của V2. Số tổng hợp, layout và sign-off của `soc_top` nằm ở chương Y, W và Z.
+
+Quy ước dẫn nguồn thêm cho mục này:
+
+- "map mục x" là `docs/spec/v2_map.md`, "periph mục x" là `docs/spec/periph.md`, "core5 mục x" là `docs/spec/core5.md`.
+- "dual mục x" là `docs/v2_dual_test.md`, "flags mục x" là `docs/v2_bench_flags.md`, "bench" là `docs/bench_soc.md`.
+- "Chạy lại" là lần chạy tại `fbf81ab`, GCC 13.2.0, Icarus Verilog 12.0, Verilator 5.020, ngày 08/12.
+
+Lõi 1 là lõi chính (hart 0), lõi 2 là lõi thêm vào (hart 1).
+
+### Cấu hình lõi
+
+Lõi nộp là lõi 3 tầng `rv32_core`, RV32IM + Zicsr, BTB 8 entry (D-041, `docs/sta_results.md` mục 8.4). Lõi 5 tầng `rv32_core5` là phần mở rộng, chỉ build khi `CORE5=1` (`docs/sta_results.md` mục 8.4).
+
+| Tham số | Bản nộp | Giá trị khác | Nguồn |
+| --- | --- | --- | --- |
+| `CORE5` | 0, lõi 3 tầng | 1, lõi 5 tầng `rv32_core5` | `Makefile`, `rtl/bus/soc_top.v` |
+| `ENABLE_M` | 1, có RV32M | 0, chỉ RV32I | `rtl/bus/soc_top.v`, D-031 |
+| `ENABLE_WFI_SLEEP` | 1 | 0, WFI là NOP | `rtl/bus/soc_top.v`, D-025 |
+| `ENABLE_BTB`, `BTB_ENTRIES` | 1 và 8 | Mục X.8 | D-041, V2-21 (`docs/v2_btb_eval.md` mục 4) |
+| `RESET_PC` của lõi 1 | `0x0001_0000`, boot ROM | | Mục X.1 |
+| `CORE1` | Mặc định 0 | 1, thêm lõi 2 (V2-26) | map mục 7.1 |
+| `EXTRA` | 0 | 1, bật cả 3 khối mở rộng | map mục 9 |
+
+- Layout cuối dùng 1 lõi hay 2 lõi: chờ chốt (V2-12, V2-13).
+- Lõi 5 tầng mặc định có BTB 16 entry, RAS 4 entry, `LOAD_FWD=1`, `MEM_OVERLAP=0`, `ENABLE_HPM=0` (core5 mục 4 và 8).
+- Lý do giữ lõi 3 tầng: với CoreMark rv32im, lõi 5 tầng chạy 1 100 950 chu kỳ so với 934 641, gấp 1,178 lần (`docs/v2_cpi_estimate.md` mục 8). Tần số tăng thêm không bù được phần này (`docs/sta_results.md` mục 8.4).
+- Lõi 5 tầng mất thêm chu kỳ ở ba chỗ: chuyển hướng tốn 3 chu kỳ thay vì 1, load-use, và truy cập bộ nhớ liền nhau khi `MEM_OVERLAP=0` (V2-05, `docs/v2_hpm.md` mục 3 và 4).
+
+### Hai lõi (`CORE1=1`, V2-26, V2-28)
+
+Lõi 2 cùng loại với lõi 1. Với `CORE1=0`, khe APB 11 trả lỗi bus và IRQC bit 6 luôn bằng 0 (map mục 8).
+
+| Phần | Cách làm | Nguồn |
+| --- | --- | --- |
+| Bộ nhớ lệnh của lõi 2 | IMEM1 4 KB ở `0x0000_8000`, 1 macro, tổng 9 macro | map mục 5 và 6 |
+| Reset của lõi 2 | `RESET_PC` = `0x0000_8000`. Lõi 2 bị giữ reset tới khi `CORE1_CTRL.RUN = 1` | map mục 7.1, periph mục 12 |
+| Bus | `sys_bus` 4 cổng master: lõi 1, DMA, lõi 2, một cổng bỏ trống | map mục 7.1 |
+| Spinlock | 8 khoá `LOCK0` đến `LOCK7` trong `smp_apb`, `0x2000_9000`, khe 11 | periph mục 13 |
+| Mailbox | `MBOX0` (lõi 1 gửi lõi 2), `MBOX1` (lõi 2 gửi lõi 1), mỗi hộp 1 word | periph mục 13 |
+| Timer | `timer_apb` với `N_HART = 2`, chung `mtime`, mỗi lõi có `mtimecmp` và `msip` riêng | periph mục 1 |
+
+**Boot lõi 2.** Boot ROM chỉ khởi động lõi 1 và không nhận IMEM1 làm đích nạp (dual mục 2.3). Chương trình trên lõi 1 chép code của lõi 2 vào IMEM1 qua bus dữ liệu, rồi ghi `CORE1_CTRL.RUN = 1`. `BOOT_LOCK` chặn ghi cả IMEM và IMEM1 (map mục 3), nên phải nạp xong mới khoá.
+
+**Spinlock.** Đọc `LOCKn` là thử lấy khoá: trả 0 và chiếm khoá nếu đang rảnh, trả 1 nếu đã có người giữ. Ghi 0 thì nhả. Phép đọc này nguyên tử vì `sys_bus` chỉ có 1 yêu cầu chờ phản hồi, nên lõi không cần phần mở rộng A (periph mục 13).
+
+**Ngắt của từng lõi** (`rtl/bus/soc_top.v`, map mục 8):
+
+| Ngắt | Lõi 1 | Lõi 2 |
+| --- | --- | --- |
+| MTI | `mtime >= mtimecmp` | `mtime >= mtimecmp1` |
+| MSI | `MSIP` (offset `0x10`) | `MSIP1` (offset `0x1C`) |
+| MEI | IRQC, gom mọi ngoại vi và mailbox 1 (bit 6) | Mailbox 0, nối thẳng |
+
+- MTI và MSI đi thẳng từ `timer_apb` vào lõi, không qua IRQC.
+- IRQC có `SOC_IRQ_N = 7` nguồn. Khi `EXTRA=1` là 9 nguồn (`rtl/bus/soc_map.vh`).
+- `mhartid` của cả hai lõi đọc ra 0. Phần mềm phân biệt hai lõi bằng `RESET_PC` (V2-27 chưa làm, map mục 8).
+
+### Kiểm chứng V2
+
+| Lệnh | Kết quả | Nguồn |
+| --- | --- | --- |
+| `make isa-core` | 944 pass, 0 fail, 3 bài riscv-tests skip (a) | Chạy lại |
+| `make fw-core` | 192 pass, 0 fail, 0 skip | Chạy lại |
+| `make fw-bus` | 124 pass, 0 fail, 3 bài riscv-tests skip (a) | Chạy lại |
+| `make fw-soc` | 146 pass, 0 fail, 14 lượt skip (b), 3 bài riscv-tests skip (a) | Chạy lại |
+| `make fw-soc CORE1=1` | 158 pass, 0 fail, 2 lượt skip (b), 3 bài riscv-tests skip (a) | Chạy lại |
+| `make sim-boot` | 7 pass, 0 fail, 3 skip (c) | Chạy lại |
+| `make sim-boot CORE1=1` | 8 pass, 0 fail, 2 skip (c) | Chạy lại |
+| `make regress` | 17 target pass, 0 fail, 0 skip | Chạy lại |
+| `make trace-core` (lõi 3 tầng so với lõi 5 tầng) | 1 140 PASS, 0 FAIL | V2-11, `docs/v2_trace_cmp.md` mục 3 |
+
+Các bài skip không được chọn khi build, không phải chạy rồi bỏ qua (`Makefile`):
+
+- (a) `rv32ui-p-ma_data`, `rv32mi-p-breakpoint`, `rv32mi-p-pmpaddr`, lý do ở `docs/riscv-tests-status.md`.
+- (b) 6 bài `dual_*` ở 2 cấu hình (12 lượt) cần `CORE1=1`. `dma` và `dma_edge` không chạy ở M0W0 (2 lượt) vì cấu hình này không có DMA.
+- (c) `dual_boot` cần `CORE1=1`. `secboot_ok` và `secboot_bad` cần khối SHA-256 (`EXTRA=1`).
+
+Với `EXTRA=0`, bài `dual_ipc_fifo` không kiểm gì và luôn PASS, chiếm 2 trong 158 lượt. `ipc_fifo`, `sha256` và `pmu` chỉ kiểm rằng truy cập vào khối đang tắt bị báo lỗi.
+
+Từ `b3f4b25`, `make regress` có 17 target. Hai target mới là `fw-soc-core1` (`make fw-soc CORE1=1`) và `sim-boot-core1` (`make sim-boot CORE1=1`) (`scripts/regress.sh`).
+
+Các bài chính của hai lõi (V2-29, dual mục 2):
+
+| Bài | Kiểm gì |
+| --- | --- |
+| `dual_core` | Lõi 1 nạp IMEM1 và thả lõi 2, ngắt MSIP1 và mtimecmp1, spinlock, mailbox |
+| `dual_bus` | Hai lõi và DMA tranh bus, 40 lần lấy khoá mỗi lõi, bộ đếm chung phải là 80 |
+| `dual_wdt` | Watchdog reset khi lõi 2 đang ghi DMEM, dừng và chạy lại lõi 2 bằng `RUN` |
+| `dual_mbox_irq` | Mailbox 1 đánh thức lõi 1 khỏi WFI qua IRQC bit 6 |
+| `dual_boot` | Nạp qua UART bằng bootloader thật, gói trỏ vào IMEM1 bị NAK |
+
+Cấy 4 lỗi vào RTL hai lõi, lỗi nào cũng bị ít nhất một bài bắt (dual mục 4).
+
+### Hiệu năng V2
+
+Đo trên `soc_top`, một lõi 3 tầng, rv32im, CoreMark 3 vòng, Dhrystone 500 lần. Cờ dịch: `-march=rv32im_zicsr -mabi=ilp32 -O2 -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns` (`Makefile`, `BENCH_CFLAGS`), `strcpy` gốc. Hai cột GCC chạy cùng cấu hình lõi (BTB 8). RTL không đổi số chu kỳ: GCC 13.2 chạy lại ở `15d538c` (bản đo của flags) và ở `fbf81ab` cho cùng kết quả.
+
+| Benchmark | Đo | GCC 16.1 (Docker) | GCC 13.2 (WSL) |
+| --- | --- | ---: | ---: |
+| CoreMark | Chu kỳ | 934 641 | 1 011 045 |
+| CoreMark | Lệnh | 854 541 | 939 989 |
+| CoreMark | CPI | 1,094 | 1,076 |
+| CoreMark | CoreMark/MHz | 3,210 | 2,967 |
+| Dhrystone | Chu kỳ | 322 521 | 332 028 |
+| Dhrystone | Lệnh | 267 521 | 276 528 |
+| Dhrystone | CPI | 1,206 | 1,201 |
+| Dhrystone | DMIPS/MHz | 0,882 | 0,857 |
+
+Nguồn: cột GCC 16.1 ở bench (RTL `6f02f2b`, 12/11, commit `fcd6057`), flags mục 3 và 4 đo ở `15d538c` ra cùng số. Cột GCC 13.2 là `make bench-soc` chạy lại tại `fbf81ab`, GCC 13.2.0, 08/12.
+
+- **Chênh lệch là do phiên bản GCC, không phải RTL.** Bản GCC 13.2 chạy thêm 85 448 lệnh CoreMark (+10,0%).
+- CPI của bản GCC 13.2 thấp hơn nhưng tổng chu kỳ lớn hơn, vì số lệnh nhiều hơn. Vì vậy phải so bằng chu kỳ hoặc CoreMark/MHz, không so bằng CPI.
+- `.text` của CoreMark là 14 232 B với GCC 16.1 và 12 944 B với GCC 13.2 (bench, và chạy lại).
+- Không dùng `-O3`: CoreMark rv32im tràn IMEM 3 804 B, Dhrystone rv32i chỉ tăng 0,5% (flags mục 3 đến 5).
+- `strcpy` theo word đưa Dhrystone rv32im từ 0,882 lên 1,024 DMIPS/MHz. Số này báo riêng, không thay số chính thức (flags mục 3 và 5).
+- CoreMark chỉ chạy 3 vòng nên chưa phải điểm chính thức (bench, mục "Giới hạn đo").
+
+### Khối mở rộng tuỳ chọn (`EXTRA=1`)
+
+Ba khối này **mặc định tắt**. Bật cả ba bằng `EXTRA=1`, hoặc bật từng khối bằng define riêng (map mục 9).
+
+| Khối | Địa chỉ | Khe APB | Bit IRQC | Define bật | Việc | Chi tiết |
+| --- | --- | ---: | ---: | --- | --- | --- |
+| `ipc_fifo_apb` | `0x2000_A000` | 12 | 7 | `SOC_HAS_IPC_FIFO` | Hàng đợi 4 word giữa hai lõi, có ngắt ngưỡng | periph mục 14 |
+| `sha256_apb` | `0x2000_B000` | 13 | 8 | `SOC_HAS_SHA256` | Băm SHA-256, dùng cho secure boot | periph mục 15, `docs/boot.md` mục 9 |
+| `pmu_apb` | `0x2000_C000` | 14 | Không có | `SOC_HAS_PMU` | Tắt hai khối trên bằng enable, đếm chu kỳ ngủ WFI của lõi 1 | periph mục 16 |
+
+- Mặc định `SOC_APB_N = 12`, `SOC_IRQ_N = 7`. Khi `EXTRA=1` là 15 và 9 (`rtl/bus/soc_map.vh`).
+- Bật `SOC_HAS_SHA256` thì boot ROM đổi từ `boot.S` sang `boot_sec.S` (`Makefile`, `rtl/mem/boot_rom.v`). Mặc định boot ROM không đổi.
