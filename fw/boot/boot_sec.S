@@ -190,7 +190,7 @@ check_secb:
     slli    s7, s6, 3                   // bit length
     li      t6, 0                       // padding FSM state
 
-    li      t0, 1                       // CTRL.INIT -> loads FIPS IV in 1 cycle
+    li      t0, 1                       // CTRL.INIT -> loads FIPS IV in 8 cycles (sha256_apb.v:238)
     sw      t0, SHA_CTRL(t4)
 
 sec_blk:
