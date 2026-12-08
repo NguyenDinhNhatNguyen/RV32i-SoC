@@ -11,9 +11,9 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | `0x2000_7000` | SYSCTRL | 9 | S2 | Phúc (V2-06) |
 | `0x2000_8000` | CRC32 | 10 | S2 | Nguyên (V2-22) |
 | `0x2000_9000` | Spinlock, mailbox (`smp_apb`, chỉ khi `ENABLE_CORE1 = 1`) | 11 | S3 | Phát làm thay Nhân 04/12 (V2-28) |
-| `0x2000_A000` | Hàng đợi thông điệp `ipc_fifo_apb` (`SOC_HAS_IPC_FIFO = 1`) | 12 | Mở rộng | Nhân (`extra-features`, mục 9) |
-| `0x2000_B000` | Gia tốc SHA-256 `sha256_apb` (`SOC_HAS_SHA256 = 1`) | 13 | Mở rộng | Nhân (`extra-features`, mục 9) |
-| `0x2000_C000` | Quản lý enable-flop & đếm WFI `pmu_apb` (`SOC_HAS_PMU = 1`) | 14 | Mở rộng | Nhân (`extra-features`, mục 9; `SOC_APB_N = 15` khi `EXTRA = 1`, `12` khi `EXTRA = 0`) |
+| `0x2000_A000` | Hàng đợi thông điệp `ipc_fifo_apb` (`SOC_HAS_IPC_FIFO = 1`) | 12 | Mở rộng (`EXTRA=1`) | Nhân (mục 9) |
+| `0x2000_B000` | Gia tốc SHA-256 `sha256_apb` (`SOC_HAS_SHA256 = 1`) | 13 | Mở rộng (`EXTRA=1`) | Nhân (mục 9) |
+| `0x2000_C000` | Quản lý enable-flop & đếm WFI `pmu_apb` (`SOC_HAS_PMU = 1`) | 14 | Mở rộng (`EXTRA=1`) | Nhân (mục 9; `SOC_APB_N = 12` mặc định, `15` khi `EXTRA = 1`) |
 
 - `SOC_APB_N` chỉ tăng tới số slot đã có RTL. Slot chưa có RTL thì bit `APB_EN` bằng 0 và bridge trả lỗi như địa chỉ không ánh xạ.
 - `fw/tests/bus/bus.S` và `fw/tests/soc/crc_irq.S` đã đổi địa chỉ không có slot từ `0x2000_7000` sang `0x2000_F000` (V2-06).
@@ -26,9 +26,9 @@ Bản V1 giải mã vùng `0x2` bằng `addr[15:12]`, slot trùng với số đ�
 | 2 | GPIO | Đã chừa từ V1, V2-22 nối vào |
 | 3 | SPI | Đã chừa từ V1, V2-22 nối vào |
 | 5 | Watchdog | Đã nối 04/12: `SOC_IRQ_WDT`, bằng 0 khi `ENABLE_SYSCTRL = 0` (mục 3) |
-| 6 | Mailbox 1 (lõi 2 gửi lõi 1) | Đã nối 04/12: `SOC_IRQ_MBOX`, `SOC_IRQ_N = 7` trên `main`, bằng 0 khi không có lõi 2 (mục 8) |
-| 7 | IPC FIFO (`ipc_fifo_apb`) | Nhánh `extra-features`: `SOC_IRQ_IPC_FIFO`, khe 12 (`0x2000_A000`), bằng 0 khi `SOC_HAS_IPC_FIFO = 0` (mục 9) |
-| 8 | SHA-256 (`sha256_apb`) | Nhánh `extra-features`: `SOC_IRQ_SHA256`, khe 13 (`0x2000_B000`), `SOC_IRQ_N = 9` khi `EXTRA = 1` và giữ `7` khi `EXTRA = 0` (mục 9) |
+| 6 | Mailbox 1 (lõi 2 gửi lõi 1) | Đã nối 04/12: `SOC_IRQ_MBOX`, `SOC_IRQ_N = 7` mặc định, bằng 0 khi không có lõi 2 (mục 8) |
+| 7 | IPC FIFO (`ipc_fifo_apb`) | Tuỳ chọn `EXTRA = 1` (`SOC_HAS_IPC_FIFO = 1`): `SOC_IRQ_IPC_FIFO`, khe 12 (`0x2000_A000`, mục 9) |
+| 8 | SHA-256 (`sha256_apb`) | Tuỳ chọn `EXTRA = 1` (`SOC_HAS_SHA256 = 1`): `SOC_IRQ_SHA256`, khe 13 (`0x2000_B000`); `SOC_IRQ_N = 7` mặc định, `9` khi `EXTRA = 1` (mục 9) |
 
 Ngắt theo lõi ở bậc S3 (`ENABLE` riêng, mailbox) là **TBD** (V2-28) (đã chốt 04/12, mục 8: không nhân đôi IRQC. Lõi 2 có ngắt timer và phần mềm riêng trong Timer, ngắt ngoài của lõi 2 lấy thẳng từ mailbox 0. Các ngắt ngoại vi vẫn chỉ về lõi 1).
 
@@ -44,7 +44,7 @@ Phúc đề xuất, Phát chốt 01/12. Thanh ghi ở `periph.md` mục 12, RTL 
 | `WDT_CTRL`, `WDT_LOAD`, `WDT_KICK`, `WDT_COUNT`, `WDT_STATUS` | 0x0C đến 0x1C | Watchdog hai giai đoạn, khoá kick `0x5A5A_A5A5`. Reset AND với `rst_n` ở đầu vào `reset_sync` |
 | `CORE1_CTRL` | 0x20 | bit0 RUN, reset 0 giữ lõi 2 đứng (bậc S3) |
 
-Ngắt watchdog (IRQC bit 5) chưa nối, vì phải tăng `SOC_IRQ_N` và sửa `soc.S` (kiểm `ENABLE` giữ 5 bit) (đã hoàn thành 04/12: `SOC_IRQ_N = 6`, `soc.S` kiểm 6 bit, test `wdt_irq.S`. `tb_sysctrl_apb` thêm 4 trường hợp biên: `WDT_LOAD = 0` mỗi tầng 1 chu kỳ, kick trùng chu kỳ về 0 thì kick thắng và không xoá `TIMEOUT`, set trùng chu kỳ với W1C thì set thắng, `WDT_LOAD` mới chỉ có hiệu lực ở lần nạp lại kế tiếp).
+Ngắt watchdog (IRQC bit 5) đã nối ngày 04/12 (`wdt_irq.S`; sau khi thêm mailbox 1 cùng ngày, `SOC_IRQ_N = 7` mặc định và `9` khi `EXTRA = 1`, `soc.S` kiểm theo `SOC_IRQ_N`. `tb_sysctrl_apb` thêm 4 trường hợp biên: `WDT_LOAD = 0` mỗi tầng 1 chu kỳ, kick trùng chu kỳ về 0 thì kick thắng và không xoá `TIMEOUT`, set trùng chu kỳ với W1C thì set thắng, `WDT_LOAD` mới chỉ có hiệu lực ở lần nạp lại kế tiếp).
 
 ## 4. CRC32
 
@@ -113,7 +113,7 @@ Mọi phần đều sau `ENABLE_CORE1` hoặc có mặc định giữ nguyên V1
 
 `HART_ID` (V2-27) chưa làm: muốn có thì phải sửa `rtl/core/rv32_core.v`, mà quy tắc repo đang cấm (`v2_plan.md` mục 4). Lõi 2 vẫn chạy được, hai lõi phân biệt bằng `RESET_PC`. Chờ nhóm quyết.
 
-## 9. Ngoại vi nhánh `extra-features` (opt-in: mặc định tắt giống `main`, bật qua `EXTRA=1` hoặc `SOC_HAS_*=1`)
+## 9. Ngoại vi mở rộng tuỳ chọn (mặc định tắt: `SOC_APB_N = 12`, `SOC_IRQ_N = 7`; bật qua `EXTRA=1` hoặc từng `SOC_HAS_*=1`)
 
 | Địa chỉ | Khối | Khe APB | Bit IRQC | Cờ bật/tắt | Ghi chú |
 | --- | --- | --- | --- | --- | --- |

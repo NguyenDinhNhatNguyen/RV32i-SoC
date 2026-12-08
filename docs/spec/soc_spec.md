@@ -24,7 +24,7 @@ Dùng đúng giao thức trong `docs/spec/core.md` mục 5.1, tóm tắt:
 - Yêu cầu được nhận khi `req_valid && req_ready`. `req_ready=0` là wait state.
 - Mỗi yêu cầu có đúng một `rsp_valid`, sớm nhất ở chu kỳ sau, theo thứ tự. Tối đa 1 yêu cầu đang chờ.
 - `err` chỉ có nghĩa khi `rsp_valid=1`, khi đó `rdata=0`.
-- `sys_bus` có tham số `N_MASTER` (1 lúc đầu, 2 khi có DMA, trọng tài round-robin).
+- `sys_bus` có tham số `N_MASTER` (1 lúc đầu, 2 khi có DMA, 4 khi bật lõi 2 `ENABLE_CORE1 = 1`, trọng tài round-robin).
 
 Ngoại vi tốc độ thấp nối qua một cầu `bus → APB3` (theo mục "Đối chiếu với phương án chuẩn" của Doc kế hoạch). Mỗi ngoại vi là một APB3 slave, `PSLVERR` của slave được cầu chuyển thành `err`.
 
@@ -48,11 +48,11 @@ Giải mã bằng `addr[31:28]` chọn vùng, `addr[15:12]` chọn ngoại vi tr
 | SYSCTRL | 0x2000_7000 | 4 KB | Khe APB 9: V2-06, watchdog, `BOOT_LOCK`, `CORE1_CTRL` (`docs/spec/periph.md` mục 12) |
 | CRC32 | 0x2000_8000 | 4 KB | Khe APB 10: V2-22, thanh ghi ở `docs/spec/periph.md` mục 11 |
 | SMP | 0x2000_9000 | 4 KB | Khe APB 11: V2-28 (`ENABLE_CORE1 = 1`), spinlock & mailbox (`docs/spec/periph.md` mục 13) |
-| IPC FIFO | 0x2000_A000 | 4 KB | Khe APB 12 (`extra-features`, `SOC_HAS_IPC_FIFO = 1`), xem `docs/spec/periph.md` mục 14 |
-| SHA-256 | 0x2000_B000 | 4 KB | Khe APB 13 (`extra-features`, `SOC_HAS_SHA256 = 1`), xem `docs/spec/periph.md` mục 15 |
-| PMU | 0x2000_C000 | 4 KB | Khe APB 14 (`extra-features`, `SOC_HAS_PMU = 1`), xem `docs/spec/periph.md` mục 16 |
-| Accelerator | 0x3000_0000 | 4 KB | Bản đồ thanh ghi ở `docs/spec/accel.md` |
-| DMA | 0x4000_0000 | 4 KB | Tầng 2 |
+| IPC FIFO | 0x2000_A000 | 4 KB | Khe APB 12 (tuỳ chọn `EXTRA = 1` / `SOC_HAS_IPC_FIFO = 1`), xem `docs/spec/periph.md` mục 14 |
+| SHA-256 | 0x2000_B000 | 4 KB | Khe APB 13 (tuỳ chọn `EXTRA = 1` / `SOC_HAS_SHA256 = 1`), xem `docs/spec/periph.md` mục 15 |
+| PMU | 0x2000_C000 | 4 KB | Khe APB 14 (tuỳ chọn `EXTRA = 1` / `SOC_HAS_PMU = 1`), xem `docs/spec/periph.md` mục 16 |
+| Accelerator | 0x3000_0000 | 4 KB | Khe APB 7, bản đồ thanh ghi ở `docs/spec/accel.md` |
+| DMA | 0x4000_0000 | 4 KB | Khe APB 8, tầng 2 (`ENABLE_DMA = 1`) |
 
 `tb/core/core_tb_map.vh` và `fw/common/link.ld` phải khớp bảng này.
 
@@ -74,7 +74,7 @@ Kết quả HT-01 (21/10): trên server có macro `sram_2k_macro`.
 
 - Lõi có 3 ngõ vào mức: `irq_software_i`, `irq_timer_i`, `irq_external_i` (`docs/spec/core.md` mục 4.10).
 - `irq_timer_i` lấy từ Timer (mtime ≥ mtimecmp).
-- `irq_external_i` là OR của các nguồn ngoại vi qua bộ gom ngắt rút gọn (RTL-11): bit 0 UART, 1 accelerator (`irq` của wrapper), 2 GPIO và 3 SPI (V2-22), 4 DMA (`ENABLE_DMA = 1`), 5 watchdog (`ENABLE_SYSCTRL = 1`), 6 mailbox 1 (`ENABLE_CORE1 = 1`), và trên nhánh `extra-features` thêm bit 7 `ipc_fifo` (`SOC_HAS_IPC_FIFO = 1`), bit 8 `sha256` (`SOC_HAS_SHA256 = 1`, `SOC_IRQ_N = 9` khi `EXTRA = 1`, giữ `7` khi `EXTRA = 0`). Gán bit chi tiết ở `docs/spec/periph.md` mục 4.
+- `irq_external_i` là OR của các nguồn ngoại vi qua bộ gom ngắt rút gọn (RTL-11): bit 0 UART, 1 accelerator (`irq` của wrapper), 2 GPIO và 3 SPI (V2-22), 4 DMA (`ENABLE_DMA = 1`), 5 watchdog (`ENABLE_SYSCTRL = 1`), 6 mailbox 1 (`ENABLE_CORE1 = 1`), cùng hai nguồn tuỳ chọn khi `EXTRA = 1`: bit 7 `ipc_fifo` (`SOC_HAS_IPC_FIFO = 1`) và bit 8 `sha256` (`SOC_HAS_SHA256 = 1`). Tổng số nguồn `SOC_IRQ_N = 7` mặc định và `9` khi `EXTRA = 1`. Gán bit chi tiết ở `docs/spec/periph.md` mục 4.
 - Thanh ghi của bộ gom ngắt:
   - `PENDING` (0x00) chỉ đọc. Mỗi bit phản ánh trực tiếp mức của một nguồn ngắt.
   - `ENABLE` (0x04) đọc ghi.

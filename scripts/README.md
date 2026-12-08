@@ -12,6 +12,8 @@
 | `uart_pack.py` | Đóng gói ELF (mỗi section một gói) hoặc `.bin` theo giao thức bootloader, hoặc gửi xuống board | Bất kỳ |
 | `isa_status.py` | Lập bảng kết quả riscv-tests | Container |
 | `cpi5_estimate.py` | Đếm load-use, MUL, redirect từ trace `make bench-core PLUSARGS=+trace`, ước lượng CPI lõi 5 tầng (`docs/v2_cpi_estimate.md`, V2-01) | Bất kỳ |
+| `trace_cmp.py` | So sánh vết lệnh hoàn tất (`+trace` trên `tb_core`) giữa lõi 3 tầng và lõi 5 tầng, tự đồng bộ lại qua vùng phụ thuộc thời gian (V2-11) | Bất kỳ |
+| `trace_run.sh` | Chạy một bài `make trace-core`: mô phỏng lõi 3 tầng và các chế độ lõi 5 tầng với `+trace`, gọi `trace_cmp.py` (V2-11) | Container / WSL |
 | `yosys_summary.sh`, `get_nangate45.sh` | Tóm tắt Yosys, tải thư viện Nangate45 mở | Container |
 | `ppa_table.py` | Gom số PPA từ report Genus, Innovus | Bất kỳ |
 | `check_server.sh` | Ghi lại tool và PDK trên server (HT-01) | Server trường |

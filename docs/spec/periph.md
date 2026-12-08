@@ -78,7 +78,7 @@ Thanh ghi đã chốt ở `docs/spec/soc_spec.md` mục 5:
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
 | 0x00 | PENDING | R | — | Mỗi bit là mức hiện tại của một nguồn ngắt. Ghi trả `PSLVERR` |
-| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Giữ `SOC_IRQ_N = 9` bit thấp khi `EXTRA = 1` (giữ `7` bit như `main` khi `EXTRA = 0`) |
+| 0x04 | ENABLE | RW | 0 | Bật từng nguồn. Giữ `SOC_IRQ_N = 7` bit thấp mặc định (lên `9` bit khi `EXTRA = 1`) |
 
 - `irq = |(PENDING & ENABLE)`, qua 1 flop, nối `irq_external_i` của lõi.
 - `PENDING` đi theo mức của nguồn kể cả khi `ENABLE` tắt, nên phần mềm đọc được nguồn nào đang chờ.
@@ -96,7 +96,7 @@ Gán bit nguồn ngắt (macro `SOC_IRQ_*` trong `rtl/bus/soc_map.vh`):
 | 5 | Watchdog | `irq` của `sysctrl_apb` (`TIMEOUT & IRQ_EN`) khi `ENABLE_SYSCTRL = 1`, ngược lại 0 (V2-06, nối 04/12) |
 | 6 | Mailbox 1 | `irq1` của `smp_apb` (`FULL1 & IRQ_EN[1]`, lõi 2 gửi cho lõi 1) khi `ENABLE_CORE1 = 1`, ngược lại 0 (V2-28, 04/12) |
 | 7 | IPC FIFO | `irq` của `ipc_fifo_apb` (`SOC_IRQ_IPC_FIFO`, khe APB 12, `0x2000_A000`) khi `SOC_HAS_IPC_FIFO = 1`, ngược lại 0 |
-| 8 | SHA-256 | `irq` của `sha256_apb` (`SOC_IRQ_SHA256`, khe APB 13, `0x2000_B000`) khi `SOC_HAS_SHA256 = 1` (`SOC_IRQ_N = 9` khi `EXTRA = 1`; khi `EXTRA = 0` giữ `SOC_IRQ_N = 7`) |
+| 8 | SHA-256 | `irq` của `sha256_apb` (`SOC_IRQ_SHA256`, khe APB 13, `0x2000_B000`) khi `SOC_HAS_SHA256 = 1` (`SOC_IRQ_N = 7` mặc định, `9` khi `EXTRA = 1`) |
 
 Khe APB 6 đã bật trong `soc_top`. Thêm nguồn mới thì nối vào bit tương ứng của `irq_src` trong `soc_top` và tăng `SOC_IRQ_N`.
 
@@ -250,9 +250,9 @@ Chỉ có khi `ENABLE_CORE1 = 1` (khe 11). Phát chốt spec ngày 04/12. Truy c
 
 Test: `tb/unit/tb_smp_apb.v` (8 khoá, hai mailbox, ngắt, `PSLVERR`). Mức SoC: `fw/tests/soc/dual_core.S` test 11 (hai lõi cùng tăng bộ đếm chung 50 lần mỗi lõi dưới `LOCK0`, kết quả phải là 100, cấy lỗi đọc không chiếm khoá thì FAIL) và test 12 (mailbox 0 ngắt lõi 2, lõi 2 trả lời qua mailbox 1, lõi 1 thấy IRQC bit 6). `fw/tests/soc/dual_bus.S` (V2-29) thêm vùng găng dài dưới `LOCK1` và kiểm hai khoá độc lập.
 
-## 14. Hàng đợi thông điệp IPC FIFO (`rtl/periph/ipc_fifo_apb.v`, 0x2000_A000, nhánh `extra-features`)
+## 14. Hàng đợi thông điệp IPC FIFO (`rtl/periph/ipc_fifo_apb.v`, 0x2000_A000, tuỳ chọn `EXTRA=1`)
 
-IPC có hàng đợi 4 từ, bổ sung cho mailbox 1 từ của `smp_apb`. Khe APB 12, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_IPC_FIFO=1`; mặc định không truyền cờ giữ nguyên như `main`). Dùng mảng 4 × 32 bit bằng flip-flop có clock-enable (không thêm macro SRAM), `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
+IPC có hàng đợi 4 từ, bổ sung cho mailbox 1 từ của `smp_apb`. Khe APB 12, tắt mặc định (bật qua `EXTRA=1` hoặc `SOC_HAS_IPC_FIFO=1`). Dùng mảng 4 × 32 bit bằng flip-flop có clock-enable (không thêm macro SRAM), `PRDATA`, `PSLVERR` và `irq` đều xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
@@ -263,9 +263,9 @@ IPC có hàng đợi 4 từ, bổ sung cho mailbox 1 từ của `smp_apb`. Khe A
 
 Ngắt mức đăng ký qua flop nối vào IRQC bit 7 (`SOC_IRQ_IPC_FIFO`). Test: `tb/unit/tb_ipc_fifo_apb.v`, `fw/tests/soc/ipc_fifo.S`, `fw/tests/soc/dual_ipc_fifo.S` (`CORE1=1`).
 
-## 15. Gia tốc phần cứng SHA-256 và Secure Boot (`rtl/periph/sha256_apb.v`, 0x2000_B000, nhánh `extra-features`)
+## 15. Gia tốc phần cứng SHA-256 và Secure Boot (`rtl/periph/sha256_apb.v`, 0x2000_B000, tuỳ chọn `EXTRA=1`)
 
-Khe APB 13, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_SHA256=1`; mặc định không truyền cờ giữ nguyên như `main`). Xử lý 1 block 512 bit theo chuẩn FIPS 180-4 với tham số `SHA_ROUND_CYCLES = 1` mặc định (1 vòng/chu kỳ, 64 chu kỳ/block; đặt `SHA_ROUND_CYCLES = 2` tách phép cộng `T1` thành 2 tầng qua flop `t1_q`, 128 chu kỳ/block để dự phòng timing mà không cần đổi firmware vì đọc cờ `DONE`), lưu trữ `W[0..15]` và `[a..h]` bằng chuỗi dịch có enable-flop để triệt tiêu cây mux lớn và không toggle khi rảnh hoặc khi `pmu_en_i = 0`. `PRDATA`, `PSLVERR` và `irq` xuất trực tiếp từ flop, 0 chu kỳ chờ.
+Khe APB 13, tắt mặc định (bật qua `EXTRA=1` hoặc `SOC_HAS_SHA256=1`). Xử lý 1 block 512 bit theo chuẩn FIPS 180-4 với tham số `SHA_ROUND_CYCLES = 1` mặc định (1 vòng/chu kỳ, 64 chu kỳ/block; đặt `SHA_ROUND_CYCLES = 2` tách phép cộng `T1` thành 2 tầng qua flop `t1_q`, 128 chu kỳ/block để dự phòng timing mà không cần đổi firmware vì đọc cờ `DONE`), lưu trữ `W[0..15]` và `[a..h]` bằng chuỗi dịch có enable-flop để triệt tiêu cây mux lớn và không toggle khi rảnh hoặc khi `pmu_en_i = 0`. `PRDATA`, `PSLVERR` và `irq` xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
 | Offset | Tên | Truy cập | Reset | Ý nghĩa |
 | --- | --- | --- | --- | --- |
@@ -276,9 +276,9 @@ Khe APB 13, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_SHA256=1`;
 | `0x18` | `STATE` | W | 0 | Dịch 1 từ 32 bit vào `[a..h]` (ghi 8 từ theo thứ tự `H7..H0` khi ghép nhiều block) khi `!BUSY`; đọc trả 0 |
 | `0x20` | `DIGEST` | R | 0 | Đọc tuần tự 8 từ kết quả `H7..H0` và dịch vòng khôi phục `[a..h]`; ghi trả `PSLVERR` |
 
-Ngắt mức nối vào IRQC bit 8 (`SOC_IRQ_SHA256`). Firmware Boot ROM (`fw/boot/boot_sec.S` khi `SOC_HAS_SHA256 = 1`, đóng gói bằng `scripts/uart_pack.py --secure`; khi `EXTRA = 0` giữ nguyên `fw/boot/boot.S` `143/256` word của `main`) kiểm tra magic `"SECB"` (`0x53454342`), băm payload bằng `sha256_apb`, so khớp hằng thời gian 8 từ digest tham chiếu, bật `SYSCTRL.BOOT_LOCK = 1` rồi nhảy vào `entry + 0x28`; nếu sai chữ ký băm hoặc thiếu khối phần cứng thì từ chối boot (`NAK` ở chế độ UART, dừng `WFI` ở chế độ strap 0 / timeout). Test: `tb/unit/tb_sha256_apb.v`, `fw/tests/soc/sha256.S`, `make sim-boot` (`secboot_ok`, `secboot_bad`).
+Ngắt mức nối vào IRQC bit 8 (`SOC_IRQ_SHA256`). Firmware Boot ROM (`fw/boot/boot_sec.S` khi `SOC_HAS_SHA256 = 1`, đóng gói bằng `scripts/uart_pack.py --secure`; khi `EXTRA = 0` giữ nguyên `fw/boot/boot.S` `143/256` word mặc định) kiểm tra magic `"SECB"` (`0x53454342`), băm payload bằng `sha256_apb`, so khớp hằng thời gian 8 từ digest tham chiếu, bật `SYSCTRL.BOOT_LOCK = 1` rồi nhảy vào `entry + 0x28`; nếu sai chữ ký băm hoặc thiếu khối phần cứng thì từ chối boot (`NAK` ở chế độ UART, dừng `WFI` ở chế độ strap 0 / timeout). Test: `tb/unit/tb_sha256_apb.v`, `fw/tests/soc/sha256.S`, `make sim-boot` (`secboot_ok`, `secboot_bad`).
 
-## 16. Khối quản lý năng lượng PMU (`rtl/periph/pmu_apb.v`, 0x2000_C000, nhánh `extra-features`)
+## 16. Khối quản lý năng lượng PMU (`rtl/periph/pmu_apb.v`, 0x2000_C000, tuỳ chọn `EXTRA=1`)
 
 Khe APB 14, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_PMU=1`; mặc định không truyền cờ loại bỏ khối và nối cứng `pmu_en_* = 1`). Dùng hoàn toàn enable-flop (không chèn cell clock-gating thủ công để tương thích luồng ICG tự động của Genus) nhằm đóng băng hoạt động chuyển mạch của `ipc_fifo_apb` và `sha256_apb` khi không dùng, đồng thời đếm số chu kỳ ngủ `WFI` của lõi qua đường `core_sleep` sẵn có trong `soc_top`. `PRDATA` và `PSLVERR` xuất trực tiếp từ flop, 0 chu kỳ chờ.
 
@@ -289,3 +289,17 @@ Khe APB 14, tắt mặc định (opt-in qua `EXTRA=1` hoặc `SOC_HAS_PMU=1`; m�
 | `0x08` | `SLEEP_CNT` | R/W1C | 0 | `[15:0]` bộ đếm 16 bit tăng khi `core_sleep = 1` (`WFI`), giữ nguyên khi lõi chạy; ghi bit `0 = 1` để xoá về 0 |
 
 Test: `tb/unit/tb_pmu_apb.v`, `fw/tests/soc/pmu.S`, `fw/tests/soc/dual_clint_pmu.S` (`CORE1=1`).
+
+### 16.1 Genus `soc_top`, slow (nguồn: Genus 08/12 trên `~/extra_eval`)
+
+Bảng diện tích tổng hợp và timing của 3 khối mở rộng (`ipc_fifo_apb`, `sha256_apb`, `pmu_apb`) trên GPDK45 góc slow:
+
+| Cấu hình `soc_top` (góc slow) | Tắt (`EXTRA=0`) | Bật cả 3 (`EXTRA=1`) | Tách từng khối / Ghi chú |
+| --- | --- | --- | --- |
+| 1 lõi, `4,8 ns` | `135 121 µm²`, WNS `0` | `146 982 µm²` (`+8,8%`), WNS `0` | Chỉ IPC: `136 005 µm²`; chỉ SHA-256: `145 084 µm²`; chỉ PMU: `134 877 µm²` |
+| 1 lõi, `6,667 ns` | `128 419 µm²` | `140 364 µm²` | Đạt timing ở 150 MHz |
+| 2 lõi (`CORE1=1`), `6,667 ns` | `171 604 µm²` | `184 227 µm²` | 9 macro SRAM |
+| Quét 1 lõi `WNS (ps)` (`4,7 / 4,6 / 4,5 / 4,4 ns`) | `−69 / −168 / −357 / −444` | `−126 / −224 / −308 / −588` | SHA 2 chu kỳ/vòng (`SHA_ROUND_CYCLES=2`) ở `4,4 ns`: `−595 ps` (không cải thiện → SHA không nằm trên đường găng) |
+| GLS SAIF `10 ns` (cùng bộ hex) | CoreMark `0,5539 mW`<br>Dhrystone `0,4874 mW` | CoreMark `0,5611 mW` (`+1,3%`)<br>Dhrystone `0,4960 mW` (`+1,8%`) | Công suất mức cổng với hoạt độ SAIF thực tế |
+
+Layout cuối giữ `EXTRA=0` vì mật độ ở cấu hình 2 lõi (`CORE1=1`) đã `≈ 91%`.

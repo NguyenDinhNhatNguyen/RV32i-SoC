@@ -22,6 +22,13 @@ rv32_core ── nạp lệnh ──► IMEM (4 macro) + boot ROM
 
 Từ 28/11 nhóm làm thêm V2 (lõi 5 tầng, accelerator tự cộng dồn, xem Sheet). RTL trên `main` đã có thay đổi của V2. Bản V1 đã sign-off ở bảng dưới nằm ở tag `v1-signoff`, chạy lại hoặc kiểm V1 thì dùng tag này.
 
+Các cờ cấu hình V2 khi lint, mô phỏng và tổng hợp (`Makefile`, `syn/scripts/synth_soc.tcl`):
+
+- Mặc định (`CORE5=0 CORE1=0 EXTRA=0`): lõi 3 tầng RV32IM + BTB 8, 1 lõi, 12 khe APB (`SYSCTRL`/WDT khe 9, `CRC32` khe 10), `SOC_IRQ_N = 7`.
+- `CORE5=1`: chuyển sang lõi 5 tầng `rv32_core5` (BTB 16, RAS 4, HPM).
+- `CORE1=1`: bật lõi thứ hai cùng `IMEM1` (`0x0000_8000`, tổng 9 macro SRAM) và khối `smp_apb` (spinlock + mailbox ở khe 11).
+- `EXTRA=1` (hoặc từng cờ `SOC_HAS_IPC_FIFO=1`, `SOC_HAS_SHA256=1`, `SOC_HAS_PMU=1`): bật 3 khối mở rộng ở khe APB 12 đến 14 (`ipc_fifo_apb`, `sha256_apb` kèm Secure Boot ROM `fw/boot/boot_sec.S`, `pmu_apb`), nâng `SOC_APB_N = 15` và `SOC_IRQ_N = 9`. Mặc định `EXTRA=0` tắt hoàn toàn các khối này.
+
 | Phần | Kết quả |
 | --- | --- |
 | Lõi RV32IM | riscv-tests 472/472, test assembly 112/112, unit 11/11. GLS có SDF 49/49, LEC 0 non-equivalent (lõi đứng riêng, 30/10) |

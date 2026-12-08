@@ -18,9 +18,9 @@
 //                                                ├─ slot 9 sysctrl_apb (ENABLE_SYSCTRL = 1)
 //                                                ├─ slot 10 crc32_apb (ENABLE_CRC = 1)
 //                                                ├─ slot 11 smp_apb (ENABLE_CORE1 = 1)
-//                                                ├─ slot 12 ipc_fifo_apb (SOC_HAS_IPC_FIFO = 1)
-//                                                ├─ slot 13 sha256_apb (SOC_HAS_SHA256 = 1)
-//                                                └─ slot 14 pmu_apb (SOC_HAS_PMU = 1)
+//                                                ├─ slot 12 ipc_fifo_apb (SOC_HAS_IPC_FIFO = 1, EXTRA=1)
+//                                                ├─ slot 13 sha256_apb (SOC_HAS_SHA256 = 1, EXTRA=1)
+//                                                └─ slot 14 pmu_apb (SOC_HAS_PMU = 1, EXTRA=1)
 //   dma_apb ── master port 1 of sys_bus (ENABLE_DMA = 1)
 //
 // One clock domain. The external reset rst_n goes through reset_sync, and every block
@@ -412,7 +412,7 @@ module soc_top #(
         .irq     (accel_irq)
     );
 
-    // Slot 6: interrupt controller (RTL-11). Sources without RTL yet are tied to 0.
+    // Slot 6: interrupt controller (RTL-11, SOC_IRQ_N = 7 by default, 9 with EXTRA=1). Disabled optional sources are tied to 0.
     wire [`SOC_IRQ_N-1:0] irq_src;
 
     assign irq_src[`SOC_IRQ_UART]  = uart_irq;

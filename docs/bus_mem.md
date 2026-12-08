@@ -8,7 +8,7 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
 | --- | --- |
 | `rtl/bus/soc_map.vh` | Bản đồ địa chỉ, chỉ số khe APB, số macro mặc định. Nguồn duy nhất cho mọi khối |
 | `rtl/bus/sys_bus.v` | Interconnect valid/ready, giải mã địa chỉ, trọng tài round-robin `N_MASTER`, slave lỗi. `ENABLE_IMEM1 = 1` thêm slave IMEM của lõi 2 ở `0x0000_8000` (V2-26, mặc định 0) |
-| `rtl/bus/apb_bridge.v` | Cầu bus sang APB3, 12 khe PSEL (`SOC_APB_N`), khe tắt bằng `APB_EN` |
+| `rtl/bus/apb_bridge.v` | Cầu bus sang APB3, mặc định 12 khe PSEL (`SOC_APB_N = 12`, lên `15` khi `EXTRA = 1`), khe tắt bằng `APB_EN` |
 | `rtl/mem/sram_array.v` | Ghép 2^`BANK_W` macro `sram_2k_macro` thành một mảng |
 | `rtl/mem/sram_wrap.v` | Slave valid/ready cho mảng SRAM (DMEM), đọc-sửa-ghi cho SB/SH |
 | `rtl/mem/imem_port.v` | IMEM dùng chung cho cổng lệnh và bus dữ liệu, kèm boot ROM. Tham số `BASE` dời cửa sổ lấy lệnh, `BOOT_EN = 0` bỏ boot ROM, dùng cho IMEM của lõi 2 (V2-26) |
@@ -24,13 +24,13 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
  rv32_core ─────────────────────────────► imem_port ── 4 macro IMEM + boot ROM
      │ cổng dữ liệu (d_*)                     ▲
      ▼                                        │ imem_req
-  sys_bus (master 0, master 1 là DMA khi ENABLE_DMA = 1) ──┤
+  sys_bus (master 0, master 1 là DMA, master 2 là lõi 2 khi ENABLE_CORE1 = 1) ──┤
      │                                        │ dmem_req
      │                                        ▼
      │                                    sram_wrap ── 4 macro DMEM
      │ apb_req
      ▼
-  apb_bridge ── PSEL[0..11] ── Timer, UART, GPIO, SPI, I2C, PWM, IRQC, accel_apb, DMA, SYSCTRL, CRC32, SMP
+  apb_bridge ── PSEL[0..11] (0..14 khi EXTRA = 1) ── Timer, UART, GPIO, SPI, I2C, PWM, IRQC, accel_apb, DMA, SYSCTRL, CRC32, SMP (+ IPC FIFO, SHA-256, PMU)
 ```
 
 ## 3. Giải mã địa chỉ
@@ -39,7 +39,7 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
 
 | Vùng | Slave | Điều kiện, ngoài ra trả err |
 | --- | --- | --- |
-| 0x0 | IMEM (cổng dữ liệu của `imem_port`) | offset < kích thước IMEM. Boot ROM 0x0001_0000 không đọc được từ bus dữ liệu |
+| 0x0 | IMEM (`0x0000_0000`) và IMEM1 (`0x0000_8000`, 4 KB khi `ENABLE_IMEM1 = 1`) | offset thuộc cửa sổ IMEM0 hoặc IMEM1. Boot ROM 0x0001_0000 không đọc được từ bus dữ liệu |
 | 0x1 | DMEM | offset < kích thước DMEM |
 | 0x2, 0x3, 0x4 | `apb_bridge` | Cầu tự giải mã khe |
 | còn lại | Slave lỗi | Luôn err |
@@ -51,9 +51,12 @@ Chủ: Phát. Giao thức bus theo `docs/spec/core.md` mục 5.1. Bản đồ đ
 | 0x2000_0000 + n × 0x1000, n = 0..6 | n | Timer, UART, GPIO, SPI, I2C, PWM, IRQC |
 | 0x3000_0000 .. 0x3000_0FFF | 7 | Accelerator (`accel_apb`) |
 | 0x4000_0000 .. 0x4000_0FFF | 8 | DMA (`dma_apb`, Tầng 2, khi `ENABLE_DMA = 1`) |
-| 0x2000_7000 | 9 | SYSCTRL (V2-06, chưa có khối) |
+| 0x2000_7000 | 9 | SYSCTRL (`sysctrl_apb`, V2-06, khi `ENABLE_SYSCTRL = 1`: `SOC_ID`, `RESET_CAUSE`, `BOOT_LOCK`, watchdog, `CORE1_CTRL`) |
 | 0x2000_8000 | 10 | CRC32 (`crc32_apb`, V2-22, khi `ENABLE_CRC = 1`) |
 | 0x2000_9000 | 11 | Spinlock và mailbox (`smp_apb`, V2-28, khi `ENABLE_CORE1 = 1`) |
+| 0x2000_A000 | 12 | IPC FIFO (`ipc_fifo_apb`, tuỳ chọn `EXTRA = 1` / `SOC_HAS_IPC_FIFO = 1`) |
+| 0x2000_B000 | 13 | SHA-256 (`sha256_apb`, tuỳ chọn `EXTRA = 1` / `SOC_HAS_SHA256 = 1`) |
+| 0x2000_C000 | 14 | PMU (`pmu_apb`, tuỳ chọn `EXTRA = 1` / `SOC_HAS_PMU = 1`) |
 
 PADDR là 12 bit offset trong khe, khớp `accel_apb`, `timer_apb`, `gpio_apb`.
 

@@ -6,7 +6,7 @@
 // Sources are level interrupts, so PENDING follows them directly and has no write-1-to-clear
 // (docs/spec/soc_spec.md section 5). Software clears an interrupt at the peripheral itself.
 // Bit map in soc_top (docs/spec/periph.md section 4): 0 UART, 1 accelerator, 2 GPIO, 3 SPI,
-// 4 DMA, 5 watchdog (SYSCTRL, V2-06), 6 mailbox 1 (SMP, V2-28), 7 ipc_fifo, 8 sha256. N <= 31.
+// 4 DMA, 5 watchdog (SYSCTRL, V2-06), 6 mailbox 1 (SMP, V2-28), and optional 7 ipc_fifo, 8 sha256 (EXTRA=1). N <= 31.
 `timescale 1ns/1ps
 `ifdef SOC_HAS_SHA256
 `define IRQC_DEFAULT_N 9
@@ -18,7 +18,7 @@
 `endif
 `endif
 module irqc_apb #(
-    parameter N = `IRQC_DEFAULT_N           // Number of interrupt sources (default 7 on main, 9 with EXTRA=1)
+    parameter N = `IRQC_DEFAULT_N           // Number of interrupt sources (SOC_IRQ_N: default 7, or 9 with EXTRA=1)
 ) (
     input  wire         PCLK,
     input  wire         PRESETn,
