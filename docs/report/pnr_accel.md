@@ -8,7 +8,7 @@ Quy ước dẫn nguồn:
 - "pnr mục x" là `docs/pnr_soc_status.md`, "pd02 mục x" là `docs/pd02_floorplan.md`, "macro mục x" là `docs/macro_notes.md`.
 - "sta mục x" là `docs/sta_results.md`.
 
-V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (accelerator tự cộng dồn `ACC_KEEP`, layout 150 MHz của V2-09, floorplan 9 macro của V2-30) không nằm trong chương này.
+V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (accelerator tự cộng dồn `ACC_KEEP`, floorplan 9 macro của V2-30) không nằm trong chương này. Layout 150 MHz của V2-09 ở mục W.5.
 
 ## W.1 Tổng quan
 
@@ -259,6 +259,28 @@ Setup Innovus âm ở 9 ns, nhưng chu kỳ sign-off là 10 ns: Tempus 4 view tr
 
 Hình cho report: `docs/figures/soc_top_layout.png` (toàn chip), `soc_top_floorplan.png` (8 macro và lưới nguồn), `soc_top_zoom.png` (cell và dây), `soc_top_cts.png` (cây clock, skew 0,131 ns).
 
+### Layout 150 MHz của V2-09 (02 đến 05/12, pnr mục 9)
+
+Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050`, theo commit `3978e11` (TOP_LAYER 9, cell TIE).
+
+- Lần đầu 02/12: `max_fanout` 0 (V1 134), `max_cap` 0, DRC Innovus 0, hold dương, skew 115 ps. Setup Tempus 4 view -0,038 ns. Còn 4 net vượt `max_tran`. Ở 5,5 ns lõi 420 và 450 µm không hội tụ.
+- Pegasus báo lỗi luật `VIAk.X.3_VIAk.X.4` (chồng via Metal1 đến Metal6 phải có từ 2 lỗ ở mọi tầng). Innovus không báo vì tech LEF không có luật này. Các lỗi nằm ở vùng cell chuẩn, tầng dưới cùng là via đơn M2_M1.
+
+| Layout | Cấu hình | DRC `VIAk` | Antenna | LVS |
+| --- | --- | ---: | ---: | --- |
+| V1 `route_trim` | 100 MHz | 32 | 23 | MATCH |
+| V2-09 02/12 `route_drcfix` | trước `3978e11` | 50 | 396 | MATCH |
+| `route_viaopt` | `-viaOpt` sau route | 55 | 396 | MATCH |
+| `_ctrl` | không option via | **40** | 49 | MATCH |
+| `_via_high` | `VIA_EFFORT=high` | 108 | 49 | MATCH |
+| `_via_res` | `VIA_EFFORT` và `VIA_RESERVE` | 130 | 49 | MATCH |
+
+- Cả ba lần PnR đầy đủ chạy cùng netlist 02/12 và cùng thông số, chỉ khác option via. Mỗi cấu hình chạy một lần.
+- Option via làm lỗi tăng, nên layout chọn là `_ctrl`. Antenna giảm từ 396 xuống 49 nhờ cell TIE.
+- Tempus 4 view trên `_ctrl`: theo `soc.sdc` setup -0,053 ns (khoảng 149 MHz), hold +0,013 ns. Chỉ có jitter thì setup +0,047 ns. Sign-off chính theo `soc.sdc` (sta mục 10.3).
+- Phúc: LEC g2g PASS (4078 Equivalent, 0 Non-eq), IR tĩnh 1,30 và 3,41 mV, IR động 11,0 và 14,8 mV, 0 vi phạm.
+- Netlist của `_ctrl` là bản 02/12, chưa phải netlist RTL freeze (`31de447`). Số trên netlist V2-12 (V2-13): TBD.
+
 ## W.6 Các quyết định chính
 
 | # | Quyết định | Lý do | Phương án đã loại |
@@ -278,5 +300,6 @@ Hình cho report: `docs/figures/soc_top_layout.png` (toàn chip), `soc_top_floor
 - Skew cây clock ở layout cuối 0,131 ns, vượt mục tiêu 0,080 ns.
 - `.lib` của macro chỉ có corner typical, timing qua macro hơi lạc quan ở corner slow.
 - 134 net vượt `set_max_fanout 32` ở `_p9` (giữ ràng buộc để Genus buffer mạng reset). V2-09 đã đưa số này về 0.
+- Còn 40 lỗi Pegasus luật `VIAk.X.3_VIAk.X.4` ở layout V2-09 `_ctrl` (V1 có 32). Hai option via đã thử đều làm xấu thêm.
 - GDS không có hình học bên trong macro, theo xác nhận của thầy ngày 22/10.
 - Công suất Innovus 3,235 mW dùng activity mặc định. Công suất theo testcase ở `docs/power_soc.md`.
