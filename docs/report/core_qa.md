@@ -198,7 +198,7 @@ Nhân 2 chu kỳ (EX dừng 1). Chia và lấy dư 34 chu kỳ (EX dừng 33): 1
 Do phiên bản GCC, RTL và cờ dịch như nhau. GCC 16.1 trong Docker chạy 854 541 lệnh, 934 641 chu kỳ, ra 3,210 CoreMark/MHz. GCC 13.2 trên WSL chạy 939 989 lệnh, 1 011 045 chu kỳ, ra 2,967 (chạy lại tại `fbf81ab`, 08/12). Khi báo số phải kèm phiên bản GCC và cờ (báo cáo mục X.11, `docs/bench_soc.md`).
 
 **57. Vì sao 3 khối mở rộng để mặc định tắt?**
-Để bản mặc định giữ nguyên boot ROM, số khe APB (12) và số nguồn ngắt (7), nên các kết quả đã kiểm không bị ảnh hưởng. Cần thì bật `EXTRA=1` hoặc từng `SOC_HAS_*`. Khi tắt, `make regress` đạt 17 target pass, 0 fail. Khi bật, `make fw-soc EXTRA=1` đạt 146 pass, 0 fail và `make sim-boot EXTRA=1` đạt 9 pass, 0 fail, 1 skip (`dual_boot` cần `CORE1=1`), chạy lại tại `fbf81ab`, GCC 13.2.0, 08/12 (`docs/spec/v2_map.md` mục 9, báo cáo mục X.11).
+Để bản mặc định giữ nguyên boot ROM, số khe APB (12) và số nguồn ngắt (7), nên các kết quả đã kiểm không bị ảnh hưởng. Cần thì bật `EXTRA=1` hoặc từng `SOC_HAS_*`. Khi tắt, `make regress` đạt 17 target pass, 0 fail. `make regress` cũng đạt 17/17 với `CORE5=1` và với `EXTRA=1` (chạy lại tại `31de447` và `3121d21`, 09/12, báo cáo mục X.11). Khi bật, `make fw-soc EXTRA=1` đạt 146 pass, 0 fail và `make sim-boot EXTRA=1` đạt 9 pass, 0 fail, 1 skip (`dual_boot` cần `CORE1=1`), chạy lại tại `fbf81ab`, GCC 13.2.0, 08/12 (`docs/spec/v2_map.md` mục 9, báo cáo mục X.11).
 
 **58. `SHA_ROUND_CYCLES` để làm gì?**
 Chọn số chu kỳ cho mỗi vòng SHA-256. Bằng 1 (mặc định) thì 64 chu kỳ mỗi block. Bằng 2 thì phép cộng `T1` được chốt qua flop `t1_q`, đường tổ hợp ngắn hơn nhưng mất 128 chu kỳ mỗi block. Firmware không phải đổi vì chỉ chờ cờ `DONE` (`docs/spec/periph.md` mục 15, `rtl/periph/sha256_apb.v`).

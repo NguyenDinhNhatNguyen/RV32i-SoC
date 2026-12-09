@@ -585,6 +585,8 @@ Lõi 2 cùng loại với lõi 1. Với `CORE1=0`, khe APB 11 trả lỗi bus v�
 | `make sim-boot` | 7 pass, 0 fail, 3 skip (c) | Chạy lại |
 | `make sim-boot CORE1=1` | 8 pass, 0 fail, 2 skip (c) | Chạy lại |
 | `make regress` | 17 target pass, 0 fail, 0 skip | Chạy lại |
+| `make regress CORE5=1` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `31de447`, 09/12 (d) |
+| `make regress EXTRA=1` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `3121d21`, 09/12 (d) |
 | `make trace-core` (lõi 3 tầng so với lõi 5 tầng) | 1 140 PASS, 0 FAIL | V2-11, `docs/v2_trace_cmp.md` mục 3 |
 
 Các bài skip không được chọn khi build, không phải chạy rồi bỏ qua (`Makefile`):
@@ -592,6 +594,7 @@ Các bài skip không được chọn khi build, không phải chạy rồi bỏ
 - (a) `rv32ui-p-ma_data`, `rv32mi-p-breakpoint`, `rv32mi-p-pmpaddr`, lý do ở `docs/riscv-tests-status.md`.
 - (b) 6 bài `dual_*` ở 2 cấu hình (12 lượt) cần `CORE1=1`. `dma` và `dma_edge` không chạy ở M0W0 (2 lượt) vì cấu hình này không có DMA.
 - (c) `dual_boot` cần `CORE1=1`. `secboot_ok` và `secboot_bad` cần khối SHA-256 (`EXTRA=1`).
+- (d) Cùng GCC 13.2.0, Icarus Verilog 12.0, Verilator 5.020. `3121d21` chỉ khác `31de447` ở `docs/` và `appendix/`, không đổi RTL, test hay firmware. Với `EXTRA=1`, `sim-boot` có chạy `secboot_ok` và `secboot_bad`.
 
 Với `EXTRA=0`, bài `dual_ipc_fifo` không kiểm gì và luôn PASS, chiếm 2 trong 158 lượt. `ipc_fifo`, `sha256` và `pmu` chỉ kiểm rằng truy cập vào khối đang tắt bị báo lỗi.
 
