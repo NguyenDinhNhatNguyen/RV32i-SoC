@@ -102,4 +102,4 @@ Bản sao `rv32_core5.v` (không sửa RTL thật) đảo thứ tự ưu tiên f
 - Trace so ở mức lệnh hoàn thành trên `tb_core`, chưa so trên `soc_top`. Lõi 5 tầng trên SoC đã chạy `fw-soc` với `CORE5=1` (xem `v2_hpm.md`, `v2_dual_test.md`).
 - Đoạn chờ theo thời gian không so được, xem mục 3.
 - Script không biết giá trị của thiết bị ngoại vi, chỉ biết vùng điều khiển của `tb_core`.
-- GLS và công suất của V2 (phần 2 và 3 của V2-11) chờ netlist V2-12 (10–11/12).
+- GLS của V2 (phần 2 của V2-11): netlist V2-12 một lõi 79/79 PASS ngày 09/12 (`docs/sta_results.md` mục 10.6). Công suất theo testcase (phần 3) chưa chạy.

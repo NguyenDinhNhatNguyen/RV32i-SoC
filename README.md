@@ -34,7 +34,7 @@ Các cờ cấu hình V2 khi lint, mô phỏng và tổng hợp (`Makefile`, `sy
 | Lõi RV32IM | riscv-tests 472/472, test assembly 112/112, unit 11/11. GLS có SDF 49/49, LEC 0 non-equivalent (lõi đứng riêng, 30/10) |
 | Bus, SoC | fw-bus 124/124, fw-soc 131/131 (có SPI, PWM, I2C), bootloader `sim-boot` PASS, lint 0 warning |
 | Ngoại vi | Timer, UART, GPIO, IRQC, SPI, PWM, I2C đã ghép vào `soc_top` (I2C từ 10/11) |
-| Accelerator | Mô phỏng PASS, flow Cadence chạy lại với lõi Lab 2 ngày 29/10, skew ≤ 80 ps |
+| Accelerator | Mô phỏng PASS, flow Cadence chạy lại với lõi Lab 2 ngày 29/10, skew 101 ps (mục tiêu 80 ps) |
 | SoC qua Cadence | Genus và Tempus đạt 20 ns trên RTL đầy đủ (12/11). PnR tới route ngày 12/11 và thử ba cỡ lõi ngày 13/11 (`docs/pnr_soc_status.md`). F_max sau tổng hợp khoảng 200 MHz (14/11). Netlist chính thức tổng hợp và PnR ở 9 ns trên RTL `e60437a`. **Chốt 100 MHz (18/11)**: Tempus sau layout `_p9` ở 10 ns dư setup 0,977 ns, hold, recovery, removal đều dương (`docs/sta_results.md` mục 5, 6). LEC RTL ↔ netlist chính thức còn 1 điểm Non-equivalent được chấp nhận kèm chứng minh (`spi clk_cnt_reg[15]`, bit hằng 0), LEC netlist tổng hợp ↔ sau layout PASS (`docs/lec_soc.md`). Mốc M2 đạt 25/11 |
 | Kiểm chứng mức cổng | GLS zero delay 71/71 trên netlist Genus (19/11). GLS có SDF sau layout ở 10 ns 71/71, 0 vi phạm timing sau khi reset nhả (26/11). GLS hai góc max (slow) và min (fast) 71/71 mỗi góc (VER-09, 26/11, `docs/gls_soc.md`) |
 | Công suất, IR drop | Trước layout theo testcase 0,31 đến 0,48 mW ở 100 MHz, toggle mặc định 0,74 mW (`docs/power_soc.md`). Sau layout 0,58 đến 0,96 mW (PWR-02). IR drop tĩnh VDD trên layout cuối sụt lớn nhất 1,69 mV, ngưỡng 45 mV (LEC-06, `docs/ir_drop.md`) |
