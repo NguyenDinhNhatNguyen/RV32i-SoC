@@ -22,8 +22,9 @@ Chung cho mọi dòng: Genus 21.10, Tempus 23.14, cell chuẩn corner slow 0,9 V
 | 31/10 | Mạng reset có buffer, cấm `CLKBUFX2`, giao cho PnR | 3663 / 115 | +2,392 | -0,147 (1081) | +18,292 | +0,006 | 53 889 | `appendix/synth_soc_reset/`, `appendix/sta_soc_reset/` |
 | 12/11 | Có DMA, SPI, PWM, I2C (commit `eced27a`), giao cho PnR | 4079 / 137 | +0,529 | -0,143 (1241) | +18,281 | +0,028 | 58 843 | `appendix/synth_soc_i2c/`, `appendix/sta_soc_i2c/` |
 | 14/11 | Netlist chính thức STA-04 (commit `e60437a`, bỏ bit hằng ở UART, SPI, I2C, core), Genus 9 ns, Tempus 10 ns, giao cho PnR | 4068 / 136 | +0,978 | -0,141 (1201) | +8,677 | +0,020 | 60 188 | `appendix/synth_soc_e60437a/`, `appendix/sta_soc_e60437a/` |
+| 09/12 | V2-12 (commit `31de447`, RTL freeze), Genus và Tempus 6,667 ns, giao cho PnR V2-13 | 4276 / 142 | -0,036 | -0,144 (1169) | +5,188 | -0,041 | 64 419 | `appendix/synth_soc_v2_12/`, `appendix/sta_soc_v2_12_pre/c3/` |
 
-Setup ở dòng 29/10 là số của Genus, các dòng sau là số của Tempus. Dòng 14/11 khác chu kỳ: Genus ở 9 ns, Tempus ở 10 ns (signoff, mục 5), nên recovery nhỏ hơn các dòng 20 ns. Genus và Tempus chênh dưới 0,04 ns.
+Setup ở dòng 29/10 là số của Genus, các dòng sau là số của Tempus. Dòng 14/11 khác chu kỳ: Genus ở 9 ns, Tempus ở 10 ns (signoff, mục 5), nên recovery nhỏ hơn các dòng 20 ns. Dòng 09/12 ở 6,667 ns, Tempus 4 view (mục 10). Genus và Tempus chênh dưới 0,04 ns.
 
 Ghi chú:
 - Đường găng setup: từ CLK của macro IMEM qua bộ cộng ALU (so sánh nhánh) tới `u_core.if_pc_q_reg[31]`, đúng như dự đoán ở `docs/spec/core.md` mục 4.5.
@@ -356,3 +357,102 @@ Genus `synth_soc.tcl` với `SYN_EXTRA_LIBS` là `gsclib045_lvt/timing/slow_vdd1
 
 - 39 trên 40 đường bắt đầu từ macro IMEM (dữ liệu đọc IMEM qua cổng bus của `imem_port`), không chỉ từ DMEM.
 - Ở bản lõi 5 tầng vừa đạt 4,5 ns (`core5_p4.5`), ngoài bộ nhân còn 13 đường từ macro IMEM tới bộ đếm BTB và 6 đường tới RAS. Khi bộ nhân đã có thanh ghi toán hạng (nhánh `muldiv-pipe`), nhóm đường lấy lệnh này có thể là trần tiếp theo.
+
+## 10. Bản V2 trên commit đóng băng `31de447` (09/12, Phát, V2-12)
+
+Chạy trong clone riêng `~/rv32i-phat` ở commit `31de447` (RTL freeze, cấu hình mặc định, không bật khối mở rộng). Mọi lần Tempus dùng 4 view (`VIEWS=cross`) và `soc_6p667.sdc` (`soc.sdc` với `SOC_PERIOD 6.667`). Report ở các thư mục `appendix/` ghi trong từng mục.
+
+### 10.1 Genus V2-12, lõi 3 tầng, 6,667 ns
+
+`make synth-soc PERIOD=6.667`. Report ở `appendix/synth_soc_v2_12/`.
+
+| Chỉ số | V2-12 (`31de447`) | V1 cùng chu kỳ (02/12, mục 7) |
+| --- | --- | --- |
+| WNS | +0,1 ps | +0,2 ps |
+| Macro | 8 | 8 |
+| Flop / ICG | 4276 / 142 | 4068 / 136 |
+| Scan flop, latch | 0, 0 | 0, 0 |
+| Diện tích gồm macro (µm²) | 128 419 | 125 363 |
+| Cell chuẩn (µm²) | 64 419 | 61 363 |
+| Tổng công suất Genus (mW) | 1,092 | 1,066 |
+
+- Cell chuẩn tăng 5,0% so với V1, do thêm SYSCTRL, CRC32, ngắt GPIO và SPI, spinlock và mailbox, timer cho lõi 2.
+- Đường găng vẫn từ CLK của macro IMEM tới `u_core.if_pc_q_reg`, giống V1 (mục 1).
+- Netlist này giao cho PnR V2-13, nằm ở `~/v2_syn/v2_12_c3_p6p667/` trên server.
+
+### 10.2 Tempus trước layout (clock lý tưởng)
+
+Netlist một lõi ở mục 10.1 và netlist hai lõi của Phúc (`CORE1=1`, 9 macro, 6 589 flop, 205 ICG, commit `b3f4b25` cùng RTL). Report ở `appendix/sta_soc_v2_12_pre/`.
+
+| Netlist | Setup (số endpoint) | Hold (số endpoint) | Recovery | Removal |
+| --- | --- | --- | --- | --- |
+| `c3`, một lõi | -0,036 (32) | -0,144 (1169) | +5,188 | -0,041 |
+| `core1`, hai lõi | -0,065 (66) | -0,151 (1345) | +5,060 | -0,042 |
+
+- Hold và removal âm là bình thường trước CTS, giống V1 (-0,141 ns, mục 1). Innovus sửa hold sau CTS.
+- Setup âm vài chục ps vì Tempus kiểm thêm view `av_setup_fast` và tính delay khác Genus một chút. Đường xấu nhất của bản một lõi là macro IMEM tới `if_pc_q_reg[9]`.
+- Bản hai lõi chỉ kém bản một lõi 29 ps ở bước này. Đường xấu nhất là macro IMEM qua bộ nhân tới `u_muldiv.p_lo_q_reg[48]`.
+
+### 10.3 Tempus sau layout `_ctrl` (layout chọn của V2-09)
+
+Layout của Nguyên ngày 04/12 (`~/rv32i-v2b/pnr/out_soc_ctrl`, lõi 420 × 420,7 µm). Netlist của layout này là bản 02/12 tổng hợp từ tag `v1-signoff`, chưa phải netlist V2-12. Report ở `appendix/sta_soc_v2_ctrl/`.
+
+| Lần chạy | Uncertainty setup / hold (ns) | Setup | Hold | Recovery | Removal |
+| --- | --- | --- | --- | --- | --- |
+| `base` | 0,15 / 0,08 (SDC) | -0,053 | +0,013 | +4,110 | +0,099 |
+| `unc` | 0,05 / 0,03 | **+0,047** | +0,063 | +4,210 | +0,149 |
+
+- Theo `soc.sdc`, `_ctrl` đạt khoảng 6,72 ns (149 MHz). 39 endpoint vi phạm setup: 22 ở `if_pc_q_reg`, 8 ở chân `E` của ICG, còn lại ở bộ nhân, BTB và chân vào của macro. Đường xấu nhất từ macro IMEM tới `if_pc_q_reg[6]`.
+- Với uncertainty chỉ còn jitter, `_ctrl` sạch 150 MHz ở cả 4 view. Mức chênh giữa hai lần đúng bằng phần uncertainty bớt đi, như mục 9.1.
+- So với layout V2-09 cũ (mục 9.1): setup kém 15 ps, hold kém 9 ps, removal tốt hơn 70 ps. Innovus báo -0,048 ns cho `_ctrl`, Tempus 4 view kém hơn 5 ps.
+- Sign-off chính theo `soc.sdc`, số chỉ có jitter để tham khảo (nhóm chốt 05/12).
+- SDF hai góc cho GLS của layout này: Innovus ghi `soc_top.sdf` (góc setup), `make sdf-soc-hold` ghi `soc_top_hold.sdf` và `soc_top_setup.sdf` (Tempus). Hai file góc setup của Innovus và Tempus chỉ lệch khoảng 860 byte trên 15,9 MB. Các file SDF ở `~/sdf_soc_ctrl/` trên server, không đưa vào git.
+
+### 10.4 Tempus sau layout hai lõi `_v2c2` (Phúc)
+
+Layout hai lõi của Phúc (`~/rv32i-phuc/pnr/out_soc_v2c2`, lõi 493 × 492,5 µm), netlist `CORE1=1` ở mục 10.2. Uncertainty của SDC. Report ở `appendix/sta_soc_v2c2/`.
+
+| Nhóm | WNS | TNS | Số endpoint |
+| --- | --- | --- | --- |
+| Setup `clk` | -0,362 | -84,609 | 549 |
+| Setup chân `E` của ICG | -0,372 | -9,492 | 31 |
+| Hold `clk` (`av_hold`) | -0,084 | -5,263 | 298 |
+| Removal | -0,031 | -0,137 | 22 |
+| Recovery | +4,586 | | |
+
+- Layout hai lõi đạt khoảng 7,04 ns (142 MHz), đúng khoảng Phúc dự đoán (7,0 đến 7,3 ns).
+- Đường setup xấu nhất từ `u_muldiv.hi_q_reg` tới `wb_result_q_reg[29]` của lõi 1.
+- Hold và removal còn âm sau route, layout này chưa sạch. Muốn dùng phải sửa hold và setup rồi chạy lại.
+- `summary.txt` chỉ ghi nhóm `clk` (-0,362). WNS thật của setup là -0,372 ở chân `E` của ICG.
+
+### 10.5 HVT và LVT ở 6,667 ns (V2-20)
+
+Cùng RTL và chu kỳ với mục 10.1. Bản HVT dùng `SYN_EXTRA_LIBS` là `.lib` HVT slow và `SYN_LEAKAGE=1` (đặt `max_leakage_power 0` và `leakage_power_effort medium`). Bản LVT dùng `.lib` LVT slow, không bật `SYN_LEAKAGE`, giống mục 9.2. Report ở `appendix/synth_soc_v2_vt/`.
+
+| Chỉ số | Chuẩn (10.1) | HVT | LVT |
+| --- | --- | --- | --- |
+| Cell đổi loại | 0 | 19 305 HVT | 20 715 LVT |
+| WNS | +0,1 ps | 0,0 ps | +0,4 ps |
+| ICG | 142 | 141 | 142 |
+| Diện tích gồm macro (µm²) | 128 419 | 133 068 (+3,6%) | 126 288 (-1,7%) |
+| Leakage (mW) | 0,0110 | 0,0106 (-3,8%) | 0,0164 (+48,9%) |
+| Internal (mW) | 0,825 | 0,661 (-19,9%) | 0,858 (+4,0%) |
+| Switching (mW) | 0,256 | 0,216 (-15,7%) | 0,265 (+3,5%) |
+| Tổng Genus (mW) | 1,092 | **0,888 (-18,7%)** | 1,139 (+4,3%) |
+
+- HVT: Genus thay phần lớn cell chuẩn bằng HVT mà vẫn đạt timing. Leakage chỉ giảm 3,8% vì phần lớn leakage nằm ở 8 macro SRAM, HVT không thay được macro. Tổng công suất giảm chủ yếu ở phần động. Đây là số Genus vectorless, cần SAIF để khẳng định.
+- LVT: ở 150 MHz không có lợi. Leakage tăng 49% để đổi lấy 1,7% diện tích. LVT chỉ có ích khi cần chu kỳ ngắn hơn (mục 9.2).
+- Genus HVT chỉ báo một cảnh báo `ENV_PA-36` (bản Genus sau này sẽ cần thêm lệnh để bật tối ưu leakage). Với Genus 21.10 lệnh vẫn có tác dụng, nên không ảnh hưởng kết quả.
+- Dùng HVT hay LVT cho V2 đều phải sửa flow sau tổng hợp (mục 9.2). Sign-off V2 giữ thư viện chuẩn, HVT và LVT ghi vào report như phần khảo sát.
+
+### 10.6 LEC và GLS trên netlist V2
+
+| Kiểm tra | Netlist | Kết quả | Report |
+| --- | --- | --- | --- |
+| LEC RTL với netlist (`run_lec_soc.sh`) | V2-12 một lõi | 4170 Equivalent, **0 Non-equivalent**, 115 Abort, 47 phút | `appendix/lec_soc/v2_12/` |
+| GLS zero delay (`gls_soc.sh`, Xcelium) | V2-12 một lõi | **79/79 PASS** | `appendix/gls_soc_v2/c3/` |
+| GLS zero delay, `CORE1=1` | Hai lõi của Phúc (9 macro) | **85/85 PASS**, gồm 6 bài `dual_*` | `appendix/gls_soc_v2/core1/` |
+
+- 115 điểm Abort chỉ nằm ở `u_core/g_md` (bộ nhân chia) và `u_apb`, giống lần LEC `CORE1=1` của Phúc (187 Abort, 140 ở bộ nhân chia của hai lõi, 47 ở `u_apb`). Đây là giới hạn của Conformal L, giống V1.
+- Ảnh bộ nhớ build ở nhà trên `31de447` (`make fw-soc fw-soc-c bench-soc` và `make fw-soc CORE1=1`), chép lên server.
+- Trên server, chạy GLS bằng `bash scripts/gls_soc.sh` với `OUT` là đường dẫn tương đối trong repo. Script ghi log bằng `-l "$REPO/$log"`, nên `OUT` tuyệt đối làm Xcelium không mở được log. `make gls-soc CORE1=1` trong clone vừa build ở cấu hình khác sẽ đổi `BUILD_KEY` của Makefile và xóa hết ảnh bộ nhớ.

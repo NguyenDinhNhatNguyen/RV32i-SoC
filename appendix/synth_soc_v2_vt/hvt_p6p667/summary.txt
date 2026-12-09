@@ -1,0 +1,1 @@
+top=soc_top period=6.667 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=141 wns_ps=0.0 core1=0 leak=1 lvt_cells=0 hvt_cells=19305

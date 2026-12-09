@@ -1,6 +1,6 @@
 # Khảo sát PPA của V2 (V2-15)
 
-Chủ: Phát. Gom mọi điểm đã chạy của `soc_top` vào một bảng để chọn điểm làm G2 (11/12). Số lấy từ report trong `appendix/`, không chạy lại tool. Ngày 04/12.
+Chủ: Phát. Gom mọi điểm đã chạy của `soc_top` vào một bảng để chọn điểm làm G2 (11/12). Số lấy từ report trong `appendix/`, không chạy lại tool. Ngày 04/12, thêm dòng 16 đến 20 ngày 09/12.
 
 ## 1. Điều kiện đo
 
@@ -8,7 +8,7 @@ Chủ: Phát. Gom mọi điểm đã chạy của `soc_top` vào một bảng đ
 - Cell chuẩn = diện tích Genus trừ 64 000 µm² của 8 macro SRAM. kGE = cell chuẩn / 1,026 µm² (NAND2X1, `docs/eva03_ppa.md` mục 2).
 - Công suất tổng hợp là Genus vectorless (toggle mặc định), chỉ để so tương đối giữa các dòng. Công suất theo testcase của V1 ở `docs/power_soc.md`.
 - Hiệu năng = f × CoreMark/MHz trên `soc_top` (rv32im): lõi 3 tầng 3,210, lõi 5 tầng 2,725 (`docs/bench_soc.md`, `docs/v2_cpi_estimate.md`). Đây là CoreMark/s nếu chip chạy đúng tần số của dòng đó.
-- Hai bản RTL: **V1** là tag `v1-signoff` (4068 flop). **main** là RTL ngày 03/12 có thêm CRC32, ngắt GPIO và SPI (4193 flop với lõi 3 tầng, 5674 với lõi 5 tầng). Chưa có SYSCTRL và lõi 2.
+- Hai bản RTL: **V1** là tag `v1-signoff` (4068 flop). **main** là RTL ngày 03/12 có thêm CRC32, ngắt GPIO và SPI (4193 flop với lõi 3 tầng, 5674 với lõi 5 tầng). Chưa có SYSCTRL và lõi 2. **freeze** là commit `31de447` (RTL freeze 07/12, cấu hình mặc định, 4276 flop với một lõi, 6 589 flop với hai lõi).
 
 ## 2. Bảng khảo sát
 
@@ -31,12 +31,19 @@ WNS âm là trượt timing ở chu kỳ đó.
 | 13 | Tổng hợp | main | 5 tầng | LVT | 4,0 | 250 | 0,0 | 75 978 | 74,1 | 2,614 | 10,5 | 681 | `synth_soc_v2_lvt/c5_p4p0/` |
 | 14 | **Sau layout** | V1 | 3 tầng | Chuẩn | 10 (sign-off) | 100 | +0,977 ns | 71 800 | 70,0 | 3,235 | 29,1 | 321 | `pnr_soc_p9/`, `sta_soc_p9_trim/` |
 | 15 | **Sau layout** | V1 | 3 tầng | Chuẩn | 6,667 | 150 | -0,038 ns, **+0,062 ns** khi uncertainty chỉ jitter | 78 210 | 76,2 | 4,808 | 32,1 | 482 | `pnr_soc_v2_p6p667/`, `sta_soc_v2_unc/` |
+| 16 | Tổng hợp | freeze | 3 tầng | Chuẩn | 6,667 | 150 | +0,1 ps | 64 419 | 62,8 | 1,092 | 7,3 | 482 | `synth_soc_v2_12/` (netlist V2-12) |
+| 17 | Tổng hợp | freeze | 3 tầng | HVT, `SYN_LEAKAGE=1` | 6,667 | 150 | 0,0 | 69 068 | 67,3 | 0,888 | 5,9 | 482 | `synth_soc_v2_vt/hvt_p6p667/` |
+| 18 | Tổng hợp | freeze | 3 tầng | LVT | 6,667 | 150 | +0,4 ps | 62 288 | 60,7 | 1,139 | 7,6 | 482 | `synth_soc_v2_vt/lvt_p6p667/` |
+| 19 | **Sau layout** | V1 | 3 tầng | Chuẩn | 6,667 | 150 | -0,053 ns, **+0,047 ns** khi uncertainty chỉ jitter | | | | | 482 | `sta_soc_v2_ctrl/` (layout `_ctrl`) |
+| 20 | **Sau layout** | freeze | 2 lõi 3 tầng (`CORE1=1`) | Chuẩn | 6,667 | 150 | **-0,372 ns** (đạt khoảng 142 MHz) | | | | | | `sta_soc_v2c2/` (layout của Phúc) |
 
 Ghi chú:
 - Dòng 14 và 15: công suất là Innovus với toggle mặc định trên layout, µW/MHz tính theo chu kỳ PnR (9 ns và 6,667 ns). Công suất theo testcase của V1 sau layout là 0,580 đến 0,965 mW (`docs/power_soc.md` mục 9). Mật độ ngoài macro: 63,7% (dòng 14) và 69,4% (dòng 15). Dòng 15 đạt khoảng 149 MHz với uncertainty của SDC, sạch 150 MHz với uncertainty chỉ jitter (`docs/sta_results.md` mục 9.1).
 - Dòng 10: 3,6 ns trượt 5 ps, nên trần của lõi 3 tầng có LVT là khoảng 3,61 ns.
 - Dòng 11: lõi 5 tầng ở 4,5 ns có trần khoảng 4,52 ns (`docs/sta_results.md` mục 8.2).
 - LVT tăng leakage khoảng 46% (0,0114 lên 0,0166 mW ở 4,5 ns), dưới 1% tổng công suất tool.
+- Dòng 16 đến 18: cùng RTL freeze và cùng 6,667 ns, chỉ khác thư viện (`docs/sta_results.md` mục 10.5). HVT giảm tổng công suất tool 18,7% nhưng leakage chỉ giảm 3,8%, vì leakage chủ yếu ở macro SRAM. LVT không có lợi ở chu kỳ này.
+- Dòng 19 và 20: số Tempus 4 view với uncertainty của `soc.sdc`. Chưa ghi diện tích và công suất sau layout vì chưa lấy report Innovus của hai layout này. Dòng 19 là layout `_ctrl` của V2-09, netlist V1. Dòng 20 còn vi phạm hold -0,084 ns, chưa sạch (`docs/sta_results.md` mục 10.4).
 
 ## 3. Nhận xét
 
@@ -59,6 +66,7 @@ Cả hai phương án dùng lõi 3 tầng, đúng với quyết định của nh
 
 ## 5. Còn thiếu
 
-- Điểm sau layout của bản LVT và của RTL main (có SYSCTRL, CRC32, lõi 2): chờ V2-12, V2-13 (10 đến 11/12).
+- Điểm sau layout của netlist V2-12 một lõi (dòng 16): chờ V2-13 (10 đến 11/12).
 - Công suất theo testcase cho các điểm V2: chờ GLS và SAIF của V2-11.
-- Bản hai lõi (`CORE1=1`, 9 macro): chưa tổng hợp.
+- Bản hai lõi: đã tổng hợp (Phúc, WNS 0 ps ở 6,667 ns) và có layout `_v2c2` (dòng 20), cần sửa timing nếu dùng.
+- Diện tích và công suất Innovus của dòng 19 và 20.

@@ -52,5 +52,12 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | `sta_soc_v2_unc/` | Tempus 4 view trên layout 150 MHz của V2-09 với uncertainty của SDC (`base`) và chỉ còn jitter sau CTS (`unc`), 03/12, `docs/sta_results.md` mục 9.1 |
 | `synth_soc_v2_lvt/` | Genus `soc_top` với thư viện LVT (V2-20, 03/12): lõi 3 tầng 4,5, 4,0 và 3,6 ns, lõi 5 tầng 4,0 ns, `docs/sta_results.md` mục 9.2 |
 | `synth_soc_v2_c3_p5p8/` | Genus `soc_top` lõi 3 tầng 5,8 ns không LVT (03/12), netlist để thử PnR 6,0 ns |
+| `synth_soc_v2_12/` | Genus V2-12 (09/12): lõi 3 tầng, 6,667 ns, commit `31de447`, netlist giao cho PnR V2-13, `docs/sta_results.md` mục 10.1 |
+| `synth_soc_v2_vt/` | Genus V2-12 với HVT (`SYN_LEAKAGE=1`) và LVT ở 6,667 ns (V2-20, 09/12), `docs/sta_results.md` mục 10.5 |
+| `sta_soc_v2_12_pre/` | Tempus 4 view trước layout của netlist V2-12 một lõi (`c3`) và hai lõi của Phúc (`core1`), 09/12, mục 10.2 |
+| `sta_soc_v2_ctrl/` | Tempus 4 view trên layout `_ctrl` của V2-09 với uncertainty của SDC (`base`) và chỉ jitter (`unc`), 09/12, mục 10.3 |
+| `sta_soc_v2c2/` | Tempus 4 view trên layout hai lõi `_v2c2` của Phúc, 09/12, mục 10.4 |
+| `lec_soc/v2_12/` | LEC RTL với netlist V2-12 một lõi (09/12): 4170 Equivalent, 0 Non-equivalent, 115 Abort ở bộ nhân chia và `u_apb`, mục 10.6 |
+| `gls_soc_v2/` | GLS zero delay trên server (09/12): netlist V2-12 79/79 PASS (`c3`), netlist hai lõi 85/85 PASS (`core1`), mục 10.6 |
 
 Chỉ đưa report dạng văn bản. Không đưa netlist, SPEF, SDF, database hay file nào của GPDK45.
