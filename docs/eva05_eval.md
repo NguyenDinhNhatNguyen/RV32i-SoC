@@ -48,6 +48,95 @@ Danh sách yêu cầu theo `spec/requirements.md`.
 | DMA | `dma_apb` 2 318,8 µm². Testcase `dma` PASS ở mức cổng, 12 539 chu kỳ, 0,7541 mW sau layout | `sta_results.md` mục 3, `power_soc.md` mục 5 và 9 |
 | Accelerator dùng ngắt | Nhân ma trận 16 × 16: bản irq nhanh hơn phần mềm 20,60 lần (rv32i) và 1,44 lần (rv32im). Lõi ngủ bằng WFI trong lúc chờ | `bench_soc.md` (RTL chốt) |
 
+### 3.1 Ba khối mở rộng tuỳ chọn (`EXTRA=1`, V2)
+
+Thêm ngày 09/12. Số đo trên server ngày 07/12 và 08/12. File nguồn ở `appendix/extra_blocks_v2/` (viết tắt `xb/`), điều kiện chạy và nguồn RTL của netlist ghi ở `xb/README.md`.
+
+**Chức năng.**
+
+| Khối | Việc |
+| --- | --- |
+| `ipc_fifo_apb` | Hàng đợi 4 word giữa hai lõi, có ngắt ngưỡng |
+| `sha256_apb` | Băm SHA-256 bằng phần cứng, boot ROM `boot_sec.S` dùng để kiểm ảnh khi boot (secure boot) |
+| `pmu_apb` | Tắt hai khối trên bằng enable, đếm chu kỳ ngủ WFI của lõi 1 |
+
+Chi tiết ở `report/core.md` mục X.11 và `spec/periph.md` mục 14 đến 16. Cả ba **mặc định tắt** (opt-in), bật bằng `EXTRA=1`. Bản mặc định giữ nguyên boot ROM, 12 khe APB và 7 nguồn ngắt, nên layout cuối và các số ở mục 1, 2 và 4 không bị ảnh hưởng.
+
+**Kiểm chứng.**
+
+| Mức | Kết quả | Nguồn |
+| --- | --- | --- |
+| RTL | Kết quả `fw-soc`, `sim-boot` với `EXTRA=1` | `report/core.md` mục X.11 |
+| Mức cổng, toàn bộ | GLS zero delay trên netlist `EXTRA=1`: 79/79 PASS (gồm riscv-tests, firmware, `soc_fw_rv32im`) | `xb/gls_extra_on_79.txt` |
+| Mức cổng, 3 test riêng | `ipc_fifo` 247 chu kỳ, `pmu` 370 chu kỳ, `sha256` 1 667 chu kỳ, cả 3 PASS | `xb/gls_extra_on_saif3.txt` |
+
+**Diện tích, flop, timing (Genus `soc_top`, 1 lõi).** Tóm tắt Genus trong `xb/genus_gls_power_runs.txt` chỉ có số flop, ICG và WNS, không có diện tích. Diện tích chưa có trong gói kết quả này.
+
+| Cấu hình, 4,8 ns | Flop | ICG | WNS (ps) |
+| --- | ---: | ---: | ---: |
+| Tắt (`soc_extra_off`) | 4 276 | 142 | 0,0 |
+| Bật cả 3 (`soc_extra_on`, chạy lại `repeat_on` ra cùng số) | 5 303 | 156 | 0,0 |
+| Chỉ `ipc_fifo_apb` | 4 453 (+177) | 149 | 0,0 |
+| Chỉ `sha256_apb` | 5 092 (+816) | 147 | 0,0 |
+| Chỉ `pmu_apb` | 4 314 (+38) | 144 | 0,0 |
+| Bật cả 3, `SHA_ROUND_CYCLES=2` (`on_rc2`) | 5 336 | 157 | 0,0 |
+
+- Bật cả 3 thêm 1 027 flop (+24,0%, tính). Riêng từng khối cộng lại là 1 031 flop (tính). `sha256_apb` chiếm phần lớn.
+- `on_rc2` hơn bản thường 33 flop, khớp với `t1_q` 32 bit và `ph_q` 1 bit (`rtl/periph/sha256_apb.v`).
+- Ở 6,667 ns cả hai bản đều đạt: off WNS 0,1 ps, on WNS 0,1 ps.
+
+Quét chu kỳ Genus, WNS (ps):
+
+| Chu kỳ (ns) | 1 lõi, tắt | 1 lõi, bật | 2 lõi (`CORE1=1`), tắt | 2 lõi, bật |
+| --- | ---: | ---: | ---: | ---: |
+| 4,4 | −444,4 | −588,1 | −1 035,7 | −931,3 |
+| 4,5 | −356,5 | −307,7 | | |
+| 4,6 | −168,0 | −224,2 | −878,4 | −791,0 |
+| 4,7 | −69,1 | −126,2 | | |
+| 4,8 | 0,0 | 0,0 | −826,7 | −533,5 |
+| 6,667 | 0,1 | 0,1 | 0,0 | 0,1 |
+
+- Với 1 lõi, cả hai bản đạt 4,8 ns. Dưới 4,8 ns bản bật lúc tệ hơn, lúc tốt hơn (4,5 ns), nên chênh lệch nằm trong mức dao động giữa các lần chạy Genus. Với 2 lõi, bản bật còn tốt hơn ở cả 3 điểm.
+- Ở 4,4 ns, `SHA_ROUND_CYCLES=2` (`e1rc2_p4.4`) cho −595,1 ps, không tốt hơn bản 1 chu kỳ (−588,1 ps). Cắt đôi đường `T1` của SHA không cải thiện WNS, nên `sha256_apb` không nằm trên đường găng.
+- 2 lõi ở 6,667 ns: off 6 589 flop, on 7 616 flop.
+- Bỏ các lần chạy `_hvt` vì `hvt_cells=0`, không hợp lệ (`xb/README.md`).
+
+Nguồn: `xb/genus_gls_power_runs.txt`.
+
+**Công suất toàn SoC (Genus, góc slow, 10 ns, SAIF từ GLS).** CoreMark và Dhrystone không dùng 3 khối, nên phần tăng là chi phí của 3 khối khi nghỉ.
+
+| Benchmark | Bản | Chu kỳ | Leakage (mW) | Total (mW) | Năng lượng (µJ) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| CoreMark rv32im | Tắt | 1 121 245 | 0,0199 | 0,5539 | 6,2108 |
+| CoreMark rv32im | Bật | 1 121 256 | 0,0201 | 0,5611 | 6,2918 |
+| Dhrystone rv32im | Tắt | 387 778 | 0,0207 | 0,4874 | 1,8900 |
+| Dhrystone rv32im | Bật | 387 789 | 0,0210 | 0,4960 | 1,9233 |
+
+- CoreMark tăng 0,0072 mW (+1,3%, tính), Dhrystone tăng 0,0086 mW (+1,8%, tính). Năng lượng tăng +1,3% và +1,8% (tính).
+- Bản bật chạy thêm 11 chu kỳ ở cả hai benchmark. Chưa kiểm nguyên nhân. Bản bật dùng boot ROM `boot_sec.S` (`report/core.md` mục X.11).
+- Nguồn: `xb/genus_gls_power_runs.txt`, mục `POWER .../out_pwr_e0` và `out_pwr_e1`. Đây là số trước layout, không so trực tiếp với số sau layout ở mục 1.
+
+Ba test của khối mở rộng, trên netlist bật (`xb/power_extra_on_tests.md`):
+
+| Test | Chu kỳ | Leakage | Internal | Switching | Total (mW) | Năng lượng (µJ) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `sha256` | 1 667 | 0,0188 | 0,4047 | 0,1183 | 0,5418 | 0,0090 |
+| `ipc_fifo` | 247 | 0,0173 | 0,2830 | 0,0785 | 0,3788 | 0,0009 |
+| `pmu` | 370 | 0,0172 | 0,2750 | 0,0755 | 0,3678 | 0,0014 |
+
+**Công suất riêng từng khối** (report Genus theo hierarchy của 3 test trên, đổi từ W sang mW, `xb/block_power_hier.txt`):
+
+| Khối | Số cell | Đang dùng (mW) | Nghỉ (mW) |
+| --- | ---: | ---: | --- |
+| `sha256_apb` | 3 274 | 0,0848 (test `sha256`) | 0,0032 (test `ipc_fifo`), 0,0100 (test `pmu`) |
+| `ipc_fifo_apb` | 382 | 0,0052 (test `ipc_fifo`) | 0,0028 (test `sha256`), 0,0033 (test `pmu`) |
+| `pmu_apb` | 123 | 0,0018 (test `pmu`) | 0,0014 (test `sha256`), 0,0012 (test `ipc_fifo`) |
+
+- Khi nghỉ, 3 khối cộng lại khoảng 0,007 mW (0,0032 + 0,0028 + 0,0012 đến 0,0014, tính), xấp xỉ mức tăng 0,0072 mW khi chạy CoreMark.
+- Chỉ `sha256_apb` tốn đáng kể khi đang dùng, khoảng 0,085 mW. Trong đó internal 0,0746 mW, switching 0,0101 mW, leakage 0,0002 mW.
+- Trong test `pmu`, `sha256_apb` tốn 0,0100 mW, cao hơn lúc nghỉ trong test `ipc_fifo`. Chưa kiểm nguyên nhân.
+- Cột % trong report Genus (10,25%, 1,20%, 0,39%) là % số cell trong `soc_top`, không phải % công suất.
+
 ## 4. Các tối ưu đã làm và hiệu quả đo được
 
 | Tối ưu | Trước | Sau | Mức cải thiện | Nguồn |

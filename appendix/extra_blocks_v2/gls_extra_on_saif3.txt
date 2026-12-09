@@ -1,0 +1,4 @@
+  PASS: ipc_fifo/gls (gate level, cycles 247)
+  PASS: pmu/gls (gate level, cycles 370)
+  PASS: sha256/gls (gate level, cycles 1667)
+gls-soc: 3 passed, 0 failed

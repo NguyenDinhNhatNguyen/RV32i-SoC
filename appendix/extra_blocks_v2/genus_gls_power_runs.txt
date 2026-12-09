@@ -1,0 +1,277 @@
+=== c1_off_6667 ===
+top=soc_top period=6.667 cg=1 macros=9 scan_flops=0 flops=6589 latches=0 icg=205 wns_ps=0.0 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== c1_on_6667 ===
+top=soc_top period=6.667 cg=1 macros=9 scan_flops=0 flops=7616 latches=0 icg=219 wns_ps=0.1 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== c1e0_p4.4 ===
+top=soc_top period=4.4 cg=1 macros=9 scan_flops=0 flops=6589 latches=0 icg=205 wns_ps=-1035.7 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== c1e0_p4.6 ===
+top=soc_top period=4.6 cg=1 macros=9 scan_flops=0 flops=6589 latches=0 icg=205 wns_ps=-878.4 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== c1e0_p4.8 ===
+top=soc_top period=4.8 cg=1 macros=9 scan_flops=0 flops=6589 latches=0 icg=206 wns_ps=-826.7 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== c1e1_p4.4 ===
+top=soc_top period=4.4 cg=1 macros=9 scan_flops=0 flops=7616 latches=0 icg=219 wns_ps=-931.3 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== c1e1_p4.6 ===
+top=soc_top period=4.6 cg=1 macros=9 scan_flops=0 flops=7616 latches=0 icg=219 wns_ps=-791.0 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== c1e1_p4.8 ===
+top=soc_top period=4.8 cg=1 macros=9 scan_flops=0 flops=7616 latches=0 icg=219 wns_ps=-533.5 core1=1 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e0_p4.4 ===
+top=soc_top period=4.4 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=-444.4 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e0_p4.5 ===
+top=soc_top period=4.5 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=-356.5 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e0_p4.6 ===
+top=soc_top period=4.6 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=-168.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e0_p4.7 ===
+top=soc_top period=4.7 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=-69.1 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e0_p4.8_hvt ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=-28.0 core1=0 leak=1 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e0_p6.667_hvt ===
+top=soc_top period=6.667 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=0.0 core1=0 leak=1 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e1_p4.4 ===
+top=soc_top period=4.4 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=-588.1 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e1_p4.5 ===
+top=soc_top period=4.5 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=-307.7 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e1_p4.6 ===
+top=soc_top period=4.6 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=-224.2 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e1_p4.7 ===
+top=soc_top period=4.7 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=-126.2 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e1_p4.8_hvt ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=0.0 core1=0 leak=1 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e1_p6.667_hvt ===
+top=soc_top period=6.667 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=0.0 core1=0 leak=1 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== e1rc2_p4.4 ===
+top=soc_top period=4.4 cg=1 macros=8 scan_flops=0 flops=5336 latches=0 icg=157 wns_ps=-595.1 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== off_6667 ===
+top=soc_top period=6.667 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=0.1 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== on_6667 ===
+top=soc_top period=6.667 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=0.1 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== on_rc2 ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=5336 latches=0 icg=157 wns_ps=0.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== only_IPC_FIFO_p4.8 ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=4453 latches=0 icg=149 wns_ps=0.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== only_PMU_p4.8 ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=4314 latches=0 icg=144 wns_ps=0.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== only_SHA256_p4.8 ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=5092 latches=0 icg=147 wns_ps=0.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== pwr_e0 ===
+  PASS: coremark_rv32im/gls (gate level, cycles 1121245)
+  PASS: dhrystone_rv32im/gls (gate level, cycles 387778)
+gls-soc: 2 passed, 0 failed
+=== pwr_e1 ===
+  PASS: coremark_rv32im/gls (gate level, cycles 1121256)
+  PASS: dhrystone_rv32im/gls (gate level, cycles 387789)
+gls-soc: 2 passed, 0 failed
+=== repeat_on ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=0.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== soc_extra_off ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=4276 latches=0 icg=142 wns_ps=0.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== soc_extra_on ===
+top=soc_top period=4.8 cg=1 macros=8 scan_flops=0 flops=5303 latches=0 icg=156 wns_ps=0.0 core1=0 leak=0 lvt_cells=0 hvt_cells=0
+So dong Error: 0
+CORE1
+CORE1
+CORE1}]]
+CORE1}
+=== PWR02 ===
+cat: /home/s23521043/RV32i-SoC_mp/syn/out_pwr02_ctrl/summary.txt: No such file or directory
+=== RC ===
+[2026-12-07 23:29:39] [g_c1e0_p4.4] KET THUC rc=0
+[2026-12-07 21:47:46] [g_c1e0_p4.6] KET THUC rc=0
+[2026-12-07 20:39:25] [g_c1e0_p4.8] KET THUC rc=0
+[2026-12-07 15:50:35] [g_c1e1_p4.4] KET THUC rc=0
+[2026-12-07 18:15:26] [g_c1e1_p4.6] KET THUC rc=0
+[2026-12-07 16:17:35] [g_c1e1_p4.8] KET THUC rc=0
+[2026-12-07 14:27:31] [g_e0_p4.4] KET THUC rc=0
+[2026-12-07 15:06:34] [g_e0_p4.5] KET THUC rc=0
+[2026-12-07 19:30:20] [g_e0_p4.6] KET THUC rc=0
+[2026-12-07 14:08:51] [g_e0_p4.7] KET THUC rc=0
+[2026-12-07 18:34:21] [g_e0_p4.8_hvt] KET THUC rc=0
+[2026-12-07 15:19:22] [g_e0_p6.667_hvt] KET THUC rc=0
+[2026-12-07 18:55:17] [g_e1_p4.4] KET THUC rc=0
+[2026-12-07 16:54:52] [g_e1_p4.5] KET THUC rc=0
+[2026-12-07 13:32:08] [g_e1_p4.6] KET THUC rc=0
+[2026-12-07 20:57:52] [g_e1_p4.7] KET THUC rc=0
+[2026-12-07 16:35:17] [g_e1_p4.8_hvt] KET THUC rc=0
+[2026-12-07 17:09:33] [g_e1_p6.667_hvt] KET THUC rc=0
+[2026-12-07 22:46:55] [g_e1rc2_p4.4] KET THUC rc=0
+[2026-12-07 23:45:20] [g_only_IPC_FIFO_p4.8] KET THUC rc=0
+[2026-12-07 13:49:36] [g_only_PMU_p4.8] KET THUC rc=0
+[2026-12-07 23:04:47] [g_only_SHA256_p4.8] KET THUC rc=0
+[2026-12-08 00:01:15] [g_repeat_on] KET THUC rc=0
+[2026-12-07 14:47:46] [genus_c1_off_6667] KET THUC rc=0
+[2026-12-07 17:49:30] [genus_c1_on_6667] KET THUC rc=0
+[2026-12-07 17:27:13] [genus_extra_off] KET THUC rc=0
+[2026-12-07 13:12:41] [genus_extra_on] KET THUC rc=0
+[2026-12-07 21:10:00] [genus_off_6667] KET THUC rc=0
+[2026-12-07 21:23:48] [genus_on_6667] KET THUC rc=0
+[2026-12-07 19:11:08] [genus_on_rc2] KET THUC rc=0
+[2026-12-07 19:11:28] [gom_all2] KET THUC rc=0
+[2026-12-08 00:01:35] [gom_all] KET THUC rc=0
+[2026-12-07 13:13:01] [ketqua2] KET THUC rc=0
+[2026-12-07 18:34:41] [ketqua] KET THUC rc=0
+[2026-12-07 13:32:29] [pwr02_gls] KET THUC rc=1
+[2026-12-07 15:06:56] [pwr_e0] KET THUC rc=0
+[2026-12-07 20:13:21] [pwr_e0] KET THUC rc=0
+[2026-12-07 22:27:29] [pwr_e1] KET THUC rc=0
+=== POWER /home/s23521043/extra_eval/syn/out_pwr_e0 ===
+# Power soc_top before layout (PWR-01)
+
+Netlist /home/s23521043/extra_eval/syn/out_soc_extra_off/soc_top_netlist.v, Genus, slow corner, clock 10 ns. Power in mW, energy in uJ.
+
+| Case | Activity | Cycles | Leakage | Internal | Switching | Total | Energy |
+|------|----------|-------:|--------:|---------:|----------:|------:|-------:|
+| coremark_rv32im | SAIF | 1121245 | 0.0199 | 0.3885 | 0.1455 | 0.5539 | 6.2108 |
+| dhrystone_rv32im | SAIF | 387778 | 0.0207 | 0.3428 | 0.1239 | 0.4874 | 1.8900 |
+=== POWER /home/s23521043/extra_eval/syn/out_pwr_e1 ===
+# Power soc_top before layout (PWR-01)
+
+Netlist /home/s23521043/extra_eval/syn/out_soc_extra_on/soc_top_netlist.v, Genus, slow corner, clock 10 ns. Power in mW, energy in uJ.
+
+| Case | Activity | Cycles | Leakage | Internal | Switching | Total | Energy |
+|------|----------|-------:|--------:|---------:|----------:|------:|-------:|
+| coremark_rv32im | SAIF | 1121256 | 0.0201 | 0.3932 | 0.1478 | 0.5611 | 6.2918 |
+| dhrystone_rv32im | SAIF | 387789 | 0.0210 | 0.3483 | 0.1267 | 0.4960 | 1.9233 |
