@@ -583,23 +583,24 @@ Lõi 2 cùng loại với lõi 1. Với `CORE1=0`, khe APB 11 trả lỗi bus v�
 | `make isa-core` | 944 pass, 0 fail, 3 bài riscv-tests skip (a) | Chạy lại |
 | `make fw-core` | 192 pass, 0 fail, 0 skip | Chạy lại |
 | `make fw-bus` | 124 pass, 0 fail, 3 bài riscv-tests skip (a) | Chạy lại |
-| `make fw-soc` | 146 pass, 0 fail, 14 lượt skip (b), 3 bài riscv-tests skip (a) | Chạy lại |
-| `make fw-soc CORE1=1` | 158 pass, 0 fail, 2 lượt skip (b), 3 bài riscv-tests skip (a) | Chạy lại |
+| `make fw-soc` | 156 pass, 0 fail, 18 lượt skip (b), 3 bài riscv-tests skip (a) | Chạy lại tại `133ae0b`, 10/12 (e) |
+| `make fw-soc CORE1=1` | 172 pass, 0 fail, 2 lượt skip (b), 3 bài riscv-tests skip (a) | Chạy lại tại `133ae0b`, 10/12 (e) |
 | `make sim-boot` | 7 pass, 0 fail, 3 skip (c) | Chạy lại |
 | `make sim-boot CORE1=1` | 8 pass, 0 fail, 2 skip (c) | Chạy lại |
-| `make regress` | 17 target pass, 0 fail, 0 skip | Chạy lại |
+| `make regress` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `133ae0b`, 10/12 (e) |
 | `make regress CORE5=1` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `31de447`, 09/12 (d) |
-| `make regress EXTRA=1` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `3121d21`, 09/12 (d) |
+| `make regress EXTRA=1` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `82371ba`, 09/12 (d) |
 | `make trace-core` (lõi 3 tầng so với lõi 5 tầng) | 1 140 PASS, 0 FAIL | V2-11, `docs/v2_trace_cmp.md` mục 3 |
 
 Các bài skip không được chọn khi build, không phải chạy rồi bỏ qua (`Makefile`):
 
 - (a) `rv32ui-p-ma_data`, `rv32mi-p-breakpoint`, `rv32mi-p-pmpaddr`, lý do ở `docs/riscv-tests-status.md`.
-- (b) 6 bài `dual_*` ở 2 cấu hình (12 lượt) cần `CORE1=1`. `dma` và `dma_edge` không chạy ở M0W0 (2 lượt) vì cấu hình này không có DMA.
+- (b) 8 bài `dual_*` ở 2 cấu hình (16 lượt) cần `CORE1=1`. `dma` và `dma_edge` không chạy ở M0W0 (2 lượt) vì cấu hình này không có DMA.
 - (c) `dual_boot` cần `CORE1=1`. `secboot_ok` và `secboot_bad` cần khối SHA-256 (`EXTRA=1`).
-- (d) Cùng GCC 13.2.0, Icarus Verilog 12.0, Verilator 5.020. `3121d21` chỉ khác `31de447` ở `docs/` và `appendix/`, không đổi RTL, test hay firmware. Với `EXTRA=1`, `sim-boot` có chạy `secboot_ok` và `secboot_bad`.
+- (d) Cùng GCC 13.2.0, Icarus Verilog 12.0, Verilator 5.020. `82371ba` chỉ khác `31de447` ở `docs/`, `appendix/` và `README.md`, không đổi RTL, test hay firmware. Lần chạy là ở `3121d21`, commit này đổi hash thành `82371ba` khi rebase lên `origin/main`. Với `EXTRA=1`, `sim-boot` có chạy `secboot_ok` và `secboot_bad`.
+- (e) Cùng GCC 13.2.0, Icarus Verilog 12.0, Verilator 5.020. Chạy trên `133ae0b` cộng 7 test biên mới (commit kế tiếp). RTL giống hệt `fbf81ab`. Trước đó `fw-soc` là 146 pass và `fw-soc CORE1=1` là 158 pass (chạy lại tại `fbf81ab`, 08/12).
 
-Với `EXTRA=0`, bài `dual_ipc_fifo` không kiểm gì và luôn PASS, chiếm 2 trong 158 lượt. `ipc_fifo`, `sha256` và `pmu` chỉ kiểm rằng truy cập vào khối đang tắt bị báo lỗi.
+Với `EXTRA=0`, bài `dual_ipc_fifo` không kiểm gì và luôn PASS, chiếm 2 trong 172 lượt. `ipc_fifo`, `sha256` và `pmu` chỉ kiểm rằng truy cập vào khối đang tắt bị báo lỗi.
 
 Từ `b3f4b25`, `make regress` có 17 target. Hai target mới là `fw-soc-core1` (`make fw-soc CORE1=1`) và `sim-boot-core1` (`make sim-boot CORE1=1`) (`scripts/regress.sh`).
 
@@ -614,6 +615,18 @@ Các bài chính của hai lõi (V2-29, dual mục 2):
 | `dual_boot` | Nạp qua UART bằng bootloader thật, gói trỏ vào IMEM1 bị NAK |
 
 Cấy 4 lỗi vào RTL hai lõi, lỗi nào cũng bị ít nhất một bài bắt (dual mục 4).
+
+Test biên thêm ngày 10/12 (`fw/tests/soc/`, chạy trong `make fw-soc`, 5 bài ở cả M0W0 và M1W1, 2 bài `dual_*` chỉ khi `CORE1=1`):
+
+| Bài | Kiểm gì |
+| --- | --- |
+| `irq_storm` | Ngắt timer rơi vào từng chu kỳ của một khối có SB, APB, DIVU, MUL, REMU (bỏ khi `misa` không có M), nhánh BTB, đọc và ghi IMEM, JAL, JALR. 200 vòng, mỗi vòng vào ngắt đúng 1 lần, mcause = MTI, kết quả khối đúng. Ít nhất 40 vòng phải bị ngắt bên trong khối (đo được 68 ở M0W0, 148 ở M1W1) |
+| `csr_edge` | Ghi `mcycleh`, `minstreth` rồi để nửa thấp nhớ sang, nửa cao tăng đúng 1. mcause giữ mã 31 như đã ghi, bit 30 đến 5 đọc 0 (mục X.10) |
+| `imem_patch` | Sửa một JAL đã nằm trong BTB thành JAL khác đích, thành lệnh không nhảy, rồi trả lại, mỗi lần có FENCE.I. Lõi chạy đúng lệnh mới (mục X.8) |
+| `irq_clear` | Handler xoá `DONE` của accelerator và DMA rồi đọc lại `STATUS` trước MRET. Mỗi lần chỉ vào ngắt 1 lần. Phần DMA bỏ qua khi build không có DMA |
+| `periph_edge` | Vùng trống trong A_BUF, B_BUF, C_BUF của accelerator đọc ra 0, ghi bị bỏ, không trap. Ghi INFO bị bỏ. SPI ghi `DATA` khi `BUSY` bị bỏ qua |
+| `dual_run_toggle` | Bật tắt `RUN` của lõi 2 24 lần ở các điểm khác nhau trong vòng lặp dùng bus của nó. Bus không treo, lõi 2 khởi động lại từ đầu mỗi lần |
+| `dual_spin400` | Mỗi lõi cộng 200 lần vào biến chung dưới `LOCK0`, tổng phải là 400 |
 
 ### Hiệu năng V2
 
