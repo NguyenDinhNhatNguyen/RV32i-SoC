@@ -205,3 +205,14 @@ Chọn số chu kỳ cho mỗi vòng SHA-256. Bằng 1 (mặc định) thì 64 c
 
 **59. ROM `boot_sec.S` thêm gì so với `boot.S`, và giới hạn ở đâu?**
 Trước khi nhảy, ROM tìm magic `"SECB"` ở đầu ảnh. Có thì băm payload bằng `sha256_apb` và so đủ 8 word. Đúng thì bật `BOOT_LOCK` rồi nhảy tới địa chỉ ảnh + `0x28`. Sai thì NAK (UART) hoặc dừng ở WFI (boot từ IMEM). Giới hạn: ảnh không có `"SECB"` vẫn chạy như thường, và mã băm nằm ngay trong ảnh, không có khoá. Vì vậy ROM chỉ phát hiện ảnh bị hỏng hay bị sửa, chưa xác thực được người phát hành (`fw/boot/boot_sec.S`, `docs/boot.md` mục 9).
+
+## Lưu ý cho phần mềm
+
+**60. Lõi không có cache lệnh, vậy sao vẫn phải chạy FENCE.I sau khi ghi vào IMEM?**
+Vì có BTB. BTB nhớ đích của nhánh và JAL theo PC, và chỉ bị xoá khi FENCE.I tới WB. Tag là PC đầy đủ, nên khi trúng thì EX chỉ so hướng, không so đích (`rtl/core/rv32_btb.v:11-13`). Ghi đè một lệnh nhảy đã nằm trong BTB mà không có FENCE.I thì kết quả không xác định, ví dụ JAL mới vẫn có thể nhảy theo đích cũ. Bootloader đã chạy `fence.i` trước khi nhảy (`fw/boot/boot.S:197`). Test `imem_patch` kiểm cách làm đúng: sửa JAL, chạy FENCE.I, rồi kiểm lõi đi theo đích mới (báo cáo mục X.8).
+
+**61. Vì sao trình xử lý ngắt vừa xoá nguồn ngắt, bật lại MIE ngay thì có thể bị vào ngắt thêm một lần? Tránh thế nào?**
+Vì đường ngắt đi qua flop. Với DMA, cờ `DONE` qua flop `irq` của `dma_apb` (`rtl/bus/dma_apb.v:194-195`), rồi qua flop `irq` của IRQC (`rtl/periph/irqc_apb.v:55-56`). Sau lệnh `sw` xoá `DONE`, đường MEI vào lõi còn ở mức 1 thêm 2 chu kỳ. Nếu `mret` hoặc `csrsi mstatus, MIE` có hiệu lực trong 2 chu kỳ đó thì lõi nhận ngắt lại, và lần vào thứ hai không thấy nguồn nào. Cách tránh: sau khi xoá, đọc lại `STATUS` của ngoại vi (hoặc `PENDING` của IRQC) rồi mới bật MIE. Lệnh đọc APB mất vài chu kỳ, đủ cho 2 flop cập nhật. Test `irq_clear` kiểm cách này với DMA: mỗi lần chép chỉ vào ngắt đúng 1 lần.
+
+**62. Ghi một mã không hỗ trợ vào mcause, ví dụ 31, thì đọc lại ra gì?**
+Ra đúng giá trị đã ghi ở bit 31 và 5 bit thấp, bit 30 đến 5 đọc 0 (`rtl/core/rv32_csr.v:256-257`). Không có trap. mcause là trường WLRL, đặc tả cấm phần mềm ghi mã không hợp lệ và cho phần cứng đọc ra giá trị bất kỳ, nên cách làm này đúng chuẩn. Comment ở `rv32_csr.v:68` ghi "keeps only legal codes" là sai, nhưng RTL đã freeze nên không sửa. Test `csr_edge` kiểm hành vi này (báo cáo mục X.10).

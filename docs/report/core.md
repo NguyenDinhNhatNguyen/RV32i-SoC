@@ -371,6 +371,8 @@ Dự đoán nhánh là một điểm cộng nhóm chọn trong `docs/spec/requir
 
 Cả ba phương án vẫn quyết định nhánh ở EX. Đoán sai thì chuyển hướng, phạt 1 chu kỳ như cũ. Đoán đúng thì lệnh ở đích đã vào IF, không mất chu kỳ nào. Chỉ đoán nhánh và JAL, vì đích của chúng cố định theo PC, nên EX chỉ so hướng, không so 30 bit đích. JALR không đoán.
 
+**Phần mềm bắt buộc chạy FENCE.I sau khi ghi vào IMEM.** BTB chỉ bị xoá khi FENCE.I tới WB. Tag là PC đầy đủ, nên khi trúng thì EX chỉ so hướng, không so đích (`rtl/core/rv32_btb.v:11-13`). Nếu ghi đè một lệnh nhảy đã nằm trong BTB mà không chạy FENCE.I thì kết quả không xác định. Ví dụ, đổi một JAL thành JAL tới đích khác thì lõi vẫn có thể nhảy theo đích cũ. Bootloader đã chạy `fence.i` trước khi nhảy vào chương trình vừa nạp (`fw/boot/boot.S:197`, `fw/boot/boot_sec.S:296`). Test `imem_patch` kiểm cách làm đúng (mục X.11).
+
 Lưu ý về phương án tĩnh: lệnh chỉ biết được khi đã ở EX, đúng chu kỳ EX quyết định nhánh. Nếu đích đi qua flop như mọi chuyển hướng khác thì kết quả giống hệt core gốc. Vì vậy đoán tĩnh ở pipeline này chỉ có lợi khi có đường tổ hợp từ ngõ ra IMEM về địa chỉ IMEM.
 
 ### Hiệu năng
@@ -506,6 +508,7 @@ BTB đã chốt bật (mục X.8), nên bảng này lấy số của cấu hình
 - **Khi WB chờ mà EX trống, IF vẫn dừng**, mất tối đa 1 chu kỳ (D-014).
 - **SB/SH tốn thêm 1 chu kỳ trên `soc_top`** vì macro SRAM không có chân ghi byte (mục 5.1 luật 6). Dhrystone chậm 4,9%, CoreMark 0,1 đến 0,3% (mục X.7). Đọc dữ liệu vào IMEM còn chiếm cổng lấy lệnh, benchmark hiện tại không gặp vì `.rodata` ở DMEM.
 - **CoreMark bản rv32i chỉ dư khoảng 1,4 KB IMEM** ở cấu hình 16 KB của tb_core (`docs/bench_core.md`).
+- **mcause giữ nguyên giá trị đã ghi.** Lệnh CSR ghi mcause thì phần cứng giữ bit 31 và 5 bit thấp đúng như đã ghi, kể cả mã không hỗ trợ như 31. Bit 30 đến 5 luôn đọc 0 (`rtl/core/rv32_csr.v:256-257`, đọc ở dòng 139). Trường này là WLRL, đặc tả cấm phần mềm ghi mã không hợp lệ và cho phần cứng đọc ra giá trị bất kỳ, nên cách làm này đúng chuẩn. Comment ở `rv32_csr.v:68` ghi "keeps only legal codes (0..11)" là sai, nhưng không sửa vì RTL đã freeze. Test `csr_edge` kiểm hành vi này (mục X.11).
 - **Tràn nửa thấp của `minstret`** chỉ được kiểm bằng chứng minh hình thức, không có test mô phỏng (cần 2^32 lệnh). Tràn của `mcycle` có test (`trap.S` test 83, 84) (`docs/timing_core.md`).
 - **`wb_instr_q` (32 bit) nạp mỗi lệnh** dù chỉ cần cho lệnh CSR và mtval của illegal. Chưa chặn vì `tb_core` dùng nó để in vết (`docs/timing_core.md`, D-037).
 - **Accelerator bị APB giới hạn.** 95% thời gian mỗi khối là chuyển dữ liệu, nên với rv32im chỉ nhanh 1,69 lần (mục X.7).
