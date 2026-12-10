@@ -1,6 +1,6 @@
 # Chương Z. Ngoại vi APB, LEC, IR drop và sign-off vật lý
 
-**Bản nháp phần V1 (V2-18), Phúc.** Chương này tả các ngoại vi APB của V1, kiểm tra tương đương logic (LEC) bằng Conformal, phân tích IR drop tĩnh bằng Voltus và sign-off vật lý bằng Pegasus (DRC, antenna, LVS) trên layout V1 cuối. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Conformal 24.1, Innovus và Voltus 21.19, Pegasus 24.10).
+**Bản nháp V1 và V2 (V2-18), Phúc.** Chương này tả các ngoại vi APB của V1 và V2, kiểm tra tương đương logic (LEC) bằng Conformal, phân tích IR drop tĩnh và động bằng Voltus, và sign-off vật lý bằng Pegasus (DRC, antenna, LVS) trên layout V1 cuối và các layout V2. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Conformal 24.1, Innovus và Voltus 21.19, Pegasus 24.10).
 
 Quy ước dẫn nguồn:
 
@@ -8,7 +8,7 @@ Quy ước dẫn nguồn:
 - "ir mục x" là `docs/ir_drop.md`, "pv mục x" là `docs/pv_signoff.md`.
 - "sta mục x" là `docs/sta_results.md`, "regress" là `docs/regression.md`.
 
-V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (SYSCTRL, CRC32, ngắt GPIO và SPI, layout 150 MHz) không nằm trong chương này.
+V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (SYSCTRL, tổng hợp khối ngoại vi V2, LEC V2-12 và V2-13, IR động và EM, Pegasus V2-09 và V2-13) nằm ở mục Z.9.
 
 ## Z.1 Tổng quan
 
@@ -257,16 +257,83 @@ Chân duy nhất không nối vào cell nào là `i2c_scl_i`, đúng thiết k�
 | 2 | Ngắt mức, xoá tại ngoại vi, IRQC không giữ trạng thái | IRQC chỉ 105 µm², ngắt còn chừng nào nguồn còn mức | IRQC chốt sườn có thanh ghi xoá (thêm flop và thêm một bước xoá trong firmware) |
 | 3 | Timer 64 bit kiểu CLINT | Theo chuẩn RISC-V, không tràn trong thời gian chạy (bộ 32 bit tràn sau khoảng 43 giây ở 100 MHz) | Timer 32 bit |
 | 4 | Bỏ các bit thanh ghi hằng trong RTL (`e60437a`) | LEC sạch mà không đổi chức năng | Giữ RTL, chấp nhận 11 Non-eq |
-| 5 | Không thu `spi clk_cnt` về 8 bit ở V1 | Điểm Non-eq còn lại đã chứng minh hằng 0, sửa phải làm lại cả flow | Sửa RTL rồi chạy lại tổng hợp, PnR, STA, LEC, GLS |
+| 5 | Không thu `spi clk_cnt` về 8 bit ở V1 (đã sửa ở V2-07) | Điểm Non-eq còn lại đã chứng minh hằng 0, sửa ở V1 phải làm lại cả flow | Sửa RTL rồi chạy lại tổng hợp, PnR, STA, LEC, GLS cho V1 |
 | 6 | 12 nguồn cấp trên vòng ring VDD | Gần với cách cấp nguồn thật qua pad ở rìa | Chế độ nguồn tự động (1089 nguồn khắp lưới, sụt áp bị đánh giá thấp) |
 | 7 | GDS cho Pegasus bỏ OBS của macro | OBS là chỉ dẫn cho router, không phải kim loại thật | Giữ OBS (lỗi giả ở mép macro) |
 | 8 | Stub macro cho LVS bằng Verilog có bus | Pegasus ghép được bus mà Innovus nối | Subckt CDL chân từng bit (bus bị thả nổi, MATCH giả) |
+| 9 | Chèn cell `TIEHI`/`TIELO` và giới hạn `TOP_LAYER = 9` ở V2 (`3978e11`) | Cắt antenna trên lưới VSS (396 xuống 49) và loại lỗi 3 net OPEN ở Metal10–Metal11 | Nối hằng thẳng vào lưới VSS và để router đi lên Metal10–11 |
+| 10 | PnR cuối V2 không bật `VIA_EFFORT` và `VIA_RESERVE` (V2-31) | Cả hai tùy chọn đều làm tăng lỗi `VIAk.X.3_VIAk.X.4` (40 lên 108 và 130) | Bật `VIA_EFFORT=high` hoặc `VIA_RESERVE=1` |
+| 11 | Dùng view `Tech` cho IR động không vector (V2-10) | PDK không có thư viện PGV cell, view `Tech` thiên về bi quan nên an toàn | Tự sinh PGV từ SPICE cell (không kịp tiến độ) |
 
-Cột "Phương án đã loại" là nháp. Mục 1 đến 3 cần xác nhận với nhóm trước khi đưa vào report.
+Cột "Phương án đã loại" của mục 1 đến 3 cần xác nhận với nhóm trước khi chốt bản nộp.
 
 ## Z.8 Giới hạn đã biết
 
-- **Ngoại vi:** GPIO và SPI chưa có ngắt ở V1. I2C không có clock stretching và không có ngắt. UART không có kiểm tra chẵn lẻ, chỉ 8N1.
-- **LEC:** điểm `spi clk_cnt_reg[15]` chỉ được chấp nhận kèm chứng minh bằng tay. 68 Abort của bộ nhân cần license Conformal_Ultra. Bên trong macro SRAM không được kiểm. LEC giữa hai netlist không thay được GLS có SDF.
-- **IR drop:** 12 nguồn là giả định vì thiết kế chưa có pad thật. Hoạt độ 0,1 và 0,5 theo Lab, không lấy từ mô phỏng. Chỉ phân tích VDD tĩnh, không có IR động. EM không kiểm được: Voltus không đọc bảng `DCCURRENTDENSITY` của tech LEF, và file ICT của PDK không có luật EM.
-- **Pegasus:** layout V1 còn 32 lỗi DRC via chồng và 23 lỗi antenna mà Innovus không thấy, chưa sửa vì V1 đã đóng. Phần bên trong macro không kiểm được DRC và LVS vì không có GDS và CDL.
+- **Ngoại vi:** I2C không có clock stretching và không có ngắt. UART không có kiểm tra chẵn lẻ, chỉ 8N1. Ở V1, GPIO và SPI chưa có ngắt (V2 đã bổ sung qua `ENABLE_IO_IRQ = 1`).
+- **LEC:** ở V1, điểm `spi clk_cnt_reg[15]` chỉ được chấp nhận kèm chứng minh bằng tay (V2 đã hết điểm này sau V2-07). Các điểm Abort ở bộ nhân `u_muldiv` cần license Conformal_Ultra. Bên trong macro SRAM không được kiểm. LEC giữa hai netlist không thay được GLS có SDF.
+- **IR drop và EM:** 12 nguồn là giả định vì thiết kế chưa có pad thật. Hoạt độ 0,1 và 0,5 theo Lab, không lấy từ mô phỏng. IR động không vector ở V2 dùng view `Tech` (không có tụ nội của cell nên sụt áp thiên về bi quan). EM không kiểm được ở cả V1 và V2: Voltus không đọc bảng `DCCURRENTDENSITY` của tech LEF và file ICT của PDK không có mục EM.
+- **Pegasus:** layout V1 còn 32 lỗi DRC via chồng và 23 lỗi antenna, layout V2-09 `_ctrl` còn 40 lỗi DRC via chồng và 49 lỗi antenna, layout V2-13 `_v2_12` còn 57 lỗi DRC via chồng và 27 lỗi antenna mà Innovus không thấy (luật `VIAk.X.3_VIAk.X.4` không có trong tech LEF). Phần bên trong macro không kiểm được DRC và LVS vì không có GDS và CDL.
+
+## Z.9 Phần mở rộng và sign-off ở V2
+
+Bản V2 trên commit đóng băng `31de447` (cấu hình mặc định một lõi 3 tầng, 8 macro, 6,667 ns) bổ sung ngoại vi mới, nâng flow LEC lên 0 Non-equivalent, thêm phân tích IR động không vector và hoàn thiện sign-off Pegasus trên layout 150 MHz.
+
+### Z.9.1 Ngoại vi V2 và diện tích tổng hợp khối (V2-06, V2-22, sta mục 3)
+
+- **SYSCTRL (`rtl/periph/sysctrl_apb.v`, khe 9 `0x2000_7000`, V2-06, Phúc, `0b196ea` và `27de883`):** gồm `SOC_ID` (`0x0036_0200`), `RESET_CAUSE` (R/W1C dùng miền reset riêng `POR_RESETn` từ chân `rst_n` để không bị reset watchdog xoá), `BOOT_LOCK` (R/W1S chặn lệnh ghi IMEM và IMEM1 từ bus dữ liệu mà không sinh lỗi bus), watchdog hai tầng (khoá kick `0x5A5A_A5A5`, tầng 1 phát ngắt vào IRQC bit 5, tầng 2 kéo `wdt_rst_n` xuống 0 trong 8 chu kỳ từ flop rồi AND với chân `rst_n` ở đầu vào `u_rst`), và `CORE1_CTRL.RUN` giữ reset lõi 2 ở cấu hình hai lõi. Kiểm chứng bằng `tb_sysctrl_apb` (gồm các biên `WDT_LOAD = 0`, kick trùng chu kỳ về 0, set thắng W1C) và `fw/tests/soc/sysctrl.S`, `wdt_irq.S`.
+- **Các mở rộng ngoại vi khác trong V2:** `crc32_apb` (khe 10 `0x2000_8000`, Nguyên, V2-22), ngắt cho `gpio_apb` (IRQC bit 2) và `spi_apb` (IRQC bit 3, `ENABLE_IO_IRQ = 1`), thu `spi_apb clk_cnt` về 8 bit (V2-07), mở rộng `irqc_apb` lên 7 nguồn (`SOC_IRQ_N = 7`, thêm bit 5 watchdog và bit 6 mailbox 1), cùng `timer_apb` (`N_HART = 2`) và `smp_apb` (khe 11, 8 spinlock và 2 mailbox cho cấu hình mở rộng hai lõi `ENABLE_CORE1 = 1`, Phát, V2-28).
+
+Diện tích tổng hợp từng khối ngoại vi mới ở V2 (Genus 20 ns, clock gating bật, 0 scan flop, 0 latch, report ở `appendix/synth_blocks_v2/`):
+
+| Khối | Diện tích (µm²) | Flop | ICG | Setup WNS (ns) | Ghi chú |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `sysctrl_apb` | 1 098,8 | 78 | 4 | +9,811 | V2-06 (01/12) |
+| `crc32_apb` | 1 202,5 | 32 | 1 | +9,951 | V2-22 (04/12) |
+| `spi_apb` (`ENABLE_IRQ = 0`) | 541,0 | 42 | 5 | +9,673 | Thu `clk_cnt` về 8 bit, bớt 8 flop so với V1 |
+| `spi_apb_irq` (`ENABLE_IRQ = 1`) | 579,7 | 44 | 6 | +9,628 | Thêm `DONE` và `IE` (V2-22) |
+| `gpio_apb_irq` (`ENABLE_IRQ = 1`) | 2 347,5 | 224 | 3 | +9,656 | Thêm 96 flop `irq_en`, `irq_st`, `in_s3` (V2-22) |
+
+### Z.9.2 LEC trên bản V2 (V2-10, V2-12, sta mục 10.6, ir mục 10)
+
+`lec/run_lec_soc.sh` được mở rộng ở `baa0680` để đọc trực tiếp `core1=` từ `summary.txt` và hỗ trợ các define của V2. Kết quả LEC trên V2:
+
+| Lần kiểm | Golden ↔ Revised | Equivalent | Non-eq | Abort | Ghi chú và report |
+| --- | --- | ---: | ---: | ---: | --- |
+| RTL ↔ netlist V2-12 (09/12, Phát chạy giúp) | RTL `31de447` ↔ Genus V2-12 (6,667 ns) | 4170 | **0** | 115 | Abort chỉ ở `u_core/g_md` và `u_apb`, 47 phút, GLS 79/79 PASS (`appendix/lec_soc/v2_12/`) |
+| Netlist ↔ layout V2-09 `_ctrl` (05/12) | Netlist 02/12 ↔ `out_soc_ctrl/soc_top_pnr.v` | 4078 | **0** | **0** | `PASS` (ir mục 10) |
+| Netlist ↔ layout V2-13 `_v2_12` (10/12) | Netlist V2-12 ↔ `out_soc_v2_12/soc_top_pnr.v` | 4285 | **0** | **0** | `PASS` (71 PO, 4206 DFF, 8 BBOX, 0 filler) |
+
+Điểm Non-equivalent duy nhất của V1 (`u_spi/clk_cnt_reg[15]`) đã hết hoàn toàn ở V2-12 nhờ V2-07 thu `clk_cnt` về 8 bit.
+
+### Z.9.3 IR drop tĩnh, IR động và EM ở V2 (V2-10, ir mục 9, 10)
+
+Flow IR ở V2 bổ sung phân tích **IR động không vector** (`power/run_ir_dyn.sh`, `power/ir_dyn.tcl`): công suất dùng `-method dynamic_vectorless` với bước thời gian 50 ps trong chu kỳ 6,667 ns, rail dùng `-method era_dynamic`, dùng lại file 12 nguồn `VDD.pp` của bước IR tĩnh. Vì PDK không có thư viện lưới nguồn PGV cho cell, ERA gán view `Tech` cho mọi cell và macro (không có tụ nội cell, kết quả thiên về bi quan).
+
+Với **EM (`IR_EM=1`)**, đã thử cả ba cách nạp giới hạn trong `power/run_ir.sh`: chỉ bật `-avg_em_analysis true`, nạp `-ict_em_models GPDK045_typical.ict` (báo `Error in parsing EM rules` do file ICT của PDK không có mục EM), và `-process_techgen_em_rules true`. Cả ba đều để trống mục `J/Jmax`, vì ERA không đọc 22 bảng `DCCURRENTDENSITY` của tech LEF. Vì vậy EM được ghi nhận là không kiểm được với dữ liệu PDK trên server.
+
+| Layout (6,667 ns, ngưỡng 45 mV) | IR tĩnh A / B (Metal1) | IR động A / B (Metal1) | VDD thấp nhất (động A / B) | Công suất động A / B | Vi phạm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2-09 `_ctrl` (netlist 02/12, 05/12) | 1,30 / 3,41 mV | 11,0 / 14,8 mV | 0,889 / 0,885 V | 1,733 / 3,865 mW | **0** |
+| V2-13 `_v2_12` (netlist V2-12 `31de447`, 10/12) | 1,47 / 3,01 mV | 17,9 / 20,4 mV | 0,882 / 0,880 V | 1,825 / 4,15 mW | **0** |
+
+Trên `_v2_12`, sụt áp lớn nhất ở kịch bản động B (20,4 mV, bước 133 lúc 6,650 ns) chiếm 2,27% VDD, vẫn cách xa ngưỡng 45 mV (5% VDD). Ở kịch bản tĩnh trên `_v2_12`, tổng công suất là 1,847 mW (A, khớp dòng tải 2,052 mA) và 4,209 mW (B, khớp dòng tải 4,677 mA), sụt áp trên lớp Metal8 chỉ 0,133 mV (A) và 0,323 mV (B).
+
+### Z.9.4 Sign-off vật lý Pegasus, well-tap và filler ở V2 (V2-31, V2-32, pv mục 6)
+
+Trên layout 150 MHz đầu tiên (`route_drcfix`, 02/12), Pegasus phát hiện hai lỗi mới của V2:
+
+1. **LVS báo 3 net OPEN** ở lớp Metal10 và Metal11 vì `streamOut.map` của PDK dừng ở Metal9 nên GDS bị rớt các đoạn dây phía trên. Khắc phục bằng giới hạn `TOP_LAYER = 9` trong `pnr/scripts/run_all.tcl` (`3978e11`) và bổ sung ánh xạ Metal10–11 vào bản sao map trong `pnr/run_pv_stream.sh`.
+2. **Antenna tăng từ 23 (V1) lên 396**, trong đó khoảng 274 hộp nằm trên lưới `VSS` vì 137 chân hằng (chủ yếu chân `SE` của cell ICG) nối trực tiếp vào `VSS`. Khắc phục bằng chèn cell `TIEHI`/`TIELO` sau placement (`3978e11`), đưa số lỗi antenna xuống **49** và xoá sạch lỗi trên lưới `VSS`.
+
+Nhóm thử 3 cấu hình multi-cut via trên cùng netlist 02/12 để xử lý lỗi `VIAk.X.3_VIAk.X.4` (pv mục 6.3). Kết quả cho thấy bật `VIA_EFFORT=high` và `VIA_RESERVE=1` làm tăng số lỗi `VIAk` thay vì giảm, nên PnR cuối V2-13 giữ cấu hình `_ctrl` (không đặt hai biến này):
+
+| Layout | Cấu hình | DRC `VIAk` | Antenna | LVS |
+| --- | --- | ---: | ---: | --- |
+| V1 `route_trim` (100 MHz) | PD-08 | 32 | 23 | MATCH |
+| V2-09 `route_drcfix` (02/12) | Trước `3978e11` | 50 | 396 | MATCH |
+| V2-09 `_ctrl` (chọn làm V2-09) | `TOP_LAYER=9`, cell TIE, không option via | **40** | **49** | MATCH |
+| V2-09 `_via_high` | Thêm `VIA_EFFORT=high` | 108 | 49 | MATCH |
+| V2-09 `_via_res` | Thêm `VIA_EFFORT=high` và `VIA_RESERVE=1` | 130 | 49 | MATCH |
+| V2-13 `_v2_12` (netlist `31de447`, 10/12) | Như `_ctrl` | **57** | **27** | MATCH |
+
+**Kết quả `_v2_12` và kiểm tra filler, well-tap (xác minh 10/12):** trên layout V2-13 `_v2_12`, toàn bộ 57 lỗi DRC nằm ở vùng standard cell (0 lỗi ở macro) và đều thuộc đúng nhóm luật `VIAk.X.3_VIAk.X.4` (37 + 13 + 6 + 1), số lỗi antenna giảm từ 49 xuống 27 (6 gần macro, 21 vùng standard cell), và LVS đạt `MATCH` (`ERC Empty`, `Extraction Clean`, 0 cảnh báo `NVN-13267`, 0 filler trong source Verilog). Báo cáo sau route ghi `Density: 81.022% (100.000% with Fillers)` trên `_ctrl` và `Density: 85.724% (100.000% with Fillers)` trên `_v2_12`, xác nhận `addFiller` (`FILL1` đến `FILL64`) phủ kín 100% mọi hàng. Về well-tap, kiểm tra trực tiếp `gsclib045_macro.lef` cho thấy thư viện không có cell well-tap rời (chỉ có `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`), và trong `gsclib045.cdl` từng cell chuẩn nối thẳng bulk PMOS/NMOS vào `VDD`/`VSS` (thư viện tích hợp tap trong từng cell, không cần `addWellTap`), phù hợp với kết quả Pegasus DRC và LVS sạch well/substrate.

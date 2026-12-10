@@ -180,4 +180,28 @@ Kết luận của V2-31 (04/12): flow Pegasus DRC, antenna và LVS với macro 
 ### 6.4 Còn mở
 
 - LEC g2g (PASS, 4078 Equivalent), IR tĩnh (2,42 mV ở hoạt độ 0,5) và EM (chưa kiểm được vì PDK thiếu dữ liệu EM) của `route_drcfix`: `docs/ir_drop.md` mục 9.
-- Phụ lục V2 chưa chép vào repo: chờ layout V2 cuối (V2-13).
+- Phụ lục V2 cuối đã bổ sung cho `_v2_12` ở mục 7 và `appendix/pv_signoff_v2_12/`.
+
+## 7. Layout V2 cuối `_v2_12` (V2-13, 10/12)
+
+Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (Phúc chạy PnR thay Nguyên trên netlist V2-12 đóng băng `31de447`, 6,667 ns, 1 lõi, 8 macro, cấu hình `_ctrl`: lõi 420,0 × 420,7 µm, `SKEW=0.050`, `TOP_LAYER=9`, có cell TIE, không đặt `VIA_EFFORT` và `VIA_RESERVE`). Chạy cùng chuỗi script `pnr/run_pv_stream.sh`, `pnr/run_pegasus.sh` (DRC và antenna), `pnr/pv_drc_report.py` và `pnr/run_pv_lvs.sh` với `PV_TAG=v2_12`.
+
+| Kiểm tra | Innovus (`out_soc_v2_12`) | Pegasus `_ctrl` (V2-09) | Pegasus `_v2_12` (V2-13) |
+| --- | ---: | ---: | ---: |
+| DRC | 0 | 40 (`VIAk`) | **57** (`VIAk`: `_X.4` 37, `_2` 13, `_3` 6, `_4` 1) |
+| Antenna | 0 | 49 | **27** (6 gần macro, 21 vùng std cell) |
+| LVS | chưa có | MATCH | **MATCH** (`ERC Empty`, `Extraction Clean`) |
+
+- **DRC (57 lỗi):** 0 lỗi ở mép macro, toàn bộ 57 lỗi nằm trong vùng cell chuẩn và đều thuộc đúng nhóm luật chồng via `VIAk.X.3_VIAk.X.4` như V1 và `_ctrl` (mục 4.1 và 6.3).
+- **Antenna (27 lỗi):** giảm gần một nửa so với 49 của `_ctrl`, gồm `ANT.4.M7` (10), `ANT.4.M5` (8), `ANT.4.M6` (6), `ANT.4.M4` (2), `ANT.4.M3` (1). Không còn lỗi trên lưới VSS.
+- **LVS (`MATCH`, 1 phút 39 giây, `soc_top.lvsrpt.cls`):** 0 filler trong Verilog nguồn, 0 cảnh báo `NVN-13267`, tổng 213 108 phần tử sau rút gọn khớp tuyệt đối hai phía:
+
+| Mục | Layout | Nguồn | Lệch |
+| --- | ---: | ---: | ---: |
+| Transistor sau rút gọn (MP, MN, song song, nối tiếp) | 213 100 | 213 100 | 0 |
+| Macro `sram_2k_macro` (hộp đen, 79 chân) | 8 | 8 | 0 |
+| Chân của `soc_top` | 109 | 109 | 0 |
+| Net | 72 264 | 72 264 | 0 |
+
+- **Filler và well-tap (xác minh 10/12 cho bảng PPA V2):** báo cáo sau route ghi `Density: 85.724% (100.000% with Fillers)` trên `_v2_12` (và `81.022% / 100.000%` trên `_ctrl`), tức `FILL1` đến `FILL64` phủ kín 100% mọi hàng. Kiểm tra trực tiếp `gsclib045_macro.lef` cho thấy thư viện không có cell well-tap rời (chỉ có `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`) và trong `gsclib045.cdl` từng cell chuẩn nối thẳng bulk PMOS/NMOS vào `VDD`/`VSS` (thư viện tích hợp tap trong từng cell, không cần `addWellTap`).
+- **Phụ lục:** các report văn bản của `_v2_12` lưu ở `appendix/pv_signoff_v2_12/` (`drc/`, `ant/`, `lvs/`). Không đưa GDS, netlist nguồn hay file PDK vào repo.

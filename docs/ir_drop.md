@@ -210,3 +210,27 @@ Database của Nguyên trong `~/rv32i-v2b/pnr/run_soc_<tag>/DBS/route.enc.dat` (
 - Netlist sau layout: `_via_high` xuất bằng `saveNetlist` từ database (`~/v2vh_net/soc_top_pnr.v`), `_ctrl` dùng netlist Nguyên xuất (`~/rv32i-v2b/pnr/out_soc_ctrl/soc_top_pnr.v`, 04/12 15:05). Cả hai có 8 macro.
 - Sụt áp của ba layout cùng cỡ vì lưới nguồn dựng bằng cùng lệnh. Lớn nhất là IR động B của `_ctrl`, 14,8 mV (1,6% VDD), dưới ngưỡng 45 mV.
 - Công suất động của `_via_high` thấp hơn hai layout còn lại khoảng 20%. Chưa tìm nguyên nhân, có thể do khác cây clock và số buffer giữa các lần PnR.
+
+## 11. V2-10 và V2-13: IR tĩnh và IR động trên layout V2 cuối `_v2_12` (10/12)
+
+Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (layout V2-13 trên netlist V2-12 đóng băng `31de447`, 6,667 ns, 1 lõi, 8 macro, lõi 420 × 420,7 µm, `SKEW=0.050`, không đặt `VIA_EFFORT` và `VIA_RESERVE`, `TOP_LAYER=9`), chỉ đọc. Phúc chạy cùng hai script `power/run_ir.sh` và `power/run_ir_dyn.sh` (`IR_PERIOD=6.667`, 12 nguồn trên vành VDD, view `av_setup`, VDD 0,9 V, ngưỡng 45 mV hay 0,855 V).
+
+Lưu ý thư mục rail khi chạy lại trong cùng clone: `power/run_ir*.sh` không xoá thư mục `reports/rail/` cũ, nên Voltus tạo thư mục hậu tố `_2` (`VDD_25C_avg_2` và `VDD_25C_dynamic_2`, ngày 10/12) nằm cạnh thư mục `_1` của lần chạy `_ctrl` (ngày 05/12). Số liệu bảng dưới đọc đúng từ thư mục `_2` ngày 10/12.
+
+| Hạng mục (6,667 ns, 0,9 V, ngưỡng 45 mV) | A (hoạt độ 0,1) | B (hoạt độ 0,5) | V2-09 `_ctrl` (A / B) |
+| --- | ---: | ---: | ---: |
+| IR tĩnh lớn nhất (Metal1) | **1,47 mV** | **3,01 mV** | 1,30 / 3,41 mV |
+| IR tĩnh Metal8 | 0,133 mV | 0,323 mV | 0,138 / 0,325 mV |
+| Công suất tĩnh (`29 680` cell) | 1,847 mW | 4,209 mW | |
+| Dòng tải tĩnh (`Total Static Current Loaded`) | 2,052 mA | 4,677 mA | 1,950 / 4,359 mA |
+| IR động lớn nhất (Metal1, bước 50 ps) | **17,9 mV** | **20,4 mV** | 11,0 / 14,8 mV |
+| IR động Metal8 | 1,13 mV | 1,47 mV | 1,06 / 1,38 mV |
+| VDD thấp nhất (IR động) | 0,882 V | 0,880 V | 0,889 / 0,885 V |
+| Công suất động (`report_power`) | 1,825 mW | 4,15 mW | 1,733 / 3,865 mW |
+| Số vi phạm (tĩnh và động) | **0** | **0** | 0 / 0 |
+
+- Đối chiếu công suất và dòng tải tĩnh: ở A, 1,847 mW / 0,9 V = 2,052 mA, khớp tuyệt đối `Total Static Current Loaded` 2,052 mA. Ở B, 4,209 mW / 0,9 V = 4,677 mA, khớp tuyệt đối 4,677 mA.
+- Khoảng thời gian xấu nhất ở cả hai kịch bản IR động đều là bước 133 (6,650 ns), ngay trước sườn clock kế tiếp. Mức sụt động lớn nhất ở B là 20,4 mV (2,27% VDD), vẫn cách xa ngưỡng 45 mV (5% VDD) và dùng 45% ngưỡng với mô hình view `Tech` thiên về bi quan.
+- Report và hình phân bố sụt áp lưu tại `appendix/ir_drop_v2_12/` (`act0.1/`, `act0.5/`, `dyn_act0.1/`, `dyn_act0.5/`).
+
+Kết luận: IR tĩnh và IR động không vector trên layout V2 cuối `_v2_12` đều đạt với 0 vi phạm.

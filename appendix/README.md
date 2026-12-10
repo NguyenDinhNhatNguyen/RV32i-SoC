@@ -59,5 +59,8 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | `sta_soc_v2c2/` | Tempus 4 view trên layout hai lõi `_v2c2` của Phúc, 09/12, mục 10.4 |
 | `lec_soc/v2_12/` | LEC RTL với netlist V2-12 một lõi (09/12): 4170 Equivalent, 0 Non-equivalent, 115 Abort ở bộ nhân chia và `u_apb`, mục 10.6 |
 | `gls_soc_v2/` | GLS zero delay trên server (09/12): netlist V2-12 79/79 PASS (`c3`), netlist hai lõi 85/85 PASS (`core1`), mục 10.6 |
+| `lec_soc/g2g_v2_12/` | LEC g2g V2-10 và V2-13 (10/12): netlist V2-12 với netlist layout `_v2_12`, 4285 Equivalent, 0 Non-eq, 0 Abort, `PASS`, `docs/lec_soc.md` |
+| `ir_drop_v2_12/` | IR drop tĩnh và động không vector V2-10 và V2-13 trên layout `_v2_12` (10/12, 6,667 ns): tĩnh 1,47 / 3,01 mV, động 17,9 / 20,4 mV, 0 vi phạm, `docs/ir_drop.md` mục 11 |
+| `pv_signoff_v2_12/` | Pegasus DRC, antenna và LVS trên layout V2 cuối `_v2_12` (V2-13, 10/12): DRC 57 lỗi `VIAk`, antenna 27, LVS `MATCH` (213 100 transistor, 8 macro, 72 264 net), `docs/pv_signoff.md` mục 7 |
 
 Chỉ đưa report dạng văn bản. Không đưa netlist, SPEF, SDF, database hay file nào của GPDK45.

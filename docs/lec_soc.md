@@ -239,6 +239,26 @@ Trước đó chạy `DRY_RUN=1` không lỗi. `run_log.txt` xác nhận 8 macro
 
 Số liệu giống hệt LEC-03. Netlist layout cuối tương đương netlist tổng hợp, nên PD-08 không làm đổi logic. Các điểm Unmapped cùng nguyên nhân như LEC-03. Report ở `appendix/lec_soc/g2g_lec05/`.
 
+### V2-10 và V2-13: netlist V2-12 ↔ netlist layout `_v2_12` (10/12)
+
+Golden là `syn/out_soc/soc_top_netlist.v` (bản chép từ `~/v2_syn/v2_12_c3_p6p667/soc_top_netlist.v`, tổng hợp ngày 09/12 trên commit đóng băng `31de447`, 6,667 ns, 1 lõi, 8 macro, 4276 flop, 142 ICG), revised là `pnr/out_soc_v2_12/soc_top_pnr.v` (xuất từ `pnr/run_soc_v2_12/DBS/route.enc.dat`, 10/12). Lệnh chạy:
+
+```bash
+GOLDEN=syn/out_soc/soc_top_netlist.v REVISED=pnr/out_soc_v2_12/soc_top_pnr.v LEC_DIR=syn/out_soc_lec_g2g_v2_12 bash lec/run_lec_g2g.sh
+```
+
+Script xác nhận 8 macro `sram_2k_macro` ở cả hai phía, chỉ `sram_2k_macro` là hộp đen, 0 instance FILL/DECAP/TAP, không có dòng `// Error`.
+
+| | Số điểm |
+| --- | --- |
+| Equivalent | 4285 (71 PO, 4206 DFF, 8 BBOX) |
+| Non-equivalent | 0 |
+| Abort | 0 |
+| Unmapped | 354: 212 phía golden (70 DFF, 142 DLAT), 142 phía revised (142 DLAT) |
+| Kết quả `report verification` | `PASS`, `Incomplete verification: 0` |
+
+Số 142 DLAT mỗi phía khớp `icg=142` của netlist V2-12. 70 DFF chỉ còn ở golden là các flop `unreachable` không có đường ra tương tự LEC-03 và LEC-05. Report ở `appendix/lec_soc/g2g_v2_12/`.
+
 ## 5. LEC riêng khối `apb_bridge` (14/11)
 
 Chạy để kiểm tra 44 Abort của `u_apb` ở mục 4. Dùng `lec/apb_bridge_rtl2gate.do.in` (mẫu) và `lec/run_lec_apb_bridge.sh`, cùng lệnh với `lec/core_rtl2gate.do`, netlist khối `syn/out_blocks/apb_bridge/apb_bridge_netlist.v` (tổng hợp 30/10). Kết quả nằm ở `syn/out_apb_bridge_lec/reports/`.

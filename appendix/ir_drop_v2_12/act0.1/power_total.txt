@@ -1,0 +1,2 @@
+Total (  29680 of  29680  )        0.979      0.8564      1.847      0.0119
+Total Capacitance                1.338e-10 F

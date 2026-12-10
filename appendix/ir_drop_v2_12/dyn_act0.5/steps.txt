@@ -1,0 +1,17 @@
+DYN: OK    restoreDesign /home/s23521043/rv32i-phuc/pnr/run_soc_v2_12/DBS/route.enc.dat
+DYN: OK    power mode dynamic_vectorless, view av_setup
+DYN: OK    reset activity
+DYN: OK    default activity 0.5, period 6.667 ns
+DYN: OK    dynamic time step 50 ps
+DYN: OK    power output dir
+DYN: OK    report_power (dynamic)
+DYN: current files: /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports/power/dynamic_VDD.ptiavg /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports/power/dynamic_VSS.ptiavg /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports/power/dynamic_generalVDD.ptiavg /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports/power/dynamic_generalVSS.ptiavg /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports/power/static_VDD.ptiavg /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports/power/static_VSS.ptiavg
+DYN: OK    rail mode era_dynamic
+DYN: OK    set_pg_nets VDD 0.9 V, threshold 0.8550 V
+DYN: OK    set_pg_nets VSS
+DYN: OK    rail analysis domain
+DYN: OK    set_power_data dynamic
+DYN: OK    set_power_pads VDD (xy file of the static run)
+DYN: 314 result files in /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports/rail
+DYN: OK    analyze_rail VDD (era_dynamic)
+DYN: done, reports in /home/s23521043/rv32i-phuc/power/run_ir_dyn_act0.5/reports

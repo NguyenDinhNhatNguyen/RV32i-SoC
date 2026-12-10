@@ -1,0 +1,118 @@
+**************************************************************************
+*** Pegasus DRC SUMMARY
+***
+Execute on Date/Time    : 2026-12-10 15:11:59
+Pegasus VERSION         : 24.10-p017
+Rule Deck Path          : /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v2_12/rules.pvl
+Rule Deck Title         :
+Layout System           : GDSII
+Layout Path             : /home/s23521043/rv32i-phuc/pnr/run_pv_stream_v2_12/soc_top_pv.gds
+Current Directory       : /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v2_12
+User Name               : s23521043
+Maximum Results         : 1000
+Maximum Result Vertices : 4096
+Layout Depth            : ALL
+Text Depth              : 0
+Summary File            : /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v2_12/result.sum
+Geometry Flagging       : ACUTE = NO ANGLED = NO SKEW = NO OFFGRID = NO NONSIMPLE POLYGON = NO NONSIMPLE PATH = NO
+Keep Empty Checks       : YES
+Excluded Cells          :
+Layout Primary Cell     : soc_top
+ASCII DRC Error Report  : /home/s23521043/rv32i-phuc/pnr/run_pv_ant_v2_12/soc_top.ant.ascii
+DRC Results Database    :
+--------------------------------------------------------------------------------
+--- RUNNING TIME WARNINGS
+---
+--------------------------------------------------------------------------------
+--- ORIGINAL LAYER STATISTICS
+---
+LAYER Cont ................................. Total Original Geometry:      12444 (   1312582)
+LAYER INDdummy ............................. Total Original Geometry:          0 (         0)
+LAYER M10Resdum ............................ Total Original Geometry:          0 (         0)
+LAYER M11Resdum ............................ Total Original Geometry:          0 (         0)
+LAYER M1Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M2Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M3Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M4Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M5Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M6Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M7Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M8Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER M9Resdum ............................. Total Original Geometry:          0 (         0)
+LAYER Metal1 ............................... Total Original Geometry:      16202 (    532495)
+LAYER Metal10 .............................. Total Original Geometry:          0 (         0)
+LAYER Metal11 .............................. Total Original Geometry:          0 (         0)
+LAYER Metal2 ............................... Total Original Geometry:     161538 (    349318)
+LAYER Metal3 ............................... Total Original Geometry:     100144 (    213612)
+LAYER Metal4 ............................... Total Original Geometry:      48489 (     92027)
+LAYER Metal5 ............................... Total Original Geometry:      22836 (     41766)
+LAYER Metal6 ............................... Total Original Geometry:       7282 (     16390)
+LAYER Metal7 ............................... Total Original Geometry:       1206 (      6813)
+LAYER Metal8 ............................... Total Original Geometry:        245 (      2716)
+LAYER Metal9 ............................... Total Original Geometry:         41 (       108)
+LAYER Nimp ................................. Total Original Geometry:        454 (     87438)
+LAYER Oxide ................................ Total Original Geometry:       1090 (    182915)
+LAYER Pimp ................................. Total Original Geometry:        454 (     87438)
+LAYER Poly ................................. Total Original Geometry:       1514 (    169742)
+LAYER Resdum ............................... Total Original Geometry:          0 (         0)
+LAYER Via1 ................................. Total Original Geometry:         65 (    207602)
+LAYER Via10 ................................ Total Original Geometry:          0 (         0)
+LAYER Via2 ................................. Total Original Geometry:         53 (    175031)
+LAYER Via3 ................................. Total Original Geometry:         53 (     77818)
+LAYER Via4 ................................. Total Original Geometry:        216 (     56704)
+LAYER Via5 ................................. Total Original Geometry:        428 (     50877)
+LAYER Via6 ................................. Total Original Geometry:        453 (     47771)
+LAYER Via7 ................................. Total Original Geometry:       1125 (     74015)
+LAYER Via8 ................................. Total Original Geometry:        215 (      5884)
+LAYER Via9 ................................. Total Original Geometry:          0 (         0)
+--------------------------------------------------------------------------------
+--- WARNINGS FROM FLAG STATEMENT
+---
+--------------------------------------------------------------------------------
+--- RULECHECK RESULTS STATISTICS
+---
+RULECHECK ANT.1 ........................................ Total Result          0 (         0)
+RULECHECK ANT.2 ........................................ Total Result          0 (         0)
+RULECHECK ANT.3 ........................................ Total Result          0 (         0)
+RULECHECK ANT.4.M1 ..................................... Total Result          0 (         0)
+RULECHECK ANT.4.M10 .................................... Total Result          0 (         0)
+RULECHECK ANT.4.M11 .................................... Total Result          0 (         0)
+RULECHECK ANT.4.M2 ..................................... Total Result          0 (         0)
+RULECHECK ANT.4.M3 ..................................... Total Result          1 (         1)
+RULECHECK ANT.4.M4 ..................................... Total Result          2 (         2)
+RULECHECK ANT.4.M5 ..................................... Total Result          8 (         8)
+RULECHECK ANT.4.M6 ..................................... Total Result          6 (         6)
+RULECHECK ANT.4.M7 ..................................... Total Result         10 (        10)
+RULECHECK ANT.4.M8 ..................................... Total Result          0 (         0)
+RULECHECK ANT.4.M9 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V1 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V10 .................................... Total Result          0 (         0)
+RULECHECK ANT.5.V2 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V3 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V4 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V5 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V6 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V7 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V8 ..................................... Total Result          0 (         0)
+RULECHECK ANT.5.V9 ..................................... Total Result          0 (         0)
+RULECHECK ANT.6.M1_11 .................................. Total Result          0 (         0)
+RULECHECK ANT.7.M1_10 .................................. Total Result          0 (         0)
+RULECHECK ANT.7.M1_11 .................................. Total Result          0 (         0)
+RULECHECK ANT.8.V1_1 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_10 .................................. Total Result          0 (         0)
+RULECHECK ANT.8.V1_2 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_3 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_4 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_5 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_6 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_7 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_8 ................................... Total Result          0 (         0)
+RULECHECK ANT.8.V1_9 ................................... Total Result          0 (         0)
+--------------------------------------------------------------------------------
+--- SUMMARY
+---
+Total CPU Time                    : 58(s)
+Total Real Time                   : 30(s)
+Total Original Geometry           : 376547 (3791062)
+Total DRC RuleChecks              : 37
+Total DRC Results                 : 27 (27)
