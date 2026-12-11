@@ -50,7 +50,7 @@ Danh sách yêu cầu theo `spec/requirements.md`.
 
 ### 3.1 Ba khối mở rộng tuỳ chọn (`EXTRA=1`, V2)
 
-Thêm ngày 09/12. Số đo trên server ngày 07/12 và 08/12. File nguồn ở `appendix/extra_blocks_v2/` (viết tắt `xb/`), điều kiện chạy và nguồn RTL của netlist ghi ở `xb/README.md`.
+Thêm ngày 09/12, bổ sung diện tích, LEC và nguyên nhân hai chênh lệch ngày 11/12. Số đo trên server ngày 07/12 và 08/12, LEC ngày 10/12. File nguồn ở `appendix/extra_blocks_v2/` (viết tắt `xb/`), điều kiện chạy và nguồn RTL của netlist ghi ở `xb/README.md`.
 
 **Chức năng.**
 
@@ -69,8 +69,33 @@ Chi tiết ở `report/core.md` mục X.11 và `spec/periph.md` mục 14 đến 
 | RTL | Kết quả `fw-soc`, `sim-boot` với `EXTRA=1` | `report/core.md` mục X.11 |
 | Mức cổng, toàn bộ | GLS zero delay trên netlist `EXTRA=1`: 79/79 PASS (gồm riscv-tests, firmware, `soc_fw_rv32im`) | `xb/gls_extra_on_79.txt` |
 | Mức cổng, 3 test riêng | `ipc_fifo` 247 chu kỳ, `pmu` 370 chu kỳ, `sha256` 1 667 chu kỳ, cả 3 PASS | `xb/gls_extra_on_saif3.txt` |
+| Netlist so với RTL | Conformal LEC RTL `main` (có `fbf81ab`, `EXTRA=1`) với netlist `out_soc_extra_on`: 5 193 Equivalent (71 PO, 5 114 DFF, 8 BBOX), 0 Non-equivalent, 119 Abort (`u_core` 69, `u_apb` 50). `sha256_apb`, `ipc_fifo_apb`, `pmu_apb` không có điểm Non-equivalent hay Abort | `xb/lec_extra_on/` |
 
-**Diện tích, flop, timing (Genus `soc_top`, 1 lõi).** Tóm tắt Genus trong `xb/genus_gls_power_runs.txt` chỉ có số flop, ICG và WNS, không có diện tích. Diện tích chưa có trong gói kết quả này.
+- Theo reflog của `~/extra_eval`, các netlist này tổng hợp từ `d7044c2` (nhánh `extra-features`, `xb/README.md`). LEC cho thấy netlist `out_soc_extra_on` tương đương RTL đã freeze khi `EXTRA=1`, trừ 119 điểm Abort. Vì vậy GLS 79/79 và các số công suất bên dưới áp dụng cho RTL đã freeze.
+- Abort ở bộ nhân chia và `u_apb` cũng có ở LEC V2-12 một lõi (mục 10.6 của `sta_results.md`). Bản tắt `out_soc_extra_off` chưa chạy LEC.
+
+**Diện tích (Genus `soc_top`, gồm macro).** Lấy dòng `soc_top` trong `area.rpt` của từng `syn/out_*` (`xb/genus_area_runs.txt`). Phần trăm so với bản tắt cùng chu kỳ và cùng số lõi (tính).
+
+| Cấu hình | Thư mục `syn/` | Diện tích (µm²) | So với bản tắt |
+| --- | --- | ---: | ---: |
+| 1 lõi, 4,8 ns, tắt | `out_soc_extra_off` | 135 121 | |
+| 1 lõi, 4,8 ns, bật cả 3 | `out_soc_extra_on` | 146 982 | +11 862 (+8,8%) |
+| 1 lõi, 4,8 ns, chỉ `ipc_fifo_apb` | `out_only_IPC_FIFO_p4.8` | 136 005 | +884 (+0,7%) |
+| 1 lõi, 4,8 ns, chỉ `sha256_apb` | `out_only_SHA256_p4.8` | 145 084 | +9 963 (+7,4%) |
+| 1 lõi, 4,8 ns, chỉ `pmu_apb` | `out_only_PMU_p4.8` | 134 877 | −244 (−0,2%) |
+| 1 lõi, 6,667 ns, tắt | `out_off_6667` | 128 419 | |
+| 1 lõi, 6,667 ns, bật cả 3 | `out_on_6667` | 140 364 | +11 945 (+9,3%) |
+| 2 lõi (`CORE1=1`), 6,667 ns, tắt | `out_c1_off_6667` | 171 604 | |
+| 2 lõi, 6,667 ns, bật cả 3 | `out_c1_on_6667` | 184 227 | +12 623 (+7,4%) |
+| 2 lõi, 6,667 ns, chỉ IPC và PMU | `out_c1_ipcpmu_6667` | 174 116 | +2 513 (+1,5%) |
+
+- Trong bản bật 4,8 ns, riêng 3 khối là `sha256_apb` 9 761, `ipc_fifo_apb` 1 446, `pmu_apb` 351 µm², cộng 11 557 µm² (tính). Phần còn lại của mức tăng, 305 µm² (tính), nằm ngoài 3 khối.
+- `out_repeat_on` (chạy lại bản bật) ra đúng 146 982,435 µm² như `out_soc_extra_on`, nên cùng đầu vào thì Genus cho cùng kết quả.
+- Bản chỉ PMU nhỏ hơn bản tắt 244 µm², dù riêng `pmu_apb` chiếm 348 µm². Khi RTL đổi, Genus tối ưu phần còn lại của `soc_top` khác đi, nên chênh lệch cỡ vài trăm µm² không tách được cho riêng một khối. Cộng phần tăng của 3 bản chỉ một khối được 10 603 µm² (tính), ít hơn 11 862 µm² của bản bật cả 3.
+- Với 2 lõi, phần tăng tuyệt đối gần như bản 1 lõi nhưng phần trăm thấp hơn vì nền lớn hơn. `out_c1_ipcpmu_6667` không có trong log hàng đợi, nên không rõ commit (`xb/README.md`).
+- Các số này khớp bảng ở `spec/periph.md` mục 16.1 sau khi làm tròn.
+
+**Flop, timing (Genus `soc_top`, 1 lõi).** Tóm tắt Genus trong `xb/genus_gls_power_runs.txt` có số flop, ICG và WNS.
 
 | Cấu hình, 4,8 ns | Flop | ICG | WNS (ps) |
 | --- | ---: | ---: | ---: |
@@ -113,7 +138,19 @@ Nguồn: `xb/genus_gls_power_runs.txt`.
 | Dhrystone rv32im | Bật | 387 789 | 0,0210 | 0,4960 | 1,9233 |
 
 - CoreMark tăng 0,0072 mW (+1,3%, tính), Dhrystone tăng 0,0086 mW (+1,8%, tính). Năng lượng tăng +1,3% và +1,8% (tính).
-- Bản bật chạy thêm 11 chu kỳ ở cả hai benchmark. Chưa kiểm nguyên nhân. Bản bật dùng boot ROM `boot_sec.S` (`report/core.md` mục X.11).
+- Bản bật chạy thêm 11 chu kỳ ở cả hai benchmark. Nguyên nhân là boot ROM, không phải 3 khối. Kiểm ngày 11/12 bằng `make bench-soc` trên RTL `main` (`bbb72c7`) ở máy nhà, `EXTRA=0` và `EXTRA=1`. Hex của CoreMark và Dhrystone giống hệt nhau giữa hai bản. Cả 6 lần chạy đều PASS và bản bật hơn đúng 11 chu kỳ, 8 lệnh:
+
+| Chạy trên RTL | Chu kỳ, tắt | Chu kỳ, bật | instret, tắt | instret, bật |
+| --- | ---: | ---: | ---: | ---: |
+| `coremark_rv32im` M1W1 | 1 121 246 | 1 121 257 | 1 009 597 | 1 009 605 |
+| `dhrystone_rv32im` M1W1 | 387 779 | 387 790 | 313 352 | 313 360 |
+| `coremark_rv32i` M0W1 | 2 569 548 | 2 569 559 | 2 320 433 | 2 320 441 |
+| `dhrystone_rv32i` M0W1 | 388 467 | 388 478 | 332 409 | 332 417 |
+| `accel_bench_rv32im` M1W1 | 184 611 | 184 622 | 130 184 | 130 192 |
+| `accel_bench_rv32i` M0W1 | 668 892 | 668 903 | 597 182 | 597 190 |
+
+- Đếm lệnh trong ROM (disassemble hai ROM). Với strap 0, `boot.S` nhảy tới `run_imem` và chạy 1 lệnh (`li t0, 0`) rồi vào `handoff`. `boot_sec.S` nhảy tới `boot_imem` và chạy 9 lệnh: `li s8`, `li s0`, `lw` word đầu IMEM, `lui` và `addi` nạp `SECB_MAGIC`, `bne` tới `boot_go` (không có magic), `beqz s0` tới `boot_jump`, `mv t0, s8`, `j handoff`. Vậy thêm 8 lệnh và 3 lần nhảy. Mỗi lần nhảy quyết định ở EX bị phạt 1 chu kỳ (`spec/core.md` mục 4.4), BTB chưa có các nhánh này. Tổng 8 + 3 = 11 chu kỳ, khớp mô phỏng.
+- Trên RTL, bản tắt CoreMark rv32im là 1 121 246 chu kỳ, GLS là 1 121 245. Dhrystone: RTL 387 779, GLS 387 778. GLS ít hơn RTL 1 chu kỳ ở cả hai bản, nên chênh lệch 11 chu kỳ giống nhau ở hai mức.
 - Nguồn: `xb/genus_gls_power_runs.txt`, mục `POWER .../out_pwr_e0` và `out_pwr_e1`. Đây là số trước layout, không so trực tiếp với số sau layout ở mục 1.
 
 Ba test của khối mở rộng, trên netlist bật (`xb/power_extra_on_tests.md`):
@@ -128,13 +165,14 @@ Ba test của khối mở rộng, trên netlist bật (`xb/power_extra_on_tests.
 
 | Khối | Số cell | Đang dùng (mW) | Nghỉ (mW) |
 | --- | ---: | ---: | --- |
-| `sha256_apb` | 3 274 | 0,0848 (test `sha256`) | 0,0032 (test `ipc_fifo`), 0,0100 (test `pmu`) |
-| `ipc_fifo_apb` | 382 | 0,0052 (test `ipc_fifo`) | 0,0028 (test `sha256`), 0,0033 (test `pmu`) |
+| `sha256_apb` | 3 274 | 0,0848 (test `sha256`) | 0,0032 (test `ipc_fifo`). Test `pmu` có dùng SHA: 0,0100 |
+| `ipc_fifo_apb` | 382 | 0,0052 (test `ipc_fifo`) | 0,0028 (test `sha256`). Test `pmu` có dùng FIFO: 0,0033 |
 | `pmu_apb` | 123 | 0,0018 (test `pmu`) | 0,0014 (test `sha256`), 0,0012 (test `ipc_fifo`) |
 
 - Khi nghỉ, 3 khối cộng lại khoảng 0,007 mW (0,0032 + 0,0028 + 0,0012 đến 0,0014, tính), xấp xỉ mức tăng 0,0072 mW khi chạy CoreMark.
 - Chỉ `sha256_apb` tốn đáng kể khi đang dùng, khoảng 0,085 mW. Trong đó internal 0,0746 mW, switching 0,0101 mW, leakage 0,0002 mW.
-- Trong test `pmu`, `sha256_apb` tốn 0,0100 mW, cao hơn lúc nghỉ trong test `ipc_fifo`. Chưa kiểm nguyên nhân.
+- Trong test `pmu`, `sha256_apb` tốn 0,0100 mW, cao hơn 0,0032 mW lúc nghỉ trong test `ipc_fifo`. Nguyên nhân: `fw/tests/soc/pmu.S` có dùng SHA ở bước 3. Test ghi `CTRL.INIT` (nạp IV vào 8 thanh ghi 32 bit `a..h` trong 8 chu kỳ), tắt `EN_SHA256` rồi thử 2 truy cập để nhận `PSLVERR`, bật lại và đọc `DIGEST` 8 lần. Mỗi lần nạp IV hoặc đọc `DIGEST` dịch cả 8 thanh ghi (`work_sh_en` trong `rtl/periph/sha256_apb.v`). Test `ipc_fifo` không truy cập `0x2000_B000`. Report hierarchy khớp với điều này: switching của `sha256_apb` là 1,08e-06 W trong test `pmu` so với 8,83e-08 W trong test `ipc_fifo` (`xb/block_power_hier.txt`). Vậy 0,0100 mW là mức của SHA khi hoạt động nhẹ (không băm khối nào) trong test dài 370 chu kỳ, không phải mức nghỉ.
+- Tương tự, `pmu.S` dùng IPC FIFO ở bước 2 (đẩy 1 word, tắt và bật lại, đọc ra), nên 0,0033 mW của `ipc_fifo_apb` trong test `pmu` cũng không phải mức nghỉ.
 - Cột % trong report Genus (10,25%, 1,20%, 0,39%) là % số cell trong `soc_top`, không phải % công suất.
 
 ## 4. Các tối ưu đã làm và hiệu quả đo được

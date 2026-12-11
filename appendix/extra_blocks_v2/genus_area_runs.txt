@@ -1,0 +1,116 @@
+### git reflog
+b3f4b25 HEAD@{2026-12-08 14:59:05 +0700}: checkout: moving from extra-features to b3f4b25
+d7044c2 HEAD@{2026-12-07 12:56:46 +0700}: checkout: moving from main to extra-features
+4a28461 HEAD@{2026-12-07 12:56:45 +0700}: clone: from https://github.com/NguyenDinhNhatNguyen/RV32i-SoC.git
+### syn/out_c1_ipcpmu_6667
+soc_top                                                       37250 174116.395     0.000   174116.395 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb         381   1442.898     0.000     1442.898 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb              124    349.524     0.000      349.524 <none> (D)  
+### syn/out_c1_off_6667
+soc_top                                                    36038 171603.875     0.000   171603.875 <none> (D)  
+### syn/out_c1_on_6667
+soc_top                                                                       41045 184227.368     0.000   184227.368 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         382   1443.924     0.000     1443.924 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              125    351.234     0.000      351.234 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        2923   9232.290     0.000     9232.290 <none> (D)  
+### syn/out_c1e0_p4.4
+soc_top                                                    46432 184573.695     0.000   184573.695 <none> (D)  
+### syn/out_c1e0_p4.6
+soc_top                                                    43248 180456.511     0.000   180456.511 <none> (D)  
+### syn/out_c1e0_p4.8
+soc_top                                                    42352 179571.261     0.000   179571.261 <none> (D)  
+### syn/out_c1e1_p4.4
+soc_top                                                                       50472 196909.532     0.000   196909.532 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         383   1445.634     0.000     1445.634 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3417   9923.198     0.000     9923.198 <none> (D)  
+### syn/out_c1e1_p4.6
+soc_top                                                                       48246 193790.954     0.000   193790.954 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         383   1445.976     0.000     1445.976 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    351.576     0.000      351.576 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3315   9804.524     0.000     9804.524 <none> (D)  
+### syn/out_c1e1_p4.8
+soc_top                                                                       47882 193443.995     0.000   193443.995 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         384   1446.318     0.000     1446.318 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3296   9794.264     0.000     9794.264 <none> (D)  
+### syn/out_e0_p4.4
+soc_top                                                    29828 137393.422     0.000   137393.422 <none> (D)  
+### syn/out_e0_p4.5
+soc_top                                                    29278 136578.693     0.000   136578.693 <none> (D)  
+### syn/out_e0_p4.6
+soc_top                                                    28452 135685.833     0.000   135685.833 <none> (D)  
+### syn/out_e0_p4.7
+soc_top                                                    28529 136578.402     0.000   136578.402 <none> (D)  
+### syn/out_e0_p4.8_hvt
+soc_top                                                    28699 138380.297     0.000   138380.297 <none> (D)  
+### syn/out_e0_p6.667_hvt
+soc_top                                                    23394 131936.453     0.000   131936.453 <none> (D)  
+### syn/out_e1_p4.4
+soc_top                                                                       33608 149072.620     0.000   149072.620 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         384   1447.002     0.000     1447.002 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3383   9931.817     0.000     9931.817 <none> (D)  
+### syn/out_e1_p4.5
+soc_top                                                                       33677 149182.829     0.000   149182.829 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         382   1445.634     0.000     1445.634 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3486  10024.225     0.000    10024.225 <none> (D)  
+### syn/out_e1_p4.6
+soc_top                                                                       32761 148072.595     0.000   148072.595 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         382   1445.634     0.000     1445.634 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3296   9825.797     0.000     9825.797 <none> (D)  
+### syn/out_e1_p4.7
+soc_top                                                                       32491 148401.051     0.000   148401.051 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         382   1445.634     0.000     1445.634 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              124    352.602     0.000      352.602 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3245   9727.916     0.000     9727.916 <none> (D)  
+### syn/out_e1_p4.8_hvt
+soc_top                                                                       32225 150414.491     0.000   150414.491 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         386   1461.366     0.000     1461.366 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              124    354.996     0.000      354.996 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3321  10115.813     0.000    10115.813 <none> (D)  
+### syn/out_e1_p6.667_hvt
+soc_top                                                                       27403 144416.084     0.000   144416.084 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         386   1455.210     0.000     1455.210 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              125    353.628     0.000      353.628 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        2947   9654.318     0.000     9654.318 <none> (D)  
+### syn/out_e1rc2_p4.4
+soc_top                                                                       33618 149277.461     0.000   149277.461 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         384   1447.002     0.000     1447.002 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              125    350.892     0.000      350.892 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES2        3393  10067.796     0.000    10067.796 <none> (D)  
+### syn/out_off_6667
+soc_top                                                    22872 128419.376     0.000   128419.376 <none> (D)  
+### syn/out_on_6667
+soc_top                                                                       26870 140364.445     0.000   140364.445 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         381   1442.898     0.000     1442.898 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              125    351.234     0.000      351.234 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        2910   9206.298     0.000     9206.298 <none> (D)  
+### syn/out_on_rc2
+soc_top                                                                       32006 147219.578     0.000   147219.578 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         382   1445.634     0.000     1445.634 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES2        3375   9998.028     0.000     9998.028 <none> (D)  
+### syn/out_only_IPC_FIFO_p4.8
+soc_top                                                       27681 136005.159     0.000   136005.159 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb         380   1442.898     0.000     1442.898 <none> (D)  
+### syn/out_only_PMU_p4.8
+soc_top                                                    27544 134877.362     0.000   134877.362 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb           121    348.156     0.000      348.156 <none> (D)  
+### syn/out_only_SHA256_p4.8
+soc_top                                                                       31208 145083.634     0.000   145083.634 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3326   9809.723     0.000     9809.723 <none> (D)  
+### syn/out_repeat_on
+soc_top                                                                       31937 146982.435     0.000   146982.435 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         382   1445.634     0.000     1445.634 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3274   9760.817     0.000     9760.817 <none> (D)  
+### syn/out_soc_extra_off
+soc_top                                                    27996 135120.918     0.000   135120.918 <none> (D)  
+### syn/out_soc_extra_on
+soc_top                                                                       31937 146982.435     0.000   146982.435 <none> (D)  
+  g_ipc_fifo.u_ipc_fifo                    ipc_fifo_apb                         382   1445.634     0.000     1445.634 <none> (D)  
+  g_pmu.u_pmu                              pmu_apb                              123    350.550     0.000      350.550 <none> (D)  
+  g_sha256.u_sha256                        sha256_apb_SHA_ROUND_CYCLES1        3274   9760.817     0.000     9760.817 <none> (D)  
