@@ -94,5 +94,5 @@ Mỗi lỗi sửa một dòng RTL trong bản sao, dựng lại `tb_soc` M1W1 v�
 ## 5. Còn lại
 
 - GLS trên netlist Genus 9 macro ở server (đã hoàn thành 09/12): netlist `CORE1=1` của Phúc, `CORE1=1 bash scripts/gls_soc.sh` với `OUT` tương đối, 85/85 PASS gồm 6 bài `dual_*` (`appendix/gls_soc_v2/core1/`, `docs/sta_results.md` mục 10.6).
-- `HART_ID` chưa có (V2-27, chờ nhóm quyết). Các test phân biệt hai lõi bằng `RESET_PC`.
+- Không làm `HART_ID` (chốt 12/12, RTL đã đóng băng ở `31de447`). Các test phân biệt hai lõi bằng `RESET_PC`.
 - Chưa có test C cho lõi 2 (`link_core1.ld`). Hạ tầng `+imem1` đã đủ để thêm.

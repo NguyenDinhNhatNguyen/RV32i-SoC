@@ -18,9 +18,11 @@ rv32_core ── nạp lệnh ──► IMEM (4 macro) + boot ROM
 
 Đặc tả: [SoC](docs/spec/soc_spec.md), [ngoại vi](docs/spec/periph.md), [accelerator](docs/spec/accel.md), [lõi](docs/spec/core.md). Mục lục tài liệu: [docs/README.md](docs/README.md).
 
-## Trạng thái (26/11)
+## Trạng thái (12/12)
 
-Từ 28/11 nhóm làm thêm V2 (lõi 5 tầng, accelerator tự cộng dồn, xem Sheet). RTL trên `main` đã có thay đổi của V2. Bản V1 đã sign-off ở bảng dưới nằm ở tag `v1-signoff`, chạy lại hoặc kiểm V1 thì dùng tag này.
+Bản nộp V2 dùng một lõi 3 tầng, thư viện chuẩn, RTL đóng băng ở commit `31de447` (07/12). Layout V2 cuối `_v2_12` (V2-13, 10/12): Tempus 4 view theo `soc.sdc` ở 6,667 ns còn -0,112 ns (khoảng 147,5 MHz), LEC g2g PASS, LVS MATCH, IR đạt, Pegasus còn 57 lỗi VIAk và 27 antenna (`docs/sta_results.md` mục 10.7, `docs/pv_signoff.md` mục 7). Lõi 5 tầng, hai lõi, HVT và LVT là phần khảo sát. Nhóm chốt bản nộp ngày 14/12, tiến độ ở Sheet.
+
+Bản V1 đã sign-off ở bảng dưới nằm ở tag `v1-signoff`, chạy lại hoặc kiểm V1 thì dùng tag này.
 
 Các cờ cấu hình V2 khi lint, mô phỏng và tổng hợp (`Makefile`, `syn/scripts/synth_soc.tcl`):
 
@@ -28,6 +30,8 @@ Các cờ cấu hình V2 khi lint, mô phỏng và tổng hợp (`Makefile`, `sy
 - `CORE5=1`: chuyển sang lõi 5 tầng `rv32_core5` (BTB 16, RAS 4, HPM).
 - `CORE1=1`: bật lõi thứ hai cùng `IMEM1` (`0x0000_8000`, tổng 9 macro SRAM) và khối `smp_apb` (spinlock + mailbox ở khe 11).
 - `EXTRA=1` (hoặc từng cờ `SOC_HAS_IPC_FIFO=1`, `SOC_HAS_SHA256=1`, `SOC_HAS_PMU=1`): bật 3 khối mở rộng ở khe APB 12 đến 14 (`ipc_fifo_apb`, `sha256_apb` kèm Secure Boot ROM `fw/boot/boot_sec.S`, `pmu_apb`), nâng `SOC_APB_N = 15` và `SOC_IRQ_N = 9`. Mặc định `EXTRA=0` tắt hoàn toàn các khối này.
+
+Kết quả V1 (tag `v1-signoff`, 26/11):
 
 | Phần | Kết quả |
 | --- | --- |

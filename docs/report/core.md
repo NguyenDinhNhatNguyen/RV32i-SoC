@@ -542,7 +542,7 @@ Lõi nộp là lõi 3 tầng `rv32_core`, RV32IM + Zicsr, BTB 8 entry (D-041, `d
 | `CORE1` | Mặc định 0 | 1, thêm lõi 2 (V2-26) | map mục 7.1 |
 | `EXTRA` | 0 | 1, bật cả 3 khối mở rộng | map mục 9 |
 
-- Layout cuối dùng 1 lõi hay 2 lõi: chờ chốt (V2-12, V2-13).
+- Layout cuối dùng 1 lõi (chốt 12/12). RTL hai lõi giữ làm phần mở rộng, layout hai lõi V2-30 đã huỷ.
 - Lõi 5 tầng mặc định có BTB 16 entry, RAS 4 entry, `LOAD_FWD=1`, `MEM_OVERLAP=0`, `ENABLE_HPM=0` (core5 mục 4 và 8).
 - Lý do giữ lõi 3 tầng: với CoreMark rv32im, lõi 5 tầng chạy 1 100 950 chu kỳ so với 934 641, gấp 1,178 lần (`docs/v2_cpi_estimate.md` mục 8). Tần số tăng thêm không bù được phần này (`docs/sta_results.md` mục 8.4).
 - Lõi 5 tầng mất thêm chu kỳ ở ba chỗ: chuyển hướng tốn 3 chu kỳ thay vì 1, load-use, và truy cập bộ nhớ liền nhau khi `MEM_OVERLAP=0` (V2-05, `docs/v2_hpm.md` mục 3 và 4).

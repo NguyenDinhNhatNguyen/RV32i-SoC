@@ -2,7 +2,7 @@
 
 Kiểm lõi 5 tầng (`rtl/core5`) chạy đúng như lõi 3 tầng (`rtl/core`) theo bước S1 của `v2_plan.md`: cùng chương trình thì hai lõi phải hoàn thành cùng lệnh, cùng thứ tự, cùng kết quả. Ngày chạy: 04/12/2026, repo ở commit `82f34de` cộng các thay đổi dưới đây.
 
-Phần 2 và 3 của V2-11 (GLS và công suất của V2) chờ netlist của V2-12.
+Phần 2 và 3 của V2-11 (GLS và công suất của V2) xem mục 5.
 
 ## 1. Cách chạy
 

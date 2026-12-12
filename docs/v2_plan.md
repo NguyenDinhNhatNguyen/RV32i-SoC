@@ -2,6 +2,8 @@
 
 Chốt ngày 30/11, cả nhóm đồng ý, thay phương án một lõi ngày 28/11. N36-X gồm hai lõi 5 tầng, crossbar, bộ nhớ mới, thêm ngoại vi và SYSCTRL. Bản V1 đã sign-off ở tag `v1-signoff`. Tiến độ từng việc ở Sheet, tab "Công việc" (V2-01 đến V2-30).
 
+Cập nhật 12/12: từ 04/12 nhóm chốt lõi 3 tầng là lõi chính, lõi 5 tầng là phần phân tích. Bus hai lõi dùng `sys_bus` 4 master, crossbar để sau. RTL đóng băng ở `31de447`. Bản nộp V2 là một lõi 3 tầng (layout V2-13). Layout hai lõi (V2-30) và `HART_ID` đã huỷ, RTL hai lõi giữ làm phần mở rộng.
+
 ## 1. Bậc và đường lui
 
 Bậc nào dừng cũng nộp được bậc thấp hơn.
