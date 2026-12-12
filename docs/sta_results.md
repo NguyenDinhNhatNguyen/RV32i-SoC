@@ -456,3 +456,21 @@ Cùng RTL và chu kỳ với mục 10.1. Bản HVT dùng `SYN_EXTRA_LIBS` là `.
 - 115 điểm Abort chỉ nằm ở `u_core/g_md` (bộ nhân chia) và `u_apb`, giống lần LEC `CORE1=1` của Phúc (187 Abort, 140 ở bộ nhân chia của hai lõi, 47 ở `u_apb`). Đây là giới hạn của Conformal L, giống V1.
 - Ảnh bộ nhớ build ở nhà trên `31de447` (`make fw-soc fw-soc-c bench-soc` và `make fw-soc CORE1=1`), chép lên server.
 - Trên server, chạy GLS bằng `bash scripts/gls_soc.sh` với `OUT` là đường dẫn tương đối trong repo. Script ghi log bằng `-l "$REPO/$log"`, nên `OUT` tuyệt đối làm Xcelium không mở được log. `make gls-soc CORE1=1` trong clone vừa build ở cấu hình khác sẽ đổi `BUILD_KEY` của Makefile và xóa hết ảnh bộ nhớ.
+
+### 10.7 Tempus sau layout V2 cuối `_v2_12` (V2-13)
+
+Layout Phúc chạy thay Nguyên ngày 10/12 (`~/rv32i-phuc/pnr/out_soc_v2_12`). Netlist V2-12 ở mục 10.1, cấu hình giống `_ctrl`: lõi 420,0 × 420,7 µm, `SKEW=0.050`, không đặt `VIA_EFFORT` và `VIA_RESERVE`. Phúc chạy Tempus 4 view với `soc_6p667.sdc`. Phát kiểm lại số từ report ngày 11/12. Report Tempus ở `appendix/sta_soc_v2_12/`, report Innovus ở `appendix/pnr_soc_v2_12/`.
+
+| Lần chạy | Uncertainty setup / hold (ns) | Setup (TNS, số endpoint) | Hold | Recovery | Removal |
+| --- | --- | --- | --- | --- | --- |
+| `base` | 0,15 / 0,08 (SDC) | -0,112 (-1,968, 50) | +0,011 | +3,966 | +0,027 |
+| `unc` | 0,05 / 0,03 | -0,012 (-0,012, 1) | +0,061 | +4,066 | +0,077 |
+
+- Bản `base` còn 64 endpoint vi phạm setup: 50 ở nhóm `clk` và 14 ở chân `E` của ICG (xấu nhất -0,089). Chia theo đích: 30 ở `if_pc_q_reg`, 14 ở ICG, 8 ở BTB, 7 ở bộ nhân, 5 ở chân vào của macro. Đường xấu nhất từ macro IMEM bank 0 tới `u_core.if_pc_q_reg[29]`, giống `_ctrl` và V1.
+- Theo `soc.sdc`, layout này đạt khoảng 6,78 ns (147,5 MHz), chưa sạch ở 6,667 ns. Với uncertainty chỉ còn jitter, cũng còn đúng 1 endpoint -0,012 ns (khoảng 149,7 MHz).
+- Hold, recovery, removal dương ở cả hai lần. View `av_setup_fast`, `av_hold`, `av_hold_slow` không có vi phạm setup.
+- So với `_ctrl` (mục 10.3): setup kém 59 ps, hold kém 2 ps, removal kém 72 ps. Netlist khác nhau: `_ctrl` dùng netlist V1 (02/12), `_v2_12` dùng netlist V2-12 có thêm SYSCTRL, CRC32, spinlock, mailbox, nên cell chuẩn tăng khoảng 5% (mục 10.1).
+- Innovus sau route báo setup -0,143 ns (82 đường, 66 reg2reg, 16 reg2cgate), hold +0,007. Tempus 4 view tốt hơn Innovus 31 ps.
+- Innovus: 0 DRC, 0 antenna, max_cap 0, max_fanout 0, max_tran 5 net (17 chân, xấu nhất -0,109 ns ở boot ROM. 2 net ở boot ROM, 1 ở DMA, 1 ở bộ nhân, 1 ở ALU). Cell chuẩn 82 852 µm², mật độ ngoài macro 73,5%.
+- SDF hai góc của layout này ở `~/sdf_soc_v2_12/` trên server (`soc_top_setup.sdf` và `soc_top_hold.sdf`, Phúc xuất), không đưa vào git. SDF không phụ thuộc chu kỳ của SDC nên GLS dùng được ngay.
+- Còn: chạy Tempus 4 view ở chu kỳ sign-off khoảng 6,79 ns (6,667 + 0,112, làm tròn lên và để dư) để có setup dương theo `soc.sdc`, rồi ghi tần số sign-off cho cổng G2.

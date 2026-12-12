@@ -1,6 +1,6 @@
 # Khảo sát PPA của V2 (V2-15)
 
-Chủ: Phát. Gom mọi điểm đã chạy của `soc_top` vào một bảng để chọn điểm làm G2 (11/12). Số lấy từ report trong `appendix/`, không chạy lại tool. Ngày 04/12, thêm dòng 16 đến 20 ngày 09/12.
+Chủ: Phát. Gom mọi điểm đã chạy của `soc_top` vào một bảng để chọn điểm làm G2 (11/12). Số lấy từ report trong `appendix/`, không chạy lại tool. Ngày 04/12, thêm dòng 16 đến 20 ngày 09/12, dòng 21 ngày 11/12.
 
 ## 1. Điều kiện đo
 
@@ -36,9 +36,11 @@ WNS âm là trượt timing ở chu kỳ đó.
 | 18 | Tổng hợp | freeze | 3 tầng | LVT | 6,667 | 150 | +0,4 ps | 62 288 | 60,7 | 1,139 | 7,6 | 482 | `synth_soc_v2_vt/lvt_p6p667/` |
 | 19 | **Sau layout** | V1 | 3 tầng | Chuẩn | 6,667 | 150 | -0,053 ns, **+0,047 ns** khi uncertainty chỉ jitter | | | | | 482 | `sta_soc_v2_ctrl/` (layout `_ctrl`) |
 | 20 | **Sau layout** | freeze | 2 lõi 3 tầng (`CORE1=1`) | Chuẩn | 6,667 | 150 | **-0,372 ns** (đạt khoảng 142 MHz) | | | | | | `sta_soc_v2c2/` (layout của Phúc) |
+| 21 | **Sau layout** | freeze | 3 tầng | Chuẩn | 6,667 | 150 | -0,112 ns (đạt khoảng 147,5 MHz), -0,012 ns khi uncertainty chỉ jitter | 82 852 | 80,8 | | | 473 (ở 147,5 MHz) | `sta_soc_v2_12/`, `pnr_soc_v2_12/` (layout V2-13 `_v2_12`) |
 
 Ghi chú:
 - Dòng 14 và 15: công suất là Innovus với toggle mặc định trên layout, µW/MHz tính theo chu kỳ PnR (9 ns và 6,667 ns). Công suất theo testcase của V1 sau layout là 0,580 đến 0,965 mW (`docs/power_soc.md` mục 9). Mật độ ngoài macro: 63,7% (dòng 14) và 69,4% (dòng 15). Dòng 15 đạt khoảng 149 MHz với uncertainty của SDC, sạch 150 MHz với uncertainty chỉ jitter (`docs/sta_results.md` mục 9.1).
+- Dòng 21: layout V2 cuối (V2-13, Phúc chạy 10/12) trên netlist dòng 16. Mật độ ngoài macro 73,5%. Cell chuẩn tăng 28,6% so với tổng hợp (dòng 16), gần mức 27% của dòng 3 và 15. Setup kém layout `_ctrl` (dòng 19) 59 ps, nên tần số sign-off theo `soc.sdc` khoảng 147,5 MHz, chưa có lần Tempus xác nhận ở chu kỳ đó (`docs/sta_results.md` mục 10.7). CoreMark/s tính ở 147,5 MHz.
 - Dòng 10: 3,6 ns trượt 5 ps, nên trần của lõi 3 tầng có LVT là khoảng 3,61 ns.
 - Dòng 11: lõi 5 tầng ở 4,5 ns có trần khoảng 4,52 ns (`docs/sta_results.md` mục 8.2).
 - LVT tăng leakage khoảng 46% (0,0114 lên 0,0166 mW ở 4,5 ns), dưới 1% tổng công suất tool.
@@ -66,7 +68,7 @@ Cả hai phương án dùng lõi 3 tầng, đúng với quyết định của nh
 
 ## 5. Còn thiếu
 
-- Điểm sau layout của netlist V2-12 một lõi (dòng 16): chờ V2-13 (10 đến 11/12).
+- Điểm sau layout của netlist V2-12 một lõi: đã có (dòng 21, đã hoàn thành 11/12). Còn Tempus ở chu kỳ sign-off khoảng 6,79 ns và công suất Innovus của layout này.
 - Công suất theo testcase cho các điểm V2: chờ GLS và SAIF của V2-11.
 - Bản hai lõi: đã tổng hợp (Phúc, WNS 0 ps ở 6,667 ns) và có layout `_v2c2` (dòng 20), cần sửa timing nếu dùng.
 - Diện tích và công suất Innovus của dòng 19 và 20.

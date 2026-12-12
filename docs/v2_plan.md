@@ -55,6 +55,19 @@ DMEM giữ 16 KB, tổng 9 macro: IMEM0 16 KB (4), IMEM1 4 KB (1), DMEM 16 KB (4
 | 12 đến 18/12 | Report, hai buổi review, sửa sign-off | M4 18/12 |
 | 19 đến 20/12 | Nộp | |
 
+Tiêu chí từng cổng, chép từ Sheet tab "Mốc". Sheet và docs lệch nhau thì theo Sheet.
+
+| Cổng | Ngày | Tiêu chí | Không đạt thì |
+| --- | --- | --- | --- |
+| C0 | 30/11 | CPI dự đoán đủ thấp để f / CPI hơn V1 | Quay về 4 tầng |
+| C1 | 02/12 | Lõi 5 tầng pass `rv32ui`, `rv32um` | Giữ lõi 3 tầng |
+| C2 | 04/12 | Lõi 5 tầng pass full regression | Bỏ lõi mới |
+| G1 | 04/12 | Biết trần tần số lõi cũ, chốt đích V2 (từ 150 MHz, cố 200 MHz) | |
+| S2 | 05/12 | SYSCTRL, CRC32, ngắt, bộ đếm pass | Tắt khối chưa pass bằng tham số |
+| S3 giữa | 05/12 | Bus 4 master pass test đơn vị, hai lõi chạy được một chương trình | Dừng S3 |
+| Freeze | 07/12 | Đóng băng RTL V2 | Tắt tính năng chưa pass |
+| G2 | 11/12 | V2 sạch sign-off và f / CPI cao hơn V1 | Nộp V1 |
+
 Đích hiệu năng: nhắm 200 MHz, chấp nhận từ 150 MHz. Điểm thứ hai ở 100 MHz mật độ cao chỉ làm khi điểm đầu đã sạch. Checklist sign-off ở Sheet, tab "PPA V2".
 
 ## 6. Kiểm chứng
