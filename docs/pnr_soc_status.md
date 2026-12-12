@@ -226,3 +226,29 @@ Cùng netlist 02/12, lõi 420 x 420,7 µm, `SKEW=0,050`, theo `3978e11` (TOP_LAY
 - Antenna giảm từ 396 (V2-09 cũ) xuống 49 ở cả ba lần, nên đến từ `3978e11` (cell TIE), không phải option via.
 - Các số trước đó cùng luật: V1 32, V2-09 cũ 50, `route_viaopt` 55.
 - Kết luận: option via làm lỗi `VIAk` tăng chứ không giảm. Chọn `_ctrl` làm layout V2-09. Lần PnR cuối sau RTL freeze chạy không đặt `VIA_EFFORT` và `VIA_RESERVE`. Hai biến vẫn nằm trong `run_all.tcl`, mặc định tắt. Còn khoảng 40 lỗi `VIAk`, mức gần V1, ghi nhận trong báo cáo.
+
+## 10. V2-13: layout V2 cuối `_v2_12` (10/12, Phúc chạy)
+
+Netlist V2-12 đóng băng `31de447` (Genus 6,667 ns, một lõi, 8 macro), lõi 420,0 × 420,7 µm, `SKEW=0.050`, không đặt `VIA_EFFORT` và `VIA_RESERVE`, theo `3978e11`. Phúc chạy thay Nguyên vì Nguyên chưa vào được server. Database `~/rv32i-phuc/pnr/run_soc_v2_12/DBS/route.enc.dat`. Report ở `appendix/pnr_soc_v2_12/`, `appendix/pv_signoff_v2_12/`, `appendix/ir_drop_v2_12/`, `appendix/sta_soc_v2_12/`.
+
+| Mục | `_v2_12` (V2-13) | `_ctrl` (V2-09) | V1 |
+| --- | --- | --- | --- |
+| Cell chuẩn (µm²), số cell | 82 852, 29 680 | 78 307 | |
+| Setup Innovus sau route (ns) | -0,143 | -0,048 | |
+| Tempus 4 view theo `soc.sdc` (ns) | -0,112 (khoảng 147,5 MHz) | -0,053 | +0,977 ở 10 ns |
+| Tempus chỉ jitter (ns) | -0,012 (khoảng 149,7 MHz) | +0,047 | |
+| Hold, recovery, removal Tempus (ns) | +0,011, +3,966, +0,027 | +0,013, +4,110, +0,099 | |
+| Pegasus DRC (VIAk) | 57 | 40 | 32 |
+| Pegasus antenna | 27 | 49 | 23 |
+| LVS | MATCH | MATCH | MATCH |
+| LEC g2g | PASS, 0 Non-eq | PASS, 0 Non-eq | |
+| IR tĩnh A / B (mV) | 1,47 / 3,01 | 1,30 / 3,41 | 1,69 (A) |
+| IR động A / B (mV) | 17,9 / 20,4 | 11,0 / 14,8 | |
+| Skew góc slow (ps) | 100 | 122 | 131 |
+| `max_tran` sau route | 5 net, -0,109 ns | 7 net, -0,103 ns | 0 |
+
+- Số `_v2_12` đối chiếu từ file đã commit trong `appendix/` ngày 12/12. Riêng LEC g2g chưa mở lại report gốc.
+- Cả 57 lỗi VIAk nằm ở vùng cell chuẩn, 0 ở macro. Antenna 27 gồm 6 lỗi gần macro và 21 ở vùng cell chuẩn.
+- Netlist V2-12 có thêm SYSCTRL, CRC32, ngắt, spinlock, mailbox nên cell chuẩn tăng 5,0% so với V1 và setup kém `_ctrl` 59 ps theo `soc.sdc`.
+- Theo `soc.sdc`, `_v2_12` đóng khoảng 6,78 ns. Ở đúng 6,667 ns (150 MHz) chưa sạch. Cần Tempus ở chu kỳ khoảng 6,8 ns để có setup dương (nhờ Phát, 12/12).
+- Còn mở: `max_tran` 5 net, skew 100 ps (mục tiêu 50 ps), VIAk 57. Còn 19 cảnh báo special-route trên lưới VSS Metal7 (0 net tín hiệu).

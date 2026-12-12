@@ -279,7 +279,8 @@ Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050
 - Option via làm lỗi tăng, nên layout chọn là `_ctrl`. Antenna giảm từ 396 xuống 49 nhờ cell TIE.
 - Tempus 4 view trên `_ctrl`: theo `soc.sdc` setup -0,053 ns (khoảng 149 MHz), hold +0,013 ns. Chỉ có jitter thì setup +0,047 ns. Sign-off chính theo `soc.sdc` (sta mục 10.3).
 - Phúc: LEC g2g PASS (4078 Equivalent, 0 Non-eq), IR tĩnh 1,30 và 3,41 mV, IR động 11,0 và 14,8 mV, 0 vi phạm.
-- Netlist của `_ctrl` là bản 02/12, chưa phải netlist RTL freeze (`31de447`). Số trên netlist V2-12 (V2-13): TBD.
+- Netlist của `_ctrl` là bản 02/12, chưa phải netlist RTL freeze (`31de447`).
+- Layout V2 cuối `_v2_12` (V2-13, 10/12, netlist V2-12 đóng băng `31de447`, cùng cấu hình `_ctrl`): cell chuẩn 82 852 µm², Tempus theo `soc.sdc` setup -0,112 ns (khoảng 147,5 MHz), chỉ jitter -0,012 ns, Pegasus DRC 57 lỗi VIAk và antenna 27, LVS MATCH, LEC g2g PASS, IR tĩnh 1,47 và 3,01 mV, IR động 17,9 và 20,4 mV, skew 100 ps, `max_tran` 5 net (pnr mục 10).
 
 ## W.6 Các quyết định chính
 
