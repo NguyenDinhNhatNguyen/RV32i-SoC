@@ -1,0 +1,471 @@
+[2026-12-14 02:00:38] [fin_p52] PID 61513 cho khoa
+[2026-12-14 04:01:36] [fin_p52] giu khoa, cho tai khoan ranh
+[2026-12-14 04:01:56] [fin_p52] BAT DAU
+== 04:01 innovus batch, DB=/home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat, activity=0.1, EM=0, log: /home/s23521043/v212_eval/power/run_ir_act0.1/innovus.log
+== Steps
+IR: OK    restoreDesign /home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat
+IR: OK    core/die box
+IR: OK    power analysis mode (write static currents)
+IR: OK    reset activity
+IR: OK    default activity 0.1, period 5.835 ns
+IR: OK    power output dir
+IR: OK    report_power for rail analysis
+IR: current files: /home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/static_VDD.ptiavg /home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/static_VSS.ptiavg
+IR: OK    rail mode era_static, view av_setup, tech /home/eda/library/cadence/gpdk045_v_6_0/qrc/typical/qrcTechFile
+IR: VDD special wire shapes: blockRing blockwire corewire followpin ring stripe, layers: Metal1 Metal4 Metal5 Metal6 Metal7 Metal8
+IR: ring wire Metal7 box 11.5 11.51 13.5 468.24
+IR: ring wire Metal7 box 466.5 11.51 468.5 468.24
+IR: ring wire Metal8 box 11.5 11.51 468.5 13.51
+IR: ring wire Metal8 box 11.5 466.24 468.5 468.24
+IR: pads: extent 11.5 11.51 468.5 468.24, layer Metal7 Metal8, 4 wires, file /home/s23521043/v212_eval/power/run_ir_act0.1/reports/VDD.pp
+IR: OK    pads from the VDD ring
+IR: OK    set_pg_nets VDD 0.9 V, threshold 0.8550 V
+IR: OK    set_pg_nets VSS 0 V, threshold 0.0450 V
+IR: OK    rail analysis domain
+IR: OK    set_power_data
+IR: OK    set_power_pads VDD (xy file)
+IR: 121 result files in /home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail
+IR: OK    analyze_rail VDD
+IR: done, reports in /home/s23521043/v212_eval/power/run_ir_act0.1/reports
+== Errors (first 15)
+== Lines about IR drop in the log
+Begin IR Drop (Linear) Report Generation
+  Minimum, Average, Maximum IR Drop: 0.898V, 0.900V, 0.900V
+    Layer with maximum IR Drop:  metal1_conn
+Ended IR Drop (Linear) Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=428.41MB/6659.68MB/2623.06MB)
+Begin IR Drop (Limit) Report Generation
+  Minimum, Average, Maximum IR Drop: 0.898V, 0.900V, 0.900V
+    Layer with maximum IR Drop:  metal1_conn
+Ended IR Drop (Limit) Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=430.75MB/6659.68MB/2623.06MB)
+Begin Instance Based IR Drop Report Generation
+  Minimum, Average, Maximum Instance Based IR Drop: 0.898V, 0.900V, 0.900V
+Ended Instance Based IR Drop Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=431.32MB/6659.68MB/2623.06MB)
+  Minimum, Average, Maximum Voltage Source Current: -0.273mA, -0.203mA, -0.130mA
+  Minimum, Average, Maximum Resistor Voltage: 0.000V, 0.534uV, 45.657uV
+== rail_missing_files (if any)
+== Rail result files
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/steps.txt
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/boxes.txt
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/power_act0.1.rpt
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/static_VSS.ptiavg
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/static_VDD.ptiavg
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/voltus_power.ptifiles
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/power.db
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/cellIDMap
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/.top.power.db
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/power/power.db.cnstr.tcl
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/VDD.pp
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.grid.report
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.defInstData
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/layerInfo
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.cellviews
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.pgv_table.rpt
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.mnode
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.nodel
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.nodeinstid
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml07
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml08
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml09
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml10
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml11
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml12
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml13
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml14
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml15
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml16
+/home/s23521043/v212_eval/power/run_ir_act0.1/reports/rail/VDD_25C_avg_1/VDD.ml18
+== 04:03 innovus batch, DB=/home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat, activity=0.5, EM=1, log: /home/s23521043/v212_eval/power/run_ir_act0.5_em/innovus.log
+== Steps
+IR: OK    restoreDesign /home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat
+IR: OK    core/die box
+IR: OK    power analysis mode (write static currents)
+IR: OK    reset activity
+IR: OK    default activity 0.5, period 5.835 ns
+IR: OK    power output dir
+IR: OK    report_power for rail analysis
+IR: current files: /home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/static_VDD.ptiavg /home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/static_VSS.ptiavg
+IR: OK    rail mode era_static, view av_setup, tech /home/eda/library/cadence/gpdk045_v_6_0/qrc/typical/qrcTechFile, avg EM, techgen rules
+IR: VDD special wire shapes: blockRing blockwire corewire followpin ring stripe, layers: Metal1 Metal4 Metal5 Metal6 Metal7 Metal8
+IR: ring wire Metal7 box 11.5 11.51 13.5 468.24
+IR: ring wire Metal7 box 466.5 11.51 468.5 468.24
+IR: ring wire Metal8 box 11.5 11.51 468.5 13.51
+IR: ring wire Metal8 box 11.5 466.24 468.5 468.24
+IR: pads: extent 11.5 11.51 468.5 468.24, layer Metal7 Metal8, 4 wires, file /home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/VDD.pp
+IR: OK    pads from the VDD ring
+IR: OK    set_pg_nets VDD 0.9 V, threshold 0.8550 V
+IR: OK    set_pg_nets VSS 0 V, threshold 0.0450 V
+IR: OK    rail analysis domain
+IR: OK    set_power_data
+IR: OK    set_power_pads VDD (xy file)
+IR: 141 result files in /home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail
+IR: OK    analyze_rail VDD
+IR: EM report files: 0
+IR: done, reports in /home/s23521043/v212_eval/power/run_ir_act0.5_em/reports
+== Errors (first 15)
+== Lines about IR drop in the log
+Begin IR Drop (Linear) Report Generation
+  Minimum, Average, Maximum IR Drop: 0.896V, 0.900V, 0.900V
+    Layer with maximum IR Drop:  metal1_conn
+Ended IR Drop (Linear) Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=437.88MB/6666.11MB/2632.85MB)
+Begin IR Drop (Limit) Report Generation
+  Minimum, Average, Maximum IR Drop: 0.896V, 0.900V, 0.900V
+    Layer with maximum IR Drop:  metal1_conn
+Ended IR Drop (Limit) Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=440.22MB/6666.11MB/2632.85MB)
+Begin Instance Based IR Drop Report Generation
+  Minimum, Average, Maximum Instance Based IR Drop: 0.896V, 0.900V, 0.900V
+Ended Instance Based IR Drop Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=441.55MB/6666.11MB/2632.85MB)
+  Minimum, Average, Maximum Voltage Source Current: -0.782mA, -0.531mA, -0.277mA
+  Minimum, Average, Maximum Resistor Voltage: 0.000V, 0.723uV, 0.153mV
+== rail_missing_files (if any)
+== Rail result files
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/steps.txt
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/boxes.txt
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/power_act0.5.rpt
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/static_VSS.ptiavg
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/static_VDD.ptiavg
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/voltus_power.ptifiles
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/power.db
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/cellIDMap
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/.top.power.db
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/power/power.db.cnstr.tcl
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/VDD.pp
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.grid.report
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.defInstData
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/layerInfo
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.cellviews
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.pgv_table.rpt
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.mnode
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.nodel
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.nodeinstid
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml07
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml08
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml09
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml10
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml11
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml12
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml13
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml14
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml15
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml16
+/home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/VDD.ml17
+== Current density (EM) section of VDD.main.rpt (an empty J/Jmax line means no EM limit was loaded)
+CURRENT DENSITY ANALYSIS
+==============================
+Minimum, Average, Maximum J/Jmax:
+Number of Violations: 0
+    Please refer to /home/s23521043/v212_eval/power/run_ir_act0.5_em/reports/rail/VDD_25C_avg_1/Reports/VDD/rj.gif for more details
+
+
+== Lines about EM in the log
+setenv enable_dfm_mask_conflict_shape false
+setenv enable_dfm_mask_conflict_shape false
+Info: Using EM Rules from : '/home/eda/library/cadence/gpdk045_v_6_0/qrc/typical/qrcTechFile'
+Begin Current Density (J/JMAX) Report Generation
+  Minimum, Average, Maximum Current Density (J/JMAX): 0.000, 10.342m, 0.450
+Ended Current Density (J/JMAX) Report Generation: (cpu=0:00:04, real=0:00:04, mem(process/total/peak)=566.79MB/6666.11MB/2632.85MB)
+== 04:05 innovus batch, DB=/home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat, activity=0.1, period=5.835 ns, log: /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/innovus.log
+== Steps
+DYN: OK    restoreDesign /home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat
+DYN: OK    power mode dynamic_vectorless, view av_setup
+DYN: OK    reset activity
+DYN: OK    default activity 0.1, period 5.835 ns
+DYN: OK    dynamic time step 50 ps
+DYN: OK    power output dir
+DYN: OK    report_power (dynamic)
+DYN: current files: /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/power/dynamic_VDD.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/power/dynamic_VSS.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/power/dynamic_generalVDD.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/power/dynamic_generalVSS.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/power/static_VDD.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/power/static_VSS.ptiavg
+DYN: OK    rail mode era_dynamic
+DYN: OK    set_pg_nets VDD 0.9 V, threshold 0.8550 V
+DYN: OK    set_pg_nets VSS
+DYN: OK    rail analysis domain
+DYN: OK    set_power_data dynamic
+DYN: OK    set_power_pads VDD (xy file of the static run)
+DYN: 158 result files in /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/rail
+DYN: OK    analyze_rail VDD (era_dynamic)
+DYN: done, reports in /home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports
+== Errors (first 15)
+== IR drop per layer (/home/s23521043/v212_eval/power/run_ir_dyn_act0.1/reports/rail/VDD_25C_dynamic_1/Reports/VDD/VDD.layerbased_ir.rpt)
+Layer                | IR drop (volt) | IR drop range (volt) | Elements
+---------------------|----------------|----------------------|---------
+metal8_conn          | 0.000985       | 0.9      -> 0.899    | 1437
+metal7_conn          | 0.000987       | 0.9      -> 0.899    | 1895
+metal6_conn          | 0.000986       | 0.9      -> 0.899    | 1473
+metal5_conn          | 0.00099        | 0.9      -> 0.899    | 1523
+metal4_conn          | 0.000994       | 0.9      -> 0.899    | 1489
+metal3_conn          | 0.000999       | 0.9      -> 0.899    | 1377
+metal2_conn          | 0.001          | 0.9      -> 0.899    | 1377
+metal1_conn          | 0.0187         | 0.9      -> 0.881    | 62177
+== VDD.main.rpt
+IR DROP ANALYSIS
+==============================
+Layer based IR Drop Report: See Report
+Minimum, Average, Maximum IR drop: 0.881V 0.899V 0.900V
+    Please refer to ../VDD/ir_linear.gif for more details
+Dynamic Worst Case Interval:102 (5.100ns) 
+Peak Dynamic Current Specified: 0.000A
+Peak Dynamic Current Loaded: 0.000A
+Number of Violations: 0
+== Power-grid views (expect only Tech, the PDK has no cell PGV library)
+    244 Tech
+== Dynamic power
+Total (  35916 of  35916  )        1.224      0.9247      2.161     0.01297
+== 04:07 innovus batch, DB=/home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat, activity=0.5, period=5.835 ns, log: /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/innovus.log
+== Steps
+DYN: OK    restoreDesign /home/s23521043/v212_eval/pnr/run_soc_v214_p52/DBS/route.enc.dat
+DYN: OK    power mode dynamic_vectorless, view av_setup
+DYN: OK    reset activity
+DYN: OK    default activity 0.5, period 5.835 ns
+DYN: OK    dynamic time step 50 ps
+DYN: OK    power output dir
+DYN: OK    report_power (dynamic)
+DYN: current files: /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/power/dynamic_VDD.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/power/dynamic_VSS.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/power/dynamic_generalVDD.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/power/dynamic_generalVSS.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/power/static_VDD.ptiavg /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/power/static_VSS.ptiavg
+DYN: OK    rail mode era_dynamic
+DYN: OK    set_pg_nets VDD 0.9 V, threshold 0.8550 V
+DYN: OK    set_pg_nets VSS
+DYN: OK    rail analysis domain
+DYN: OK    set_power_data dynamic
+DYN: OK    set_power_pads VDD (xy file of the static run)
+DYN: 158 result files in /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/rail
+DYN: OK    analyze_rail VDD (era_dynamic)
+DYN: done, reports in /home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports
+== Errors (first 15)
+== IR drop per layer (/home/s23521043/v212_eval/power/run_ir_dyn_act0.5/reports/rail/VDD_25C_dynamic_1/Reports/VDD/VDD.layerbased_ir.rpt)
+Layer                | IR drop (volt) | IR drop range (volt) | Elements
+---------------------|----------------|----------------------|---------
+metal8_conn          | 0.0012         | 0.9      -> 0.899    | 1437
+metal7_conn          | 0.0012         | 0.9      -> 0.899    | 1895
+metal6_conn          | 0.0012         | 0.9      -> 0.899    | 1473
+metal5_conn          | 0.0012         | 0.9      -> 0.899    | 1523
+metal4_conn          | 0.00121        | 0.9      -> 0.899    | 1489
+metal3_conn          | 0.00121        | 0.9      -> 0.899    | 1377
+metal2_conn          | 0.00121        | 0.9      -> 0.899    | 1377
+metal1_conn          | 0.0207         | 0.9      -> 0.879    | 62177
+== VDD.main.rpt
+IR DROP ANALYSIS
+==============================
+Layer based IR Drop Report: See Report
+Minimum, Average, Maximum IR drop: 0.879V 0.899V 0.900V
+    Please refer to ../VDD/ir_linear.gif for more details
+Dynamic Worst Case Interval:102 (5.100ns) 
+Peak Dynamic Current Specified: 0.000A
+Peak Dynamic Current Loaded: 0.000A
+Number of Violations: 0
+== Power-grid views (expect only Tech, the PDK has no cell PGV library)
+    244 Tech
+== Dynamic power
+Total (  35916 of  35916  )        2.784       2.835      5.632     0.01297
+power/run_ir_act0.1_v214_p52
+power/run_ir_act0.5_em_v214_p52
+power/run_ir_dyn_act0.1_v214_p52
+power/run_ir_dyn_act0.5_v214_p52
+== gls_min p52 14/12 04:09, commit 1ef79b1, DB pnr/run_soc_v214_p52/DBS/route.enc.dat
+  gls_paths: I0 -> \u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+  gls_paths: I1 -> \u_imem_u_sram_u_arr_g_multi.g_bank[1].u_mac
+  gls_paths: I2 -> \u_imem_u_sram_u_arr_g_multi.g_bank[2].u_mac
+  gls_paths: I3 -> \u_imem_u_sram_u_arr_g_multi.g_bank[3].u_mac
+  gls_paths: D0 -> \u_dmem_u_arr_g_multi.g_bank[0].u_mac
+  gls_paths: D1 -> \u_dmem_u_arr_g_multi.g_bank[1].u_mac
+  gls_paths: D2 -> \u_dmem_u_arr_g_multi.g_bank[2].u_mac
+  gls_paths: D3 -> \u_dmem_u_arr_g_multi.g_bank[3].u_mac
+  macro model /home/s23521043/PDK_GPDK45/lib/sram_2k_macro.v, word array "mem"
+gls-soc: pnr/out_soc_v214_p52/soc_top_pnr.v, xrun, SDF syn/v214_p52/sdf/soc_top_hold.sdf (MINIMUM), clock 10 ns, timing checks on, 82 tests
+  PASS: crc_irq/gls (gate level, cycles 297), 0 timing violations
+  PASS: dma/gls (gate level, cycles 12540), 0 timing violations
+  PASS: dma_edge/gls (gate level, cycles 183), 0 timing violations
+  PASS: i2c/gls (gate level, cycles 1504), 0 timing violations
+  PASS: ipc_fifo/gls (gate level, cycles 84), 0 timing violations
+  PASS: pmu/gls (gate level, cycles 85), 0 timing violations
+  PASS: sha256/gls (gate level, cycles 84), 0 timing violations
+  PASS: soc/gls (gate level, cycles 2459), 0 timing violations
+  [FAIL] spi_pwm (log: syn/v214_p52/gls_sdf_min/spi_pwm.log)
+      FAIL: spi_pwm/gls: uart_tx = X (gate level, cycle 2025)
+      ERROR: 69 timing violations
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:14845287 PS, negedge D:14845269 PS,  0.022 : 22 PS,  -0.006 : -6 PS );
+                  File: /home/eda/cadence/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3287
+      --
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:14915287 PS, negedge D:14915269 PS,  0.022 : 22 PS,  -0.006 : -6 PS );
+  PASS: sysctrl/gls (gate level, cycles 596), 0 timing violations
+  PASS: verif_edges/gls (gate level, cycles 403), 0 timing violations
+  PASS: wdt_irq/gls (gate level, cycles 177), 0 timing violations
+  PASS: bus/gls (gate level, cycles 638), 0 timing violations
+  PASS: smoke/gls (gate level, cycles 3674), 0 timing violations
+  PASS: hazard/gls (gate level, cycles 360), 0 timing violations
+  PASS: soc_fw_rv32im/gls (gate level, cycles 247981), 0 timing violations
+  PASS: rv32mi-p-csr/gls (gate level, cycles 224), 0 timing violations
+  PASS: rv32mi-p-illegal/gls (gate level, cycles 183), 0 timing violations
+  PASS: rv32mi-p-instret_overflow/gls (gate level, cycles 165), 0 timing violations
+  PASS: rv32mi-p-lh-misaligned/gls (gate level, cycles 178), 0 timing violations
+  PASS: rv32mi-p-lw-misaligned/gls (gate level, cycles 246), 0 timing violations
+  PASS: rv32mi-p-ma_addr/gls (gate level, cycles 426), 0 timing violations
+  PASS: rv32mi-p-ma_fetch/gls (gate level, cycles 321), 0 timing violations
+  PASS: rv32mi-p-mcsr/gls (gate level, cycles 156), 0 timing violations
+  PASS: rv32mi-p-sbreak/gls (gate level, cycles 168), 0 timing violations
+  PASS: rv32mi-p-scall/gls (gate level, cycles 154), 0 timing violations
+  PASS: rv32mi-p-sh-misaligned/gls (gate level, cycles 189), 0 timing violations
+  PASS: rv32mi-p-shamt/gls (gate level, cycles 167), 0 timing violations
+  PASS: rv32mi-p-sw-misaligned/gls (gate level, cycles 252), 0 timing violations
+  PASS: rv32mi-p-zicntr/gls (gate level, cycles 205), 0 timing violations
+  PASS: rv32ui-p-add/gls (gate level, cycles 591), 0 timing violations
+  PASS: rv32ui-p-addi/gls (gate level, cycles 350), 0 timing violations
+  PASS: rv32ui-p-and/gls (gate level, cycles 611), 0 timing violations
+  PASS: rv32ui-p-andi/gls (gate level, cycles 306), 0 timing violations
+  PASS: rv32ui-p-auipc/gls (gate level, cycles 156), 0 timing violations
+  PASS: rv32ui-p-beq/gls (gate level, cycles 425), 0 timing violations
+  PASS: rv32ui-p-bge/gls (gate level, cycles 452), 0 timing violations
+  PASS: rv32ui-p-bgeu/gls (gate level, cycles 477), 0 timing violations
+  PASS: rv32ui-p-blt/gls (gate level, cycles 425), 0 timing violations
+  PASS: rv32ui-p-bltu/gls (gate level, cycles 450), 0 timing violations
+  PASS: rv32ui-p-bne/gls (gate level, cycles 427), 0 timing violations
+  PASS: rv32ui-p-fence_i/gls (gate level, cycles 397), 0 timing violations
+  PASS: rv32ui-p-jal/gls (gate level, cycles 153), 0 timing violations
+  PASS: rv32ui-p-jalr/gls (gate level, cycles 226), 0 timing violations
+  PASS: rv32ui-p-lb/gls (gate level, cycles 361), 0 timing violations
+  PASS: rv32ui-p-lbu/gls (gate level, cycles 361), 0 timing violations
+  PASS: rv32ui-p-ld_st/gls (gate level, cycles 1555), 0 timing violations
+  PASS: rv32ui-p-lh/gls (gate level, cycles 377), 0 timing violations
+  PASS: rv32ui-p-lhu/gls (gate level, cycles 386), 0 timing violations
+  PASS: rv32ui-p-lui/gls (gate level, cycles 161), 0 timing violations
+  PASS: rv32ui-p-lw/gls (gate level, cycles 391), 0 timing violations
+  PASS: rv32ui-p-or/gls (gate level, cycles 614), 0 timing violations
+  PASS: rv32ui-p-ori/gls (gate level, cycles 313), 0 timing violations
+  PASS: rv32ui-p-sb/gls (gate level, cycles 650), 0 timing violations
+  PASS: rv32ui-p-sh/gls (gate level, cycles 703), 0 timing violations
+  PASS: rv32ui-p-simple/gls (gate level, cycles 136), 0 timing violations
+  PASS: rv32ui-p-sll/gls (gate level, cycles 619), 0 timing violations
+  PASS: rv32ui-p-slli/gls (gate level, cycles 349), 0 timing violations
+  PASS: rv32ui-p-slt/gls (gate level, cycles 585), 0 timing violations
+  PASS: rv32ui-p-slti/gls (gate level, cycles 345), 0 timing violations
+  PASS: rv32ui-p-sltiu/gls (gate level, cycles 345), 0 timing violations
+  PASS: rv32ui-p-sltu/gls (gate level, cycles 585), 0 timing violations
+  PASS: rv32ui-p-sra/gls (gate level, cycles 638), 0 timing violations
+  PASS: rv32ui-p-srai/gls (gate level, cycles 364), 0 timing violations
+  PASS: rv32ui-p-srl/gls (gate level, cycles 632), 0 timing violations
+  PASS: rv32ui-p-srli/gls (gate level, cycles 358), 0 timing violations
+  PASS: rv32ui-p-st_ld/gls (gate level, cycles 715), 0 timing violations
+  PASS: rv32ui-p-sub/gls (gate level, cycles 583), 0 timing violations
+  PASS: rv32ui-p-sw/gls (gate level, cycles 675), 0 timing violations
+  PASS: rv32ui-p-xor/gls (gate level, cycles 613), 0 timing violations
+  PASS: rv32ui-p-xori/gls (gate level, cycles 315), 0 timing violations
+  PASS: rv32um-p-div/gls (gate level, cycles 489), 0 timing violations
+  PASS: rv32um-p-divu/gls (gate level, cycles 490), 0 timing violations
+  PASS: rv32um-p-mul/gls (gate level, cycles 636), 0 timing violations
+  PASS: rv32um-p-mulh/gls (gate level, cycles 634), 0 timing violations
+  PASS: rv32um-p-mulhsu/gls (gate level, cycles 634), 0 timing violations
+  PASS: rv32um-p-mulhu/gls (gate level, cycles 634), 0 timing violations
+  PASS: rv32um-p-rem/gls (gate level, cycles 489), 0 timing violations
+  PASS: rv32um-p-remu/gls (gate level, cycles 489), 0 timing violations
+  PASS: coremark_rv32im/gls (gate level, cycles 1040708), 0 timing violations
+  PASS: dhrystone_rv32im/gls (gate level, cycles 378276), 0 timing violations
+  PASS: accel_bench_rv32im/gls (gate level, cycles 186673), 0 timing violations
+gls-soc: 81 passed, 1 failed
+SDF warnings:
+    296 *W,SDFNDP
+    500 *W,SDFNET
+    500 *W,SDFNSB
+== gls_all p52 14/12 04:33, commit 1ef79b1, DB pnr/run_soc_v214_p52/DBS/route.enc.dat
+  gls_paths: I0 -> \u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+  gls_paths: I1 -> \u_imem_u_sram_u_arr_g_multi.g_bank[1].u_mac
+  gls_paths: I2 -> \u_imem_u_sram_u_arr_g_multi.g_bank[2].u_mac
+  gls_paths: I3 -> \u_imem_u_sram_u_arr_g_multi.g_bank[3].u_mac
+  gls_paths: D0 -> \u_dmem_u_arr_g_multi.g_bank[0].u_mac
+  gls_paths: D1 -> \u_dmem_u_arr_g_multi.g_bank[1].u_mac
+  gls_paths: D2 -> \u_dmem_u_arr_g_multi.g_bank[2].u_mac
+  gls_paths: D3 -> \u_dmem_u_arr_g_multi.g_bank[3].u_mac
+  macro model /home/s23521043/PDK_GPDK45/lib/sram_2k_macro.v, word array "mem"
+gls-soc: pnr/out_soc_v214_p52/soc_top_pnr.v, xrun, SDF pnr/out_soc_v214_p52/soc_top.sdf (MAXIMUM), clock 10 ns, timing checks on, 82 tests
+  PASS: crc_irq/gls (gate level, cycles 297), 0 timing violations
+  PASS: dma/gls (gate level, cycles 12540), 0 timing violations
+  PASS: dma_edge/gls (gate level, cycles 183), 0 timing violations
+  PASS: i2c/gls (gate level, cycles 1504), 0 timing violations
+  PASS: ipc_fifo/gls (gate level, cycles 84), 0 timing violations
+  PASS: pmu/gls (gate level, cycles 85), 0 timing violations
+  PASS: sha256/gls (gate level, cycles 84), 0 timing violations
+  PASS: soc/gls (gate level, cycles 2459), 0 timing violations
+  [FAIL] spi_pwm (log: syn/v214_p52/gls_sdf_max_all/spi_pwm.log)
+      FAIL: spi_pwm/gls: uart_tx = X (gate level, cycle 2025)
+      ERROR: 69 timing violations
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:14846012 PS, negedge D:14845991 PS,  0.042 : 42 PS,  0.033 : 33 PS );
+                  File: /home/eda/cadence/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/slow_vdd1v0_basicCells.v, line = 3287
+      --
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:14916012 PS, negedge D:14915991 PS,  0.042 : 42 PS,  0.033 : 33 PS );
+  PASS: sysctrl/gls (gate level, cycles 596), 0 timing violations
+  PASS: verif_edges/gls (gate level, cycles 403), 0 timing violations
+  PASS: wdt_irq/gls (gate level, cycles 177), 0 timing violations
+  PASS: bus/gls (gate level, cycles 638), 0 timing violations
+  PASS: smoke/gls (gate level, cycles 3674), 0 timing violations
+  PASS: hazard/gls (gate level, cycles 360), 0 timing violations
+  PASS: soc_fw_rv32im/gls (gate level, cycles 247981), 0 timing violations
+  PASS: rv32mi-p-csr/gls (gate level, cycles 224), 0 timing violations
+  PASS: rv32mi-p-illegal/gls (gate level, cycles 183), 0 timing violations
+  PASS: rv32mi-p-instret_overflow/gls (gate level, cycles 165), 0 timing violations
+  PASS: rv32mi-p-lh-misaligned/gls (gate level, cycles 178), 0 timing violations
+  PASS: rv32mi-p-lw-misaligned/gls (gate level, cycles 246), 0 timing violations
+  PASS: rv32mi-p-ma_addr/gls (gate level, cycles 426), 0 timing violations
+  PASS: rv32mi-p-ma_fetch/gls (gate level, cycles 321), 0 timing violations
+  PASS: rv32mi-p-mcsr/gls (gate level, cycles 156), 0 timing violations
+  PASS: rv32mi-p-sbreak/gls (gate level, cycles 168), 0 timing violations
+  PASS: rv32mi-p-scall/gls (gate level, cycles 154), 0 timing violations
+  PASS: rv32mi-p-sh-misaligned/gls (gate level, cycles 189), 0 timing violations
+  PASS: rv32mi-p-shamt/gls (gate level, cycles 167), 0 timing violations
+  PASS: rv32mi-p-sw-misaligned/gls (gate level, cycles 252), 0 timing violations
+  PASS: rv32mi-p-zicntr/gls (gate level, cycles 205), 0 timing violations
+  PASS: rv32ui-p-add/gls (gate level, cycles 591), 0 timing violations
+  PASS: rv32ui-p-addi/gls (gate level, cycles 350), 0 timing violations
+  PASS: rv32ui-p-and/gls (gate level, cycles 611), 0 timing violations
+  PASS: rv32ui-p-andi/gls (gate level, cycles 306), 0 timing violations
+  PASS: rv32ui-p-auipc/gls (gate level, cycles 156), 0 timing violations
+  PASS: rv32ui-p-beq/gls (gate level, cycles 425), 0 timing violations
+  PASS: rv32ui-p-bge/gls (gate level, cycles 452), 0 timing violations
+  PASS: rv32ui-p-bgeu/gls (gate level, cycles 477), 0 timing violations
+  PASS: rv32ui-p-blt/gls (gate level, cycles 425), 0 timing violations
+  PASS: rv32ui-p-bltu/gls (gate level, cycles 450), 0 timing violations
+  PASS: rv32ui-p-bne/gls (gate level, cycles 427), 0 timing violations
+  PASS: rv32ui-p-fence_i/gls (gate level, cycles 397), 0 timing violations
+  PASS: rv32ui-p-jal/gls (gate level, cycles 153), 0 timing violations
+  PASS: rv32ui-p-jalr/gls (gate level, cycles 226), 0 timing violations
+  PASS: rv32ui-p-lb/gls (gate level, cycles 361), 0 timing violations
+  PASS: rv32ui-p-lbu/gls (gate level, cycles 361), 0 timing violations
+  PASS: rv32ui-p-ld_st/gls (gate level, cycles 1555), 0 timing violations
+  PASS: rv32ui-p-lh/gls (gate level, cycles 377), 0 timing violations
+  PASS: rv32ui-p-lhu/gls (gate level, cycles 386), 0 timing violations
+  PASS: rv32ui-p-lui/gls (gate level, cycles 161), 0 timing violations
+  PASS: rv32ui-p-lw/gls (gate level, cycles 391), 0 timing violations
+  PASS: rv32ui-p-or/gls (gate level, cycles 614), 0 timing violations
+  PASS: rv32ui-p-ori/gls (gate level, cycles 313), 0 timing violations
+  PASS: rv32ui-p-sb/gls (gate level, cycles 650), 0 timing violations
+  PASS: rv32ui-p-sh/gls (gate level, cycles 703), 0 timing violations
+  PASS: rv32ui-p-simple/gls (gate level, cycles 136), 0 timing violations
+  PASS: rv32ui-p-sll/gls (gate level, cycles 619), 0 timing violations
+  PASS: rv32ui-p-slli/gls (gate level, cycles 349), 0 timing violations
+  PASS: rv32ui-p-slt/gls (gate level, cycles 585), 0 timing violations
+  PASS: rv32ui-p-slti/gls (gate level, cycles 345), 0 timing violations
+  PASS: rv32ui-p-sltiu/gls (gate level, cycles 345), 0 timing violations
+  PASS: rv32ui-p-sltu/gls (gate level, cycles 585), 0 timing violations
+  PASS: rv32ui-p-sra/gls (gate level, cycles 638), 0 timing violations
+  PASS: rv32ui-p-srai/gls (gate level, cycles 364), 0 timing violations
+  PASS: rv32ui-p-srl/gls (gate level, cycles 632), 0 timing violations
+  PASS: rv32ui-p-srli/gls (gate level, cycles 358), 0 timing violations
+  PASS: rv32ui-p-st_ld/gls (gate level, cycles 715), 0 timing violations
+  PASS: rv32ui-p-sub/gls (gate level, cycles 583), 0 timing violations
+  PASS: rv32ui-p-sw/gls (gate level, cycles 675), 0 timing violations
+  PASS: rv32ui-p-xor/gls (gate level, cycles 613), 0 timing violations
+  PASS: rv32ui-p-xori/gls (gate level, cycles 315), 0 timing violations
+  PASS: rv32um-p-div/gls (gate level, cycles 489), 0 timing violations
+  PASS: rv32um-p-divu/gls (gate level, cycles 490), 0 timing violations
+  PASS: rv32um-p-mul/gls (gate level, cycles 636), 0 timing violations
+  PASS: rv32um-p-mulh/gls (gate level, cycles 634), 0 timing violations
+  PASS: rv32um-p-mulhsu/gls (gate level, cycles 634), 0 timing violations
+  PASS: rv32um-p-mulhu/gls (gate level, cycles 634), 0 timing violations
+  PASS: rv32um-p-rem/gls (gate level, cycles 489), 0 timing violations
+  PASS: rv32um-p-remu/gls (gate level, cycles 489), 0 timing violations
+  PASS: coremark_rv32im/gls (gate level, cycles 1040708), 0 timing violations
+  PASS: dhrystone_rv32im/gls (gate level, cycles 378276), 0 timing violations
+  PASS: accel_bench_rv32im/gls (gate level, cycles 186673), 0 timing violations
+gls-soc: 81 passed, 1 failed
+SDF warnings:
+    500 *W,SDFNET
+    500 *W,SDFNSB
+[2026-12-14 06:21:47] [fin_p52] KET THUC rc=0

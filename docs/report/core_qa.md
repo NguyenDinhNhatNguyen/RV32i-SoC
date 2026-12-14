@@ -216,3 +216,17 @@ Vì đường ngắt đi qua flop. Với DMA, cờ `DONE` qua flop `irq` của `
 
 **62. Ghi một mã không hỗ trợ vào mcause, ví dụ 31, thì đọc lại ra gì?**
 Ra đúng giá trị đã ghi ở bit 31 và 5 bit thấp, bit 30 đến 5 đọc 0 (`rtl/core/rv32_csr.v:256-257`). Không có trap. mcause là trường WLRL, đặc tả cấm phần mềm ghi mã không hợp lệ và cho phần cứng đọc ra giá trị bất kỳ, nên cách làm này đúng chuẩn. Comment ở `rv32_csr.v:68` ghi "keeps only legal codes" là sai, nhưng RTL đã freeze nên không sửa. Test `csr_edge` kiểm hành vi này (báo cáo mục X.10).
+
+## V2: GLS, công suất và khảo sát tần số
+
+**63. Vì sao GLS có SDF của V2-13 từng bị timeout?**
+Do model cell, không phải do netlist. Gọi thẳng `scripts/gls_soc.sh` thì mặc định nạp model PDK, model này không có khối `specify`, nên SDF chỉ gán được delay dây và CPU đứng ngay từ đầu. Log vẫn ghi 0 vi phạm vì model không có timing check nào. Ba bằng chứng: zero delay PASS, netlist Genus với SDF cũng timeout khi dùng model PDK, và layout `_ctrl` PASS khi nạp model Stratus. Chạy lại V2-13 với model Stratus: 82/82 PASS ở góc max và 82/82 PASS ở góc min, 0 vi phạm sau khi reset nhả, và lần này timing check có bật thật (`docs/gls_soc.md` mục 10).
+
+**64. Vì sao phải đo lại công suất (`MEAS_PERIOD`)?**
+Để kiểm một nghi ngờ, và kết quả cho thấy nghi ngờ đó sai. `restoreDesign` nạp lại SDC của PnR, nên nhóm ngại net không có trong SAIF bị tính ở 150 MHz thay vì 100 MHz, tức thừa 1,5 lần. Đặt lại clock đo về 10 ns thì CoreMark zero delay của V2-13 vẫn là 1,041 mW, vì SAIF đã gán 99,5% net. Phần chênh thật nằm ở loại SAIF: có SDF là 1,329 mW, cao hơn zero delay 27,7%, với internal +24%, switching +32%, leakage gần như không đổi. Đó chủ yếu là glitch, chỉ mô phỏng có delay mới thấy, nên số chính thức dùng SAIF có SDF (`docs/power_soc.md` mục 10).
+
+**65. V2-F là gì, chọn chu kỳ thế nào, và vì sao chỉ thay V2-13 khi đủ sign-off?**
+V2-F là đợt tìm tần số cao nhất trên cùng RTL đóng băng `31de447`, gồm sáu bản layout với chu kỳ Genus từ 4,6 đến 5,2 ns. Bản nhanh nhất là `p52`, ước tính 174 MHz, rồi `opt52`, 172 MHz, hơn V2-13 17 đến 19%. Nhóm không chọn vì hold âm ở cả sáu bản (Tempus từ −0,09 đến −0,53 ns), mà hold không phụ thuộc chu kỳ nên hạ tần số không sửa được. Hai bản đó còn tốn hơn: cell chuẩn lớn hơn 27 đến 28%, EPI cao hơn 25 đến 38%, EDP 123 và 134 so với 115 pJ·ns. V2-13 sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns, và đã có đủ GLS, Pegasus, LEC, IR trên cùng một layout (`docs/eva03_ppa.md` mục 10).
+
+**66. Đường găng của V2 nằm ở đâu, và vì sao không nới bằng SDC?**
+Từ ngõ ra macro IMEM, qua so sánh nhánh tới phần chọn PC (`if_pc_q`), và từ IMEM tới bộ nhân chia. Multicycle path chỉ đúng khi flop đích chờ thêm chu kỳ. Ở đây không có: `p_lo_q` và `p_hi_q` nạp tích riêng ngay trong chu kỳ `start`, chu kỳ đầu lệnh MUL ở EX (`rtl/core/rv32_muldiv.v:48`, `:88-90`), còn `if_pc_q` phải có PC đúng ngay ở cạnh clock kế tiếp. Khai multicycle thì Tempus hết báo lỗi nhưng chip vẫn chốt sai. Vì vậy nhóm nới chu kỳ: ở 6,667 ns setup thiếu 0,112 ns, ở 6,8 ns (147 MHz) dư 0,021 ns và hold vẫn +0,011 ns. Muốn nhanh hơn phải thêm tầng flop trong RTL, mà RTL đã đóng băng.

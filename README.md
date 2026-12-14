@@ -18,9 +18,9 @@ rv32_core ── nạp lệnh ──► IMEM (4 macro) + boot ROM
 
 Đặc tả: [SoC](docs/spec/soc_spec.md), [ngoại vi](docs/spec/periph.md), [accelerator](docs/spec/accel.md), [lõi](docs/spec/core.md). Mục lục tài liệu: [docs/README.md](docs/README.md).
 
-## Trạng thái (12/12)
+## Trạng thái (14/12)
 
-Bản nộp V2 dùng một lõi 3 tầng, thư viện chuẩn, RTL đóng băng ở commit `31de447` (07/12). Layout V2 cuối `_v2_12` (V2-13, 10/12): Tempus 4 view theo `soc.sdc` ở 6,667 ns còn -0,112 ns (khoảng 147,5 MHz), LEC g2g PASS, LVS MATCH, IR đạt, Pegasus còn 57 lỗi VIAk và 27 antenna (`docs/sta_results.md` mục 10.7, `docs/pv_signoff.md` mục 7). Lõi 5 tầng, hai lõi, HVT và LVT là phần khảo sát. Nhóm chốt bản nộp ngày 14/12, tiến độ ở Sheet.
+Bản nộp V2 dùng một lõi 3 tầng, thư viện chuẩn, RTL đóng băng ở commit `31de447` (07/12). Bản nộp hiện tại là layout V2-13 ECO (tag `v212eco`, 14/12), sửa 5 net `max_tran` từ layout gốc `_v2_12` của Phúc (V2-13, 10/12): `max_tran` 0, Tempus 4 view theo `soc.sdc` sign-off ở 6,8 ns = 147 MHz với slack dương ở mọi view (kể cả clock gating), GLS có SDF 82/82 ở cả hai góc max và min, benchmark 3/3, đã đo công suất (CoreMark 1,333 mW ở 100 MHz), LEC g2g PASS, LVS MATCH, IR tĩnh đạt, Pegasus còn 57 lỗi VIAk và 27 antenna (`docs/eva03_ppa.md` mục 10). Đêm 14/12 đang chạy 3 phương án thay thế (`v212eco2`, `opt52fix`, `v2c2fix`), kết quả cập nhật ngày 15/12. Lõi 5 tầng, hai lõi, HVT và LVT là phần khảo sát. Tiến độ ở Sheet.
 
 Bản V1 đã sign-off ở bảng dưới nằm ở tag `v1-signoff`, chạy lại hoặc kiểm V1 thì dùng tag này.
 

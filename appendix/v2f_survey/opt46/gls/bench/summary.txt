@@ -1,0 +1,16 @@
+  [FAIL] coremark_rv32im (log: syn/v214_opt46/gls_sdf_max_bench/coremark_rv32im.log)
+      FAIL: coremark_rv32im/gls: timeout (gate level, cycle 2000000)
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:5828 PS, negedge D:5811 PS,  0.031 : 31 PS,  0.043 : 43 PS );
+                  File: /home/eda/cadence/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/slow_vdd1v0_basicCells.v, line = 3287
+      --
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:5828 PS, negedge D:5862 PS,  0.033 : 33 PS,  0.041 : 41 PS );
+  [FAIL] dhrystone_rv32im (log: syn/v214_opt46/gls_sdf_max_bench/dhrystone_rv32im.log)
+      FAIL: dhrystone_rv32im/gls: timeout (gate level, cycle 2000000)
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:5828 PS, negedge D:5811 PS,  0.031 : 31 PS,  0.043 : 43 PS );
+                  File: /home/eda/cadence/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/slow_vdd1v0_basicCells.v, line = 3287
+      --
+      Warning!  Timing violation
+                 $setuphold<hold>( posedge CK:5828 PS, negedge D:5862 PS,  0.033 : 33 PS,  0.041 : 41 PS );

@@ -467,10 +467,10 @@ Layout Phúc chạy thay Nguyên ngày 10/12 (`~/rv32i-phuc/pnr/out_soc_v2_12`).
 | `unc` | 0,05 / 0,03 | -0,012 (-0,012, 1) | +0,061 | +4,066 | +0,077 |
 
 - Bản `base` còn 64 endpoint vi phạm setup: 50 ở nhóm `clk` và 14 ở chân `E` của ICG (xấu nhất -0,089). Chia theo đích: 30 ở `if_pc_q_reg`, 14 ở ICG, 8 ở BTB, 7 ở bộ nhân, 5 ở chân vào của macro. Đường xấu nhất từ macro IMEM bank 0 tới `u_core.if_pc_q_reg[29]`, giống `_ctrl` và V1.
-- Theo `soc.sdc`, layout này đạt khoảng 6,78 ns (147,5 MHz), chưa sạch ở 6,667 ns. Với uncertainty chỉ còn jitter, cũng còn đúng 1 endpoint -0,012 ns (khoảng 149,7 MHz).
+- Theo `soc.sdc`, layout này sign-off ở **6,8 ns (147 MHz)** với slack dương: setup +0,021, hold +0,011 ns (Tempus 14/12). Ở 6,667 ns chưa sạch. Số 6,78 ns (147,5 MHz) là ước tính từ WNS ở 6,667 ns. Với uncertainty chỉ còn jitter, cũng còn đúng 1 endpoint -0,012 ns (khoảng 149,7 MHz).
 - Hold, recovery, removal dương ở cả hai lần. View `av_setup_fast`, `av_hold`, `av_hold_slow` không có vi phạm setup.
 - So với `_ctrl` (mục 10.3): setup kém 59 ps, hold kém 2 ps, removal kém 72 ps. Netlist khác nhau: `_ctrl` dùng netlist V1 (02/12), `_v2_12` dùng netlist V2-12 có thêm SYSCTRL, CRC32, spinlock, mailbox, nên cell chuẩn tăng khoảng 5% (mục 10.1).
 - Innovus sau route báo setup -0,143 ns (82 đường, 66 reg2reg, 16 reg2cgate), hold +0,007. Tempus 4 view tốt hơn Innovus 31 ps.
 - Innovus: 0 DRC, 0 antenna, max_cap 0, max_fanout 0, max_tran 5 net (17 chân, xấu nhất -0,109 ns ở boot ROM. 2 net ở boot ROM, 1 ở DMA, 1 ở bộ nhân, 1 ở ALU). Cell chuẩn 82 852 µm², mật độ ngoài macro 73,5%.
 - SDF hai góc của layout này ở `~/sdf_soc_v2_12/` trên server (`soc_top_setup.sdf` và `soc_top_hold.sdf`, Phúc xuất), không đưa vào git. SDF không phụ thuộc chu kỳ của SDC nên GLS dùng được ngay.
-- Còn: chạy Tempus 4 view ở chu kỳ sign-off khoảng 6,79 ns (6,667 + 0,112, làm tròn lên và để dư) để có setup dương theo `soc.sdc`, rồi ghi tần số sign-off cho cổng G2.
+- Tempus 4 view ở chu kỳ sign-off 6,8 ns (14/12): `base` setup +0,021, hold +0,011, recovery +4,099, removal +0,027 ns. `unc` setup +0,121, hold +0,061 ns. Không còn vi phạm ở view nào. Tần số sign-off cho cổng G2 là 147 MHz. Report ở `appendix/sta_soc_v2_12_p68/`.

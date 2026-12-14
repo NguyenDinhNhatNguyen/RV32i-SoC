@@ -1,0 +1,17 @@
+== sdf v212eco 14/12 10:49, commit 1ef79b1, DB pnr/run_soc_v214_v212eco/DBS/route.enc.dat
+== gls_all v212eco 14/12 10:50, commit 1ef79b1, DB pnr/run_soc_v214_v212eco/DBS/route.enc.dat
+gls-soc: pnr/out_soc_v214_v212eco/soc_top_pnr.v, xrun, SDF pnr/out_soc_v214_v212eco/soc_top.sdf (MAXIMUM), clock 10 ns, timing checks on, 82 tests
+gls-soc: 82 passed, 0 failed
+== gls_min v212eco 14/12 12:45, commit 1ef79b1, DB pnr/run_soc_v214_v212eco/DBS/route.enc.dat
+gls-soc: pnr/out_soc_v214_v212eco/soc_top_pnr.v, xrun, SDF syn/v214_v212eco/sdf/soc_top_hold.sdf (MINIMUM), clock 10 ns, timing checks on, 82 tests
+gls-soc: 82 passed, 0 failed
+== gls_bench v212eco 14/12 13:05, commit 1ef79b1, DB pnr/run_soc_v214_v212eco/DBS/route.enc.dat
+gls-soc: pnr/out_soc_v214_v212eco/soc_top_pnr.v, xrun, SDF pnr/out_soc_v214_v212eco/soc_top.sdf (MAXIMUM), clock 10 ns, timing checks on, 3 tests
+gls-soc: 3 passed, 0 failed
+== power_meas v212eco 14/12 14:54, commit 1ef79b1, DB pnr/run_soc_v214_v212eco/DBS/route.enc.dat
+PP: clock period set to 10 ns (MEAS_PERIOD)
+| Case | Cycles | Leakage | Internal | Switching | Total | Energy |
+| `coremark_rv32im` | 1040708 | 0.02045529 | 0.63058675 | 0.68216399 | 1.33320603 | 13.8748 |
+| `dhrystone_rv32im` | 378276 | 0.02117284 | 0.56065307 | 0.59363853 | 1.17546443 | 4.4465 |
+| `accel_bench_rv32im` | 186673 | 0.02005187 | 0.59874474 | 0.62237595 | 1.24117256 | 2.3169 |
+[2026-12-14 14:55:16] [v212eco_gls] KET THUC rc=0

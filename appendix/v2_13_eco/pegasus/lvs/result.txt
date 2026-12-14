@@ -1,0 +1,15 @@
+    # Run Result             : MATCH                                                     #
+    #                                                                                    #
+    # Run Summary            : [INFO]  ERC Results: Empty                                #
+    #                        : [INFO]  Extraction Clean                                  #
+    #                        : [INFO]  Cells Have Been Blackboxed                        #
+    #                        : [INFO]  Some Sections Have Been Truncated                 #
+    #                        : [INFO]  Unconnected Corresponding Top Cell Pin(s) Exists  #
+    # ERC Summary File       : result.sum                                                #
+    # Extraction Report File : soc_top.lvsrpt                                            #
+    # Comparison Report File : soc_top.lvsrpt.cls                                        #
+    #                                                                                    #
+    ######################################################################################
+
+INFO:    Checking in all SoftShare licenses.
+

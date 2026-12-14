@@ -1,0 +1,121 @@
+== eco_v212.sh all, 14/12 10:02:55, commit 1ef79b1
+Database copy: 23M
+== 14/12 10:02:55 Innovus ECO, log /home/s23521043/v212_eval/pnr/run_soc_v214_v212eco/innovus.log
+== 14/12 10:09:58 Innovus ended, steps:
+ECO: OK   restoreDesign /home/s23521043/v212_eval/pnr/run_soc_v214_v212eco/DBS/v213_orig/route.enc.dat soc_top
+ECO: before: u_imem_g_boot.u_rom/n_283 driver u_imem_g_boot.u_rom/g12872 is NAND3X1 (report: NAND3X1)
+ECO: before: u_imem_g_boot.u_rom/n_316 driver u_imem_g_boot.u_rom/g12860 is NAND2BX1 (report: NAND2BX1)
+ECO: before: g_dma.u_dma_cur_src[10] driver g_dma.u_dma_cur_src_reg[10] is DFFRHQX1 (report: DFFRHQX1)
+ECO: before: u_core_g_md.u_muldiv_mul_78_52_n_230 driver u_core_g_md.u_muldiv_mul_78_52_g14876 is AOI22X1 (report: AOI22X1)
+ECO: before: u_core_u_alu_srl_32_285_n_36 driver u_core_u_alu_srl_32_285_g3967 is AOI22X1 (report: AOI22X1)
+ECO: OK   setDelayCalMode -SIAware true
+ECO: OK   setNanoRouteMode -routeTopRoutingLayer 9
+ECO: OK   setRouteMode -earlyGlobalMaxRouteLayer 9
+ECO: OK   setNanoRouteMode -route_with_timing_driven true -route_with_si_driven true
+ECO: OK   timeDesign -postRoute -outDir /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/preeco_setup
+ECO: OK   slack_reports /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports preeco_async
+ECO: max_tran nets before: 5 (V2-13 report: 5): u_imem_g_boot.u_rom/n_283 u_imem_g_boot.u_rom/n_316 {g_dma.u_dma_cur_src[10]} u_core_g_md.u_muldiv_mul_78_52_n_230 u_core_u_alu_srl_32_285_n_36
+ECO: OK   deleteFiller -prefix FILLER
+ECO: ---- round 1, 5 net(s)
+ECO: OK   setEcoMode -batchMode true
+ECO: OK   ecoChangeCell -inst u_imem_g_boot.u_rom/g12872 -cell NAND3X2
+ECO: OK   ecoChangeCell -inst u_imem_g_boot.u_rom/g12860 -cell NAND2BX2
+ECO: OK   ecoChangeCell -inst {g_dma.u_dma_cur_src_reg[10]} -cell DFFRHQX2
+ECO: OK   ecoChangeCell -inst u_core_g_md.u_muldiv_mul_78_52_g14876 -cell AOI22X2
+ECO: OK   ecoChangeCell -inst u_core_u_alu_srl_32_285_g3967 -cell AOI22X2
+ECO: OK   setEcoMode -batchMode false
+ECO: OK   refinePlace -eco true
+ECO: OK   checkPlace /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/placement_check.rpt
+ECO: OK   ecoRoute
+ECO: OK   timeDesign -postRoute -outDir /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/eco_round1
+ECO: max_tran nets after round 1: 0: 
+ECO: after: u_imem_g_boot.u_rom/n_283 driver u_imem_g_boot.u_rom/g12872 NAND3X1 -> NAND3X2
+ECO: after: u_imem_g_boot.u_rom/n_316 driver u_imem_g_boot.u_rom/g12860 NAND2BX1 -> NAND2BX2
+ECO: after: g_dma.u_dma_cur_src[10] driver g_dma.u_dma_cur_src_reg[10] DFFRHQX1 -> DFFRHQX2
+ECO: after: u_core_g_md.u_muldiv_mul_78_52_n_230 driver u_core_g_md.u_muldiv_mul_78_52_g14876 AOI22X1 -> AOI22X2
+ECO: after: u_core_u_alu_srl_32_285_n_36 driver u_core_u_alu_srl_32_285_g3967 AOI22X1 -> AOI22X2
+ECO: OK   addFiller -cell [dbGet [dbGet -p head.libCells.name FILL*].name] -prefix FILLER
+ECO: OK   verify_drc -report /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/drc.rpt
+ECO: ecoRoute -fix_drc on 0 box(es)
+ECO: OK   saveDesign DBS/route.enc
+ECO: OK   pd_checks /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/pd_checks.rpt {BUFX2 CLKBUFX2 CLKBUFX2}
+ECO: OK   verifyConnectivity -report /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/connectivity.rpt
+ECO: OK   verifyProcessAntenna -reportfile /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/antenna.rpt
+ECO: OK   timeDesign -postRoute -outDir /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/postroute_setup
+ECO: OK   timeDesign -postRoute -hold -outDir /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/postroute_hold
+ECO: OK   slack_reports /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports postroute_async
+ECO: OK   reportGateCount -outfile /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/area.rpt
+ECO: OK   report_power -outfile /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/power.rpt
+ECO: OK   summaryReport -outdir /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/reports/summary
+ECO: max_tran nets in the final database: 0 
+ECO: OK   saveNetlist /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/soc_top_pnr.v
+ECO: OK   saveNetlist /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/soc_top_pnr_pg.v -includePowerGround
+ECO: OK   extractRC
+ECO: OK   rcOut -spef /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/soc_top.spef -rc_corner rc_typ
+ECO: OK   write_sdf -view av_setup /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/soc_top.sdf
+ECO: OK   defOut -floorplan -netlist -routing /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/soc_top.def
+ECO: OK   streamOut /home/s23521043/v212_eval/pnr/out_soc_v214_v212eco/soc_top.gds -mapFile /home/eda/library/cadence/gpdk045_v_6_0/soce/streamOut.map -merge /home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/gds/gsclib045.gds -units 2000 -mode ALL
+ECO: finished
+== Errors in the log (first 15)
+== Cells changed, V2-13 against ECO (number of instances per cell type)
+41,42c41,42
+<    1788 AOI22X1
+<     533 AOI22X2
+---
+>    1786 AOI22X1
+>     535 AOI22X2
+83,84c83,84
+<    3783 DFFRHQX1
+<      25 DFFRHQX2
+---
+>    3782 DFFRHQX1
+>      26 DFFRHQX2
+110,111c110,111
+<     339 NAND2BX1
+<      78 NAND2BX2
+---
+>     338 NAND2BX1
+>      79 NAND2BX2
+124,125c124,125
+<      63 NAND3X1
+<      46 NAND3X2
+---
+>      62 NAND3X1
+>      47 NAND3X2
+== Slack, before (preeco) and after (postroute)
+stage=preeco_async setup_ns=-0.144 hold_ns=0.007 recovery_ns=3.851 removal_ns=0.026
+stage=postroute_async setup_ns=-0.144 hold_ns=0.007 recovery_ns=3.851 removal_ns=0.026
+== max_tran after the ECO
+
+*info: there is 0 max_tran violation in the design.
+== Placement and Innovus DRC after the ECO (the last DRC report counts)
+## No violations found ##
+## Number of Unplaced Instances = 0
+drc.rpt: 0 error(s)
+
+[...]
+==================== v212eco summary 14/12 10:21:40
+sta    ran    2 min
+sta68  ran    2 min
+pv     ran    5 min
+lec    ran    0 min
+ir     ran    2 min
+-- 6.667 ns base: top=soc_top stage=spef views=cross setup_ns=-0.111 hold_ns=0.012 recovery_ns=3.956 removal_ns=0.027 unc_setup=sdc unc_hold=sdc
+  av_setup       ClockGate  -0.087:-0.861:14
+  av_setup       Standard   -0.111:-1.919:50
+-- 6.8 ns base: top=soc_top stage=spef views=cross setup_ns=0.022 hold_ns=0.012 recovery_ns=4.089 removal_ns=0.027 unc_setup=sdc unc_hold=sdc
+  no violating group in any view
+-- 6.667 ns unc: top=soc_top stage=spef views=cross setup_ns=-0.011 hold_ns=0.062 recovery_ns=4.056 removal_ns=0.077 unc_setup=0.05 unc_hold=0.03
+  av_setup       Standard   -0.011:-0.011:1
+-- 6.8 ns unc: top=soc_top stage=spef views=cross setup_ns=0.122 hold_ns=0.062 recovery_ns=4.189 removal_ns=0.077 unc_setup=0.05 unc_hold=0.03
+  no violating group in any view
+-- V2-13 for comparison: 6.667 ns setup -0.112 / -0.012, DRC 57, antenna 27, LVS MATCH, IR 1.47 mV
+drc: Rules in database: 562, rules with results: 4, results: 57
+ant: Rules in database: 37, rules with results: 5, results: 27
+lvs: #####  Run Result                    :   MATCH
+lec: Equivalent 71 4206 8 4285 ,6. Compare Results: PASS,
+Minimum, Average, Maximum IR drop: 0.899V 0.900V 0.900V
+Number of Violations: 0
+Inputs in /home/s23521043/rv32i-phuc: unchanged
+== eco_v212.sh all ended 14/12 10:21:40
+[2026-12-14 10:21:40] [v212_eco] KET THUC rc=0

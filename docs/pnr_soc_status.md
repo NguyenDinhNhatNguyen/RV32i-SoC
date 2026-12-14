@@ -235,7 +235,7 @@ Netlist V2-12 đóng băng `31de447` (Genus 6,667 ns, một lõi, 8 macro), lõi
 | --- | --- | --- | --- |
 | Cell chuẩn (µm²), số cell | 82 852, 29 680 | 78 307 | |
 | Setup Innovus sau route (ns) | -0,143 | -0,048 | |
-| Tempus 4 view theo `soc.sdc` (ns) | -0,112 (khoảng 147,5 MHz) | -0,053 | +0,977 ở 10 ns |
+| Tempus 4 view theo `soc.sdc` (ns) | -0,112 ở 6,667 ns (ước tính 147,5 MHz), **+0,021 ở 6,8 ns (147 MHz, sign-off)** | -0,053 | +0,977 ở 10 ns |
 | Tempus chỉ jitter (ns) | -0,012 (khoảng 149,7 MHz) | +0,047 | |
 | Hold, recovery, removal Tempus (ns) | +0,011, +3,966, +0,027 | +0,013, +4,110, +0,099 | |
 | Pegasus DRC (VIAk) | 57 | 40 | 32 |
@@ -250,5 +250,5 @@ Netlist V2-12 đóng băng `31de447` (Genus 6,667 ns, một lõi, 8 macro), lõi
 - Số `_v2_12` đối chiếu từ file đã commit trong `appendix/` ngày 12/12. Riêng LEC g2g chưa mở lại report gốc.
 - Cả 57 lỗi VIAk nằm ở vùng cell chuẩn, 0 ở macro. Antenna 27 gồm 6 lỗi gần macro và 21 ở vùng cell chuẩn.
 - Netlist V2-12 có thêm SYSCTRL, CRC32, ngắt, spinlock, mailbox nên cell chuẩn tăng 5,0% so với V1 và setup kém `_ctrl` 59 ps theo `soc.sdc`.
-- Theo `soc.sdc`, `_v2_12` đóng khoảng 6,78 ns. Ở đúng 6,667 ns (150 MHz) chưa sạch. Cần Tempus ở chu kỳ khoảng 6,8 ns để có setup dương (nhờ Phát, 12/12).
+- Theo `soc.sdc`, `_v2_12` sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns (Tempus 4 view, 14/12, `appendix/sta_soc_v2_12_p68/`). Ở đúng 6,667 ns (150 MHz) chưa sạch. Số 6,78 ns (147,5 MHz) là ước tính từ WNS ở 6,667 ns.
 - Còn mở: `max_tran` 5 net, skew 100 ps (mục tiêu 50 ps), VIAk 57. Còn 19 cảnh báo special-route trên lưới VSS Metal7 (0 net tín hiệu).

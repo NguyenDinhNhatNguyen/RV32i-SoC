@@ -1,0 +1,28 @@
+Rules in database: 37, rules with results: 7, results: 43
+Macros read: 8 (80 x 100 um), margin 1 um
+
+results at macro std area  rule: description
+     15        0       15  ANT.4.M5: Metal5 area to gate area ratio must be <= 475.0
+                          (212.235, 279.735) - (308.165, 280.005)  std area
+                          (224.635, 207.345) - (335.365, 207.615)  std area
+                          (215.235, 354.595) - (328.765, 354.865)  std area
+     14        0       14  ANT.4.M6: Metal6 area to gate area ratio must be <= 475.0
+                          (225.660, 259.380) - (226.340, 336.460)  std area
+                          (230.120, 139.160) - (230.540, 254.570)  std area
+                          (382.460, 175.590) - (382.940, 329.620)  std area
+      8        4        4  ANT.4.M7: Metal7 area to gate area ratio must be <= 475.0
+                          (100.235, 362.005) - (195.565, 362.275)  near u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+                          (87.435, 359.725) - (201.765, 359.995)  near u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+                          (49.435, 360.485) - (199.365, 360.945)  near u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+      2        0        2  ANT.4.M3: Metal3 area to gate area ratio must be <= 475.0
+                          (214.035, 188.345) - (215.365, 188.565)  std area
+                          (133.235, 192.525) - (332.565, 192.745)  std area
+      2        0        2  ANT.4.M4: Metal4 area to gate area ratio must be <= 475.0
+                          (14.460, 230.880) - (14.880, 351.090)  std area
+                          (15.860, 243.990) - (16.540, 349.380)  std area
+      1        0        1  ANT.4.M8: Metal8 area to gate area ratio must be <= 475.0
+                          (423.120, 230.500) - (423.340, 330.380)  std area
+      1        0        1  ANT.4.M9: Metal9 area to gate area ratio must be <= 475.0
+                          (71.035, 353.455) - (221.365, 353.535)  std area
+
+Shapes at a macro: 4, in the standard cell area: 39

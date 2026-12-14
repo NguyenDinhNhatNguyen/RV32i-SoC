@@ -1,0 +1,29 @@
+Rules in database: 37, rules with results: 6, results: 43
+Macros read: 8 (80 x 100 um), margin 1 um
+
+results at macro std area  rule: description
+     16        0       16  ANT.4.M5: Metal5 area to gate area ratio must be <= 475.0
+                          (46.035, 354.215) - (155.765, 354.675)  std area
+                          (103.835, 346.235) - (169.965, 346.505)  std area
+                          (155.635, 353.455) - (165.965, 353.535)  std area
+      8        3        5  ANT.4.M6: Metal6 area to gate area ratio must be <= 475.0
+                          (206.060, 455.840) - (206.480, 460.150)  near u_imem_u_sram_u_arr_g_multi.g_bank[2].u_mac
+                          (293.460, 243.610) - (293.740, 346.530)  std area
+                          (299.060, 367.110) - (299.480, 454.830)  near u_imem_u_sram_u_arr_g_multi.g_bank[3].u_mac
+      7        3        4  ANT.4.M3: Metal3 area to gate area ratio must be <= 475.0
+                          (54.600, 19.625) - (55.365, 22.010)  near u_dmem_u_arr_g_multi.g_bank[0].u_mac
+                          (55.235, 15.825) - (143.765, 15.905)  std area
+                          (144.035, 19.625) - (145.000, 22.010)  near u_dmem_u_arr_g_multi.g_bank[1].u_mac
+      6        0        6  ANT.4.M7: Metal7 area to gate area ratio must be <= 475.0
+                          (86.235, 18.675) - (127.965, 18.755)  std area
+                          (69.635, 168.205) - (181.365, 168.285)  std area
+                          (263.435, 179.605) - (368.565, 179.685)  std area
+      4        0        4  ANT.4.M4: Metal4 area to gate area ratio must be <= 475.0
+                          (242.920, 162.655) - (243.280, 209.365)  std area
+                          (248.920, 156.385) - (249.280, 162.815)  std area
+                          (281.420, 228.015) - (281.680, 231.215)  std area
+      2        0        2  ANT.4.M8: Metal8 area to gate area ratio must be <= 475.0
+                          (389.660, 167.040) - (390.140, 308.150)  std area
+                          (419.520, 129.230) - (419.940, 304.730)  std area
+
+Shapes at a macro: 6, in the standard cell area: 37

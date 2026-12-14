@@ -1,0 +1,104 @@
+*----------------------------------------------------------------------------------------
+*	Innovus 21.19-s058_1 (64bit) 04/04/2024 09:59 (Linux 3.10.0-693.el7.x86_64)
+*	
+*
+* 	Date & Time:	2026-Dec-13 02:59:17 (2026-Dec-12 19:59:17 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: soc_top
+*
+*	Liberty Libraries used: 
+*	        av_setup: /home/s23521043/v212_eval/pnr/run_soc_v214_opt48/DBS/route.enc.dat/libs/mmmc/slow_vdd1v0_basiccells.lib
+*	        av_setup: /home/s23521043/v212_eval/pnr/run_soc_v214_opt48/DBS/route.enc.dat/libs/mmmc/sram_2k_macro.lib
+*
+*	Power Domain used: 
+*              Rail:        VDD      Voltage:        0.9 
+*
+*	Parasitic Files used: 
+*	        /home/s23521043/v212_eval/pnr/out_soc_v214_opt48/soc_top.spef
+*
+*       Power View : av_setup
+*
+*       User-Defined Activity : N.A.
+*
+*	Switching Activity File used: 
+*	        /home/s23521043/v212_eval/syn/v214_opt48/gls_sdf_max_bench/saif/dhrystone_rv32im.saif
+*
+*            Total Design annotation coverage: 37689/37700 = 99.970825% 
+
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: N.A.
+*
+*       Primary Input Activity: N.A.
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-09 secs 
+*
+*       report_power -outfile /home/s23521043/v212_eval/power/run_post_meas_v214_opt48/dhrystone_rv32im/power.rpt
+*
+-----------------------------------------------------------------------------------------
+
+
+Total Power 
+-----------------------------------------------------------------------------------------
+Total Internal Power:        0.78329595 	   49.4255%
+Total Switching Power:       0.77924254 	   49.1698%
+Total Leakage Power:         0.02226217 	    1.4047%
+Total Power:                 1.58480066 
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                         0.208    0.008155   0.0005604      0.2168       13.68 
+Macro                            0.00632     0.01635     0.01891     0.04159       2.624 
+IO                                     0           0    3.69e-07    3.69e-07   2.328e-05 
+Combinational                     0.4477      0.6322    0.002712       1.083       68.32 
+Clock (Combinational)            0.05009      0.1096   3.688e-05      0.1597       10.08 
+Clock (Sequential)               0.07114     0.01289   4.134e-05     0.08407       5.305 
+-----------------------------------------------------------------------------------------
+Total                             0.7833      0.7792     0.02226       1.585         100 
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                       0.9     0.7833      0.7792     0.02226       1.585         100 
+
+
+Clock                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+clk                               0.1212      0.1225   7.822e-05      0.2438       15.38 
+-----------------------------------------------------------------------------------------
+Total (excluding duplicates)      0.1212      0.1225   7.822e-05      0.2438       15.38 
+-----------------------------------------------------------------------------------------
+Clock: clk
+Clock Period: 0.010000 usec 
+Clock Toggle Rate:   199.9998 Mhz 
+Clock Static Probability:  0.5000
+
+
+
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+*                Highest Average Power: u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac (sram_2k_macro):          0.02795 
+*                Highest Leakage Power: u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac (sram_2k_macro):         0.008464 
+*          Total Cap:      1.80357e-10 F
+*          Total instances in design: 36162
+*          Total instances in design with no power:     0
+*          Total instances in design with no activity:     0
+*          Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+

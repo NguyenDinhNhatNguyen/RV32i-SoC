@@ -1,0 +1,20 @@
+Rules in database: 562, rules with results: 4, results: 62
+Macros read: 8 (80 x 100 um), margin 1 um
+
+results at macro std area  rule: description
+     28        0       28  VIAk.X.3_VIAk.X.4: Metal1 through Metal6 stack must have two or more stacked Vias at all levels
+                          (51.460, 340.725) - (51.480, 340.805)  std area
+                          (82.060, 142.175) - (82.080, 142.255)  std area
+                          (94.920, 151.105) - (94.965, 151.135)  std area
+     23        0       23  VIAk.X.3_VIAk.X.4_2: 
+                          (31.260, 217.415) - (31.280, 217.495)  std area
+                          (94.520, 134.955) - (94.565, 135.035)  std area
+                          (95.035, 151.105) - (95.080, 151.185)  std area
+     10        0       10  VIAk.X.3_VIAk.X.4_3: 
+                          (31.320, 217.415) - (31.365, 217.495)  std area
+                          (31.660, 352.315) - (31.680, 352.395)  std area
+                          (204.460, 329.375) - (204.540, 329.430)  std area
+      1        0        1  VIAk.X.3_VIAk.X.4_4: 
+                          (270.435, 327.045) - (270.480, 327.125)  std area
+
+Shapes at a macro: 0, in the standard cell area: 62

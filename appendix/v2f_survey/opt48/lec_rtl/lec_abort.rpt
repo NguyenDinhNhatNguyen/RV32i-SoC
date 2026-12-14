@@ -1,0 +1,929 @@
+Compared points are: Abort (reachable)
+  (G) + 1688  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[47]
+  (R) + 747   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[47]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29812 MUX  /u_core/g_md.u_muldiv/U$52/U$48
+  (R) + 66088 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[47]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1689  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[46]
+  (R) + 748   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[46]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29774 MUX  /u_core/g_md.u_muldiv/U$52/U$47
+  (R) + 66089 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[46]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1690  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[45]
+  (R) + 779   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[45]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29729 MUX  /u_core/g_md.u_muldiv/U$52/U$46
+  (R) + 66120 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[45]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1691  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[44]
+  (R) + 749   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[44]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29677 MUX  /u_core/g_md.u_muldiv/U$52/U$45
+  (R) + 66090 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[44]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1692  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[43]
+  (R) + 764   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[43]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29618 MUX  /u_core/g_md.u_muldiv/U$52/U$44
+  (R) + 66105 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[43]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1693  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[42]
+  (R) + 780   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[42]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29552 MUX  /u_core/g_md.u_muldiv/U$52/U$43
+  (R) + 66121 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[42]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1694  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[41]
+  (R) + 788   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[41]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29479 MUX  /u_core/g_md.u_muldiv/U$52/U$42
+  (R) + 66129 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[41]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1695  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[40]
+  (R) + 750   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[40]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29399 MUX  /u_core/g_md.u_muldiv/U$52/U$41
+  (R) + 66091 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[40]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1696  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[39]
+  (R) + 757   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[39]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29312 MUX  /u_core/g_md.u_muldiv/U$52/U$40
+  (R) + 66098 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[39]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1697  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[38]
+  (R) + 765   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[38]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29218 MUX  /u_core/g_md.u_muldiv/U$52/U$39
+  (R) + 66106 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[38]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1698  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[37]
+  (R) + 772   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[37]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29117 MUX  /u_core/g_md.u_muldiv/U$52/U$38
+  (R) + 66113 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[37]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1699  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[36]
+  (R) + 781   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[36]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 29009 MUX  /u_core/g_md.u_muldiv/U$52/U$37
+  (R) + 66122 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[36]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1700  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[35]
+  (R) + 785   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[35]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 28894 MUX  /u_core/g_md.u_muldiv/U$52/U$36
+  (R) + 66126 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[35]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1701  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[34]
+  (R) + 789   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[34]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 28772 MUX  /u_core/g_md.u_muldiv/U$52/U$35
+  (R) + 66130 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[34]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1702  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[33]
+  (R) + 792   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[33]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 28644 MUX  /u_core/g_md.u_muldiv/U$52/U$34
+  (R) + 66133 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[33]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1703  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[32]
+  (R) + 751   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[32]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 28510 MUX  /u_core/g_md.u_muldiv/U$52/U$33
+  (R) + 66092 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[32]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1704  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[31]
+  (R) + 754   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[31]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 28378 MUX  /u_core/g_md.u_muldiv/U$52/U$32
+  (R) + 66095 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[31]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1705  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[30]
+  (R) + 758   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[30]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 28247 MUX  /u_core/g_md.u_muldiv/U$52/U$31
+  (R) + 66099 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[30]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1706  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[29]
+  (R) + 761   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[29]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 28116 MUX  /u_core/g_md.u_muldiv/U$52/U$30
+  (R) + 66102 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[29]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1707  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[28]
+  (R) + 766   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[28]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27985 MUX  /u_core/g_md.u_muldiv/U$52/U$29
+  (R) + 66107 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[28]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1708  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[27]
+  (R) + 769   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[27]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27853 MUX  /u_core/g_md.u_muldiv/U$52/U$28
+  (R) + 66110 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[27]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1709  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[26]
+  (R) + 773   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[26]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27721 MUX  /u_core/g_md.u_muldiv/U$52/U$27
+  (R) + 66114 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[26]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1710  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[25]
+  (R) + 776   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[25]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27590 MUX  /u_core/g_md.u_muldiv/U$52/U$26
+  (R) + 66117 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[25]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1711  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[24]
+  (R) + 782   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[24]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27459 MUX  /u_core/g_md.u_muldiv/U$52/U$25
+  (R) + 66123 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[24]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1712  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[23]
+  (R) + 784   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[23]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27329 MUX  /u_core/g_md.u_muldiv/U$52/U$24
+  (R) + 66125 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[23]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1713  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[22]
+  (R) + 786   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[22]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27199 MUX  /u_core/g_md.u_muldiv/U$52/U$23
+  (R) + 66127 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[22]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1714  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[21]
+  (R) + 787   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[21]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 27069 MUX  /u_core/g_md.u_muldiv/U$52/U$22
+  (R) + 66128 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[21]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1715  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[20]
+  (R) + 790   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[20]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 26939 MUX  /u_core/g_md.u_muldiv/U$52/U$21
+  (R) + 66131 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[20]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1716  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[19]
+  (R) + 791   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[19]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 26812 MUX  /u_core/g_md.u_muldiv/U$52/U$20
+  (R) + 66132 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[19]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1717  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[18]
+  (R) + 793   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[18]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 26685 MUX  /u_core/g_md.u_muldiv/U$52/U$19
+  (R) + 66134 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[18]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1718  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[17]
+  (R) + 794   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[17]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 26559 MUX  /u_core/g_md.u_muldiv/U$52/U$18
+  (R) + 66135 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[17]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1719  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[16]
+  (R) + 752   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[16]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 26436 MUX  /u_core/g_md.u_muldiv/U$52/U$17
+  (R) + 66093 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[16]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1720  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[15]
+  (R) + 753   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[15]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 26316 MUX  /u_core/g_md.u_muldiv/U$52/U$16
+  (R) + 66094 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[15]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1721  DFF  /u_core/g_md.u_muldiv/p_hi_q_reg[14]
+  (R) + 755   DFF  /u_core_g_md.u_muldiv_p_hi_q_reg[14]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 26208 MUX  /u_core/g_md.u_muldiv/U$52/U$15
+  (R) + 66096 MUX  /u_core_g_md.u_muldiv_p_hi_q_reg[14]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1736  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[48]
+  (R) + 698   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[48]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 34063 MUX  /u_core/g_md.u_muldiv/U$53/U$49
+  (R) + 66039 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[48]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1737  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[47]
+  (R) + 699   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[47]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 34039 MUX  /u_core/g_md.u_muldiv/U$53/U$48
+  (R) + 66040 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[47]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1738  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[46]
+  (R) + 730   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[46]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 34005 MUX  /u_core/g_md.u_muldiv/U$53/U$47
+  (R) + 66071 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[46]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1739  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[45]
+  (R) + 700   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[45]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33964 MUX  /u_core/g_md.u_muldiv/U$53/U$46
+  (R) + 66041 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[45]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1740  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[44]
+  (R) + 715   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[44]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33916 MUX  /u_core/g_md.u_muldiv/U$53/U$45
+  (R) + 66056 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[44]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1741  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[43]
+  (R) + 731   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[43]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33861 MUX  /u_core/g_md.u_muldiv/U$53/U$44
+  (R) + 66072 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[43]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1742  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[42]
+  (R) + 740   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[42]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33799 MUX  /u_core/g_md.u_muldiv/U$53/U$43
+  (R) + 66081 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[42]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1743  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[41]
+  (R) + 701   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[41]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33730 MUX  /u_core/g_md.u_muldiv/U$53/U$42
+  (R) + 66042 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[41]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1744  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[40]
+  (R) + 708   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[40]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33654 MUX  /u_core/g_md.u_muldiv/U$53/U$41
+  (R) + 66049 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[40]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1745  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[39]
+  (R) + 716   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[39]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33571 MUX  /u_core/g_md.u_muldiv/U$53/U$40
+  (R) + 66057 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[39]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1746  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[38]
+  (R) + 723   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[38]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33481 MUX  /u_core/g_md.u_muldiv/U$53/U$39
+  (R) + 66064 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[38]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1747  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[37]
+  (R) + 732   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[37]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33384 MUX  /u_core/g_md.u_muldiv/U$53/U$38
+  (R) + 66073 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[37]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1748  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[36]
+  (R) + 737   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[36]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33280 MUX  /u_core/g_md.u_muldiv/U$53/U$37
+  (R) + 66078 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[36]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1749  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[35]
+  (R) + 741   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[35]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33169 MUX  /u_core/g_md.u_muldiv/U$53/U$36
+  (R) + 66082 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[35]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1750  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[34]
+  (R) + 744   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[34]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 33051 MUX  /u_core/g_md.u_muldiv/U$53/U$35
+  (R) + 66085 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[34]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1751  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[33]
+  (R) + 702   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[33]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32927 MUX  /u_core/g_md.u_muldiv/U$53/U$34
+  (R) + 66043 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[33]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1752  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[32]
+  (R) + 705   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[32]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32797 MUX  /u_core/g_md.u_muldiv/U$53/U$33
+  (R) + 66046 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[32]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1753  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[31]
+  (R) + 709   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[31]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32669 MUX  /u_core/g_md.u_muldiv/U$53/U$32
+  (R) + 66050 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[31]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1754  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[30]
+  (R) + 712   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[30]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32542 MUX  /u_core/g_md.u_muldiv/U$53/U$31
+  (R) + 66053 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[30]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1755  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[29]
+  (R) + 717   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[29]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32415 MUX  /u_core/g_md.u_muldiv/U$53/U$30
+  (R) + 66058 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[29]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1756  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[28]
+  (R) + 720   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[28]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32288 MUX  /u_core/g_md.u_muldiv/U$53/U$29
+  (R) + 66061 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[28]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1757  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[27]
+  (R) + 724   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[27]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32160 MUX  /u_core/g_md.u_muldiv/U$53/U$28
+  (R) + 66065 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[27]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1758  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[26]
+  (R) + 727   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[26]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 32032 MUX  /u_core/g_md.u_muldiv/U$53/U$27
+  (R) + 66068 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[26]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1759  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[25]
+  (R) + 733   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[25]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31905 MUX  /u_core/g_md.u_muldiv/U$53/U$26
+  (R) + 66074 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[25]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1760  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[24]
+  (R) + 736   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[24]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31778 MUX  /u_core/g_md.u_muldiv/U$53/U$25
+  (R) + 66077 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[24]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1761  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[23]
+  (R) + 738   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[23]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31652 MUX  /u_core/g_md.u_muldiv/U$53/U$24
+  (R) + 66079 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[23]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1762  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[22]
+  (R) + 739   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[22]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31526 MUX  /u_core/g_md.u_muldiv/U$53/U$23
+  (R) + 66080 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[22]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1763  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[21]
+  (R) + 742   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[21]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31400 MUX  /u_core/g_md.u_muldiv/U$53/U$22
+  (R) + 66083 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[21]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1764  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[20]
+  (R) + 743   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[20]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31274 MUX  /u_core/g_md.u_muldiv/U$53/U$21
+  (R) + 66084 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[20]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1765  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[19]
+  (R) + 745   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[19]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31151 MUX  /u_core/g_md.u_muldiv/U$53/U$20
+  (R) + 66086 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[19]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1766  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[18]
+  (R) + 746   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[18]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 31028 MUX  /u_core/g_md.u_muldiv/U$53/U$19
+  (R) + 66087 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[18]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1767  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[17]
+  (R) + 703   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[17]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 30906 MUX  /u_core/g_md.u_muldiv/U$53/U$18
+  (R) + 66044 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[17]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1768  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[16]
+  (R) + 704   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[16]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 30789 MUX  /u_core/g_md.u_muldiv/U$53/U$17
+  (R) + 66045 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[16]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1769  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[15]
+  (R) + 735   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[15]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 30672 MUX  /u_core/g_md.u_muldiv/U$53/U$16
+  (R) + 66076 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[15]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 1770  DFF  /u_core/g_md.u_muldiv/p_lo_q_reg[14]
+  (R) + 722   DFF  /u_core_g_md.u_muldiv_p_lo_q_reg[14]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 30564 MUX  /u_core/g_md.u_muldiv/U$53/U$15
+  (R) + 66063 MUX  /u_core_g_md.u_muldiv_p_lo_q_reg[14]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2330  DFF  /u_apb/st_reg[0]
+  (R) + 2035  DFF  /u_apb_st_reg[0]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40738 OR   /u_apb/U$97/U$1
+  (R) + 65485 NOR  /g290449/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2378  DFF  /u_apb/psel_reg[10]
+  (R) + 1968  DFF  /u_apb_psel_reg[10]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41020 OR   /u_apb/U$111/U$41
+  (R) + 67258 MUX  /u_apb_psel_reg[10]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2379  DFF  /u_apb/psel_reg[9]
+  (R) + 1967  DFF  /u_apb_psel_reg[9]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41013 OR   /u_apb/U$111/U$37
+  (R) + 67257 MUX  /u_apb_psel_reg[9]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2380  DFF  /u_apb/psel_reg[8]
+  (R) + 1966  DFF  /u_apb_psel_reg[8]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41006 OR   /u_apb/U$111/U$33
+  (R) + 67256 MUX  /u_apb_psel_reg[8]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2381  DFF  /u_apb/psel_reg[7]
+  (R) + 1965  DFF  /u_apb_psel_reg[7]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40999 OR   /u_apb/U$111/U$29
+  (R) + 67255 MUX  /u_apb_psel_reg[7]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2382  DFF  /u_apb/psel_reg[6]
+  (R) + 1964  DFF  /u_apb_psel_reg[6]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40991 OR   /u_apb/U$111/U$25
+  (R) + 67254 MUX  /u_apb_psel_reg[6]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2383  DFF  /u_apb/psel_reg[5]
+  (R) + 1963  DFF  /u_apb_psel_reg[5]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40983 OR   /u_apb/U$111/U$21
+  (R) + 67253 MUX  /u_apb_psel_reg[5]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2384  DFF  /u_apb/psel_reg[4]
+  (R) + 1962  DFF  /u_apb_psel_reg[4]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40975 OR   /u_apb/U$111/U$17
+  (R) + 67252 MUX  /u_apb_psel_reg[4]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2385  DFF  /u_apb/psel_reg[3]
+  (R) + 1961  DFF  /u_apb_psel_reg[3]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40967 OR   /u_apb/U$111/U$13
+  (R) + 67251 MUX  /u_apb_psel_reg[3]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2386  DFF  /u_apb/psel_reg[2]
+  (R) + 1960  DFF  /u_apb_psel_reg[2]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40958 OR   /u_apb/U$111/U$9
+  (R) + 67250 MUX  /u_apb_psel_reg[2]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2387  DFF  /u_apb/psel_reg[1]
+  (R) + 1959  DFF  /u_apb_psel_reg[1]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40949 OR   /u_apb/U$111/U$5
+  (R) + 67249 MUX  /u_apb_psel_reg[1]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2388  DFF  /u_apb/psel_reg[0]
+  (R) + 1958  DFF  /u_apb_psel_reg[0]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 40940 OR   /u_apb/U$111/U$1
+  (R) + 67248 MUX  /u_apb_psel_reg[0]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2389  DFF  /u_apb/rsp_err_reg
+  (R) + 1997  DFF  /u_apb_rsp_err_reg/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41033 OR   /u_apb/U$114/U$1
+  (R) + 32178 NAND /g191620/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2390  DFF  /u_apb/rsp_rdata_reg[31]
+  (R) + 2029  DFF  /u_apb_rsp_rdata_reg[31]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41260 OR   /u_apb/U$118/U$125
+  (R) + 67318 MUX  /u_apb_rsp_rdata_reg[31]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2391  DFF  /u_apb/rsp_rdata_reg[30]
+  (R) + 2028  DFF  /u_apb_rsp_rdata_reg[30]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41253 OR   /u_apb/U$118/U$121
+  (R) + 67317 MUX  /u_apb_rsp_rdata_reg[30]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2392  DFF  /u_apb/rsp_rdata_reg[29]
+  (R) + 2027  DFF  /u_apb_rsp_rdata_reg[29]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41246 OR   /u_apb/U$118/U$117
+  (R) + 67316 MUX  /u_apb_rsp_rdata_reg[29]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2393  DFF  /u_apb/rsp_rdata_reg[28]
+  (R) + 2026  DFF  /u_apb_rsp_rdata_reg[28]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41239 OR   /u_apb/U$118/U$113
+  (R) + 67315 MUX  /u_apb_rsp_rdata_reg[28]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2394  DFF  /u_apb/rsp_rdata_reg[27]
+  (R) + 2025  DFF  /u_apb_rsp_rdata_reg[27]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41232 OR   /u_apb/U$118/U$109
+  (R) + 67314 MUX  /u_apb_rsp_rdata_reg[27]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2395  DFF  /u_apb/rsp_rdata_reg[26]
+  (R) + 2024  DFF  /u_apb_rsp_rdata_reg[26]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41225 OR   /u_apb/U$118/U$105
+  (R) + 67313 MUX  /u_apb_rsp_rdata_reg[26]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2396  DFF  /u_apb/rsp_rdata_reg[25]
+  (R) + 2023  DFF  /u_apb_rsp_rdata_reg[25]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41218 OR   /u_apb/U$118/U$101
+  (R) + 67312 MUX  /u_apb_rsp_rdata_reg[25]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2397  DFF  /u_apb/rsp_rdata_reg[24]
+  (R) + 2022  DFF  /u_apb_rsp_rdata_reg[24]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41211 OR   /u_apb/U$118/U$97
+  (R) + 67311 MUX  /u_apb_rsp_rdata_reg[24]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2398  DFF  /u_apb/rsp_rdata_reg[23]
+  (R) + 2021  DFF  /u_apb_rsp_rdata_reg[23]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41204 OR   /u_apb/U$118/U$93
+  (R) + 67310 MUX  /u_apb_rsp_rdata_reg[23]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2399  DFF  /u_apb/rsp_rdata_reg[22]
+  (R) + 2020  DFF  /u_apb_rsp_rdata_reg[22]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41197 OR   /u_apb/U$118/U$89
+  (R) + 67309 MUX  /u_apb_rsp_rdata_reg[22]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2400  DFF  /u_apb/rsp_rdata_reg[21]
+  (R) + 2019  DFF  /u_apb_rsp_rdata_reg[21]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41190 OR   /u_apb/U$118/U$85
+  (R) + 67308 MUX  /u_apb_rsp_rdata_reg[21]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2401  DFF  /u_apb/rsp_rdata_reg[20]
+  (R) + 2018  DFF  /u_apb_rsp_rdata_reg[20]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41183 OR   /u_apb/U$118/U$81
+  (R) + 67307 MUX  /u_apb_rsp_rdata_reg[20]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2402  DFF  /u_apb/rsp_rdata_reg[19]
+  (R) + 2017  DFF  /u_apb_rsp_rdata_reg[19]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41176 OR   /u_apb/U$118/U$77
+  (R) + 67306 MUX  /u_apb_rsp_rdata_reg[19]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2403  DFF  /u_apb/rsp_rdata_reg[18]
+  (R) + 2016  DFF  /u_apb_rsp_rdata_reg[18]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41169 OR   /u_apb/U$118/U$73
+  (R) + 67305 MUX  /u_apb_rsp_rdata_reg[18]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2404  DFF  /u_apb/rsp_rdata_reg[17]
+  (R) + 2015  DFF  /u_apb_rsp_rdata_reg[17]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41162 OR   /u_apb/U$118/U$69
+  (R) + 67304 MUX  /u_apb_rsp_rdata_reg[17]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2405  DFF  /u_apb/rsp_rdata_reg[16]
+  (R) + 2014  DFF  /u_apb_rsp_rdata_reg[16]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41155 OR   /u_apb/U$118/U$65
+  (R) + 67303 MUX  /u_apb_rsp_rdata_reg[16]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2406  DFF  /u_apb/rsp_rdata_reg[15]
+  (R) + 2013  DFF  /u_apb_rsp_rdata_reg[15]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41148 OR   /u_apb/U$118/U$61
+  (R) + 67302 MUX  /u_apb_rsp_rdata_reg[15]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2407  DFF  /u_apb/rsp_rdata_reg[14]
+  (R) + 2012  DFF  /u_apb_rsp_rdata_reg[14]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41141 OR   /u_apb/U$118/U$57
+  (R) + 67301 MUX  /u_apb_rsp_rdata_reg[14]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2408  DFF  /u_apb/rsp_rdata_reg[13]
+  (R) + 2011  DFF  /u_apb_rsp_rdata_reg[13]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41134 OR   /u_apb/U$118/U$53
+  (R) + 67300 MUX  /u_apb_rsp_rdata_reg[13]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2409  DFF  /u_apb/rsp_rdata_reg[12]
+  (R) + 2010  DFF  /u_apb_rsp_rdata_reg[12]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41127 OR   /u_apb/U$118/U$49
+  (R) + 67299 MUX  /u_apb_rsp_rdata_reg[12]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2410  DFF  /u_apb/rsp_rdata_reg[11]
+  (R) + 2009  DFF  /u_apb_rsp_rdata_reg[11]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41120 OR   /u_apb/U$118/U$45
+  (R) + 67298 MUX  /u_apb_rsp_rdata_reg[11]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2411  DFF  /u_apb/rsp_rdata_reg[10]
+  (R) + 2008  DFF  /u_apb_rsp_rdata_reg[10]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41113 OR   /u_apb/U$118/U$41
+  (R) + 67297 MUX  /u_apb_rsp_rdata_reg[10]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2412  DFF  /u_apb/rsp_rdata_reg[9]
+  (R) + 2007  DFF  /u_apb_rsp_rdata_reg[9]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41106 OR   /u_apb/U$118/U$37
+  (R) + 67296 MUX  /u_apb_rsp_rdata_reg[9]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2413  DFF  /u_apb/rsp_rdata_reg[8]
+  (R) + 2006  DFF  /u_apb_rsp_rdata_reg[8]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41099 OR   /u_apb/U$118/U$33
+  (R) + 67295 MUX  /u_apb_rsp_rdata_reg[8]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2414  DFF  /u_apb/rsp_rdata_reg[7]
+  (R) + 2005  DFF  /u_apb_rsp_rdata_reg[7]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41092 OR   /u_apb/U$118/U$29
+  (R) + 67294 MUX  /u_apb_rsp_rdata_reg[7]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2415  DFF  /u_apb/rsp_rdata_reg[6]
+  (R) + 2004  DFF  /u_apb_rsp_rdata_reg[6]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41085 OR   /u_apb/U$118/U$25
+  (R) + 67293 MUX  /u_apb_rsp_rdata_reg[6]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2416  DFF  /u_apb/rsp_rdata_reg[5]
+  (R) + 2003  DFF  /u_apb_rsp_rdata_reg[5]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41078 OR   /u_apb/U$118/U$21
+  (R) + 67292 MUX  /u_apb_rsp_rdata_reg[5]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2417  DFF  /u_apb/rsp_rdata_reg[4]
+  (R) + 2002  DFF  /u_apb_rsp_rdata_reg[4]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41071 OR   /u_apb/U$118/U$17
+  (R) + 67291 MUX  /u_apb_rsp_rdata_reg[4]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2418  DFF  /u_apb/rsp_rdata_reg[3]
+  (R) + 2001  DFF  /u_apb_rsp_rdata_reg[3]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41064 OR   /u_apb/U$118/U$13
+  (R) + 67290 MUX  /u_apb_rsp_rdata_reg[3]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2419  DFF  /u_apb/rsp_rdata_reg[2]
+  (R) + 2000  DFF  /u_apb_rsp_rdata_reg[2]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41057 OR   /u_apb/U$118/U$9
+  (R) + 67289 MUX  /u_apb_rsp_rdata_reg[2]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2420  DFF  /u_apb/rsp_rdata_reg[1]
+  (R) + 1999  DFF  /u_apb_rsp_rdata_reg[1]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41050 OR   /u_apb/U$118/U$5
+  (R) + 67288 MUX  /u_apb_rsp_rdata_reg[1]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2421  DFF  /u_apb/rsp_rdata_reg[0]
+  (R) + 1998  DFF  /u_apb_rsp_rdata_reg[0]/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41043 OR   /u_apb/U$118/U$1
+  (R) + 67287 MUX  /u_apb_rsp_rdata_reg[0]/U$1
+
+Compared points are: Abort (reachable)
+  (G) + 2422  DFF  /u_apb/rsp_valid_reg
+  (R) + 2030  DFF  /u_apb_rsp_valid_reg/U$1
+Due to these  aborted points:
+[DATA]
+  (G) + 41266 OR   /u_apb/U$126/U$1
+  (R) + 20486 NAND /g272110__9315/U$1
+
+115 Abort point(s) reported
+115 compared point(s) reported
+================================================================================
+Compared points      PO     DFF    BBOX      Total   
+--------------------------------------------------------------------------------
+Equivalent           71     4091   8         4170    
+--------------------------------------------------------------------------------
+Abort                0      115    0         115     
+================================================================================

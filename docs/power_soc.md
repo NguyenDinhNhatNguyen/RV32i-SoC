@@ -2,7 +2,7 @@
 
 Chủ: Hiếu, cùng Phúc. Xuất SAIF (hoặc VCD) cho từng testcase từ GLS của netlist `soc_top` (VER-07), rồi tính công suất trước layout bằng Genus cho từng testcase và cho toggle rate mặc định. SAIF của task này dùng lại cho PWR-02 (công suất sau layout, Nguyên).
 
-**Trạng thái (26/11):** xong. Cả 8 testcase PASS ở mức cổng và có SAIF. Genus gán được activity cho 100% flop và net. Bảng công suất ở mục 5. PWR-02 (sau layout) xong 26/11, mục 9.
+**Trạng thái (26/11):** xong. Cả 8 testcase PASS ở mức cổng và có SAIF. Genus gán được activity cho 100% flop và net. Bảng công suất ở mục 5. PWR-02 (sau layout) xong 26/11, mục 9. Công suất layout V2 (số chính thức với SAIF có SDF) và phép thử chu kỳ đo ở mục 10.
 
 ## 1. Cách làm
 
@@ -116,6 +116,7 @@ SAIF ở `syn/out_soc/gls_pwr/saif/` trên server, cho PWR-02 (Nguyên). Report 
 | `scripts/gls_soc.sh` | `SAIF=1`, `VCD=1`, `BENCH=1` và các benchmark rv32im |
 | `syn/scripts/power_soc.tcl` | Genus: netlist, SDC 10 ns, activity, `report_power` |
 | `scripts/power_soc.sh` | Chạy Genus cho từng trường hợp, viết bảng `summary.md` (`make power-soc`) |
+| `power/run_power_post_meas.sh`, `power/power_post_meas.tcl` | Như `run_power_post.sh`, thêm `MEAS_PERIOD` (mục 10) |
 
 ## 9. PWR-02: công suất sau layout (26/11)
 
@@ -167,6 +168,75 @@ Nhận xét:
 - Cây clock tốn khoảng 0,17 mW ở mọi testcase, tức 18 đến 28% tổng. Trước layout Genus chỉ tính khoảng 0,053 mW vì chưa có cây clock của CTS.
 - Phần tăng sau layout đến chủ yếu từ logic tổ hợp (56 đến 75%), cây clock chiếm 24 đến 41%. Sequential và macro gần như không đổi. Nguyên nhân dự kiến là tải dây thật thay cho wireload, buffer sửa hold và tối ưu sau route, và 19,3% net không có SAIF do Innovus tự lan truyền.
 - Macro SRAM chỉ chiếm khoảng 4% tổng. Phần động của cả 8 macro chỉ 0,017 đến 0,021 mW, tức khoảng 0,2 pJ mỗi chu kỳ, dù IMEM được đọc gần như mỗi chu kỳ. Số này thấp so với SRAM thật ở 45 nm. Nó phụ thuộc vào số liệu công suất trong `sram_2k_macro.lib` của môn, nhóm không kiểm được. Công suất tổng vì vậy có thể thấp hơn thực tế ở phần SRAM.
-- `power_post.tcl` không nạp SDC 10 ns, nên Innovus dùng chu kỳ 9 ns của PnR. Net có SAIF (80,7%) lấy đúng toggle của mô phỏng 10 ns, dòng `clk` có toggle 199,97 MHz. 19,3% net còn lại do Innovus tự lan truyền có thể tính theo 111 MHz, nên phần này có thể cao hơn thực tế một chút. Muốn bỏ giới hạn này thì chạy lại với `soc_10ns.sdc`.
+- `power_post.tcl` không nạp SDC 10 ns, nên Innovus dùng chu kỳ 9 ns của PnR. Net có SAIF (80,7%) lấy đúng toggle của mô phỏng 10 ns, dòng `clk` có toggle 199,97 MHz. 19,3% net còn lại do Innovus tự lan truyền có thể tính theo 111 MHz, nên phần này có thể cao hơn thực tế một chút. Trên V2-13, sửa chu kỳ đo không làm đổi công suất (mục 10), nhưng SAIF ở đó gán 99,5% net. V1 chưa chạy lại nên chưa kết luận được cho V1.
 - Leakage của macro chiếm khoảng 91% leakage tổng (CoreMark 0,0184 trên 0,0202 mW). Leakage của cell chuẩn chỉ khoảng 0,002 mW.
 
+## 10. V2: đặt chu kỳ đo bằng MEAS_PERIOD (13/12)
+
+**Kết luận (14/12):** giả thuyết "net không có trong SAIF bị tính phóng đại khoảng 1,5 lần" là **sai** với V2. SAIF phủ 99,5% net, nên cách đo cũ vẫn đúng. Chênh khoảng 28% giữa SAIF có SDF và zero delay chủ yếu do glitch. Số chính thức của V2 dùng SAIF có SDF.
+
+### 10.1 Giả thuyết ban đầu và phép thử
+
+`power_post.tcl` mở database bằng `restoreDesign`, nên Innovus nạp lại constraint mode của PnR, gồm cả chu kỳ clock lúc PnR. Net có trong SAIF lấy đúng toggle của mô phỏng 10 ns. Nhóm từng nghi net không được SAIF gán bị Innovus tính theo chu kỳ của SDC, tức ở tần số cao hơn lần mô phỏng (tỉ lệ net này là 19,3% ở PWR-02):
+
+| Layout | Chu kỳ SDC trong database | Tần số theo SDC | So với SAIF 10 ns |
+|--------|--------------------------:|--------------------:|------------------:|
+| V1 `_p9` (PWR-02) | 9 ns | 111 MHz | 1,11 lần |
+| V2-13 `_v2_12`, `_ctrl` | 6,667 ns | 150 MHz | 1,5 lần |
+| V2-F `p48` | 4,8 ns | 208 MHz | 2,08 lần |
+
+Nếu đúng thì mỗi layout bị tính thừa một mức khác nhau, và không so được EPI giữa các layout. Để thử, sau `set_power_analysis_mode`, tạo lại clock theo chu kỳ của lần mô phỏng, rồi đặt lại clock propagated vì `create_clock` trả clock về dạng lý tưởng:
+
+```tcl
+set_interactive_constraint_modes [all_constraint_modes -active]
+create_clock -name clk -period $MEAS_PERIOD -waveform [list 0 [expr {$MEAS_PERIOD / 2.0}]] [get_ports clk]
+set_propagated_clock [all_clocks]
+set_interactive_constraint_modes {}
+```
+
+Bản có sửa là `power/power_post_meas.tcl`, chạy bằng `power/run_power_post_meas.sh`. Script gốc giữ nguyên để chạy lại được số cũ. Không đặt `MEAS_PERIOD` thì hai bản cho cùng kết quả. Cách chạy trên server:
+
+```bash
+DB=<route.enc.dat> PNR=<pnr/out_soc...> ACT_DIR=<thư mục GLS có saif/> OUT=power/run_post_meas \
+  PERIOD=10 MEAS_PERIOD=10 T="coremark_rv32im dhrystone_rv32im accel_bench_rv32im" \
+  bash power/run_power_post_meas.sh
+```
+
+Kiểm `clocks_meas.rpt` trong `OUT` phải ghi chu kỳ 10 ns, và `steps.txt` có dòng `clock period set to 10 ns (MEAS_PERIOD)`.
+
+Ở cả hai lần chạy V2-13 (12/12), `steps.txt` có dòng `clock period set to 10 ns (MEAS_PERIOD)` và `clocks_meas.rpt` ghi chu kỳ 10,000 ns, clock propagated. Vậy phần sửa đã có hiệu lực.
+
+### 10.2 Kết quả phép thử
+
+Công suất tổng (mW), góc slow. Hai cột "chưa sửa" là số đo trước khi có `MEAS_PERIOD`:
+
+| SAIF | Testcase | V2-13 chưa sửa | V2-13 `MEAS_PERIOD=10` | `_ctrl` chưa sửa | V2-13 đã sửa so với `_ctrl` |
+|------|----------|---------------:|-----------------------:|-----------------:|----------------------------:|
+| Zero delay | `coremark_rv32im` | 1,041 | 1,04101 | 1,040 | +0,1% |
+| Zero delay | `dhrystone_rv32im` | 0,925 | 0,92492 | 0,906 | +2,1% |
+| Có SDF | `coremark_rv32im` | - | 1,32905 | 1,344 | −1,1% |
+| Có SDF | `dhrystone_rv32im` | - | 1,17931 | 1,160 | +1,7% |
+
+- Bằng chứng trực tiếp là hai dòng zero delay: cùng layout V2-13, cùng SAIF, trước và sau khi sửa ra cùng một số. Nếu giả thuyết đúng thì số sau khi sửa phải giảm rõ.
+- `_ctrl` là layout khác (netlist V1), nên hai cột cuối chỉ là kiểm chéo. Chênh trong khoảng 2% và không cùng chiều, nên cũng không có dấu hiệu phóng đại.
+- Lý do: `power.rpt` của V2-13 ghi `Total Design annotation coverage: 31236/31390 = 99.509399%`. Năm bản V2-F có đo là 99,87 đến 99,99%. Chỉ còn dưới 0,5% net không có trong SAIF, nên chu kỳ SDC gần như không ảnh hưởng.
+- SAIF của V2 ghi trên chính netlist layout. SAIF của PWR-02 ghi trên netlist Genus rồi dùng cho layout, nên chỉ gán được 80,7% net (mục 9). V1 chưa chạy lại với `MEAS_PERIOD`, nên giới hạn ở mục 9.1 vẫn còn.
+- `MEAS_PERIOD` không gây hại. Nhóm giữ nó ở các lần đo V2 để mọi layout có cùng điều kiện.
+
+### 10.3 SDF và zero delay: phần chênh là glitch
+
+V2-13, `MEAS_PERIOD=10`, đơn vị mW:
+
+| Testcase | SAIF | Leakage | Internal | Switching | Tổng | Năng lượng (µJ) | EPI (pJ/lệnh) |
+|----------|------|--------:|---------:|----------:|-----:|----------------:|--------------:|
+| `coremark_rv32im` | **Có SDF** | 0,0204 | 0,6295 | 0,6791 | **1,3291** | 13,8316 | **15,0** |
+| `coremark_rv32im` | Zero delay | 0,0207 | 0,5073 | 0,5130 | 1,0410 | 10,8339 | 11,7 |
+| | Chênh | −1% | +24% | +32% | **+27,7%** | | |
+| `dhrystone_rv32im` | **Có SDF** | 0,0211 | 0,5625 | 0,5957 | **1,1793** | 4,4611 | **14,6** |
+| `dhrystone_rv32im` | Zero delay | 0,0215 | 0,4576 | 0,4457 | 0,9249 | 3,4987 | 11,5 |
+| | Chênh | −2% | +23% | +34% | **+27,5%** | | |
+
+- Hai lần đo cùng layout, cùng chương trình, cùng số chu kỳ. Chỉ khác delay trong mô phỏng. Phần tăng nằm ở internal và switching, còn leakage gần như không đổi. Đó là dấu hiệu của glitch: các ngõ vào một cổng tới lệch nhau nên ngõ ra chuyển mức thêm, và chỉ mô phỏng có delay mới thấy.
+- Số chính thức của V2 là số có SDF. Khi so hai layout phải dùng cùng loại SAIF.
+- Năm bản V2-F (trừ `opt46`) cũng đo với SAIF có SDF. Bảng ở `eva03_ppa.md` mục 10.2.
+- Report ở `appendix/power_soc_v2_12/` (`sdf/`, `zero_delay/`) và `appendix/v2f_survey/<bản>/power/`.

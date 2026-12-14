@@ -56,7 +56,7 @@ make gls-soc                           # đủ 71 test
 - Thư viện cell mặc định là `~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v` (đổi bằng `GLS_LIB=...`).
 - Với xrun, model macro mặc định là model thật `~/PDK_GPDK45/lib/sram_2k_macro.v`. Script tự tìm tên mảng word trong model và in ra dòng `word array "..."`. Nếu script báo không tìm được thì xem model và đặt `MACRO_MEM=<tên mảng>`.
 - Nếu model thật lưu dữ liệu khác kiểu một word 32 bit cho mỗi địa chỉ, chạy bằng model ở nhà để kiểm chức năng: `MACRO_V=tb/models/sram_2k_macro.v make gls-soc`. Hai model cùng chân và cùng hành vi đọc ghi (`docs/bus_mem.md` mục 6).
-- Zero delay là mặc định (`-nospecify -notimingchecks`). Có SDF thì thêm `SDF=<file> HALF=5`.
+- Zero delay là mặc định (`-nospecify -notimingchecks`). Có SDF thì thêm `SDF=<file> HALF=5` và `GLS_LIB` là model Stratus (mục 10).
 
 Đạt khi dòng cuối là `gls-soc: 71 passed, 0 failed`. Log từng test, `elab.log`, `gls_paths.vh` và `summary.txt` ở `syn/out_soc/gls/`.
 
@@ -288,3 +288,63 @@ Netlist sau ECO của `pnr/out_soc_p9`, clock 10 ns, bật timing check. Chạy 
 
 Kết luận: netlist sau layout chạy đúng 71 chương trình ở cả delay lớn nhất (góc slow) và delay nhỏ nhất (góc fast). Mọi đường giữa các cell chuẩn đạt setup ở góc max và đạt hold ở góc min. Hai giới hạn của mục 8.5 vẫn còn (không kiểm recovery/removal, không có timing ở macro), và các phần đó do STA kiểm.
 
+## 10. V2: GLS có SDF phải dùng model Stratus (11/12)
+
+**Quy tắc bắt buộc:** mọi lần GLS có SDF phải đặt `GLS_LIB` là model Stratus (`gsclib045_svt`, có `specify`). Không dùng số của lần chạy SDF với model PDK.
+
+Gọi thẳng `scripts/gls_soc.sh` với `SDF=...` mà không đặt `GLS_LIB` thì script dùng model PDK (`~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v`). Model này không có khối `specify` (mục 8.1), nên SDF chỉ gán được delay dây. CPU kẹt từ chu kỳ 0, test hết giờ mà log vẫn ghi 0 vi phạm timing. Số 0 này không có nghĩa, vì model không có timing check nào để báo. `make gls-soc-sdf` và `make gls-soc-sdf-minmax` không bị, vì Makefile đặt sẵn model Stratus.
+
+### 10.1 Lệnh đúng
+
+```bash
+STR=/home/eda/cadence/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog
+# Góc setup
+NETLIST=$P/soc_top_pnr.v SDF=$P/soc_top.sdf SDF_MTM=MAXIMUM \
+  GLS_LIB=$STR/slow_vdd1v0_basicCells.v OUT=syn/<thư mục> bash scripts/gls_soc.sh
+# Góc hold, SDF av_hold của make sdf-soc-hold
+NETLIST=$P/soc_top_pnr.v SDF=<soc_top_hold.sdf> SDF_MTM=MINIMUM \
+  GLS_LIB=$STR/fast_vdd1v0_basicCells.v OUT=syn/<thư mục> bash scripts/gls_soc.sh
+```
+
+Kiểm model đã nạp trước khi tin kết quả. Tên của Stratus viết `basicCells`, tên của PDK viết `basiccells`:
+
+```bash
+grep -oE '[^ ]*basic[Cc]ells\.v' <OUT>/elab.log | sort -u
+```
+
+### 10.2 Kết quả V2-13 và V2-F (12/12 đến 14/12)
+
+Các lần chạy để tìm nguyên nhân (11/12):
+
+| Netlist | Model cell | SDF | Kết quả |
+|---------|------------|-----|---------|
+| Layout V2-13 `_v2_12` | PDK | không (zero delay) | CoreMark, Dhrystone PASS |
+| Layout V2-13 `_v2_12` | PDK | có | CoreMark, Dhrystone timeout ở 2 000 000 chu kỳ, 0 vi phạm |
+| Genus | PDK | có | timeout |
+| Layout `_ctrl` | Stratus | có | PASS |
+
+- Log của lần timeout nạp `slow_vdd1v0_basiccells.v` (PDK), có 1 000 cảnh báo `SDFNSB` và 736 `SDFNDP`. Con số tròn 1 000 có thể do Xcelium dừng in (mục 8.5), nên số thật có thể nhiều hơn. Trong lần chạy đúng ở mục 8.5, `SDFNSB` chỉ có ở 8 macro SRAM.
+- Zero delay PASS nên netlist đúng chức năng. Netlist Genus với SDF cũng timeout, nên lỗi không phải do layout V2-13. Lần `_ctrl` PASS nạp model Stratus. Đây là đúng hiện tượng đã gặp ở V1 (mục 8.5, dòng "SDF với model PDK").
+
+**V2-13 `_v2_12` với model Stratus**, clock 10 ns, bật timing check. Cả ba lần đều PASS, 0 vi phạm sau khi reset nhả:
+
+| Lần chạy | Model, SDF | Kết quả | Vi phạm trước reset nhả | Thư mục trên server |
+|----------|------------|---------|------------------------:|---------------------|
+| Benchmark | slow, `MAXIMUM` | CoreMark, Dhrystone 2/2 PASS | 4 | `syn/out_gls_v212_stratus` |
+| max | slow, `MAXIMUM` | **82/82 PASS** | 4 | `syn/out_gls_v212_all` |
+| min | fast, `MINIMUM` | **82/82 PASS** | 0 | `syn/out_gls_v212_min` |
+
+CoreMark chạy 1 040 708 chu kỳ, Dhrystone 378 276, `accel_bench` 186 673, bằng số của RTL (`eva03_ppa.md` mục 10.4). Summary ở `appendix/gls_soc_v2_12_sdf/`. Lần chạy benchmark cũng ghi SAIF cho `power_soc.md` mục 10.
+
+**V2-F**, hai bản chạy đủ 82 test ở hai góc, cùng model và clock:
+
+| Bản | Benchmark (max) | max | min |
+|-----|-----------------|-----|-----|
+| `p52` | 3/3 PASS | 81/82, `spi_pwm` FAIL | 81/82, `spi_pwm` FAIL |
+| `opt52` | 3/3 PASS | **82/82 PASS** | **82/82 PASS** |
+
+- `p52` hỏng `spi_pwm` ở cả hai góc với cùng một dòng `uart_tx = X (gate level, cycle 2025)`. Cả 69 vi phạm của mỗi lần chạy nằm ở một flop, `u_gpio_in_s1_reg[15]`, tầng đầu của bộ đồng bộ GPIO. Chân D đổi trước cạnh clock 21 ps ở góc max và 18 ps ở góc min, rơi vào cửa sổ setup/hold, nên flop ra X.
+- `tb_soc` nối `pwm_o` về `gpio_i[15]` không có delay. `soc.sdc` đặt false path cho `gpio_i`, vì đây là ngõ vào bất đồng bộ, nên Tempus không báo đường này. Trên chip, bộ đồng bộ 2 flop xử lý trường hợp này, còn mô phỏng thì truyền tiếp X. X nhiều khả năng ra `uart_tx` khi firmware đọc GPIO, nhóm chưa dò dạng sóng để xác nhận. Kết quả vẫn ghi là FAIL.
+- `opt52` PASS ở góc min dù hold của Tempus âm (−0,175 ns theo `soc.sdc`). GLS chỉ kiểm những đường mà chương trình kích hoạt và không cộng uncertainty, nên không thay được STA.
+- `p48`, `opt48`, `opt50` chỉ chạy benchmark ở góc max, 3/3 PASS. `opt46` hết giờ ở CoreMark và Dhrystone, có vi phạm timing, và bị cắt ở giới hạn 8 giờ trước khi xong `accel_bench` (`eva03_ppa.md` mục 10.2).
+- Summary ở `appendix/v2f_survey/<bản>/gls/`.

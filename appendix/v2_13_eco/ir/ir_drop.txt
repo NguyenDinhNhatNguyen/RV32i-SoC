@@ -1,0 +1,50 @@
+Begin IR Drop (Linear) Report Generation
+  Voltage: 0.9
+  Threshold: 0.855
+  Minimum, Average, Maximum IR Drop: 0.899V, 0.900V, 0.900V
+    Range 1(    0.898V  -      0.899V ):       309 (  0.50%)
+    Range 2(    0.899V  -      0.899V ):       259 (  0.42%)
+    Range 3(    0.899V  -      0.899V ):       557 (  0.90%)
+    Range 4(    0.899V  -      0.899V ):       668 (  1.09%)
+    Range 5(    0.899V  -      0.899V ):       402 (  0.65%)
+    Range 6(    0.899V  -      0.900V ):       843 (  1.37%)
+    Range 7(    0.900V  -      0.900V ):       500 (  0.81%)
+    Range 8(    0.900V  -      0.900V ):     58014 ( 94.25%)
+    Layer with maximum IR Drop:  metal1_conn
+      metal8_conn: 0.00013292 [0.89987 - 0.9]
+      metal7_conn: 0.0001334 [0.89987 - 0.9]
+      metal6_conn: 0.00013286 [0.89987 - 0.9]
+      metal5_conn: 0.00013334 [0.89987 - 0.9]
+      metal4_conn: 0.00013375 [0.89986 - 0.9]
+      metal3_conn: 0.00013417 [0.89986 - 0.9]
+      metal2_conn: 0.00013465 [0.89986 - 0.9]
+      metal1_conn: 0.0014737 [0.89852 - 0.9]
+  IR Report: /home/s23521043/v212_eval/power/run_ir_act0.10/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.main.rpt
+  GIF plot: /home/s23521043/v212_eval/power/run_ir_act0.10/reports/rail/VDD_25C_avg_1/Reports/VDD/ir_linear.gif
+Ended IR Drop (Linear) Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=423.14MB/6913.43MB/2649.09MB)
+
+
+Begin IR Drop (Limit) Report Generation
+  Voltage: 0.9
+  Threshold: 0.855
+  Minimum, Average, Maximum IR Drop: 0.899V, 0.900V, 0.900V
+    Range 1(    0.855V  -      0.855V ):         0 (  0.00%)
+    Range 2(    0.855V  -      0.859V ):         0 (  0.00%)
+    Range 3(    0.859V  -      0.863V ):         0 (  0.00%)
+    Range 4(    0.863V  -      0.866V ):         0 (  0.00%)
+    Range 5(    0.866V  -      0.870V ):         0 (  0.00%)
+    Range 6(    0.870V  -      0.874V ):         0 (  0.00%)
+    Range 7(    0.874V  -      0.877V ):         0 (  0.00%)
+    Range 8(    0.877V  -      0.900V ):     61552 (100.00%)
+    Layer with maximum IR Drop:  metal1_conn
+      metal8_conn: 0.00013292 [0.89987 - 0.9]
+      metal7_conn: 0.0001334 [0.89987 - 0.9]
+      metal6_conn: 0.00013286 [0.89987 - 0.9]
+      metal5_conn: 0.00013334 [0.89987 - 0.9]
+      metal4_conn: 0.00013375 [0.89986 - 0.9]
+      metal3_conn: 0.00013417 [0.89986 - 0.9]
+      metal2_conn: 0.00013465 [0.89986 - 0.9]
+      metal1_conn: 0.0014737 [0.89852 - 0.9]
+  IR Report: /home/s23521043/v212_eval/power/run_ir_act0.10/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.main.rpt
+  GIF plot: /home/s23521043/v212_eval/power/run_ir_act0.10/reports/rail/VDD_25C_avg_1/Reports/VDD/ir_limit.gif
+Ended IR Drop (Limit) Report Generation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=425.48MB/6913.43MB/2649.09MB)

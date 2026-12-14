@@ -1,0 +1,26 @@
+Rules in database: 37, rules with results: 5, results: 39
+Macros read: 8 (80 x 100 um), margin 1 um
+
+results at macro std area  rule: description
+     15        1       14  ANT.4.M5: Metal5 area to gate area ratio must be <= 475.0
+                          (59.635, 359.535) - (70.965, 359.615)  near u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+                          (24.035, 194.995) - (125.705, 195.265)  std area
+                          (70.835, 353.835) - (168.565, 353.915)  std area
+     11        3        8  ANT.4.M7: Metal7 area to gate area ratio must be <= 475.0
+                          (85.835, 359.725) - (207.165, 359.995)  near u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+                          (90.635, 360.295) - (206.365, 360.375)  near u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+                          (85.835, 360.675) - (207.565, 360.945)  near u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac
+      7        0        7  ANT.4.M6: Metal6 area to gate area ratio must be <= 475.0
+                          (149.120, 191.535) - (149.480, 298.285)  std area
+                          (199.660, 156.590) - (200.080, 287.630)  std area
+                          (216.520, 194.590) - (216.880, 312.330)  std area
+      3        0        3  ANT.4.M4: Metal4 area to gate area ratio must be <= 475.0
+                          (257.420, 221.365) - (257.680, 269.405)  std area
+                          (459.120, 46.960) - (459.340, 62.100)  std area
+                          (459.260, 65.010) - (459.740, 244.690)  std area
+      3        0        3  ANT.4.M8: Metal8 area to gate area ratio must be <= 475.0
+                          (213.660, 198.770) - (213.740, 322.210)  std area
+                          (237.060, 186.800) - (237.280, 312.900)  std area
+                          (240.460, 204.280) - (240.680, 317.840)  std area
+
+Shapes at a macro: 4, in the standard cell area: 35

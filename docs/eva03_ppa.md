@@ -250,3 +250,140 @@ Phần không gán được là cell có tên không mang tiền tố của kh�
 
 - `docs/figures/soc_top_modules.png`: cell tô màu theo khối, ẩn dây. Đỏ là core, xanh lam là accelerator, cam là DMA, xanh lá là ngoại vi, tím là bus/APB, vàng là boot ROM, xám là buffer và cell khác.
 - `docs/figures/soc_top_modules_buf.png`: như trên, buffer `FE_*` và `CTS_*` tô xanh dương. Kích thước 2000 × 1800 px.
+
+## 10. Khảo sát tần số V2-F (13/12)
+
+Cùng RTL đóng băng `31de447`, lõi 3 tầng, thư viện chuẩn. Mục tiêu là tìm chu kỳ ngắn nhất mà layout còn sign-off được. Kết luận (14/12): giữ V2-13, không thay bằng sáu bản V2-F (mục 10.2). Bản nộp từ 14/12 là V2-13 ECO, tức V2-13 đã sửa `max_tran`.
+
+Tần số sign-off của V2-13 là **147 MHz** (chu kỳ 6,8 ns, 147,06 MHz). Tempus 4 view, setup và hold dương ở mọi view:
+
+| Chu kỳ | Uncertainty setup / hold (ns) | Setup (ns) | Hold (ns) | Ghi chú |
+| --- | --- | ---: | ---: | --- |
+| **6,8 ns** | 0,15 / 0,08 (SDC, `base`) | **+0,021** | **+0,011** | Sign-off, 14/12 |
+| 6,8 ns | 0,05 / 0,03 (`unc`) | +0,121 | +0,061 | Chỉ còn jitter |
+| 6,667 ns | 0,15 / 0,08 (SDC, `base`) | −0,112 | +0,011 | Lịch sử, chu kỳ PnR (10/12) |
+
+Report ở `appendix/sta_soc_v2_12_p68/` (6,8 ns) và `appendix/sta_soc_v2_12/` (6,667 ns).
+
+### V2-13 ECO max_tran (14/12)
+
+**Trạng thái: bản nộp từ 14/12.** ECO này sửa 5 net `max_tran` của V2-13 bằng cách nâng driver từ X1 lên X2: hai cell `AOI22` (ALU và bộ nhân), một `DFFRHQ` (DMA), một `NAND2BX1` và một `NAND3X1` (boot ROM). Logic và sơ đồ đặt khối không đổi, chỉ đi lại dây cục bộ bằng `ecoRoute`.
+
+| Mục | V2-13 | V2-13 ECO |
+| --- | ---: | ---: |
+| `max_tran` (Innovus) | 5 net, −0,109 ns | **0** |
+| Tempus 6,8 ns `base`, setup / hold (ns) | +0,021 / +0,011 | +0,022 / +0,012 |
+| Tempus 6,8 ns `unc`, setup / hold (ns) | +0,121 / +0,061 | +0,122 / +0,062 |
+| Tempus 6,667 ns `base`, setup / hold (ns) | −0,112 / +0,011 | −0,111 / +0,012 |
+| Tempus 6,667 ns `unc`, setup / hold (ns) | −0,012 / +0,061 | −0,011 / +0,062 |
+| Std cell (µm²) | 82 852 | 82 859 |
+| Pegasus DRC (`VIAk`) | 57 | 57 |
+| Pegasus antenna | 27 | 27 |
+| Innovus antenna | 0 | 0 |
+| LVS | MATCH | MATCH |
+| LEC g2g với netlist Genus V2-12 | PASS, 4206 DFF Equivalent | PASS, 4206 DFF Equivalent |
+| IR tĩnh, hoạt độ 0,1 (mV) | 1,47 | 1,47 |
+| GLS có SDF, max / min | 82/82, 82/82 | 82/82, 82/82 |
+| CoreMark, SAIF có SDF (mW / µJ / pJ mỗi lệnh) | 1,329 / 13,832 / 15,00 | 1,333 / 13,875 / 15,04 |
+| Dhrystone, SAIF có SDF (mW / µJ / pJ mỗi lệnh) | 1,179 / 4,461 / 14,63 | 1,175 / 4,447 / 14,58 |
+| `accel_bench`, SAIF có SDF (mW / µJ) | chưa đo | 1,241 / 2,317 |
+
+- ECO không làm đổi antenna. Số 0 là của `verifyProcessAntenna` trong Innovus, và V2-13 cũng là 0. Pegasus dùng bộ luật đầy đủ nên đếm 27 ở cả hai bản, cùng số lỗi ở từng luật (`ANT.4.M3` đến `ANT.4.M7`).
+- IR lớn nhất nằm ở Metal1, điện áp thấp nhất 0,8985 V. Dòng tổng kết của tool làm tròn thành 0,899 V.
+- GLS dùng model Stratus, clock 10 ns, SDF xuất từ layout sau ECO. Góc max 82/82 PASS, góc min 82/82 PASS, 0 vi phạm timing sau khi reset nhả. Lần chạy benchmark ghi SAIF 3/3 PASS (CoreMark, Dhrystone, `accel_bench`).
+- Công suất đo với `MEAS_PERIOD=10`. So với V2-13, CoreMark tăng 0,31% và Dhrystone giảm 0,33%.
+- IR động chưa chạy lại trên bản ECO, số 17,9 và 20,4 mV (`ir_drop.md` mục 11) là của V2-13.
+- Report ở `appendix/v2_13_eco/`, riêng GLS và công suất ở `gls_power/`.
+
+Kết luận: bản V2-13 ECO (`max_tran` 0) đủ sign-off như V2-13 và tốt hơn ở `max_tran`, nên từ 14/12 là bản nộp. Antenna 27 và DRC `VIAk` 57 không đổi.
+
+Đêm 14/12 đang chạy 3 phương án: sửa lỗi Pegasus (`v212eco2`), `opt52` sửa hold (`opt52fix`) và layout hai lõi (`v2c2fix`). Kết quả cập nhật ngày 15/12.
+
+### 10.1. Tổng hợp
+
+Netlist V2 chính có 4276 flop, 142 ICG. WNS của Genus theo chu kỳ:
+
+| Script | 4,8 ns | 4,7 ns | 4,6 ns |
+| --- | ---: | ---: | ---: |
+| `synth_soc.tcl` (effort medium) | 0 | −69 ps | −168 ps |
+| `synth_soc_opt.tcl` (effort high) | - | - | 0 |
+
+`synth_soc_opt.tcl` khác bản gốc ở ba chỗ: ba mức effort đặt `high`, thêm nhóm đường I2R, R2O, R2R, I2O trước `syn_generic`, và thêm `syn_opt -incremental`. RTL và SDC không đổi.
+
+### 10.2. Layout
+
+- `opt46` với lõi mặc định 405 × 405 µm (thư mục `_dense`): mật độ 95,19% theo `checkPlace` (`appendix/v2f_survey/opt46_dense/pnr/placement_check.rpt`), setup −2,777 ns. Lõi quá chật, bỏ.
+- Sáu bản chạy tiếp đều dùng lõi 450 × 450 µm (`CORE_W=450 CORE_H=450`). `p48`, `p52` dùng `synth_soc.tcl` gốc (effort medium), `opt46`, `opt48`, `opt50`, `opt52` dùng `synth_soc_opt.tcl`. Hai chữ số là chu kỳ Genus.
+
+| Bản | Genus | Chu kỳ đích (ns) | Innovus setup / hold (ns) | Tempus `base` setup / hold (ns) | f ước tính (MHz) | Std cell (µm²), so với V2-13 | GLS max / min | Pegasus DRC / antenna | LVS | LEC g2g | CoreMark (mW / EPI pJ) | EDP (pJ·ns) |
+| --- | --- | ---: | --- | --- | ---: | --- | --- | --- | --- | --- | --- | ---: |
+| **V2-13** (tham chiếu) | gốc | 6,667 | −0,143 / +0,007 | −0,112 / +0,011, ở 6,8 ns là **+0,021 / +0,011** | 147,5, sign-off **147,1** | 82 852 | 82/82, 82/82 | 57 / 27 | MATCH | 0 non-eq | 1,329 / 15,0 | **115** |
+| `p48` | gốc | 4,8 | −1,818 / −0,231 | −1,776 / −0,530 | 152,1 | 109 627 (+32,3%) | bench 3/3, chưa chạy min | 51 / 43 | MATCH | 0 non-eq | 1,909 / 21,5 | 160 |
+| `p52` | gốc | 5,2 | −0,635 / −0,096 | −0,537 / −0,092 | 174,3 | 106 145 (+28,1%) | 81/82, 81/82 | 52 / 39 | MATCH | 0 non-eq | 1,835 / 20,7 | 134 |
+| `opt46` | opt | 4,6 | −1,581 / −0,229 | −1,501 / −0,530 | 163,9 | 113 297 (+36,7%) | bench FAIL, chưa chạy min | TBD | TBD | TBD | TBD | TBD |
+| `opt48` | opt | 4,8 | −1,913 / −0,198 | −1,898 / −0,418 | 149,3 | 106 562 (+28,6%) | bench 3/3, chưa chạy min | 74 / 67 | MATCH | 0 non-eq | 1,798 / 20,3 | 153 |
+| `opt50` | opt | 5,0 | −1,584 / −0,147 | −1,558 / −0,250 | 152,5 | 107 146 (+29,3%) | bench 3/3, chưa chạy min | 62 / 43 | MATCH | 0 non-eq | 1,720 / 19,4 | 144 |
+| `opt52` | opt | 5,2 | −0,667 / −0,133 | −0,620 / −0,175 | 171,8 | 104 819 (+26,5%) | 82/82, 82/82 | 55 / 44 | MATCH | 0 non-eq | 1,656 / 18,7 | 123 |
+
+Cách đọc bảng:
+- Genus "gốc" là `synth_soc.tcl`, "opt" là `synth_soc_opt.tcl`. Genus báo WNS 0 ở cả bảy bản.
+- f ước tính = 1 / (chu kỳ đích − setup của Tempus `base`). Số này chỉ xét setup, chưa xét hold, nên với sáu bản V2-F không phải tần số sign-off.
+- Tempus `base` chạy 4 view với uncertainty của `soc.sdc`. Với uncertainty chỉ còn jitter (`unc`), setup tăng 0,10 ns và hold tăng 0,05 ns, hold của cả sáu bản vẫn âm.
+- Script `pick2.sh` xếp hạng các bản bằng slack sau route của Innovus (V2-13 theo Innovus là −0,143 ns). Số đó chỉ dùng để chọn bản, f trong bảng tính từ Tempus.
+- Sáu bản V2-F dùng lõi 202 464 µm², macro 64 000 µm². Mật độ ngoài macro từ 75,7% (`opt52`) đến 81,8% (`opt46`), V2-13 là 73,5%.
+- Innovus sau route còn 0 antenna ở cả sáu bản và 0 DRC ở năm bản (`p48`, `opt50` sau ECO). `opt46` còn 1 lỗi spacing sau ECO. Cột Pegasus là số của bộ luật đầy đủ. Toàn bộ DRC Pegasus thuộc nhóm luật `VIAk`, giống V2-13.
+- LEC RTL với netlist Genus của năm bản có chạy: 0 non-equivalent, 115 abort, bằng số của V2-12.
+- GLS `bench` là CoreMark, Dhrystone và `accel_bench` ở góc max. `p52` hỏng `spi_pwm` ở cả hai góc (`gls_soc.md` mục 10.2). `opt46` hết giờ ở 2 000 000 chu kỳ với cả CoreMark và Dhrystone, có vi phạm timing, rồi chuỗi job bị cắt ở giới hạn 8 giờ (rc=124), nên không có power, Pegasus và LEC.
+- CoreMark là công suất sau layout với SAIF của GLS có SDF, clock 10 ns (`power_soc.md` mục 10). EDP = EPI × CPI × chu kỳ, chu kỳ lấy theo f ước tính, riêng V2-13 lấy 6,8 ns.
+- IR tĩnh (hoạt độ 0,1): `p52` và `opt52` sụt khoảng 2 mV, V2-13 là 1,47 mV.
+- Report ở `appendix/v2f_survey/<bản>/`.
+
+**Kết luận: giữ V2-13.**
+
+- Hold âm ở cả sáu bản. Hai bản nhanh nhất là `p52` và `opt52` có f ước tính cao hơn V2-13 17 đến 19%, nhưng hold của Tempus là −0,09 và −0,18 ns. Bốn bản còn lại xấu hơn, từ −0,25 đến −0,53 ns. Innovus báo −0,10 đến −0,23 ns. Hold không phụ thuộc chu kỳ, nên hạ tần số không sửa được. Muốn sign-off phải ECO hold.
+- Diện tích cell chuẩn lớn hơn 27 đến 37%. EPI của CoreMark cao hơn 25% (`opt52`), 38% (`p52`) và tới 44% (`p48`).
+- EDP kém hơn: `opt52` khoảng 123, `p52` khoảng 134, so với 115 pJ·ns của V2-13. Phần nhanh hơn không bù được phần năng lượng tăng thêm.
+
+Nhận xét:
+- Genus báo WNS 0 nhưng sau route Innovus mất 0,6 đến 1,9 ns. Ở các chu kỳ này Genus quá lạc quan, vì clock còn lý tưởng và chưa có dây thật. Chu kỳ Genus ngắn hơn không cho layout nhanh hơn: hai bản 5,2 ns nhanh hơn mọi bản 4,6 đến 5,0 ns.
+- Ở năm bản trừ `p52`, hold xấu nhất của Tempus nằm ở view `av_hold_slow`. Với view `av_hold`, hai tool chênh không quá 4 ps. Đường xấu nhất đều tới `if_pc_q`, từ `target_q` của BTB hoặc từ `ex_pc_q`.
+
+### 10.3. Đường găng
+
+Hai nhóm đường giới hạn chu kỳ, cả hai bắt đầu từ ngõ ra macro IMEM:
+- IMEM → so sánh nhánh → chọn PC (`if_pc_q`).
+- IMEM → bộ nhân chia (`p_lo_q`, `p_hi_q` của `rv32_muldiv`).
+
+Đây cũng là nhóm đường găng của V2-13 (`sta_results.md` mục 10.7). Không nới bằng SDC được, lý do ở `report/core_qa.md` câu 66.
+
+### 10.4. Số lệnh, EPI và EDP
+
+Số chu kỳ và số lệnh lấy từ mô phỏng RTL với bộ hex của Phát (09/12), cấu hình M1W1:
+
+| Testcase | Chu kỳ | Số lệnh | CPI |
+| --- | ---: | ---: | ---: |
+| `coremark_rv32im` | 1 040 708 | 922 375 | 1,128 |
+| `dhrystone_rv32im` | 378 276 | 305 018 | 1,240 |
+| `accel_bench_rv32im` | 186 673 | 133 787 | 1,395 |
+
+EPI (pJ/lệnh) = P (mW) × 10 ns × chu kỳ / số lệnh. 10 ns là chu kỳ clock của GLS đã ghi SAIF, không phải chu kỳ sign-off của layout.
+
+Công suất và EPI của V2-13 (layout `_v2_12`, góc slow, clock đo 10 ns). Số chính thức dùng SAIF của GLS có SDF. Số zero delay chỉ để tham khảo:
+
+| Testcase | SAIF | P (mW) | Năng lượng (µJ) | EPI (pJ/lệnh) |
+| --- | --- | ---: | ---: | ---: |
+| `coremark_rv32im` | **Có SDF** | **1,329** | 13,832 | **15,0** |
+| `dhrystone_rv32im` | **Có SDF** | **1,179** | 4,461 | **14,6** |
+| `coremark_rv32im` | Zero delay | 1,041 | 10,834 | 11,7 |
+| `dhrystone_rv32im` | Zero delay | 0,925 | 3,499 | 11,5 |
+
+EPI đo ở 10 ns. Leakage chỉ chiếm 1,5% (0,0204 mW), nên ở chu kỳ sign-off 6,8 ns EPI của CoreMark gần như không đổi, khoảng 14,9 pJ (tính).
+
+EDP (pJ·ns) = EPI × CPI × chu kỳ sign-off, tính cho CoreMark, CPI 1,1283. V2-13 ở 6,8 ns là 7,67 ns/lệnh:
+
+| Bản | Chu kỳ sign-off (ns) | SAIF | EPI (pJ) | EDP (pJ·ns) |
+| --- | ---: | --- | ---: | ---: |
+| V2-13 | 6,8 | Zero delay | 11,75 | 90,1 |
+| V2-13 | 6,8 | Có SDF | 15,0 | **115** |
+
+- Report ở `appendix/power_soc_v2_12/`.

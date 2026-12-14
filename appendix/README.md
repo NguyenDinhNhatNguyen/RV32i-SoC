@@ -70,5 +70,10 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | `extra_blocks_v2/` | 3 khối mở rộng `EXTRA=1` (07/12 đến 10/12): Genus off và on, diện tích từng lần chạy (`genus_area_runs.txt`), GLS 79/79, power theo SAIF, LEC RTL `main` với netlist `out_soc_extra_on` (`lec_extra_on/`, 0 Non-equivalent), `docs/eva05_eval.md` mục 3.1 |
 | `pnr_soc_v2_12/` | Report Innovus của layout V2 cuối `_v2_12` (V2-13, Phúc chạy 10/12): DRC 0, antenna 0, setup -0,143, hold +0,007, skew 100 ps góc slow, max_tran 5 net, `docs/sta_results.md` mục 10.7 |
 | `sta_soc_v2_12/` | Tempus 4 view trên layout `_v2_12` với uncertainty của SDC (`base`, setup -0,112) và chỉ jitter (`unc`, -0,012), 10/12, `docs/sta_results.md` mục 10.7 |
+| `sta_soc_v2_12_p68/` | Tempus 4 view trên layout `_v2_12` ở chu kỳ sign-off 6,8 ns (14/12): `base` setup +0,021, hold +0,011, `unc` setup +0,121, hold +0,061, `docs/sta_results.md` mục 10.7 |
+| `v2_13_eco/` | Bản V2-13 ECO sửa 5 net `max_tran` (14/12, bản nộp): Tempus ở 6,667 và 6,8 ns (`sta_p6p667/`, `sta_p6p8/`), `pnr/`, `pegasus/`, `lec_g2g/`, `ir/`, đoạn log ECO `eco_log_excerpt.txt`, GLS có SDF (max 82/82, min 82/82, benchmark 3/3) và công suất với SAIF có SDF ở `gls_power/`, `docs/eva03_ppa.md` mục 10 |
+| `gls_soc_v2_12_sdf/` | GLS có SDF trên layout `_v2_12` với model Stratus, 10 ns (12/12 đến 14/12): `bench/` 2/2, `max/` 82/82, `min/` 82/82 PASS, `docs/gls_soc.md` mục 10 |
+| `power_soc_v2_12/` | Công suất sau layout `_v2_12` với `MEAS_PERIOD=10` (12/12): SAIF có SDF (`sdf/`, số chính thức) và zero delay (`zero_delay/`), `docs/power_soc.md` mục 10 |
+| `v2f_survey/` | Khảo sát tần số V2-F (12/12 đến 14/12), mỗi bản một thư mục: `genus/`, `pnr/`, `sta/`, `gls/`, `power/`, `pegasus/`, `lec_g2g/`, `lec_rtl/`. `p52`, `opt52` có thêm `ir_gls_run.log` (IR và GLS hai góc). `opt46` thiếu power, Pegasus, LEC vì chuỗi job bị cắt. `opt46_dense` (lõi 405 µm) chỉ có mật độ và slack, `docs/eva03_ppa.md` mục 10 |
 
 Chỉ đưa report dạng văn bản. Không đưa netlist, SPEF, SDF, database hay file nào của GPDK45.

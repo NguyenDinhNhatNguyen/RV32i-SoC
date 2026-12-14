@@ -1,0 +1,19 @@
+PP: OK   restoreDesign /home/s23521043/v212_eval/pnr/run_soc_v214_p48/DBS/route_drcfix.enc.dat soc_top
+PP: OK   spefIn -rc_corner rc_typ /home/s23521043/v212_eval/pnr/out_soc_v214_p48/soc_top.spef
+PP: OK   set_power_analysis_mode -method static -analysis_view av_setup -corner max
+PP: OK   create_clock -name clk -period 10 -waveform {0 5.0} 0x1
+PP: OK   set_propagated_clock 0x2
+PP: OK   report_clocks > /home/s23521043/v212_eval/power/run_post_meas_v214_p48/clocks_meas.rpt
+PP: clock period set to 10 ns (MEAS_PERIOD)
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/s23521043/v212_eval/syn/v214_p48/gls_sdf_max_bench/saif/coremark_rv32im.saif
+PP: OK   report_power -outfile /home/s23521043/v212_eval/power/run_post_meas_v214_p48/coremark_rv32im/power.rpt
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/s23521043/v212_eval/syn/v214_p48/gls_sdf_max_bench/saif/dhrystone_rv32im.saif
+PP: OK   report_power -outfile /home/s23521043/v212_eval/power/run_post_meas_v214_p48/dhrystone_rv32im/power.rpt
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/s23521043/v212_eval/syn/v214_p48/gls_sdf_max_bench/saif/accel_bench_rv32im.saif
+PP: OK   report_power -outfile /home/s23521043/v212_eval/power/run_post_meas_v214_p48/accel_bench_rv32im/power.rpt

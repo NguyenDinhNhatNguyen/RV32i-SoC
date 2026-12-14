@@ -1,0 +1,3 @@
+  PASS: coremark_rv32im/gls (gate level, cycles 1040708), 0 timing violations (4 before the reset release)
+  PASS: dhrystone_rv32im/gls (gate level, cycles 378276), 0 timing violations (4 before the reset release)
+gls-soc: 2 passed, 0 failed
