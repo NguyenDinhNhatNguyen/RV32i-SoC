@@ -474,3 +474,49 @@ Layout Phúc chạy thay Nguyên ngày 10/12 (`~/rv32i-phuc/pnr/out_soc_v2_12`).
 - Innovus: 0 DRC, 0 antenna, max_cap 0, max_fanout 0, max_tran 5 net (17 chân, xấu nhất -0,109 ns ở boot ROM. 2 net ở boot ROM, 1 ở DMA, 1 ở bộ nhân, 1 ở ALU). Cell chuẩn 82 852 µm², mật độ ngoài macro 73,5%.
 - SDF hai góc của layout này ở `~/sdf_soc_v2_12/` trên server (`soc_top_setup.sdf` và `soc_top_hold.sdf`, Phúc xuất), không đưa vào git. SDF không phụ thuộc chu kỳ của SDC nên GLS dùng được ngay.
 - Tempus 4 view ở chu kỳ sign-off 6,8 ns (14/12): `base` setup +0,021, hold +0,011, recovery +4,099, removal +0,027 ns. `unc` setup +0,121, hold +0,061 ns. Không còn vi phạm ở view nào. Tần số sign-off cho cổng G2 là 147 MHz. Report ở `appendix/sta_soc_v2_12_p68/`.
+
+### 10.8 V2-13 ECO `max_tran` (14/12, Nhân chạy)
+
+ECO trên bản sao database của `_v2_12`, sửa 5 net `max_tran` ở mục 10.7. Tempus 4 view, SPEF xuất lại sau ECO. Phát đối chiếu số với report ngày 15/12. Report ở `appendix/v2_13_eco/`.
+
+| Net | Cell lái | Đổi |
+| --- | --- | --- |
+| Boot ROM `n_283` | `g12872` | `NAND3X1` → `NAND3X2` |
+| Boot ROM `n_316` | `g12860` | `NAND2BX1` → `NAND2BX2` |
+| DMA `cur_src[10]` | `cur_src_reg[10]` | `DFFRHQX1` → `DFFRHQX2` |
+| Bộ nhân `n_230` | `g14876` | `AOI22X1` → `AOI22X2` |
+| ALU `n_36` | `g3967` | `AOI22X1` → `AOI22X2` |
+
+| Chu kỳ (ns) | Lần chạy | Setup (TNS, số endpoint) | Hold | Recovery | Removal |
+| --- | --- | --- | --- | --- | --- |
+| 6,667 | `base` | -0,111 (-1,919, 50) | +0,012 | +3,956 | +0,027 |
+| 6,667 | `unc` | -0,011 (-0,011, 1) | +0,062 | +4,056 | +0,077 |
+| **6,8** | **`base`** | **+0,022** | **+0,012** | **+4,089** | **+0,027** |
+| 6,8 | `unc` | +0,122 | +0,062 | +4,189 | +0,077 |
+
+- `max_tran` về 0 sau một vòng ECO. `max_cap` và `max_fanout` vẫn 0.
+- Ở 6,667 ns bản `base` còn thêm 14 endpoint ở chân `E` của ICG, xấu nhất -0,087 ns, bằng số endpoint trước ECO.
+- Timing đổi không quá 1 ps ở setup và hold, recovery kém 10 ps. Tần số sign-off giữ nguyên **147 MHz (6,8 ns)**.
+- Cell chuẩn 82 859 µm², tăng 7 µm². Chỉ 5 cell đổi cỡ.
+- GLS có SDF 82/82 PASS ở góc max và min, LEC g2g 4285 Equivalent và 0 Non-equivalent, LVS MATCH (`docs/eva03_ppa.md` mục 10).
+- Layout này chưa sạch Pegasus: còn 57 lỗi `VIAk` và 27 antenna, như trước ECO. Nhóm đang sửa tiếp, nếu đổi layout nộp thì thêm mục mới cho layout đó.
+
+### 10.9 Tempus sau layout của V2-F (12/12 đến 14/12, Nhân chạy)
+
+Sáu layout từ cùng RTL `31de447`, lõi 450 × 450 µm, Genus và PnR ở cùng chu kỳ. `p48`, `p52` dùng `synth_soc.tcl`, các bản `opt` dùng `synth_soc_opt.tcl` (effort high). Số dưới đây là lần `base`, tính bằng ns. Số endpoint gộp nhóm `clk` và chân `E` của ICG. Report ở `appendix/v2f_survey/<bản>/sta/`.
+
+| Bản | Chu kỳ | Setup (số endpoint) | Hold `av_hold` (số endpoint) | Hold `av_hold_slow` (số endpoint) | Chu kỳ ước tính theo setup |
+| --- | --- | --- | --- | --- | --- |
+| `p48` | 4,8 | -1,776 (655) | -0,231 (42) | -0,530 (32) | 6,576 (152,1 MHz) |
+| `p52` | 5,2 | -0,538 (467) | -0,092 (46) | -0,063 (6) | 5,738 (174,3 MHz) |
+| `opt46` | 4,6 | -1,501 (930) | -0,226 (84) | -0,530 (36) | 6,101 (163,9 MHz) |
+| `opt48` | 4,8 | -1,898 (686) | -0,195 (38) | -0,418 (31) | 6,698 (149,3 MHz) |
+| `opt50` | 5,0 | -1,558 (558) | -0,145 (51) | -0,250 (28) | 6,558 (152,5 MHz) |
+| `opt52` | 5,2 | -0,620 (496) | -0,130 (71) | -0,175 (32) | 5,820 (171,8 MHz) |
+
+- **Không bản nào sign-off được.** Hold âm ở cả hai view và không phụ thuộc chu kỳ, nên hạ tần số không sửa được. Recovery và removal dương ở cả sáu bản.
+- Với `unc`, hold tăng 0,05 ns nhưng vẫn âm ở cả sáu bản (từ -0,042 đến -0,480 ns).
+- Cột cuối chỉ xét setup, không phải tần số sign-off.
+- `summary.txt` của `p52` ghi setup -0,537 vì chỉ lấy nhóm `clk`. WNS thật là -0,538 ở chân `E` của ICG.
+- Genus báo WNS 0 ở cả sáu bản, sau layout mất 0,5 đến 1,9 ns. Hai bản 5,2 ns nhanh hơn mọi bản 4,6 đến 5,0 ns, nên ép chu kỳ Genus ngắn hơn không có lợi.
+- Nhóm giữ V2-13 (14/12). So sánh diện tích, EPI và EDP ở `docs/eva03_ppa.md` mục 10.2.

@@ -1,6 +1,6 @@
 # Chương Y. Hệ thống SoC: bus, bộ nhớ, `soc_top`, DMA, SDC, tổng hợp và STA
 
-**Bản nháp phần V1 (V2-18).** Chương này tả phần hệ thống quanh lõi của V1: bus, bộ nhớ, `soc_top`, DMA, ràng buộc thời gian, tổng hợp Genus và STA Tempus. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Tempus 23.14). Số chạy ở nhà (Yosys, Nangate45, OpenSTA) chỉ để xem xu hướng.
+**Bản nháp (V2-18).** Chương này tả phần hệ thống quanh lõi: bus, bộ nhớ, `soc_top`, DMA, ràng buộc thời gian, tổng hợp Genus và STA Tempus. Mục Y.1 đến Y.13 là V1, mục Y.14 là V2. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Tempus 23.14). Số chạy ở nhà (Yosys, Nangate45, OpenSTA) chỉ để xem xu hướng.
 
 Quy ước dẫn nguồn:
 
@@ -349,3 +349,195 @@ Cột "Phương án đã loại" là nháp, nhóm chưa ghi các phương án n�
 - GPIO và SPI chưa có ngắt ở V1, bit 2, 3 của IRQC nối 0. I2C chưa có clock stretching.
 - Uncertainty setup 0,15 ns của SDC vẫn áp dụng sau CTS, trong khi Tempus đã tính skew thật từ cây clock. Skew bị tính hai lần, nên số signoff hơi bi quan.
 - Tempus báo `SPEF-1152` ở net `i2c_scl_i`. Port này không có tải vì I2C chưa dùng `scl_i`, nên SPEF thiếu kết nối. Chỉ ảnh hưởng đường vào I2C qua bộ đồng bộ.
+
+## Y.14 Bản V2
+
+Các mục trên tả V1. Mục này tả phần hệ thống, tổng hợp và STA của V2. Phần lõi và hai lõi ở mục X.11, ngoại vi mới, LEC, IR và Pegasus ở mục Z.9, PnR ở chương W.
+
+V2 là RTL đóng băng ở commit `31de447`: một lõi 3 tầng, thư viện chuẩn, 8 macro. Quy ước dẫn nguồn thêm cho mục này:
+
+- "map mục x" là `docs/spec/v2_map.md`, "ppa mục x" là `docs/v2_ppa_survey.md`, "eva mục x" là `docs/eva03_ppa.md`.
+- "gls mục x" là `docs/gls_soc.md`, "power mục x" là `docs/power_soc.md`.
+- `base` là uncertainty của `soc.sdc` (setup 0,15 ns, hold 0,08 ns). `unc` là uncertainty chỉ còn jitter (0,05 và 0,03 ns).
+
+### Y.14.1 Thay đổi ở bus, bộ nhớ và `soc_top`
+
+| Phần | V1 | V2 (bản nộp) | Nguồn |
+| --- | --- | --- | --- |
+| Khe APB | 9 | 12, thêm SYSCTRL (khe 9) và CRC32 (khe 10). Khe 11 (spinlock, mailbox) trả lỗi khi chỉ có một lõi | soc_top mục 4.3 |
+| Nguồn ngắt của IRQC | 5 bit, dùng 3 (UART, accelerator, DMA) | 7 bit, thêm GPIO (bit 2), SPI (bit 3), watchdog (bit 5). Bit 6 (mailbox) bằng 0 khi chỉ có một lõi | soc_top mục 4.2 |
+| Reset | `rst_n` vào `u_rst` | `rst_n` AND với `wdt_rst_n` của watchdog rồi vào `u_rst`. Thêm bộ đồng bộ `u_rst_por` để reset do watchdog không xoá `RESET_CAUSE` | soc_top mục 4.1 |
+| Ghi IMEM từ bus dữ liệu | Luôn được | `BOOT_LOCK = 1` thì lệnh ghi bị bỏ, không báo lỗi bus | soc_top mục 4.3 |
+| Macro SRAM | 8 | 8 (9 khi bật lõi 2) | map mục 7.1 |
+
+`wdt_rst_n` lấy từ flop, nên đường vào `u_rst` được kiểm recovery và removal như các đường reset khác. Ràng buộc trong `soc.sdc` không đổi so với V1, chỉ đổi chu kỳ và chú thích.
+
+### Y.14.2 Bus cho cấu hình hai lõi (`CORE1=1`)
+
+Hai lõi là phần mở rộng, không nằm trong bản nộp. Phần bus làm như sau (map mục 7):
+
+- **Dùng lại `sys_bus` với 4 cổng master:** lõi 1, DMA, lõi 2 và một cổng bỏ trống. Trọng tài round-robin giữ nguyên.
+- **Thêm slave IMEM1** 4 KB ở `0x0000_8000`. Lõi 1 chép chương trình của lõi 2 vào đây qua bus dữ liệu.
+- **`imem_port` có thêm `BASE` và `BOOT_EN`**, nên IMEM1 dùng lại đúng khối này, chỉ dời cửa sổ lấy lệnh và bỏ boot ROM.
+- **Mỗi lõi có cổng lệnh riêng** vào IMEM của mình, không đi qua `sys_bus`. Chỉ truy cập dữ liệu mới tranh bus.
+- **Spinlock nguyên tử nhờ bus.** Bus chỉ có 1 yêu cầu chờ, nên đọc khoá và chiếm khoá là một giao dịch, không cần phần mở rộng A.
+
+Crossbar chưa làm. Bus chỉ có 1 yêu cầu chờ nên hai lõi và DMA truy cập dữ liệu xen nhau, không song song.
+
+Kiểm chứng:
+
+| Kiểm tra | Kết quả | Nguồn |
+| --- | --- | --- |
+| `make unit-bus`, có `tb_sys_bus` 4 master và IMEM1 | 11/11 PASS | bus_mem mục 5 |
+| `make fw-soc`, một lõi | 156 PASS, 0 FAIL | Mục X.11 |
+| `make fw-soc CORE1=1` | 172 PASS, 0 FAIL | Mục X.11 |
+| GLS zero delay, netlist Genus một lõi | 79/79 PASS | sta mục 10.6 |
+| GLS zero delay, netlist Genus hai lõi (9 macro) | 85/85 PASS, gồm 6 bài `dual_*` | sta mục 10.6 |
+
+### Y.14.3 Chọn lõi 3 tầng hay 5 tầng
+
+Hai lõi được tổng hợp trong cùng `soc_top`, cùng thư viện chuẩn và cùng flow (sta mục 8.4, chốt 04/12):
+
+| Chỉ số | Lõi 3 tầng | Lõi 5 tầng (`MUL_PIPE=1`) |
+| --- | ---: | ---: |
+| Chu kỳ nhỏ nhất sau tổng hợp (ns) | khoảng 4,8 | khoảng 4,12 |
+| Diện tích `soc_top` gồm macro (nghìn µm²) | 135,4 | 144,5 đến 145,7 |
+| Chu kỳ CoreMark so với lõi 3 tầng | 1 | 1,18 đến 1,21 |
+
+Lõi 5 tầng nhanh hơn khoảng 16% về tần số nhưng chạy thêm 18 đến 21% chu kỳ. Tính ra lõi 3 tầng nhỉnh hơn 1 đến 4% ở CoreMark và nhỏ hơn khoảng 7%. **Nhóm giữ lõi 3 tầng**, lõi 5 tầng là phần khảo sát.
+
+### Y.14.4 Tổng hợp Genus V2-12
+
+Chu kỳ 6,667 ns (150 MHz), so với RTL của V1 tổng hợp ở cùng chu kỳ (sta mục 10.1):
+
+| Chỉ số | V1 ở 6,667 ns | V2-12 |
+| --- | ---: | ---: |
+| WNS (ps) | +0,2 | +0,1 |
+| Flop / ICG | 4068 / 136 | 4276 / 142 |
+| Scan flop, latch | 0, 0 | 0, 0 |
+| Cell chuẩn (µm²) | 61 363 | 64 419 (+5,0%) |
+| Công suất Genus, activity mặc định (mW) | 1,066 | 1,092 |
+
+- Cell chuẩn tăng do khối mới và ngắt thêm vào ở mục Y.14.1.
+- Đường găng vẫn từ macro IMEM tới `if_pc_q`, giống V1.
+- LEC RTL với netlist: 4170 Equivalent, 0 Non-equivalent, 115 Abort. Các điểm Abort chỉ nằm ở bộ nhân chia và `u_apb` (sta mục 10.6).
+
+**Thử thư viện HVT và LVT** trên cùng RTL và chu kỳ (sta mục 10.5):
+
+| Chỉ số | Chuẩn | HVT | LVT |
+| --- | ---: | ---: | ---: |
+| WNS (ps) | +0,1 | 0,0 | +0,4 |
+| Diện tích gồm macro (µm²) | 128 419 | 133 068 (+3,6%) | 126 288 (-1,7%) |
+| Leakage (mW) | 0,0110 | 0,0106 (-3,8%) | 0,0164 (+48,9%) |
+| Tổng công suất Genus (mW) | 1,092 | 0,888 (-18,7%) | 1,139 (+4,3%) |
+
+- HVT giảm công suất chủ yếu ở phần động. Leakage chỉ giảm 3,8%, vì phần lớn leakage nằm ở 8 macro SRAM và HVT không thay được macro.
+- LVT không có lợi ở 150 MHz. LVT chỉ đáng dùng khi cần chu kỳ ngắn hơn: lõi 3 tầng có LVT đạt khoảng 3,61 ns sau tổng hợp, so với khoảng 4,8 ns của thư viện chuẩn (sta mục 8.4 và 9.2).
+- Công suất ở đây là Genus với activity mặc định, chỉ để so tương đối.
+- Bản nộp giữ thư viện chuẩn. Dùng HVT hay LVT thì phải sửa cả MMMC, LEF, map GDS và netlist LVS.
+
+### Y.14.5 STA từ trước layout tới sau layout
+
+Tempus 4 view, uncertainty `base`, đơn vị ns:
+
+| Bước | Chu kỳ | Setup | Hold | Recovery | Removal | Nguồn |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| V2-12 trước layout, clock lý tưởng | 6,667 | -0,036 | -0,144 | +5,188 | -0,041 | sta mục 10.2 |
+| V2-13 sau route (`_v2_12`) | 6,667 | -0,112 | +0,011 | +3,966 | +0,027 | sta mục 10.7 |
+| **V2-13 sau route (`_v2_12`)** | **6,8** | **+0,021** | **+0,011** | **+4,099** | **+0,027** | sta mục 10.7 |
+
+- **Trước layout:** hold và removal âm vì clock còn lý tưởng. Innovus sửa sau CTS.
+- **Sau layout:** setup xấu đi 76 ps so với trước layout ở cùng chu kỳ.
+- **Ở 6,667 ns** còn 64 endpoint vi phạm setup: 30 ở `if_pc_q`, 14 ở chân `E` của ICG, 8 ở BTB, 7 ở bộ nhân, 5 ở chân vào của macro. Đường xấu nhất từ macro IMEM bank 0 tới `if_pc_q_reg[29]`.
+- **Chọn sign-off 6,8 ns (147 MHz)** thay vì sửa tiếp để đạt đúng 150 MHz. Hold không phụ thuộc chu kỳ, nên đổi từ 6,667 sang 6,8 ns chỉ giúp setup và recovery.
+
+**Hai mức uncertainty.** Sau CTS, Tempus đã tính skew thật của cây clock, nên phần dành cho skew trong uncertainty của `soc.sdc` bị tính hai lần. Với `unc`, setup và recovery tăng 0,10 ns, hold và removal tăng 0,05 ns. Nhóm chốt ngày 05/12: sign-off theo `base`, số `unc` chỉ để tham khảo.
+
+**Vì sao không nới đường găng bằng multicycle.** `if_pc_q` phải có PC đúng ngay ở cạnh clock kế tiếp, và bộ nhân chốt tích riêng ngay trong chu kỳ đầu. Khai multicycle thì Tempus hết báo lỗi nhưng chip chốt sai (`docs/report/core_qa.md` câu 66).
+
+### Y.14.6 Bản nộp: V2-13 ECO
+
+**[CHỜ BẢN CUỐI] Số trong mục này là của V2-13 ECO (14/12).** Nhóm đang sửa tiếp các lỗi Pegasus còn lại và chốt layout nộp ngày 16 hoặc 17/12. Nếu đổi layout thì thay số của mục này và cột V2 ở mục Y.14.7.
+
+Layout `_v2_12` còn 5 net vi phạm `max_tran`: 2 ở boot ROM, 1 ở DMA, 1 ở bộ nhân, 1 ở ALU. ECO đổi 5 cell lái từ cỡ X1 lên X2 rồi đi lại dây cục bộ bằng `ecoRoute`. Logic không đổi (eva mục 10).
+
+| Kiểm tra | V2-13 (`_v2_12`) | V2-13 ECO |
+| --- | --- | --- |
+| `max_tran` (Innovus) | 5 net, xấu nhất -0,109 ns | 0 |
+| Tempus 6,8 ns `base`, setup / hold (ns) | +0,021 / +0,011 | **+0,022 / +0,012** |
+| Tempus 6,8 ns `base`, recovery / removal (ns) | +4,099 / +0,027 | +4,089 / +0,027 |
+| Tempus 6,8 ns `unc`, setup / hold (ns) | +0,121 / +0,061 | +0,122 / +0,062 |
+| Cell chuẩn (µm²) | 82 852 | 82 859 |
+| GLS có SDF, 10 ns, góc max / min | 82/82, 82/82 | 82/82, 82/82 |
+| LEC netlist Genus với netlist layout | 4285 Equivalent, 0 Non-equivalent | 4285 Equivalent, 0 Non-equivalent |
+| LVS (Pegasus, macro là hộp đen) | MATCH | MATCH |
+| DRC Pegasus | 57 lỗi `VIAk` | 57 lỗi `VIAk` |
+| Antenna Pegasus | 27 | 27 |
+
+Report ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`.
+
+- Timing đạt ở cả 4 view, nhưng biên mỏng: setup dư 22 ps, hold dư 12 ps.
+- **Layout này chưa sạch DRC và antenna của Pegasus.** Innovus báo 0 DRC và 0 antenna, còn Pegasus dùng bộ luật đầy đủ nên bắt thêm. Chi tiết ở mục Z.9.
+- GLS chạy ở 10 ns, không phải 6,8 ns. GLS kiểm chức năng với delay thật, còn tần số sign-off dựa vào STA.
+- GLS có SDF phải dùng model cell của Stratus. Model của PDK không có khối `specify`, nên SDF không gán được delay cell (gls mục 10).
+
+### Y.14.7 So sánh V1 và V2 sau layout
+
+| Chỉ số | V1 | V2-13 ECO [CHỜ BẢN CUỐI] | Thay đổi |
+| --- | ---: | ---: | ---: |
+| Tần số sign-off (MHz) | 100 | 147 | +47% |
+| Setup / hold ở sign-off (ns) | +0,977 / +0,020 | +0,022 / +0,012 | |
+| Cell chuẩn sau layout (µm²) | 71 800 | 82 859 | +15,4% |
+| Cell chuẩn sau layout (kGE) | 70,0 | 80,8 | +15,4% |
+| CoreMark/MHz (`soc_top`, rv32im) | 3,210 | 3,210 | 0 |
+| CoreMark ở tần số sign-off | 321 | 472 | +47% |
+
+- V1 sign-off ở 100 MHz với biên gần 1 ns, F_max sau layout là 110,8 MHz (mục Y.11). So với F_max này thì V2 nhanh hơn khoảng 33%.
+- kGE lấy diện tích chia 1,026 µm² (NAND2X1, eva mục 2). CoreMark chỉ chạy 3 vòng nên chưa phải điểm chính thức.
+
+**Công suất chỉ so được khi cùng loại SAIF.** Số chính thức của V1 dùng SAIF zero delay, số chính thức của V2 dùng SAIF có SDF nên có thêm glitch. CoreMark sau layout, góc slow, clock 10 ns:
+
+| Layout | SAIF zero delay (mW) | SAIF có SDF (mW) | Nguồn |
+| --- | ---: | ---: | --- |
+| V1 | 0,907 | Chưa đo | power mục 9 |
+| V2-13 (`_v2_12`) | 1,041 | 1,329 | power mục 10 |
+| V2-13 ECO [CHỜ BẢN CUỐI] | Chưa đo | 1,333 | `appendix/v2_13_eco/gls_power/` |
+
+Cùng SAIF zero delay, V2-13 tốn hơn V1 khoảng 15%. Phép so này còn lệch một chút: SAIF của V1 ghi trên netlist Genus và chỉ gán được 80,7% net, SAIF của V2 ghi trên netlist layout và gán được 99,5% (power mục 10.2). Không lấy 1,333 so thẳng với 0,907.
+
+### Y.14.8 Khảo sát tần số cao hơn (V2-F)
+
+Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 450 × 450 µm (eva mục 10.2). Hai bản nhanh nhất so với V2-13:
+
+| Chỉ số | V2-13 (`_v2_12`) | `p52` | `opt52` |
+| --- | ---: | ---: | ---: |
+| Chu kỳ Genus (ns) | 6,667 | 5,2 | 5,2 |
+| Tần số ước tính chỉ theo setup (MHz) | 147,5 | 174,3 | 171,8 |
+| Hold Tempus `base` (ns) | +0,011 | **-0,092** | **-0,175** |
+| Cell chuẩn (µm²) | 82 852 | 106 145 (+28,1%) | 104 819 (+26,5%) |
+| EPI CoreMark, SAIF có SDF (pJ/lệnh) | 15,0 | 20,7 | 18,7 |
+| EDP (pJ·ns) | 115 | 134 | 123 |
+
+- **Không chọn bản nào** vì hold âm ở cả 6 layout. Hạ tần số không sửa được hold, phải ECO thêm.
+- Phần nhanh hơn không bù được năng lượng tăng thêm, nên EDP của V2-13 vẫn tốt nhất.
+- Genus báo WNS 0 ở cả 6 bản, nhưng sau route mất 0,6 đến 1,9 ns. Ép Genus ngắn hơn 5,2 ns không cho layout nhanh hơn.
+
+### Y.14.9 Các quyết định của V2
+
+| # | Quyết định | Lý do | Phương án đã loại |
+| --- | --- | --- | --- |
+| 1 | Giữ lõi 3 tầng | CoreMark nhỉnh hơn 1 đến 4%, nhỏ hơn khoảng 7% | Lõi 5 tầng (tần số tăng không bù được chu kỳ thêm) |
+| 2 | Bus hai lõi dùng `sys_bus` 4 master | Có sẵn trọng tài và testbench, spinlock nguyên tử không cần thêm logic | Crossbar (để sau, chưa làm khi RTL đóng băng) |
+| 3 | Nộp một lõi | Layout hai lõi còn setup -0,372 và hold -0,084 ns ở 6,667 ns (sta mục 10.4) | Layout hai lõi |
+| 4 | Giữ thư viện chuẩn | Không phải sửa flow PnR, STA, LVS | HVT, LVT (ghi ở phần khảo sát) |
+| 5 | Sign-off theo uncertainty của `soc.sdc` | Cùng chuẩn với V1, thiên về an toàn | Chỉ tính jitter (chỉ để tham khảo) |
+| 6 | Sign-off ở 6,8 ns | Mọi view dương mà không phải PnR lại | Ép đúng 6,667 ns (còn 64 endpoint âm) |
+| 7 | Giữ V2-13, không thay bằng V2-F | Hold sạch, EDP tốt nhất | 6 bản V2-F (hold âm, cell chuẩn lớn hơn 27 đến 37%) |
+
+### Y.14.10 Giới hạn của V2
+
+- **[CHỜ BẢN CUỐI]** Pegasus còn 57 lỗi `VIAk` và 27 lỗi antenna.
+- Biên sign-off mỏng hơn V1 nhiều: setup 22 ps so với 977 ps.
+- Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của V2 bắt đầu từ macro IMEM, nên số ở góc slow còn lạc quan.
+- Skew góc slow là 100 ps (layout `_v2_12`), chưa đạt mục tiêu 50 ps.
+- Hai lõi mới kiểm ở RTL và GLS trên netlist Genus, chưa có layout sạch. Chưa đo mức tăng tốc khi chạy hai lõi.
