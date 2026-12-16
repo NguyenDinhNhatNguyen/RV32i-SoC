@@ -82,6 +82,21 @@ Ba chỗ đã sửa trong lõi Lab 2:
 | `make sim-accel-apb` | 10 phép nhân qua APB và 4 kiểm tra `PSLVERR` đúng |
 | `make fw-soc` | Bài `soc` (nhân ma trận qua APB trong toàn SoC) PASS, `fw-soc` 126/126 ngày 25/10 |
 
+### Kiểm chứng bằng UVM (16/12)
+
+Ngoài các testbench trên, khối `accel_apb` được kiểm bằng một môi trường UVM 1.1d, chạy trên QuestaSim 10.2c với RTL đã đóng băng. Môi trường gồm driver và monitor APB3, scoreboard viết theo đặc tả `docs/spec/accel.md`, ba covergroup và hai assertion về giao thức APB. Mã nguồn ở `tb/uvm_accel/`, chạy lại bằng `bash tb/uvm_accel/run.sh`.
+
+| Test | Nội dung | Số kết quả đối chiếu | Kết quả |
+| --- | --- | ---: | --- |
+| `accel_random_test` | 2 000 phép nhân 4 × 4, ma trận ngẫu nhiên | 32 000 | PASS |
+| `accel_corner_test` | Tổ hợp -128, -1, 0, 1, 127 và ma trận đơn vị, 26 phép nhân | 416 | PASS |
+| `accel_acc_irq_test` | Cộng dồn tới 7 lần với `ACC_KEEP`, ngắt, ghi khi đang BUSY, 795 lần START | 12 720 | PASS |
+| `accel_error_test` | Đọc mọi word trong cửa sổ 4 KB, ghi vào vùng kết quả, kiểm `PSLVERR` theo đặc tả | | FAIL: 168 địa chỉ |
+
+Coverage gộp của bốn test: functional coverage 98,8%, cả hai assertion được kích hoạt và không vi phạm, code coverage của `rtl/accel/` 89,2%. Riêng `pe.v` đạt 100% statement và branch, `accel_wrapper.v` đạt 98,2% statement và đủ 3 trạng thái FSM.
+
+`accel_error_test` phát hiện một điểm lệch giữa đặc tả và RTL. Đặc tả yêu cầu mọi offset không định nghĩa trả `PSLVERR`, nhưng `accel_apb` chỉ chặn `0x00C-0x0FC` và các offset từ `0x400`. Ba khoảng `0x110-0x1FC`, `0x210-0x2FC` và `0x340-0x3FC` (168 word) không báo lỗi. Điểm lệch không ảnh hưởng tới kết quả tính và firmware của nhóm không truy cập các offset này. Do RTL đã đóng băng và layout đã thực hiện trên RTL này, nhóm ghi nhận là giới hạn đã biết và sẽ sửa ở phiên bản sau.
+
 ### Flow Cadence riêng cho accelerator (flow mục 2 đến 5)
 
 `make synth-accel`, `lec-accel`, `gls-accel`, `pnr-accel` chạy đủ flow trên `accel_wrapper` để thử flow trước khi làm `soc_top`. Lần 21/10 dùng lõi accelerator cũ, lần 29/10 chạy lại với lõi Lab 2.
@@ -292,6 +307,7 @@ Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050
 
 ## W.7 Giới hạn đã biết
 
+- `accel_apb` không trả `PSLVERR` ở `0x110-0x1FC`, `0x210-0x2FC` và `0x340-0x3FC`, lệch với đặc tả. Phát hiện bằng UVM (mục W.2).
 - Report flow accelerator lần 29/10 (lõi Lab 2) chưa chép vào `appendix/`, LEC và GLS của lần này không còn file kết quả. Skew cây clock của khối 0,101 ns, vượt mục tiêu 0,080 ns.
 - Accelerator tốn 95% thời gian cho chuyển dữ liệu qua APB, nên speedup với rv32im chỉ 1,69 lần.
 - Skew cây clock ở layout cuối 0,131 ns, vượt mục tiêu 0,080 ns.
