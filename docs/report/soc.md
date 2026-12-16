@@ -570,6 +570,7 @@ Số trong mục này theo layout V2-13 sau ECO (14/12). Nếu layout nộp đ�
 | Tăng 1 lõi lên 150 MHz | Đã sign-off timing 147 MHz, thiếu khoảng 2% | Tổng hợp lại ở khoảng 6,3 ns, PnR và sign-off lại | Đạt mốc 150 MHz | Diện tích và năng lượng tăng, chưa đo |
 | Tăng 1 lõi lên khoảng 170 MHz | Layout khảo sát đủ setup cho khoảng 172 MHz, hold -0,175 ns | Sửa hold, `max_tran`, DRC, antenna rồi sign-off lại | Nhanh hơn khoảng 17% | Diện tích cell +26%, năng lượng mỗi lệnh +25% |
 | Chạy 2 lõi ở 140 MHz | GLS 85/85 trên netlist, layout còn hold -0,084 ns | Sửa constraint và hold trên layout | Chạy song song hai chương trình | Diện tích lớn hơn, chưa đo mức tăng tốc |
+| Sửa `PSLVERR` của accelerator | UVM phát hiện 168 offset không định nghĩa chưa trả `PSLVERR`. RTL đã đóng băng | Sửa giải mã địa chỉ trong `accel_apb`, tổng hợp, PnR và sign-off lại | RTL khớp đặc tả, phần mềm truy cập sai bị báo lỗi ngay | Phải chạy lại toàn bộ flow sau RTL |
 | Thay bus bằng crossbar | Chưa thực hiện | Thiết kế RTL mới | Hai lõi và DMA không phải chờ nhau | Phải kiểm chứng lại toàn bộ SoC |
 | Tăng tốc nhân ma trận | 95% thời gian dành cho chuyển dữ liệu qua APB | Cho accelerator đọc SRAM qua đường dữ liệu rộng hơn | Giảm nút thắt chính của accelerator | Sửa bus và accelerator |
 | Lõi 5 tầng | Có RTL, pass kiểm thử | PnR và sign-off | Tần số clock cao hơn | Số chu kỳ tăng 18-21%, chưa chắc nhanh hơn tổng thể |
@@ -585,5 +586,6 @@ Số trong mục này theo layout V2-13 sau ECO (14/12). Nếu layout nộp đ�
 | Biên timing mỏng (setup +0,022 ns, hold +0,012 ns ở 147 MHz) | Trung bình | Không công bố tần số cao hơn mức đã sign-off |
 | File timing của SRAM chỉ có góc typical | Trung bình | Timing qua SRAM ở góc slow có thể lạc quan. Cần thư viện đủ góc trước khi chế tạo |
 | Công suất đo ở clock 100 MHz, không phải 147 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số công suất |
+| `accel_apb` không trả `PSLVERR` ở `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` (phát hiện bằng UVM, mục W.2) | Thấp | Không ảnh hưởng kết quả tính và firmware của nhóm. Sửa ở phiên bản sau |
 | Skew clock 100 ps, mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
 | Không kiểm được electromigration và bên trong SRAM | Thấp | Cần bộ luật EM, GDS và CDL của SRAM |
