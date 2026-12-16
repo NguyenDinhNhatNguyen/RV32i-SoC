@@ -539,3 +539,51 @@ Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 45
 - Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của V2 bắt đầu từ macro IMEM, nên số ở góc slow còn lạc quan.
 - Skew góc slow là 100 ps (layout `_v2_12`), chưa đạt mục tiêu 50 ps.
 - Hai lõi mới kiểm ở RTL và GLS trên netlist Genus, chưa có layout sạch. Chưa đo mức tăng tốc khi chạy hai lõi.
+
+## Y.15 Tổng kết, hướng phát triển và giới hạn
+
+Số trong mục này theo layout V2-13 sau ECO (14/12). Nếu layout nộp đổi ngày 17/12 thì thay số cùng lúc với mục Y.14.
+
+### Yêu cầu đề bài và kết quả đạt được
+
+*Bảng Y.1. Đối chiếu yêu cầu trong `docs/spec/requirements.md` với kết quả.*
+
+| Yêu cầu | Kết quả | Đánh giá | Nguồn |
+| --- | --- | --- | --- |
+| Lõi RV32I, SRAM hard macro, accelerator, interconnect, Timer, UART, GPIO | Đủ, thêm RV32M, DMA, SPI, PWM, I2C, SYSCTRL, CRC32 | Đạt | `rtl/` |
+| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 147 MHz (6,8 ns), setup +0,022 ns, hold +0,012 ns | Đạt | `appendix/v2_13_eco/sta_p6p8/base/summary.txt` |
+| Gắn SRAM hard macro | 8 macro, 32 KB | Đạt | `appendix/pnr_soc_v2_12/pd_checks.rpt` |
+| Kiểm chứng RTL | riscv-tests 472/472, regression pass | Đạt | `docs/riscv-tests-status.md`, `docs/regression.md` |
+| Tổng hợp và báo cáo | Genus 6,667 ns, WNS +0,1 ps | Đạt | `appendix/synth_soc_v2_12/` |
+| Trùng khớp (LEC) | 0 Non-equivalent, RTL với netlist và netlist với layout | Đạt, còn 115 điểm Abort ở RTL với netlist | `docs/lec_soc.md`, mục Y.14 |
+| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc | Đạt | `docs/eva03_ppa.md` mục 10 |
+| Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `docs/pv_signoff.md` mục 7 |
+| Luật thiết kế | Innovus 0 lỗi. Pegasus còn 57 lỗi `VIAk` và 27 lỗi antenna | Đạt một phần, chờ layout nộp | `docs/pv_signoff.md` mục 7 |
+| Lỗi điện | IR tĩnh tối đa 3,01 mV và IR động 20,4 mV (đo trên layout trước ECO), ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `docs/ir_drop.md` mục 11 |
+
+### Hướng phát triển
+
+*Bảng Y.2. Các hướng phát triển tiếp theo.*
+
+| Hướng | Hiện trạng | Việc cần làm | Lợi ích | Đánh đổi |
+| --- | --- | --- | --- | --- |
+| Tăng 1 lõi lên 150 MHz | Đã sign-off timing 147 MHz, thiếu khoảng 2% | Tổng hợp lại ở khoảng 6,3 ns, PnR và sign-off lại | Đạt mốc 150 MHz | Diện tích và năng lượng tăng, chưa đo |
+| Tăng 1 lõi lên khoảng 170 MHz | Layout khảo sát đủ setup cho khoảng 172 MHz, hold -0,175 ns | Sửa hold, `max_tran`, DRC, antenna rồi sign-off lại | Nhanh hơn khoảng 17% | Diện tích cell +26%, năng lượng mỗi lệnh +25% |
+| Chạy 2 lõi ở 140 MHz | GLS 85/85 trên netlist, layout còn hold -0,084 ns | Sửa constraint và hold trên layout | Chạy song song hai chương trình | Diện tích lớn hơn, chưa đo mức tăng tốc |
+| Thay bus bằng crossbar | Chưa thực hiện | Thiết kế RTL mới | Hai lõi và DMA không phải chờ nhau | Phải kiểm chứng lại toàn bộ SoC |
+| Tăng tốc nhân ma trận | 95% thời gian dành cho chuyển dữ liệu qua APB | Cho accelerator đọc SRAM qua đường dữ liệu rộng hơn | Giảm nút thắt chính của accelerator | Sửa bus và accelerator |
+| Lõi 5 tầng | Có RTL, pass kiểm thử | PnR và sign-off | Tần số clock cao hơn | Số chu kỳ tăng 18-21%, chưa chắc nhanh hơn tổng thể |
+| Giảm công suất bằng cell HVT | Đã thử ở mức tổng hợp, công suất giảm 18,7% | PnR và sign-off lại | Giảm công suất tiêu thụ | Cell chậm hơn. Dòng rò chỉ giảm 3,8% vì phần lớn nằm ở SRAM |
+
+### Rủi ro và giới hạn
+
+*Bảng Y.3. Rủi ro, giới hạn và hướng xử lý.*
+
+| Rủi ro, giới hạn | Mức | Hướng xử lý |
+| --- | --- | --- |
+| Sửa lỗi vật lý này có thể sinh lỗi khác (sửa antenna làm dây dài, tín hiệu chuyển mức chậm) | Cao | Chạy lại DRC, antenna, LVS và timing sau mỗi lần sửa |
+| Biên timing mỏng (setup +0,022 ns, hold +0,012 ns ở 147 MHz) | Trung bình | Không công bố tần số cao hơn mức đã sign-off |
+| File timing của SRAM chỉ có góc typical | Trung bình | Timing qua SRAM ở góc slow có thể lạc quan. Cần thư viện đủ góc trước khi chế tạo |
+| Công suất đo ở clock 100 MHz, không phải 147 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số công suất |
+| Skew clock 100 ps, mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
+| Không kiểm được electromigration và bên trong SRAM | Thấp | Cần bộ luật EM, GDS và CDL của SRAM |
