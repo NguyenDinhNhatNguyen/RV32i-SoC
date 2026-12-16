@@ -18,23 +18,9 @@ V1 là RTL của tag `v1-signoff`, layout cuối `route_trim`, signoff 100 MHz (
 
 Sơ đồ nối (soc_top mục 3):
 
-```text
- rst_n ─► reset_sync ─► rst_n_sync (mọi khối)
+![Kiến trúc tổng thể SoC](../figures/soc_arch.svg)
 
- rv32_core ── cổng lệnh ──────────────► imem_port (IMEM 4 macro + boot ROM)
-     └─ cổng dữ liệu ─► sys_bus ─┬─► imem_port (cổng dữ liệu)
-                                 ├─► sram_wrap (DMEM 4 macro)
-                                 └─► apb_bridge ─┬─ khe 0 Timer
-                                                 ├─ khe 1 UART
-                                                 ├─ khe 2 GPIO
-                                                 ├─ khe 3 SPI
-                                                 ├─ khe 4 I2C
-                                                 ├─ khe 5 PWM
-                                                 ├─ khe 6 IRQC ─► irq_external của lõi
-                                                 ├─ khe 7 accel_apb
-                                                 └─ khe 8 dma_apb
- dma_apb ── cổng master ─► sys_bus master 1 (trọng tài round-robin)
-```
+*Hình Y.2. Kiến trúc tổng thể `soc_top`, cấu hình một lõi mặc định của V2. Khe APB theo `rtl/bus/soc_map.vh`, khe 9 và 10 được thêm ở V2. Hình sinh từ `docs/figures/soc_arch.py`.*
 
 Chip có một miền clock `clk` và một reset ngoài `rst_n` tích cực thấp. Tổng cộng 109 chân tín hiệu: GPIO 32 bit (vào, ra, cho phép ra), UART, SPI, PWM, I2C open drain (soc_top mục 2).
 
@@ -214,6 +200,10 @@ Sửa bằng SDC, không phải tổng hợp hay PnR lại. Sau khi sửa, 0 vi 
 
 ## Y.10 Tổng hợp Genus
 
+![Lưu đồ từ RTL tới GDS](../figures/flow_rtl2gds.svg)
+
+*Hình Y.3. Lưu đồ từ RTL tới GDSII và các bước kiểm tra sau mỗi giai đoạn. Hình sinh từ `docs/figures/flow_rtl2gds.py`.*
+
 ### Flow (`syn/scripts/synth_soc.tcl`)
 
 Theo Lab 01: kiểm trước tổng hợp, `syn_generic`, `syn_map`, `syn_opt`, kiểm sau tổng hợp, ghi file.
@@ -351,6 +341,10 @@ Cột "Phương án đã loại" là nháp, nhóm chưa ghi các phương án n�
 - Tempus báo `SPEF-1152` ở net `i2c_scl_i`. Port này không có tải vì I2C chưa dùng `scl_i`, nên SPEF thiếu kết nối. Chỉ ảnh hưởng đường vào I2C qua bộ đồng bộ.
 
 ## Y.14 Bản V2
+
+![Tần số, diện tích và năng lượng của các layout đã thử](../figures/layout_tradeoff.svg)
+
+*Hình Y.4. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số ước tính của bảy layout cùng RTL (khảo sát 13/12, `docs/eva03_ppa.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
 
 Các mục trên tả V1. Mục này tả phần hệ thống, tổng hợp và STA của V2. Phần lõi và hai lõi ở mục X.11, ngoại vi mới, LEC, IR và Pegasus ở mục Z.9, PnR ở chương W.
 

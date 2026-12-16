@@ -23,8 +23,8 @@ TOTAL = {
     "rv32im (ENABLE_M=1)": [("Phần mềm", 39039), ("Accel, poll", 23100), ("Accel, irq", 25458)],
 }
 
-fig = plt.figure(figsize=(11, 5.4))
-gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.25], hspace=0.75, wspace=0.35)
+fig = plt.figure(figsize=(14, 7))
+gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.25], hspace=0.85, wspace=0.4)
 a0 = fig.add_subplot(gs[0, :])
 left = 0
 for name, n, c in STEPS:

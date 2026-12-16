@@ -11,7 +11,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from figstyle import BLUE_RAMP, INK, INK2, MUTED, S2, S3, plt, save
 
 C_OK, C_ERR, C_EXIT = INK2, "#d03b3b", S3
-fig, ax = plt.subplots(figsize=(10, 8.2))
+fig, ax = plt.subplots(figsize=(11, 12))
 ax.set_xlim(-5.2, 6.2)
 ax.set_ylim(-0.9, 10.6)
 ax.axis("off")
@@ -29,7 +29,7 @@ S = {
     "imem": (4.4, 7.5, 2.6, "CHẠY IMEM", "nhảy tới 0x0000_0000"),
     "nak": (4.4, 2.65, 1.8, "Gửi NAK", "0x15"),
 }
-H = 0.82
+H = 0.64
 
 
 def node(k, fill="#ffffff", edge=MUTED):
@@ -50,7 +50,7 @@ def path(pts, color=C_OK, label=None, lpos=None, ha="left", lcolor=None):
     xs, ys = zip(*pts)
     ax.plot(xs[:-1] + (xs[-1],), ys[:-1] + (ys[-1],), color=color, lw=1.5, solid_capstyle="butt")
     ax.add_patch(FancyArrowPatch(pts[-2], pts[-1], arrowstyle="-|>", mutation_scale=13, color=color,
-                                 lw=1.5, shrinkA=0, shrinkB=0))
+                                 lw=1.5, shrinkA=0, shrinkB=3))
     if label:
         ax.text(lpos[0], lpos[1], label, ha=ha, va="center", fontsize=8.5, color=lcolor or color)
 

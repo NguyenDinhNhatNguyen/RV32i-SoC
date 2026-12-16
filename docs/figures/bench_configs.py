@@ -30,7 +30,7 @@ PERF = [
 
 x = np.arange(len(BENCH))
 w = 0.2
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"wspace": 0.22})
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(16, 5.2), gridspec_kw={"wspace": 0.2, "width_ratios": [1, 1.25]})
 
 for i, (row, c) in enumerate(zip(CPI, COLORS)):
     a1.bar(x + (i - 1.5) * w, row, w, color=c, edgecolor="white", linewidth=1.5, label=CFG[i])
@@ -44,11 +44,11 @@ for i in range(1, 4):
     gain = [100.0 * (p / b - 1) for p, b in zip(PERF[i], PERF[0])]
     bars = a2.bar(x + (i - 2) * w, gain, w, color=COLORS[i], edgecolor="white", linewidth=1.5)
     for b, g in zip(bars, gain):
-        a2.text(b.get_x() + w / 2, g + 0.2, fmt(g, 1), ha="center", va="bottom", fontsize=8,
+        a2.text(b.get_x() + w / 2, g + 0.2, fmt(g, 1), ha="center", va="bottom", fontsize=7.5,
                 color=INK2)
 a2.set_ylim(0, 13)
 a2.set_ylabel("Tăng so với base (%)")
-a2.set_title("(b) DMIPS/MHz (Dhrystone) và CoreMark/MHz (CoreMark)", loc="left", fontsize=11)
+a2.set_title("(b) Mức tăng DMIPS/MHz và CoreMark/MHz", loc="left", fontsize=11)
 
 for a in (a1, a2):
     a.set_xticks(x)
