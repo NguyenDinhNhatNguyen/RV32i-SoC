@@ -179,6 +179,28 @@ Các testbench đơn vị dùng slave có wait state và trễ ngẫu nhiên, so
 
 Lỗi không bắt được là "chốt bit chọn macro cả khi ghi". Lỗi này tương đương về logic, vì sau chu kỳ ghi wrapper không dùng `Q`.
 
+### Code coverage của `soc_top`
+
+Coverage được đo bằng Verilator trên `tb_soc` với 74 chương trình (`make cov-soc`), RTL V1 ngày 17/11. SYSCTRL và CRC32 được thêm ở V2 nên chưa có trong lần đo này. Accelerator được kiểm thêm bằng UVM và functional coverage, xem mục W.2.
+
+Toàn `soc_top`: Line 95,4% (354/371), toggle 80,4% (18 112/22 532).
+
+| Khối | Line | Toggle |
+| --- | ---: | ---: |
+| `rv32_core` | 98,0% | 81,0% |
+| `rv32_alu`, `rv32_lsu_align`, `rv32_muldiv` | 100% | 100% / 100% / 99,9% |
+| `rv32_decoder` | 92,0% | 99,5% |
+| `rv32_csr` | 96,4% | 55,0% |
+| `rv32_btb` | 100% | 43,1% |
+| `sys_bus`, `apb_bridge`, `sram_wrap` | 100% | 94,6% / 95,4% / 99,3% |
+| `dma_apb` | 95,0% | 64,1% |
+| `accel_wrapper`, `accelerator_top`, `pe` | 95,0% / 87,5% / 100% | 98,0% / 99,9% / 99,3% |
+| `timer_apb`, `gpio_apb`, `irqc_apb` | 100% | 68,2% / 95,9% / 64,2% |
+| `uart_apb` | 90,0% | 65,7% |
+| `spi_apb`, `pwm_apb`, `i2c_apb` | 87,5% / 90,0% / 82,4% | 59,5% / 34,1% / 61,2% |
+
+Toggle thấp ở một số khối chủ yếu do các bit cao của bộ đếm và thanh ghi rộng không lật trong các chương trình kiểm thử. Phân tích từng dòng chưa phủ ở `docs/regression.md`.
+
 ## Y.9 Ràng buộc thời gian (`soc.sdc`)
 
 Một file SDC dùng chung cho Genus, Innovus, Tempus và OpenSTA. Mỗi ràng buộc có chú thích lý do ngay trong file (soc_top mục 4.7).
