@@ -25,6 +25,10 @@ Người làm: Nguyên (accelerator wrapper, PnR), Phát (ECO `_p9`, netlist và
 
 ### Cấu trúc (accel mục 1, 4)
 
+![Kiến trúc accelerator](../figures/accel_arch.svg)
+
+*Hình W.1. Kiến trúc accelerator: vỏ APB3, wrapper và mảng systolic 4 × 4. Hình sinh từ `docs/figures/accel_arch.py`.*
+
 | File | Vai trò |
 | --- | --- |
 | `rtl/accel/pe.v`, `rtl/accel/accelerator_top.v` | Lõi Lab 2: mảng 4 × 4 PE, mỗi PE nhân 8 × 8 có dấu, tích luỹ 20 bit |
@@ -146,18 +150,9 @@ Lần PnR thử ngày 29/10 dùng lõi 524 × 523 µm vì nhập tổng có cả
 
 ### Đặt macro (pd02 mục 3, macro mục 3.5)
 
-```text
-        cạnh trên
-  ┌──────────────────────────┐
-  │ IMEM0 IMEM1 IMEM2 IMEM3  │  hướng MX
-  │                          │
- trái    logic (lõi, bus,     phải
- 45 chân  ngoại vi, accel)    64 chân
-  │                          │
-  │ DMEM0 DMEM1 DMEM2 DMEM3  │  hướng R0
-  └──────────────────────────┘
-        cạnh dưới
-```
+![Floorplan soc_top](../figures/floorplan.svg)
+
+*Hình W.2. Floorplan `soc_top` vẽ đúng tỉ lệ: IMEM ở hàng trên (hướng MX), DMEM ở hàng dưới (hướng R0), cell chuẩn ở giữa, chân ở hai cạnh dọc. Toạ độ theo `appendix/pnr_soc_v2_12/pd_checks.rpt`. Hình sinh từ `docs/figures/floorplan.py`.*
 
 - 8 macro `sram_2k_macro` (1024 × 32 bit, 80 × 100 µm): IMEM 16 KB ở hàng trên, DMEM 16 KB ở hàng dưới, cố định trước placement.
 - Chân tín hiệu của macro quay vào dải logic. `soc_floorplan.tcl` đọc LEF để biết chân nằm ở cạnh nào, rồi tự chọn `R0` hoặc `MX` cho từng hàng.

@@ -28,6 +28,10 @@ Bộ nhớ gồm 8 macro `sram_2k_macro` (4 KB mỗi macro): IMEM 16 KB và DMEM
 
 ## Y.2 Bản đồ địa chỉ
 
+![Bản đồ địa chỉ](../figures/addr_map.svg)
+
+*Hình Y.3. Bản đồ địa chỉ của cấu hình một lõi mặc định V2, theo `rtl/bus/soc_map.vh`. Hình sinh từ `docs/figures/addr_map.py`.*
+
 `sys_bus` chọn slave bằng `addr[31:28]` (bus_mem mục 3).
 
 | Vùng | Slave | Điều kiện, ngoài ra trả lỗi |
@@ -202,7 +206,7 @@ Sửa bằng SDC, không phải tổng hợp hay PnR lại. Sau khi sửa, 0 vi 
 
 ![Lưu đồ từ RTL tới GDS](../figures/flow_rtl2gds.svg)
 
-*Hình Y.3. Lưu đồ từ RTL tới GDSII và các bước kiểm tra sau mỗi giai đoạn. Hình sinh từ `docs/figures/flow_rtl2gds.py`.*
+*Hình Y.4. Lưu đồ từ RTL tới GDSII và các bước kiểm tra sau mỗi giai đoạn. Hình sinh từ `docs/figures/flow_rtl2gds.py`.*
 
 ### Flow (`syn/scripts/synth_soc.tcl`)
 
@@ -344,7 +348,7 @@ Cột "Phương án đã loại" là nháp, nhóm chưa ghi các phương án n�
 
 ![Tần số, diện tích và năng lượng của các layout đã thử](../figures/layout_tradeoff.svg)
 
-*Hình Y.4. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số ước tính của bảy layout cùng RTL (khảo sát 13/12, `docs/eva03_ppa.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
+*Hình Y.5. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số ước tính của bảy layout cùng RTL (khảo sát 13/12, `docs/eva03_ppa.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
 
 Các mục trên tả V1. Mục này tả phần hệ thống, tổng hợp và STA của V2. Phần lõi và hai lõi ở mục X.11, ngoại vi mới, LEC, IR và Pegasus ở mục Z.9, PnR ở chương W.
 
