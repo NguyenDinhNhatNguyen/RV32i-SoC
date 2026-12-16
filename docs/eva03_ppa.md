@@ -297,7 +297,7 @@ Report ở `appendix/sta_soc_v2_12_p68/` (6,8 ns) và `appendix/sta_soc_v2_12/` 
 
 Kết luận: bản V2-13 ECO (`max_tran` 0) đủ sign-off như V2-13 và tốt hơn ở `max_tran`, nên từ 14/12 là bản nộp. Antenna 27 và DRC `VIAk` 57 không đổi.
 
-Đêm 14/12 đang chạy 3 phương án: sửa lỗi Pegasus (`v212eco2`), `opt52` sửa hold (`opt52fix`) và layout hai lõi (`v2c2fix`). Kết quả cập nhật ngày 15/12.
+Đêm 14/12 chạy 3 phương án: sửa lỗi Pegasus (`v212eco2`), `opt52` sửa hold (`opt52fix`) và layout hai lõi (`v2c2fix`). `opt52fix` hỏng ở ECO vòng 1 do lỗi script, Innovus cuối setup −1,593 ns, hold −0,148 ns, `max_tran` 43, chưa chạy Tempus. `v2c2fix` hỏng, setup −37 ns và `max_tran` 2176, nghi sai constraint. Số theo báo cáo của Nhân ngày 16/12, chưa có report trong `appendix/`.
 
 ### 10.1. Tổng hợp
 

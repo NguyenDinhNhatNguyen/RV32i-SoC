@@ -281,6 +281,7 @@ Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050
 - Phúc: LEC g2g PASS (4078 Equivalent, 0 Non-eq), IR tĩnh 1,30 và 3,41 mV, IR động 11,0 và 14,8 mV, 0 vi phạm.
 - Netlist của `_ctrl` là bản 02/12, chưa phải netlist RTL freeze (`31de447`).
 - Layout V2 cuối `_v2_12` (V2-13, 10/12, netlist V2-12 đóng băng `31de447`, cùng cấu hình `_ctrl`): cell chuẩn 82 852 µm², Tempus theo `soc.sdc` setup -0,112 ns ở 6,667 ns (ước tính 147,5 MHz), chỉ jitter -0,012 ns, sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns, Pegasus DRC 57 lỗi VIAk và antenna 27, LVS MATCH, LEC g2g PASS, IR tĩnh 1,47 và 3,01 mV, IR động 17,9 và 20,4 mV, skew 100 ps, `max_tran` 5 net (pnr mục 10).
+- ECO 14/12 (`v212eco`) sửa 5 net `max_tran` bằng cách nâng driver từ X1 lên X2, đưa `max_tran` về 0. DRC `VIAk` 57 và antenna 27 của Pegasus không đổi (`docs/eva03_ppa.md` mục 10). Số của layout nộp cuối: TBD, chốt 17/12.
 
 ## W.6 Các quyết định chính
 

@@ -251,4 +251,4 @@ Netlist V2-12 đóng băng `31de447` (Genus 6,667 ns, một lõi, 8 macro), lõi
 - Cả 57 lỗi VIAk nằm ở vùng cell chuẩn, 0 ở macro. Antenna 27 gồm 6 lỗi gần macro và 21 ở vùng cell chuẩn.
 - Netlist V2-12 có thêm SYSCTRL, CRC32, ngắt, spinlock, mailbox nên cell chuẩn tăng 5,0% so với V1 và setup kém `_ctrl` 59 ps theo `soc.sdc`.
 - Theo `soc.sdc`, `_v2_12` sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns (Tempus 4 view, 14/12, `appendix/sta_soc_v2_12_p68/`). Ở đúng 6,667 ns (150 MHz) chưa sạch. Số 6,78 ns (147,5 MHz) là ước tính từ WNS ở 6,667 ns.
-- Còn mở: `max_tran` 5 net, skew 100 ps (mục tiêu 50 ps), VIAk 57. Còn 19 cảnh báo special-route trên lưới VSS Metal7 (0 net tín hiệu).
+- Bản `_v2_12` còn `max_tran` 5 net. ECO 14/12 (`v212eco`) đã đưa về 0 (`docs/eva03_ppa.md` mục 10). Còn mở: Skew 100 ps (mục tiêu 50 ps), VIAk 57, antenna 27. Còn 19 cảnh báo special-route trên lưới VSS Metal7 (0 net tín hiệu).
