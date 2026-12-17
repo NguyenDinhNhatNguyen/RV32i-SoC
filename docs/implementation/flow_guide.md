@@ -1,223 +1,221 @@
-# Flow Cadence ở trường
+# Cadence flow on the lab server
 
-Cách chạy flow Genus → Conformal → GLS → Innovus trên server trường, tiêu chí nghiệm thu theo Lab 01-05 và các lỗi đã gặp. Tài liệu Lab gốc để trong Drive nhóm, không đưa lên repo công khai.
+How to run the Genus → Conformal → GLS → Innovus flow on the lab server, the acceptance criteria for Labs 01-05, and the problems met so far. The original Lab documents are not part of the public repo.
 
-Trường không mở VPN nên Cadence chỉ chạy khi ngồi ở trường. Ở nhà chỉ làm RTL, mô phỏng và flow mã nguồn mở (`docs/setup_home.md`). Dồn việc Cadence vào các buổi lên trường và chuẩn bị script sẵn ở nhà.
+The Cadence tools run only on the lab server. RTL work, simulation and the open-source flow are done elsewhere. Prepare scripts beforehand so that the server sessions are used for Cadence runs only.
 
-## 1. Server và PDK
+## 1. Server and PDK
 
-Kết quả HT-01 (21/10) nằm ở `appendix/server_check/`. Chạy lại khi cần bằng `make check-server`.
-
-| Mục | Giá trị |
+| Item | Value |
 | --- | --- |
-| Tool | Genus 21.1, Innovus 21.1, Conformal_Asic 24.1 (không có license Conformal_Ultra), Xcelium, Tempus và Voltus 23.1 |
-| PDK | `~/PDK_GPDK45` (bản Lab trong home mỗi người) |
-| Thư viện | `lib/slow_vdd1v0_basicCells.lib` (setup), `lib/fast_vdd1v0_basicCells.lib` (hold), `lef/gsclib045_tech.lef`, `lef/gsclib045_macro.lef` |
-| Site và nguồn | `CoreSite`, net `VDD` và `VSS` |
-| SRAM macro | `sram_2k_macro`, có LEF, `.lib`, model `.v`. Không có GDS và CDL, thầy xác nhận không cần (22/10). Chi tiết ở `docs/design/sram_macro_flow.md` |
-| GitHub | Server ra được GitHub, dùng `git pull` trực tiếp |
+| Tools | Genus 21.1, Innovus 21.1, Conformal_Asic 24.1 (no Conformal_Ultra license), Xcelium, Tempus and Voltus 23.1 |
+| PDK | `~/PDK_GPDK45` (the Lab copy in each user's home) |
+| Libraries | `lib/slow_vdd1v0_basicCells.lib` (setup), `lib/fast_vdd1v0_basicCells.lib` (hold), `lef/gsclib045_tech.lef`, `lef/gsclib045_macro.lef` |
+| Site and supply | `CoreSite`, nets `VDD` and `VSS` |
+| SRAM macro | `sram_2k_macro`, with LEF, `.lib` and a `.v` model. No GDS and no CDL, which are not required (confirmed 22 Oct). Details in `docs/design/sram_macro_flow.md` |
+| GitHub | The server can reach GitHub, so use `git pull` directly |
 
-`pnr/scripts/config.tcl` tự dùng `~/PDK_GPDK45`. Chỉ cần `export PDK_DIR=...` khi PDK nằm chỗ khác.
+`pnr/scripts/config.tcl` uses `~/PDK_GPDK45` automatically. Set `export PDK_DIR=...` only when the PDK is somewhere else.
 
-## 2. Chạy cả flow accelerator
+## 2. Running the whole accelerator flow
 
 ```bash
 cd ~/RV32i-SoC && git pull
 ( make synth-accel && make lec-accel && make gls-accel && make pnr-accel ) > full_run.txt 2>&1 &
-grep -E 'Genus done|Compare Results|PASS|Innovus done|ERROR' full_run.txt   # xem tiến độ
+grep -E 'Genus done|Compare Results|PASS|Innovus done|ERROR' full_run.txt   # follow the progress
 ```
 
-Từng bước riêng:
+Each step on its own:
 
-| Lệnh | Làm gì | Kết quả |
+| Command | What it does | Result |
 | --- | --- | --- |
-| `make synth-accel` | Genus, có clock gating | `syn/out_accel/` (netlist, SDC, `reports/`) |
-| `CG=0 make synth-accel` | Genus không clock gating, để so công suất | Đổi tên `syn/out_accel` thành `syn/out_accel_cg0` trước khi chạy bản CG=1 |
-| `make lec-accel` | Conformal theo `lec/accel_rtl2gate.do` | `syn/out_accel/lec.txt` |
-| `make gls-accel` | Xcelium chạy `tb_accel_wrapper.v` trên netlist, không SDF | `syn/out_accel/gls/xrun.log` |
-| `make pnr-accel` | Innovus theo `pnr/scripts/run_all.tcl` | `pnr/out_accel/`, database `DBS/*.enc` trong `pnr/run_accel/` |
-| `make pnr-soc` | Innovus cho `soc_top`, floorplan theo `pnr/scripts/soc_floorplan.tcl`. Chạy sau `make synth-soc` | `pnr/out_soc/`, database trong `pnr/run_soc/` |
+| `make synth-accel` | Genus, with clock gating | `syn/out_accel/` (netlist, SDC, `reports/`) |
+| `CG=0 make synth-accel` | Genus without clock gating, for the power comparison | Rename `syn/out_accel` to `syn/out_accel_cg0` before running the CG=1 version |
+| `make lec-accel` | Conformal with `lec/accel_rtl2gate.do` | `syn/out_accel/lec.txt` |
+| `make gls-accel` | Xcelium runs `tb_accel_wrapper.v` on the netlist, no SDF | `syn/out_accel/gls/xrun.log` |
+| `make pnr-accel` | Innovus with `pnr/scripts/run_all.tcl` | `pnr/out_accel/`, database `DBS/*.enc` in `pnr/run_accel/` |
+| `make pnr-soc` | Innovus for `soc_top`, floorplan from `pnr/scripts/soc_floorplan.tcl`. Run after `make synth-soc` | `pnr/out_soc/`, database in `pnr/run_soc/` |
 
-Tổng hợp thử từng khối của SoC (STA-02), mỗi khối một lần chạy Genus riêng:
+Trial synthesis of each SoC block, one Genus run per block:
 
 ```bash
-make synth-blocks > synth_blocks.txt 2>&1 &      # cả 13 khối, khối lỗi không làm dừng các khối sau
-make synth-block B=sys_bus                       # một khối
-make synth-block B=sram_wrap1                    # sram_wrap với 1 macro, để luyện flow macro
+make synth-blocks > synth_blocks.txt 2>&1 &      # all 13 blocks, a failing block does not stop the later ones
+make synth-block B=sys_bus                       # one block
+make synth-block B=sram_wrap1                    # sram_wrap with 1 macro, to practise the macro flow
 ```
 
-| Mục | Nội dung |
+| Item | Content |
 | --- | --- |
-| Khối | `sys_bus`, `apb_bridge`, `dma_apb`, `imem_port`, `sram_wrap`, `timer_apb`, `uart_apb`, `gpio_apb`, `irqc_apb`, `spi_apb`, `pwm_apb`, `i2c_apb` (3 khối cuối thêm 11/11, chạy trên server 12/11), `accel_apb`. Lõi `rv32_core` tổng hợp riêng bằng `make synth-core` của Nhân (`docs/implementation/core_synthesis.md`). Từ 19/11 có thêm `picorv32`, `picorv32_I`, `picorv32_IM` (lõi tham chiếu `ref/picorv32`, ba cấu hình như `make synth-ref-yosys`) để so với lõi của nhóm ở EVA-02, không nằm trong `make synth-blocks` |
-| Tham số | Mặc định của từng khối (`sys_bus` với 1 master, mỗi bộ nhớ 16 KB). `soc_top` từ 07/11 dùng `sys_bus` 2 master, được tổng hợp trong `make synth-soc` |
-| SDC | Mỗi khối một file sinh tự động: clock 20 ns trên cổng clock của khối, uncertainty và IO delay theo tỉ lệ Lab, false path từ cổng reset |
-| SRAM macro | `imem_port`, `sram_wrap` đọc thêm `~/PDK_GPDK45/lib/sram_2k_macro.lib` |
-| Cấm scan flop | `SDFF*` bị `dont_use`, `use_scan_seqs_for_non_dft = false`. Sau tổng hợp đếm `SDFF*` trong netlist, khác 0 là `ERROR` |
-| Giữ flop | Tắt gộp flop, bỏ flop hằng và flop không có tải như `synth_core.tcl` (D-042), để LEC của Phúc map 1:1 với RTL. Có từ 30/10, các lần chạy trước chưa có |
-| Kết quả | `syn/out_blocks/<khối>/` (netlist, SDC, `reports/`, `summary.txt`), tổng hợp ở `syn/out_blocks/summary.txt`, log ở `syn/run_blocks/<khối>/genus.log` |
+| Blocks | `sys_bus`, `apb_bridge`, `dma_apb`, `imem_port`, `sram_wrap`, `timer_apb`, `uart_apb`, `gpio_apb`, `irqc_apb`, `spi_apb`, `pwm_apb`, `i2c_apb` (the last three were added on 11 Nov and run on the server on 12 Nov), `accel_apb`. The `rv32_core` core is synthesised separately with `make synth-core` (`docs/implementation/core_synthesis.md`). Since 19 Nov there are also `picorv32`, `picorv32_I` and `picorv32_IM` (the reference core `ref/picorv32`, three configurations as in `make synth-ref-yosys`) for comparison with this project's core. They are not part of `make synth-blocks` |
+| Parameters | Defaults of each block (`sys_bus` with 1 master, 16 KB per memory). Since 07 Nov `soc_top` uses a 2-master `sys_bus`, which is synthesised in `make synth-soc` |
+| SDC | One auto-generated file per block: 20 ns clock on the block's clock port, uncertainty and IO delay by the Lab ratios, false path from the reset port |
+| SRAM macro | `imem_port` and `sram_wrap` also read `~/PDK_GPDK45/lib/sram_2k_macro.lib` |
+| No scan flops | `SDFF*` is `dont_use` and `use_scan_seqs_for_non_dft = false`. After synthesis the `SDFF*` cells in the netlist are counted, and a non-zero count is an `ERROR` |
+| Keep flops | Flop merging is off, and constant flops and flops without load are kept, as in `synth_core.tcl` (D-042), so that LEC maps 1:1 to the RTL. Present since 30 Oct, earlier runs do not have it |
+| Results | `syn/out_blocks/<block>/` (netlist, SDC, `reports/`, `summary.txt`), the overall summary in `syn/out_blocks/summary.txt`, logs in `syn/run_blocks/<block>/genus.log` |
 
-Tiêu chí giống mục 3 (0 unresolved, 0 latch, 0 unconstrained endpoint, slack >= 0 ở 20 ns), thêm 0 scan flop. Copy `reports/` và `summary.txt` của từng khối vào `appendix/synth_blocks/` (không copy netlist, SDF) và ghi số vào `docs/implementation/timing_results.md` mục 3.
+The criteria are the same as in section 3 (0 unresolved, 0 latch, 0 unconstrained endpoint, slack >= 0 at 20 ns), plus 0 scan flops. Copy `reports/` and `summary.txt` of each block into `appendix/synth_blocks/` (not the netlist or SDF) and record the numbers in `docs/implementation/timing_results.md` section 3.
 
-Tổng hợp cả `soc_top` với `syn/constraints/soc.sdc`, lấy netlist cho `pnr/scripts/soc_floorplan.tcl` (PD-02, PD-03):
+Synthesis of the whole `soc_top` with `syn/constraints/soc.sdc`, which provides the netlist for `pnr/scripts/soc_floorplan.tcl`:
 
 ```bash
 make synth-soc > synth_soc.txt 2>&1 &
 ```
 
-| Mục | Nội dung |
+| Item | Content |
 | --- | --- |
-| Tham số | Mặc định của `soc_top`: `ENABLE_M = 1`, `ENABLE_WFI_SLEEP = 1`, `ENABLE_DMA = 1`, lõi có BTB 8 entry |
-| SRAM macro | Đọc thêm `~/PDK_GPDK45/lib/sram_2k_macro.lib`. Netlist phải có đúng 8 macro, khác 8 là `ERROR` |
-| Cấm scan flop, giữ flop | Như `synth-blocks` |
-| Mạng reset | `ideal_seq_async_pins false` trên design (31/10), để Genus buffer `rst_n_sync` theo `set_max_fanout` của `soc.sdc` |
-| Kết quả | `syn/out_soc/` (`soc_top_netlist.v`, `soc_top_synth.sdc`, `soc_top.sdf`, `reports/`, `summary.txt`), log ở `syn/run_soc/genus.log` |
+| Parameters | `soc_top` defaults: `ENABLE_M = 1`, `ENABLE_WFI_SLEEP = 1`, `ENABLE_DMA = 1`, the core has an 8-entry BTB |
+| SRAM macro | Also reads `~/PDK_GPDK45/lib/sram_2k_macro.lib`. The netlist must contain exactly 8 macros, any other count is an `ERROR` |
+| No scan flops, keep flops | Same as `synth-blocks` |
+| Reset network | `ideal_seq_async_pins false` on the design (31 Oct), so that Genus buffers `rst_n_sync` according to `set_max_fanout` in `soc.sdc` |
+| Results | `syn/out_soc/` (`soc_top_netlist.v`, `soc_top_synth.sdc`, `soc_top.sdf`, `reports/`, `summary.txt`), log in `syn/run_soc/genus.log` |
 
-Tiêu chí giống `synth-blocks`. Copy `reports/` và `summary.txt` của `syn/out_soc/` vào `appendix/` (không copy netlist, SDF) và ghi một dòng vào `docs/implementation/timing_results.md` mục 1. Genus chỉ kiểm setup ở corner slow, hold, recovery và removal kiểm bằng Tempus.
+The criteria are the same as for `synth-blocks`. Copy `reports/` and `summary.txt` of `syn/out_soc/` into `appendix/` (not the netlist or SDF) and record one line in `docs/implementation/timing_results.md` section 1. Genus checks only setup at the slow corner. Hold, recovery and removal are checked with Tempus.
 
-STA-03: quét chu kỳ tìm F_max, rồi chạy Tempus trên netlist Genus:
+Period sweep to find F_max, then Tempus on the Genus netlist:
 
 ```bash
-make synth-soc-sweep > sweep_soc.txt 2>&1 &      # PERIODS="6 5.5 5 4.5" (mặc định, quanh F_max)
-make synth-soc PERIOD=15                         # một chu kỳ, ghi vào syn/out_soc/
-make sta-soc                                     # Tempus trên syn/out_soc/
+make synth-soc-sweep > sweep_soc.txt 2>&1 &      # PERIODS="6 5.5 5 4.5" (default, around F_max)
+make synth-soc PERIOD=15                         # one period, written to syn/out_soc/
+make sta-soc                                     # Tempus on syn/out_soc/
 ```
 
-| Mục | Nội dung |
+| Item | Content |
 | --- | --- |
-| Chu kỳ | `synth_soc.tcl` thay dòng `set SOC_PERIOD` của `soc.sdc` bằng `PERIOD`, input và output delay max đổi theo (24% và 20% chu kỳ). SDC thật của mỗi lần chạy là `soc_run.sdc` trong thư mục kết quả |
-| Kết quả quét | `syn/out_soc_sweep/p<chu kỳ>/` và bảng `syn/out_soc_sweep/summary.md` (WNS, chu kỳ nhỏ nhất, F_max ước lượng, diện tích). F_max = 1 / (chu kỳ - WNS), chỉ là ước lượng từ đường xấu nhất |
-| Tempus | `sta/scripts/sta_soc.tcl`, corner theo `pnr/scripts/mmmc.view`: slow cho setup và recovery, fast cho hold và removal. Report ở `sta/run_soc/pre/`, tóm tắt ở `summary.txt`. Đã chạy trên server 30–31/10 (Tempus 23.14) |
-| Sau route (STA-05) | `make sta-soc SPEF=$PWD/pnr/out_soc/soc_top.spef NETLIST=$PWD/pnr/out_soc/soc_top_pnr.v SDC=$PWD/syn/out_soc/soc_top_synth.sdc`: đọc SPEF và dùng clock thật, report ở `sta/run_soc/spef/`. Đường dẫn phải tuyệt đối vì Tempus chạy trong `sta/run_soc/`. SDC là file Genus ghi ra, giống file Innovus đọc |
-| Log Tempus | `sta/run_soc/tempus.log`, stdout và stderr (gồm dòng `ERROR`) ở `sta/run_soc/tempus.out` (từ 12/11) |
-| Thư mục kết quả riêng | Thêm `STA_OUT=<đường dẫn tuyệt đối>` để không ghi đè `pre/` hay `spef/`. Từ 16/11 `make sta-soc` xóa `summary.txt` cũ trước khi chạy và in đúng file trong `STA_OUT`, nên Tempus hỏng thì báo `ERROR` chứ không in số của lần trước |
-| Sau CTS (STA-05) | Trong `pnr/run_soc<tag>`, Innovus khôi phục `DBS/cts.enc`, rồi `saveNetlist`, `extractRC`, `rcOut -spef ... -rc_corner rc_typ` vào một thư mục riêng (19/11 dùng `sta/run_soc/cts_p9/`). Sau đó `make sta-soc` với netlist và SPEF đó. Không ghi vào `pnr/out_soc<tag>/` |
-| Nhiều corner (STA-05) | Thêm `VIEWS=cross`: ngoài slow cho setup và fast cho hold như `mmmc.view`, Tempus kiểm thêm setup ở fast và hold ở slow. Chỉ có một corner RC (`rc_typ`) vì file QRC của Lab không đọc được, và `sram_2k_macro.lib` chỉ có corner typical |
-| Signoff ở chu kỳ khác | Tạo SDC từ `soc.sdc` với dòng `set SOC_PERIOD` đổi sang chu kỳ signoff, rồi truyền qua `SDC=`. Ví dụ 14/11: netlist Genus 9 ns kiểm ở 10 ns (`docs/implementation/timing_results.md` mục 5, `appendix/sta_soc_e60437a/soc_10ns.sdc`) |
+| Period | `synth_soc.tcl` replaces the `set SOC_PERIOD` line of `soc.sdc` with `PERIOD`, and the input and output max delays follow (24% and 20% of the period). The SDC actually used by each run is `soc_run.sdc` in the result directory |
+| Sweep results | `syn/out_soc_sweep/p<period>/` and the table `syn/out_soc_sweep/summary.md` (WNS, smallest period, estimated F_max, area). F_max = 1 / (period - WNS), which is only an estimate from the worst path |
+| Tempus | `sta/scripts/sta_soc.tcl`, corners from `pnr/scripts/mmmc.view`: slow for setup and recovery, fast for hold and removal. Reports in `sta/run_soc/pre/`, summary in `summary.txt`. Run on the server on 30-31 Oct (Tempus 23.14) |
+| After route | `make sta-soc SPEF=$PWD/pnr/out_soc/soc_top.spef NETLIST=$PWD/pnr/out_soc/soc_top_pnr.v SDC=$PWD/syn/out_soc/soc_top_synth.sdc`: reads the SPEF and uses the real clock, reports in `sta/run_soc/spef/`. The paths must be absolute because Tempus runs inside `sta/run_soc/`. The SDC is the file written by Genus, the same one Innovus reads |
+| Tempus log | `sta/run_soc/tempus.log`, with stdout and stderr (including `ERROR` lines) in `sta/run_soc/tempus.out` (since 12 Nov) |
+| Separate result directory | Add `STA_OUT=<absolute path>` so that `pre/` and `spef/` are not overwritten. Since 16 Nov `make sta-soc` deletes the old `summary.txt` before running and prints the file in `STA_OUT`, so a failed Tempus run reports `ERROR` instead of printing the numbers of the previous run |
+| After CTS | In `pnr/run_soc<tag>`, Innovus restores `DBS/cts.enc`, then runs `saveNetlist`, `extractRC` and `rcOut -spef ... -rc_corner rc_typ` into a separate directory (the 19 Nov run used `sta/run_soc/cts_p9/`). Then run `make sta-soc` with that netlist and SPEF. Do not write into `pnr/out_soc<tag>/` |
+| Multiple corners | Add `VIEWS=cross`: besides slow for setup and fast for hold as in `mmmc.view`, Tempus also checks setup at fast and hold at slow. There is only one RC corner (`rc_typ`) because the Lab QRC file cannot be read, and `sram_2k_macro.lib` has only the typical corner |
+| Signoff at another period | Create an SDC from `soc.sdc` with the `set SOC_PERIOD` line changed to the signoff period, then pass it with `SDC=`. Example on 14 Nov: the 9 ns Genus netlist checked at 10 ns (`docs/implementation/timing_results.md` section 5, `appendix/sta_soc_e60437a/soc_10ns.sdc`) |
 
-Ở nhà xem xu hướng trước bằng `make sta-soc-nangate STA_PERIOD=<ns>` (Yosys, Nangate45, OpenSTA với `soc.sdc`, macro SRAM là hộp đen nên đường qua macro không được tính). Lần đầu tổng hợp khoảng 11 phút, các lần sau chỉ chạy lại OpenSTA. Số ở nhà ghi vào `docs/implementation/timing_results.md` mục 2, không đưa vào report.
+To see the trend before using the server, run `make sta-soc-nangate STA_PERIOD=<ns>` (Yosys, Nangate45, OpenSTA with `soc.sdc`; the SRAM macro is a black box, so paths through the macro are not counted). The first synthesis takes about 11 minutes, and later runs only rerun OpenSTA. Numbers from this run are recorded in `docs/implementation/timing_results.md` section 2 and are not put into the report.
 
-Trước layout chưa có SPEF nên Tempus không tính delay dây, số lạc quan. Kết quả quét ghi vào `docs/implementation/timing_results.md` mục 4, Tempus ghi vào mục 1, report văn bản copy vào `appendix/`.
+Before layout there is no SPEF, so Tempus does not account for wire delay and the numbers are optimistic. The sweep results are recorded in `docs/implementation/timing_results.md` section 4, the Tempus results in section 1, and the text reports are copied into `appendix/`.
 
-Xem layout và chụp hình cho report:
+Viewing the layout and taking screenshots for the report:
 
 ```bash
 cd pnr/run_accel && innovus
-# Trong Innovus:
-source DBS/cts.enc      # hoặc floorplan.enc, placement.enc, route.enc
+# Inside Innovus:
+source DBS/cts.enc      # or floorplan.enc, placement.enc, route.enc
 ```
 
-Chụp floorplan và power grid, placement, cây clock (CCOpt Clock Tree Debugger), bảng timing.
+Capture the floorplan and power grid, the placement, the clock tree (CCOpt Clock Tree Debugger), and the timing table.
 
-## 3. Tiêu chí nghiệm thu
+## 3. Acceptance criteria
 
-### Sau tổng hợp (`syn/out_accel/reports/`)
+### After synthesis (`syn/out_accel/reports/`)
 
-| Report | Đạt khi |
+| Report | Pass when |
 | --- | --- |
 | `audit/pre_syn_unresolved.rpt`, `audit/pre_syn_design_lint.rpt` | 0 unresolved, 0 latch, 0 loop, 0 multi-driven |
-| `audit/post_syn_design_lint.rpt` | 0 floating input, không còn assign |
+| `audit/post_syn_design_lint.rpt` | 0 floating input, no assign left |
 | `audit/pre_syn_timing_intent.rpt` | 0 unconstrained endpoint |
-| `synthesis/timing.rpt` | Slack >= 0 ở 20 ns |
-| `synthesis/clock_gating.rpt` (bản CG=1) | Đa số flop được gate |
-| `synthesis/power.rpt` | So hai bản CG=0 và CG=1 |
+| `synthesis/timing.rpt` | Slack >= 0 at 20 ns |
+| `synthesis/clock_gating.rpt` (CG=1 version) | Most flops are gated |
+| `synthesis/power.rpt` | Compare the CG=0 and CG=1 versions |
 | `lec.txt` | 0 non-equivalent |
-| `gls/xrun.log` | Dòng `PASS` giống mô phỏng RTL |
+| `gls/xrun.log` | A `PASS` line, same as the RTL simulation |
 
-### Theo từng bước Lab
+### Per Lab step
 
-| Bước | Lệnh chính (theo Lab) | Tiêu chí | Script |
+| Step | Main commands (per Lab) | Criteria | Script |
 | --- | --- | --- | --- |
-| Kiểm tra trước tổng hợp | `check_design -unresolved`, `check_design -all`, `check_timing_intent -verbose` | Như bảng trên | `syn/scripts/synth_accel.tcl` |
-| Tổng hợp | `syn_generic`, `syn_map`, `syn_opt` (effort medium), `lp_insert_clock_gating` (trước elaborate), `lp_clock_gating_min_flops 4` | WNS >= 0, 0 max_transition, 0 max_capacitance | như trên |
-| Kiểm tra sau tổng hợp | Thuộc tính `remove_assigns`, `check_design -all`, `write_hdl -mapped` | Không còn assign, 0 floating input | như trên |
+| Pre-synthesis checks | `check_design -unresolved`, `check_design -all`, `check_timing_intent -verbose` | As in the table above | `syn/scripts/synth_accel.tcl` |
+| Synthesis | `syn_generic`, `syn_map`, `syn_opt` (effort medium), `lp_insert_clock_gating` (before elaborate), `lp_clock_gating_min_flops 4` | WNS >= 0, 0 max_transition, 0 max_capacitance | as above |
+| Post-synthesis checks | `remove_assigns` attribute, `check_design -all`, `write_hdl -mapped` | No assign left, 0 floating input | as above |
 | LEC | `lec -nogui -dofile ...` | 0 non-equivalent | `lec/accel_rtl2gate.do` |
-| Floorplan | `floorPlan -site CoreSite -r 1.0 <util> 15 15 15 15`, `editPin` | | `pnr/scripts/run_all.tcl` bước 2 |
-| Power plan | `addRing` M7/M8, `addStripe` M8 dọc và M7 ngang, `sroute`, `verifyGeometry` | 0 violation | bước 3 |
-| Placement | `setPlaceMode`, `place_opt_design`, `checkPlace`, `checkCongestion`, `timeDesign -preCTS` | 0 unplaced, overlap, off-grid. Overflow < 0,5%. WNS >= 0 | bước 4 |
-| CTS | `setDontUse CLKBUFX2`, buffer và inverter X3-X16, `target_skew 0.080`, `target_max_trans 0.150`, OCV và CPPR, NDR 2W2S cho clk, `ccopt_design`, `optDesign -postCTS [-hold]` | Skew <= 80 ps, latency < 0,8 ns, setup và hold WNS >= 0 | bước 5 |
-| Route và signoff | `routeDesign`, `optDesign -postRoute`, `verify_drc`, `verifyConnectivity`, `verifyProcessAntenna` | 0 DRC, 0 lỗi kết nối, 0 antenna | bước 6 trở đi |
+| Floorplan | `floorPlan -site CoreSite -r 1.0 <util> 15 15 15 15`, `editPin` | | `pnr/scripts/run_all.tcl` step 2 |
+| Power plan | `addRing` M7/M8, `addStripe` M8 vertical and M7 horizontal, `sroute`, `verifyGeometry` | 0 violations | step 3 |
+| Placement | `setPlaceMode`, `place_opt_design`, `checkPlace`, `checkCongestion`, `timeDesign -preCTS` | 0 unplaced, overlap, off-grid. Overflow < 0.5%. WNS >= 0 | step 4 |
+| CTS | `setDontUse CLKBUFX2`, X3-X16 buffers and inverters, `target_skew 0.080`, `target_max_trans 0.150`, OCV and CPPR, 2W2S NDR for clk, `ccopt_design`, `optDesign -postCTS [-hold]` | Skew <= 80 ps, latency < 0.8 ns, setup and hold WNS >= 0 | step 5 |
+| Route and signoff | `routeDesign`, `optDesign -postRoute`, `verify_drc`, `verifyConnectivity`, `verifyProcessAntenna` | 0 DRC, 0 connectivity errors, 0 antenna | step 6 onward |
 
-Database lưu theo tên Lab: `DBS/floorplan.enc`, `DBS/placement.enc`, `DBS/cts.enc`, `DBS/route.enc`.
+Databases are saved under the Lab names: `DBS/floorplan.enc`, `DBS/placement.enc`, `DBS/cts.enc`, `DBS/route.enc`.
 
-## 4. Lưu kết quả vào repo
+## 4. Saving results into the repo
 
-Chỉ copy report văn bản. Netlist, SPEF, SDF, GDS và database dựng từ thư viện GPDK45 của trường, không được đưa lên repo công khai:
+Copy only the text reports. Netlists, SPEF, SDF, GDS and databases are built from the GPDK45 library of the lab and must not be put into the public repo:
 
 ```bash
 mkdir -p appendix/synth_accel
 cp -r syn/out_accel/reports/* appendix/synth_accel/
-make save-pnr-accel         # chỉ chép report văn bản của PnR vào appendix/pnr_accel
-make save-pnr-soc           # như trên cho soc_top, vào appendix/pnr_soc
-git status --short          # không có .lib .lef .gds .spef .sdf, không có *_netlist.v, *_pnr.v
+make save-pnr-accel         # copies only the PnR text reports into appendix/pnr_accel
+make save-pnr-soc           # same for soc_top, into appendix/pnr_soc
+git status --short          # no .lib .lef .gds .spef .sdf, no *_netlist.v, *_pnr.v
 git add appendix && git commit -m "Add accelerator synthesis and P&R reports" && git push
 ```
 
-- Không bao giờ copy `.lib`, `.lef`, `.gds`, file SRAM macro hay file nào của GPDK45 ra khỏi server.
-- Không dùng `git add -f`. `.gitignore` chặn các file trên ở mọi thư mục, kể cả `appendix/`. Lệnh `-f` bỏ qua luật này. Đây là cách GDS, SPEF và netlist của `soc_top` lọt lên repo ngày 29/10 (đã xoá khỏi repo và lịch sử ngày 31/10).
-- Ảnh chụp layout (PNG) đưa vào `docs/figures/` được, vì chỉ là ảnh màn hình.
+- Never copy `.lib`, `.lef`, `.gds`, SRAM macro files or any other GPDK45 file off the server.
+- Do not use `git add -f`. `.gitignore` blocks these files in every directory, including `appendix/`, and `-f` bypasses that rule. This is how the GDS, SPEF and netlist of `soc_top` ended up in the repo on 29 Oct (removed from the repo and its history on 31 Oct).
+- Layout screenshots (PNG) may go into `docs/figures/`, because they are only pictures of the screen.
 
-## 5. Bài học buổi 21/10
+## 5. Lessons from the 21 Oct session
 
-- Genus đọc RTL ở chế độ Verilog-2001: không khai báo `localparam` trong `generate`.
-- `lp_insert_clock_gating` phải đặt trước `elaborate`. Lệnh `remove_assigns` đã bỏ, dùng thuộc tính cùng tên.
-- Dofile LEC do Genus sinh đòi Conformal_Ultra nên không chạy được. Dùng `lec/accel_rtl2gate.do` (mẫu `run_lec_cg.do` của Lab 1) với `set flatten model -gated_clock` và `set compare effort high`.
-- Thư viện fast tên `fast_vdd1v0_basicCells.lib` (C hoa). File `qrc/gpdk045.tch` của Lab không đọc được.
-- `BUFX2` của gsclib045 là cell cao gấp đôi, phải cấm ở cả Genus và Innovus. Từ 31/10 `DONT_USE_CELLS` trong `pnr/scripts/config.tcl` có thêm `CLKBUFX2`, nên Genus cũng không dùng cell này làm buffer dữ liệu.
-- Innovus 21.1 đổi tên nhiều tuỳ chọn (`setPlaceMode -place_...`, `add_ndr`, `verifyGeometry` không có `-type`).
-- Genus và Innovus không ghi đè log mà tạo `genus.log1`, `genus.log2`. `make` đã xoá log cũ trước mỗi lần chạy.
+- Genus reads the RTL in Verilog-2001 mode: do not declare `localparam` inside `generate`.
+- `lp_insert_clock_gating` must be placed before `elaborate`. The `remove_assigns` command is gone, use the attribute of the same name.
+- The LEC dofile generated by Genus requires Conformal_Ultra and cannot run. Use `lec/accel_rtl2gate.do` (based on `run_lec_cg.do` of Lab 1) with `set flatten model -gated_clock` and `set compare effort high`.
+- The fast library is named `fast_vdd1v0_basicCells.lib` (capital C). The Lab file `qrc/gpdk045.tch` cannot be read.
+- `BUFX2` of gsclib045 is a double-height cell and must be forbidden in both Genus and Innovus. Since 31 Oct `DONT_USE_CELLS` in `pnr/scripts/config.tcl` also contains `CLKBUFX2`, so Genus does not use this cell as a data buffer either.
+- Innovus 21.1 renamed many options (`setPlaceMode -place_...`, `add_ndr`, `verifyGeometry` has no `-type`).
+- Genus and Innovus do not overwrite logs but create `genus.log1`, `genus.log2`. `make` deletes the old logs before each run.
 
-Kết quả 21/10 (lõi accelerator cũ): LEC PASS, GLS PASS, DRC, connectivity và antenna 0 lỗi, setup +7,68 ns, hold +0,005 ns. Skew 113 ps vẫn vượt 80 ps vì 4 flop điều khiển không qua clock gating. Lõi đã đổi sang Lab 2 nên phải chạy lại cả flow.
+Results of 21 Oct (the old accelerator core): LEC PASS, GLS PASS, DRC, connectivity and antenna 0 errors, setup +7.68 ns, hold +0.005 ns. Skew of 113 ps still exceeds 80 ps because 4 control flops do not go through clock gating. The core has since moved to Lab 2, so the whole flow must be rerun.
 
-## 6. Lỗi thường gặp
+## 6. Common problems
 
-| Triệu chứng | Nguyên nhân | Cách xử lý |
+| Symptom | Cause | Fix |
 | --- | --- | --- |
-| Innovus báo IMPSP-9099 | Netlist có scan flop (SDFF*) | Script Genus không chèn scan. Nếu vẫn gặp, cấm SDFF bằng `set_dont_use` |
-| LEC non-equivalent sau clock gating | Dofile không biết cell gating | Xem `syn/out_accel/lec.txt`, so cell gating trong netlist với thư viện `.v` |
-| Hold vi phạm sau CTS | Chỉ tối ưu setup | `optDesign -postCTS -hold` với view fast |
-| Skew lớn | Dùng CLKBUFX2, hoặc flop không qua clock gating | `setDontUse CLKBUFX2 true` trước `ccopt_design`. Thử giảm `lp_clock_gating_min_flops` |
-| Không tìm thấy PDK | PDK không ở `~/PDK_GPDK45` | `export PDK_DIR=<đường dẫn>` hoặc sửa `pnr/scripts/config.tcl` |
-| Genus không ra netlist | Lỗi khi đọc RTL | Xem `syn/run_accel/genus.log`, tìm dòng `Error` |
-| `verify_drc` còn lỗi sau route | Lỗi khoảng cách nhỏ mà bộ định tuyến không thấy | Xem mục "DRC còn lại" ngay dưới |
+| Innovus reports IMPSP-9099 | The netlist has scan flops (SDFF*) | The Genus script does not insert scan. If it still appears, forbid SDFF with `set_dont_use` |
+| LEC non-equivalent after clock gating | The dofile does not know the gating cell | See `syn/out_accel/lec.txt`, compare the gating cell in the netlist with the `.v` library |
+| Hold violations after CTS | Only setup was optimised | `optDesign -postCTS -hold` with the fast view |
+| Large skew | CLKBUFX2 is used, or flops do not go through clock gating | `setDontUse CLKBUFX2 true` before `ccopt_design`. Try reducing `lp_clock_gating_min_flops` |
+| PDK not found | The PDK is not at `~/PDK_GPDK45` | `export PDK_DIR=<path>` or edit `pnr/scripts/config.tcl` |
+| Genus produces no netlist | Error while reading the RTL | See `syn/run_accel/genus.log`, look for the `Error` line |
+| `verify_drc` still reports errors after route | Small spacing errors that the router cannot see | See "Remaining DRC" right below |
 
-### DRC còn lại sau route
+### Remaining DRC after route
 
-Mức 0,75 chạy ngày 13/11 còn 1 lỗi `MetSpc` ở Metal1 (`drc.rpt`: `SPACING ( ParallelRunLength Spacing )`). `ecoRoute -fix_drc` không kèm vùng không sửa được. Nó chỉ kiểm lại khoảng 54% diện tích và báo 0 lỗi. Phải đưa vào một hộp quanh lỗi để nó kiểm lại 100% diện tích.
+The 0.75 run of 13 Nov still had 1 `MetSpc` error on Metal1 (`drc.rpt`: `SPACING ( ParallelRunLength Spacing )`). `ecoRoute -fix_drc` without a region cannot fix it. It only rechecks about 54% of the area and reports 0 errors. A box around the error must be given so that it rechecks 100% of the area.
 
-`run_all.tcl` tự làm bước này sau `verify_drc` (proc `fix_drc_boxes`, kết quả ở `reports/drc_after_eco.rpt`). Chỉ cần làm tay khi `drc_after_eco.rpt` vẫn còn lỗi.
+`run_all.tcl` does this automatically after `verify_drc` (proc `fix_drc_boxes`, result in `reports/drc_after_eco.rpt`). Do it by hand only when `drc_after_eco.rpt` still has errors.
 
-Cách làm tay (Innovus 21.19, trong thư mục `pnr/run_soc` hoặc `pnr/run_soc<TAG>`):
+Manual method (Innovus 21.19, in the `pnr/run_soc` or `pnr/run_soc<TAG>` directory):
 
-1. Mở `reports/drc.rpt`, lấy dòng `Bounds : ( x0, y0 ) ( x1, y1 )` của lỗi.
-2. Mở Innovus, nạp `DBS/route.enc`, chạy ECO với hộp nới 1 đến 2 µm mỗi phía quanh lỗi, rồi kiểm lại:
+1. Open `reports/drc.rpt` and take the `Bounds : ( x0, y0 ) ( x1, y1 )` line of the error.
+2. Open Innovus, load `DBS/route.enc`, run ECO with a box enlarged by 1 to 2 µm on each side around the error, then recheck:
 
     ```tcl
     source DBS/route.enc
-    ecoRoute -fix_drc {198.0 231.5 201.0 234.5}     ;# thay bằng toạ độ lỗi, nới ra khoảng 1,5 µm
+    ecoRoute -fix_drc {198.0 231.5 201.0 234.5}     ;# replace with the error coordinates, enlarged by about 1.5 µm
     verify_drc -report $env(HOME)/drc_fixed.rpt
     ```
 
-3. Đạt khi `drc_fixed.rpt` ghi `No DRC violations were found`.
+3. Pass when `drc_fixed.rpt` says `No DRC violations were found`.
 
-Ví dụ 13/11: `Bounds` là `(199.540, 232.985) (199.660, 233.310)`, hộp ở trên, mất 9 giây, `verify_drc` từ 1 lỗi về 0.
+Example of 13 Nov: `Bounds` was `(199.540, 232.985) (199.660, 233.310)`, with the box above, it took 9 seconds, and `verify_drc` went from 1 error to 0.
 
-Mức 0,70 cùng ngày: `Bounds` là `(204.540, 261.830) (204.660, 262.155)`, hộp `{203.0 260.3 206.2 263.7}`, cũng về 0 lỗi. Hai lỗi cùng loại và cùng cỡ (0,12 × 0,325 µm) và đều nằm giữa các dây `FE_OFN` do bước tối ưu thêm, nên nhiều khả năng sẽ lặp lại ở bản chính thức.
+The 0.70 run of the same day: `Bounds` was `(204.540, 261.830) (204.660, 262.155)`, box `{203.0 260.3 206.2 263.7}`, which also went to 0 errors. The two errors are of the same kind and size (0.12 × 0.325 µm) and both lie between `FE_OFN` wires added by the optimisation step, so they will likely repeat in the official run.
 
-Lưu ý:
+Notes:
 
-- Tcl của Innovus không đổi `~` thành thư mục home, nên dùng `$env(HOME)`.
-- ECO đổi nhẹ đường nối (số via thay đổi). Với bản dùng làm kết quả chính phải `saveDesign`, chạy lại `timeDesign` cho setup và hold, rồi xuất lại SPEF, SDF, GDS.
-- Chưa thử một hộp phủ cả die khi có nhiều lỗi cùng lúc.
-- Tuỳ chọn vùng nằm trong `ecoRoute -help` (đối số `<area>`).
+- Innovus Tcl does not expand `~` to the home directory, so use `$env(HOME)`.
+- ECO slightly changes the routing (the via count changes). For a run used as the main result, `saveDesign`, rerun `timeDesign` for setup and hold, then export the SPEF, SDF and GDS again.
+- A box covering the whole die has not been tried for the case of many simultaneous errors.
+- The region option is in `ecoRoute -help` (the `<area>` argument).
 
-## 7. Quét PPA theo thử thách của Lab
+## 7. PPA sweeps for the Lab challenges
 
-| Lab | Quét tham số | Biến trong script |
+| Lab | Swept parameter | Variable in the script |
 | --- | --- | --- |
-| 01 | Chu kỳ clock, có hoặc không clock gating | `create_clock -period` trong SDC và `CG=0 make synth-accel` |
-| 02 | Core utilization 55 / 70 / 85% | `UTIL` trong `run_all.tcl` |
-| 03 | Khoảng cách stripe 15 / 30 / 60 µm | `STRIPE_P` |
-| 04 | Density screen, cell padding | Thêm `createDensityScreen`, `specifyCellPad` sau bước 4 |
-| 05 | Target skew 20 / 80 / 150 ps, derate OCV, useful skew | `SKEW` và `set_timing_derate -early 0.90 -late 1.10 -cell_delay` |
+| 01 | Clock period, with or without clock gating | `create_clock -period` in the SDC and `CG=0 make synth-accel` |
+| 02 | Core utilization 55 / 70 / 85% | `UTIL` in `run_all.tcl` |
+| 03 | Stripe pitch 15 / 30 / 60 µm | `STRIPE_P` |
+| 04 | Density screen, cell padding | Add `createDensityScreen`, `specifyCellPad` after step 4 |
+| 05 | Target skew 20 / 80 / 150 ps, OCV derate, useful skew | `SKEW` and `set_timing_derate -early 0.90 -late 1.10 -cell_delay` |
 
-Mỗi lần quét, lưu report vào `appendix/<bước>/<cấu hình>/` để làm bảng PPA trong report.
+For each sweep, save the reports in `appendix/<step>/<configuration>/` to build the PPA table in the report.

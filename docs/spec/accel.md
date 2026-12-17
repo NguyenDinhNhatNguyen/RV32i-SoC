@@ -1,83 +1,83 @@
-# Đặc tả accelerator nhân ma trận (RTL-05)
+# Matrix-multiply accelerator specification
 
-Accelerator của Lab 2 (mảng systolic 4x4) được bọc thành ngoại vi để CPU điều khiển bằng lệnh `sw`/`lw`. Base `0x3000_0000`, cửa sổ 4 KB, nối vào khe APB 7 của `soc_top`.
+The Lab 2 accelerator (4x4 systolic array) is wrapped as a peripheral so the CPU can control it with `sw`/`lw` instructions. Base `0x3000_0000`, 4 KB window, connected to APB slot 7 of `soc_top`.
 
-## 1. Các file
+## 1. Files
 
-| File | Vai trò |
+| File | Role |
 | --- | --- |
-| `rtl/accel/pe.v`, `rtl/accel/accelerator_top.v` | Lõi Lab 2: 16 PE, mỗi PE nhân 8x8 có dấu, tích luỹ 20 bit |
-| `rtl/accel/accel_wrapper.v` | Thanh ghi, bộ đệm A, B, FSM IDLE → CLR → RUN, bộ sinh lệch pha (skew), ngắt |
-| `rtl/accel/accel_apb.v` | Vỏ APB3: chỉ truy cập word, `PSLVERR` cho địa chỉ không định nghĩa và khi ghi C_BUF |
-| `fw/accel.h` | Macro thanh ghi và hàm `accel_matmul()` cho firmware |
-| `tb/unit/tb_accel_wrapper.v` | 40 phép nhân ngẫu nhiên và các ca biên, so với mô hình vàng |
-| `tb/unit/tb_accel_apb.v` | 10 phép nhân qua APB và 4 kiểm tra `PSLVERR` |
-| `fw/tests/soc/soc.S` | Bài `soc`: nhân ma trận trên accelerator trong toàn SoC |
+| `rtl/accel/pe.v`, `rtl/accel/accelerator_top.v` | Lab 2 core: 16 PEs, each PE does a signed 8x8 multiply with 20-bit accumulation |
+| `rtl/accel/accel_wrapper.v` | Registers, A and B buffers, IDLE → CLR → RUN FSM, skew generator, interrupt |
+| `rtl/accel/accel_apb.v` | APB3 shell: word access only, `PSLVERR` for undefined addresses and for writes to C_BUF |
+| `fw/accel.h` | Register macros and the `accel_matmul()` function for firmware |
+| `tb/unit/tb_accel_wrapper.v` | 40 random multiplies and boundary cases, compared with the golden model |
+| `tb/unit/tb_accel_apb.v` | 10 multiplies through APB and 4 `PSLVERR` checks |
+| `fw/tests/soc/soc.S` | The `soc` test: matrix multiply on the accelerator in the full SoC |
 
-## 2. Bản đồ thanh ghi
+## 2. Register map
 
-| Offset | Tên | Truy cập | Ý nghĩa |
+| Offset | Name | Access | Meaning |
 | --- | --- | --- | --- |
-| 0x000 | CTRL | W | bit0 START (chỉ nhận khi rảnh), bit1 IRQ_EN |
-| 0x000 | CTRL | W | bit2 ACC_KEEP: ghi cùng START thì cộng tiếp vào tổng của các lần trước, không xoá |
+| 0x000 | CTRL | W | bit0 START (accepted only when idle), bit1 IRQ_EN |
+| 0x000 | CTRL | W | bit2 ACC_KEEP: written together with START, adds to the sum of the previous runs without clearing |
 | 0x000 | CTRL | R | bit1 IRQ_EN |
 | 0x004 | STATUS | R | bit0 BUSY, bit1 DONE |
-| 0x004 | STATUS | W | Ghi 1 vào bit1 để xoá DONE |
-| 0x008 | INFO | R | `{N, DW, AW, LAT}` mỗi trường 8 bit, từ MSB xuống. Hiện là `0x0408_140A` |
-| 0x100–0x10C | A_BUF | RW | 16 byte ma trận A, `A[i][k]` ở byte `i*4+k`, little-endian trong word |
-| 0x200–0x20C | B_BUF | RW | 16 byte ma trận B, `B[k][j]` ở byte `k*4+j` |
-| 0x300–0x33C | C_BUF | R | 16 kết quả, `C[i][j]` ở word `i*4+j`, 20 bit mở rộng dấu lên 32 bit |
+| 0x004 | STATUS | W | Write 1 to bit1 to clear DONE |
+| 0x008 | INFO | R | `{N, DW, AW, LAT}`, 8 bits each, from MSB down. Currently `0x0408_140A` |
+| 0x100–0x10C | A_BUF | RW | 16 bytes of matrix A, `A[i][k]` at byte `i*4+k`, little-endian in the word |
+| 0x200–0x20C | B_BUF | RW | 16 bytes of matrix B, `B[k][j]` at byte `k*4+j` |
+| 0x300–0x33C | C_BUF | R | 16 results, `C[i][j]` at word `i*4+j`, 20 bits sign-extended to 32 bits |
 
-- Ghi A, B hoặc CTRL khi BUSY bị bỏ qua.
-- Qua APB, offset 0x00C–0x0FC, offset từ 0x400 trở lên và mọi lệnh ghi vào C_BUF trả `PSLVERR`. Lõi gặp access fault thay vì đọc ra 0.
-- `irq = DONE & IRQ_EN`, dạng mức, đi vào bộ gom ngắt (`docs/spec/periph.md` mục 4).
+- Writes to A, B or CTRL while BUSY are ignored.
+- Through APB, offsets 0x00C–0x0FC, offsets from 0x400 up and every write to C_BUF return `PSLVERR`. The core takes an access fault instead of reading 0.
+- `irq = DONE & IRQ_EN`, level type, goes into the interrupt collector (`docs/spec/periph.md` section 4).
 
-## 3. Quy trình firmware
+## 3. Firmware sequence
 
-1. Ghi A vào A_BUF, B vào B_BUF (4 lệnh `sw` mỗi ma trận).
-2. Ghi CTRL = 1 (hoặc 3 nếu dùng ngắt).
-3. Chờ STATUS.DONE = 1 (hoặc chờ ngắt). Mất 12 chu kỳ: 1 chu kỳ CLR và LAT = 10 chu kỳ RUN.
-4. Đọc 16 word C_BUF.
-5. Ghi STATUS = 2 để xoá DONE.
+1. Write A to A_BUF and B to B_BUF (4 `sw` instructions per matrix).
+2. Write CTRL = 1 (or 3 when using the interrupt).
+3. Wait for STATUS.DONE = 1 (or wait for the interrupt). It takes 12 cycles: 1 CLR cycle and LAT = 10 RUN cycles.
+4. Read the 16 words of C_BUF.
+5. Write STATUS = 2 to clear DONE.
 
-`accel_matmul(a, b, c)` trong `fw/accel.h` làm đúng các bước trên bằng polling.
+`accel_matmul(a, b, c)` in `fw/accel.h` does exactly these steps by polling.
 
-**Cộng dồn nhiều khối (V2):** khi tính một khối kết quả từ nhiều khối K, lần đầu ghi CTRL = START, các lần sau ghi START | ACC_KEEP, chỉ đọc C sau lần cuối. Tối đa 7 lần liên tiếp (1 START xoá và tối đa 6 START có ACC_KEEP, tức K ≤ 28), vì tổng 20 bit có dấu (7 × 4 × 16 384 = 458 752, giới hạn 524 287). Không có phần cứng báo tràn.
+**Accumulating several blocks (V2):** when computing one result block from several K blocks, write CTRL = START the first time and START | ACC_KEEP on the following times, and read C only after the last one. At most 7 consecutive runs (1 clearing START and at most 6 STARTs with ACC_KEEP, so K ≤ 28), because the sum is 20-bit signed (7 × 4 × 16,384 = 458,752, limit 524,287). There is no hardware overflow flag.
 
-## 4. Hoạt động bên trong
+## 4. Internal operation
 
-- **IDLE:** chờ START.
-- **CLR (1 chu kỳ):** pulse `start` và `clear` cho lõi Lab 2, xoá tích luỹ và thanh ghi truyền.
-- **RUN (LAT = 3N − 2 = 10 chu kỳ):** ở chu kỳ `t`, hàng `i` nhận `A[i][t-i]`, cột `j` nhận `B[t-j][j]`, ngoài phạm vi thì đưa 0. Hết RUN thì bật DONE.
-- Lõi trả một hàng kết quả mỗi lần, chọn bằng `row_sel` one-hot. Wrapper lấy hàng từ địa chỉ C_BUF (`widx[3:2]`) và cột từ `widx[1:0]`.
+- **IDLE:** wait for START.
+- **CLR (1 cycle):** pulses `start` and `clear` to the Lab 2 core, clearing the accumulators and the pass-through registers.
+- **RUN (LAT = 3N − 2 = 10 cycles):** at cycle `t`, row `i` receives `A[i][t-i]` and column `j` receives `B[t-j][j]`, and 0 is fed outside the range. DONE is set when RUN ends.
+- The core returns one result row at a time, selected by the one-hot `row_sel`. The wrapper takes the row from the C_BUF address (`widx[3:2]`) and the column from `widx[1:0]`.
 
-## 5. Ghép lõi Lab 2 (25/10)
+## 5. Integrating the Lab 2 core (25 Oct)
 
-| Câu hỏi | Lõi Lab 2 | Wrapper xử lý |
+| Question | Lab 2 core | How the wrapper handles it |
 | --- | --- | --- |
-| Có dấu hay không dấu | Có dấu, 8 bit, tích luỹ 20 bit | `SIGNED = 1` |
-| Lõi có tự lệch pha dữ liệu không | Không, `a_row*`, `b_col*` vào thẳng biên mảng | Giữ bộ sinh skew của wrapper |
-| Có start/busy/done không | Có. `busy` kéo dài 10 chu kỳ sau `start`, `valid_in = busy` | Pulse `start` cùng `clear` ở CLR, `busy` trùng 10 chu kỳ RUN |
-| Kết quả ra thế nào | Đọc một hàng qua `row_sel`, đủ sau 3N − 2 = 10 chu kỳ | `LAT = 10`, `row_sel` lấy từ địa chỉ C_BUF |
+| Signed or unsigned | Signed, 8-bit, 20-bit accumulation | `SIGNED = 1` |
+| Does the core skew the data itself | No, `a_row*`, `b_col*` go straight to the array edge | Keep the skew generator in the wrapper |
+| Is there start/busy/done | Yes. `busy` lasts 10 cycles after `start`, `valid_in = busy` | Pulse `start` together with `clear` in CLR, `busy` coincides with the 10 RUN cycles |
+| How results come out | One row is read through `row_sel`, complete after 3N − 2 = 10 cycles | `LAT = 10`, `row_sel` comes from the C_BUF address |
 
-Chỗ đã sửa trong lõi Lab 2:
+Changes made inside the Lab 2 core:
 
-- `pe.v` thêm chân `en`. Thanh ghi truyền và tích luỹ chỉ cập nhật khi `en = 1`, `accelerator_top` nối `en = busy`. Nhờ vậy Genus gate clock được (Yosys đếm 863/864 flop có enable).
-- `clr_acc` xoá cả thanh ghi truyền, vì khi `en = 0` chúng giữ giá trị của lần chạy trước.
-- Thêm `` `timescale `` cho khớp các file khác (Verilator báo TIMESCALEMOD).
+- `pe.v` gets an `en` pin. The pass-through and accumulation registers update only when `en = 1`, and `accelerator_top` connects `en = busy`. This lets Genus gate the clock (Yosys counts 863/864 flops with enable).
+- `clr_acc` also clears the pass-through registers, because when `en = 0` they keep the value of the previous run.
+- Added `` `timescale `` to match the other files (Verilator reports TIMESCALEMOD).
 
-Tham số lõi cố định N = 4, DW = 8, AW = 20. Giữ nguyên tham số mặc định của wrapper.
+The core parameters are fixed at N = 4, DW = 8, AW = 20. The default wrapper parameters are kept.
 
-## 6. Kiểm chứng
+## 6. Verification
 
-| Lệnh | Đạt khi |
+| Command | Passes when |
 | --- | --- |
 | `make lint-accel` | 0 `%Warning` |
 | `make sim-accel` | `PASS: 40 matrix multiplies 4x4 match the golden model` |
 | `make sim-accel-apb` | `PASS: APB3 - 10 multiplies and 4 PSLVERR checks correct` |
-| `make fw-soc` | Bài `soc` PASS (nhân ma trận qua APB trong toàn SoC) |
-| `make wave-accel` | Mở GTKWave với preset `tb/unit/accel.gtkw` |
+| `make fw-soc` | The `soc` test PASSes (matrix multiply through APB in the full SoC) |
+| `make wave-accel` | Opens GTKWave with the preset `tb/unit/accel.gtkw` |
 
-Preset sóng chọn sẵn `dut.state`, `dut.busy`, `dut.done`, `dut.cnt`, `dut.a_feed`, `dut.b_feed`, `irq`. Hình FSM IDLE → CLR → RUN và dữ liệu lệch pha dùng tốt cho report.
+The wave preset preselects `dut.state`, `dut.busy`, `dut.done`, `dut.cnt`, `dut.a_feed`, `dut.b_feed`, `irq`. The IDLE → CLR → RUN FSM view and the skewed data work well as figures.
 
-Kết quả 25/10: check 2 PASS, lint 0 warning, `unit-bus` 7/7, `fw-soc` 126/126.
+Result of 25 Oct: check 2 PASS, lint 0 warnings, `unit-bus` 7/7, `fw-soc` 126/126.

@@ -48,8 +48,8 @@ done
 
 {
     # WNS with 4 decimals: below 14 ns Genus ends a few ps above 0 (30/10 sweep)
-    head="| Chu kỳ (ns) | WNS (ns) | Chu kỳ nhỏ nhất (ns) | F_max ước lượng (MHz)"
-    echo "$head | Diện tích (µm²) | Macro | Scan flop |"
+    head="| Period (ns) | WNS (ns) | Minimum period (ns) | Estimated F_max (MHz)"
+    echo "$head | Area (µm²) | Macros | Scan flops |"
     echo "| --- | --- | --- | --- | --- | --- | --- |"
     for p in $PERIODS; do
         out=$SWEEP_OUT/p$p

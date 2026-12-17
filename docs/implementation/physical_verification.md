@@ -1,207 +1,207 @@
-# Sign-off vật lý bằng Pegasus: DRC, antenna và LVS (V2-31)
+# Physical sign-off with Pegasus: DRC, antenna and LVS
 
-Checklist buổi 10 của thầy ghi Geometry DRC và Antenna phải kiểm bằng Pegasus/PVS, 0 vi phạm. Trước đó nhóm chỉ có `verify_drc` và `verifyProcessAntenna` của Innovus (0 lỗi, PD-08). LVS cũng chưa từng chạy. Trang này ghi cách chạy Pegasus trên GDS của `soc_top`, cách xử lý macro SRAM không có GDS và CDL, và kết quả trên layout V1 cuối (`route_trim`, 26/11). Phúc làm DRC và antenna ngày 01/12, LVS ngày 02/12.
+The course requirements state that Geometry DRC and Antenna must be checked with Pegasus/PVS, with 0 violations. Before this, the project had only `verify_drc` and `verifyProcessAntenna` from Innovus (0 errors). LVS had never been run. This page describes how to run Pegasus on the GDS of `soc_top`, how to handle the SRAM macro that has no GDS and CDL, and the results on the final V1 layout (`route_trim`, 26 Nov). DRC and antenna were run on 1 Dec, LVS on 2 Dec.
 
-## 1. Công cụ và deck
+## 1. Tools and decks
 
-| Mục | Giá trị trên server |
+| Item | Value on the server |
 | --- | --- |
 | Pegasus | 24.10-p017, `/home/eda/cadence/PEGASUS241/bin/pegasus` |
-| Deck DRC | `/home/eda/library/cadence/gpdk045_v_6_0/pvs/pvlDRC.rul` (PVL, 562 luật với switch mặc định) |
-| Deck antenna | `/home/eda/library/cadence/gpdk045_v_6_0/pvs/pvlAnt.rul` (37 luật khi bật mọi switch `CHECK_*`) |
-| Deck LVS | `/home/eda/library/cadence/gpdk045_v_6_0/pvs/pvlLVS.rul` (dùng nguyên, mục 4.3) |
-| CDL cell chuẩn | `/home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/cdl/gsclib045.cdl` |
+| DRC deck | `/home/eda/library/cadence/gpdk045_v_6_0/pvs/pvlDRC.rul` (PVL, 562 rules with the default switches) |
+| Antenna deck | `/home/eda/library/cadence/gpdk045_v_6_0/pvs/pvlAnt.rul` (37 rules when every `CHECK_*` switch is on) |
+| LVS deck | `/home/eda/library/cadence/gpdk045_v_6_0/pvs/pvlLVS.rul` (used as is, section 4.3) |
+| Standard-cell CDL | `/home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/cdl/gsclib045.cdl` |
 
-Deck là nội dung của PDK, không chép vào repo. Script chỉ trỏ tới deck trên server.
+The decks are PDK content and are not copied into the repo. The scripts only point to the decks on the server.
 
-Deck ghi cứng `layout_path "CELLNAME.gds"`, `layout_primary "CELLNAME"`, `results_db "CELLNAME.db"`. Script ghi đè bằng tùy chọn dòng lệnh `-gds`, `-top_cell`, `-ascrdb` (log Pegasus ghi `Cmd-line override`). Deck antenna tắt gần hết luật bằng `#ifdef`, chỉ bật `CHECK_CONT_ANT_3`. Script đọc mọi switch `#ifdef CHECK_*` trong deck rồi `#define` hết trong file bọc `rules.pvl` trước dòng `include` deck.
+The deck hard-codes `layout_path "CELLNAME.gds"`, `layout_primary "CELLNAME"`, `results_db "CELLNAME.db"`. The scripts override them with the command-line options `-gds`, `-top_cell`, `-ascrdb` (the Pegasus log shows `Cmd-line override`). The antenna deck turns off most rules with `#ifdef`, leaving only `CHECK_CONT_ANT_3` on. The script reads every `#ifdef CHECK_*` switch in the deck and `#define`s all of them in a wrapper file `rules.pvl` before the `include` line of the deck.
 
-## 2. Script
+## 2. Scripts
 
-| File | Việc |
+| File | Job |
 | --- | --- |
-| `pnr/run_pv_stream.sh`, `pnr/scripts/pv_stream.tcl` | Mở database route chỉ đọc, `streamOut` cùng thiết lập PD-08 (`-merge gsclib045.gds`, `-units 2000`, `-mode ALL`) thêm `-outputMacros`, dùng bản sao map của PDK đã bỏ dòng `LEFOBS` (mục 3) và thêm Metal10, Metal11, Via9, Via10 (mục 6) |
-| `pnr/run_pegasus.sh` | Tạo `rules.pvl`, kiểm cú pháp bằng `pegasus -p`, chạy DRC (`PV_FLOW=drc`) hoặc antenna (`PV_FLOW=ant`), in tóm tắt |
-| `pnr/pv_drc_report.py` | Đọc file kết quả ASCII, đếm lỗi theo luật, tách lỗi ở mép macro (đọc tọa độ macro từ dòng `placeInstance` của log Innovus) với lỗi trong vùng cell chuẩn |
-| `pnr/run_pv_nets.sh`, `pnr/scripts/pv_nets.tcl` | Tra net tại mỗi hộp lỗi bằng `dbQuery` trên database (chỉ đọc), in luật antenna và via của tech LEF |
-| `pnr/run_pv_lvs.sh`, `pnr/scripts/pv_lvs_netlist.tcl` | Ghi Verilog nguồn từ database (chỉ đọc), sinh module rỗng cho macro từ LEF, tạo `rules.pvl` có hộp đen, chạy LVS (mục 4.3) |
+| `pnr/run_pv_stream.sh`, `pnr/scripts/pv_stream.tcl` | Opens the route database read-only, runs `streamOut` with the same settings as the final stream-out (`-merge gsclib045.gds`, `-units 2000`, `-mode ALL`) plus `-outputMacros`, using a copy of the PDK map with the `LEFOBS` lines removed (section 3) and with Metal10, Metal11, Via9, Via10 added (section 6) |
+| `pnr/run_pegasus.sh` | Creates `rules.pvl`, checks syntax with `pegasus -p`, runs DRC (`PV_FLOW=drc`) or antenna (`PV_FLOW=ant`), prints a summary |
+| `pnr/pv_drc_report.py` | Reads the ASCII result file, counts errors per rule, separates errors at the macro edge (macro coordinates are read from the `placeInstance` lines of the Innovus log) from errors in the standard-cell area |
+| `pnr/run_pv_nets.sh`, `pnr/scripts/pv_nets.tcl` | Looks up the net at each error box with `dbQuery` on the database (read-only), prints the antenna and via rules of the tech LEF |
+| `pnr/run_pv_lvs.sh`, `pnr/scripts/pv_lvs_netlist.tcl` | Writes the source Verilog from the database (read-only), generates empty modules for the macros from the LEF, creates a `rules.pvl` with the black box, runs LVS (section 4.3) |
 
-Thư mục chạy là `pnr/run_pv_*`, đã nằm trong `.gitignore`. Lệnh cho layout V1:
+The run directories are `pnr/run_pv_*`, already in `.gitignore`. Commands for the V1 layout:
 
 ```sh
-PV_DB=$HOME/RV32i-SoC/pnr/run_soc_p9/DBS/route_trim.enc.dat PV_TAG=v1pins bash pnr/run_pv_stream.sh
+PV_DB=pnr/run_soc_p9/DBS/route_trim.enc.dat PV_TAG=v1pins bash pnr/run_pv_stream.sh
 PV_GDS=pnr/run_pv_stream_v1pins/soc_top_pv.gds PV_TAG=v1pins bash pnr/run_pegasus.sh
 PV_GDS=pnr/run_pv_stream_v1pins/soc_top_pv.gds PV_TAG=v1pins PV_FLOW=ant bash pnr/run_pegasus.sh
-PV_DB=$HOME/RV32i-SoC/pnr/run_soc_p9/DBS/route_trim.enc.dat PV_TAG=v1pins bash pnr/run_pv_nets.sh
-PV_DB=$HOME/RV32i-SoC/pnr/run_soc_p9/DBS/route_trim.enc.dat \
+PV_DB=pnr/run_soc_p9/DBS/route_trim.enc.dat PV_TAG=v1pins bash pnr/run_pv_nets.sh
+PV_DB=pnr/run_soc_p9/DBS/route_trim.enc.dat \
   PV_GDS=pnr/run_pv_stream_v1pins/soc_top_pv.gds PV_TAG=v1pins bash pnr/run_pv_lvs.sh
 ```
 
-Mỗi bước chạy dưới 2 phút (DRC 49 giây, antenna 31 giây, LVS 1 phút 52 giây). Trên server, `LD_LIBRARY_PATH` của bộ Cadence có thư viện Xcelium làm `python3` lỗi `_Py_LegacyLocaleDetected`, nên script gọi `env -u LD_LIBRARY_PATH python3`.
+Each step runs in under 2 minutes (DRC 49 seconds, antenna 31 seconds, LVS 1 minute 52 seconds). On the server, the `LD_LIBRARY_PATH` of the Cadence suite contains the Xcelium libraries, which break `python3` with `_Py_LegacyLocaleDetected`, so the scripts call `env -u LD_LIBRARY_PATH python3`.
 
-## 3. Macro SRAM không có GDS
+## 3. SRAM macro without GDS
 
-Thầy xác nhận ngày 22/10 macro `sram_2k_macro` không có GDS và CDL. Với DRC và antenna:
+The `sram_2k_macro` macro has no GDS and no CDL. For DRC and antenna:
 
-1. GDS của PD-08 (`soc_top_final.gds`) chỉ gọi tới cell `sram_2k_macro` mà không có nội dung, Pegasus dừng ngay: `missing_reference exception for cell "sram_2k_macro"`. Pegasus 24.1 không có tùy chọn bỏ qua cell thiếu.
-2. Xuất lại bằng `streamOut -outputMacros` thì macro có hình từ LEF (chân và vùng chặn OBS). Map file của PDK đặt `LEFPIN` và `LEFOBS` của mỗi lớp vào cùng lớp GDS, nên OBS Metal1–3 thành một tấm kim loại 80 × 100 µm chồng lên mọi chân tín hiệu Metal3 của macro. Pegasus đọc đó là kim loại thật: DRC báo lỗi độ rộng và khoảng cách kim loại rộng ở mép macro, antenna coi mọi chân của macro nối chung vào tấm đó.
-3. Bản dùng để báo cáo: map file bỏ 9 dòng `LEFOBS`, macro chỉ còn chân. Chân là kim loại thật mà dây nối vào, OBS chỉ là chỉ dẫn cho router. Phần bên trong macro không kiểm được vì không có GDS.
+1. The GDS of the final stream-out (`soc_top_final.gds`) only references the cell `sram_2k_macro` with no content, and Pegasus stops immediately: `missing_reference exception for cell "sram_2k_macro"`. Pegasus 24.1 has no option to ignore missing cells.
+2. Re-exporting with `streamOut -outputMacros` gives the macro a shape from the LEF (pins and OBS blockage). The PDK map file puts `LEFPIN` and `LEFOBS` of each layer on the same GDS layer, so the Metal1-3 OBS becomes one 80 × 100 µm metal sheet over every Metal3 signal pin of the macro. Pegasus reads this as real metal: DRC reports width and wide-metal spacing errors at the macro edge, and antenna treats all macro pins as connected together through that sheet.
+3. The version used for reporting: the map file drops 9 `LEFOBS` lines, so the macro keeps only its pins. Pins are real metal that wires connect to, while OBS is only guidance for the router. The inside of the macro cannot be checked because there is no GDS.
 
-## 4. Kết quả trên layout V1 cuối (`route_trim`, 26/11)
+## 4. Results on the final V1 layout (`route_trim`, 26 Nov)
 
-| Kiểm tra | Innovus (PD-08) | Pegasus, macro có OBS | Pegasus, macro chỉ có chân |
+| Check | Innovus | Pegasus, macro with OBS | Pegasus, macro with pins only |
 | --- | ---: | ---: | ---: |
-| DRC | 0 | 60 (29 ở mép macro) | **32** |
-| Antenna | 0 | 737 (630 ở mép macro) | **23** |
-| LVS | chưa có | | **MATCH** (macro là hộp đen) |
+| DRC | 0 | 60 (29 at the macro edge) | **32** |
+| Antenna | 0 | 737 (630 at the macro edge) | **23** |
+| LVS | not available | | **MATCH** (macro is a black box) |
 
-### 4.1 DRC: 32 lỗi via chồng
+### 4.1 DRC: 32 stacked-via errors
 
-| Luật | Lỗi | Mô tả trong deck |
+| Rule | Errors | Description in the deck |
 | --- | ---: | --- |
-| `VIAk.X.3_VIAk.X.4` | 24 | Chồng via từ Metal1 tới Metal6 phải có từ 2 via trở lên ở mọi tầng |
-| `VIAk.X.3_VIAk.X.4_2` | 8 | Cùng luật, trường hợp thứ hai |
+| `VIAk.X.3_VIAk.X.4` | 24 | A via stack from Metal1 to Metal6 must have 2 or more vias at every level |
+| `VIAk.X.3_VIAk.X.4_2` | 8 | Same rule, second case |
 
-- Cả 32 hộp lỗi đều nằm trên net tín hiệu, không có via nào của VDD hay VSS. Khoảng một nửa thuộc logic boot ROM (`u_imem_u_rom/...`), còn lại ở core, accelerator, bus.
-- Ví dụ net `u_imem_u_rom/n_172`: các tầng trên dùng via 2 lỗ (`M3_M2_2x1_VH_E` tới `M7_M6_2x1_VH_E`), tầng dưới cùng là via đơn `M2_M1_HV`.
-- Innovus báo 0 vì tech LEF (`gsclib045_tech.lef`) chỉ có luật `MINIMUMCUT` theo độ rộng dây, không có luật cho chồng via. NanoRoute không biết luật này.
-- Hướng sửa (chưa thử): cho NanoRoute ưu tiên via nhiều lỗ và đổi via đơn sang via đôi sau route, rồi chạy lại Pegasus.
+- All 32 error boxes are on signal nets, none on a VDD or VSS via. About half belong to the boot ROM logic (`u_imem_u_rom/...`), the rest are in the core, accelerator and bus.
+- Example, net `u_imem_u_rom/n_172`: the upper levels use 2-cut vias (`M3_M2_2x1_VH_E` to `M7_M6_2x1_VH_E`), the lowest level is the single-cut via `M2_M1_HV`.
+- Innovus reports 0 because the tech LEF (`gsclib045_tech.lef`) has only a `MINIMUMCUT` rule by wire width and no rule for via stacks. NanoRoute does not know this rule.
+- Possible fix (not tried): make NanoRoute prefer multi-cut vias and convert single-cut vias to double-cut vias after route, then re-run Pegasus.
 
-### 4.2 Antenna: 23 lỗi
+### 4.2 Antenna: 23 errors
 
-| Luật | Lỗi | Ngưỡng |
+| Rule | Errors | Threshold |
 | --- | ---: | --- |
-| `ANT.4.M5` | 10 | Diện tích Metal5 / diện tích cổng ≤ 475 |
-| `ANT.4.M7` | 9 | Metal7, cùng ngưỡng |
-| `ANT.4.M6` | 4 | Metal6, cùng ngưỡng |
+| `ANT.4.M5` | 10 | Metal5 area / gate area ≤ 475 |
+| `ANT.4.M7` | 9 | Metal7, same threshold |
+| `ANT.4.M6` | 4 | Metal6, same threshold |
 
-Net có dây trên đúng lớp vi phạm trong mỗi hộp lỗi (`nets_filtered.txt`). Một hộp có thể chứa dây của 2–3 net chạy song song, nên bảng đếm theo hộp lỗi:
+The nets that have wire on exactly the violating layer in each error box (`nets_filtered.txt`). One box may contain wires of 2-3 nets running in parallel, so the table counts by error box:
 
-| Nhóm | Lỗi | Net |
+| Group | Errors | Nets |
 | --- | ---: | --- |
-| Dây ra của bộ đồng bộ GPIO | 12 | `FE_OFN*_u_gpio_in_s2_*` (bit 0, 2, 4, 5, 7, 8, 9, 11, 12, 14, 18), dây Metal5 và Metal7 dài 200–300 µm. Hai hộp có thêm dây song song của `n_2398`, `n_9211` và `s_wdata_2` |
-| Nối vào macro SRAM | 3 | `u_dmem_u_arr_n_35`, `u_dmem_u_arr_n_67`, `u_imem_u_sram_u_arr_n_35` |
-| Net tín hiệu khác | 8 | `n_4960` và `n_7586` (chung một hộp), buffer `rst_n_sync_BAR`, `i2c_sda_oe`, `n_7509`, 4 net Metal6 (`n_2161`, `n_2865`, `n_1550`, `n_2977`) |
+| Output wires of the GPIO synchronizer | 12 | `FE_OFN*_u_gpio_in_s2_*` (bits 0, 2, 4, 5, 7, 8, 9, 11, 12, 14, 18), Metal5 and Metal7 wires 200-300 µm long. Two boxes also have parallel wires of `n_2398`, `n_9211` and `s_wdata_2` |
+| Connections to the SRAM macro | 3 | `u_dmem_u_arr_n_35`, `u_dmem_u_arr_n_67`, `u_imem_u_sram_u_arr_n_35` |
+| Other signal nets | 8 | `n_4960` and `n_7586` (one shared box), buffer `rst_n_sync_BAR`, `i2c_sda_oe`, `n_7509`, 4 Metal6 nets (`n_2161`, `n_2865`, `n_1550`, `n_2977`) |
 
-- Ngưỡng trong tech LEF (`ANTENNAAREARATIO 475`) bằng ngưỡng của deck. Chênh lệch giữa Innovus và Pegasus nằm ở cách tính diện tích cổng và diode: Innovus lấy từ LEF của cell (có `ANTENNACUMDIFFAREARATIO` theo diffusion), Pegasus đo trên hình trong GDS. Đây là giả thuyết, chưa kiểm chứng.
-- 3 lỗi nối vào macro chưa kết luận được: GDS chỉ có chân macro, không có diffusion bên trong, nên Pegasus không thấy phần bảo vệ bên trong macro.
-- Hướng sửa (chưa thử): bật sửa antenna của NanoRoute (nhảy lớp, diode `ANTENNA`), rồi chạy lại Pegasus.
+- The threshold in the tech LEF (`ANTENNAAREARATIO 475`) equals the deck threshold. The difference between Innovus and Pegasus lies in how gate area and diodes are computed: Innovus takes them from the cell LEF (which has `ANTENNACUMDIFFAREARATIO` by diffusion), Pegasus measures on the shapes in the GDS. This is a hypothesis, not verified.
+- The 3 errors connected to the macro are inconclusive: the GDS has only the macro pins and no diffusion inside, so Pegasus cannot see the protection inside the macro.
+- Possible fix (not tried): enable NanoRoute antenna fixing (layer jumping, `ANTENNA` diodes), then re-run Pegasus.
 
 ### 4.3 LVS: MATCH
 
-Cách dựng hai phía so sánh:
+How the two compared sides are built:
 
-| Phía | Nội dung |
+| Side | Content |
 | --- | --- |
-| Layout | GDS macro chỉ có chân của mục 3 (`soc_top_pv.gds`), Pegasus trích transistor và net |
-| Nguồn | `saveNetlist -includePowerGround -includePhysicalInst -excludeLeafCell -excludeCellInst {FILL1 … FILL64}` trên cùng database, cộng module Verilog rỗng `sram_2k_macro` sinh từ chân trong LEF, cộng `gsclib045.cdl` |
-| Luật | `rules.pvl` bọc: `layout_path`, `layout_primary`, `lvs_black_box sram_2k_macro -source_layout`, rồi `include` deck `pvlLVS.rul` nguyên bản |
+| Layout | The pin-only macro GDS of section 3 (`soc_top_pv.gds`), Pegasus extracts transistors and nets |
+| Source | `saveNetlist -includePowerGround -includePhysicalInst -excludeLeafCell -excludeCellInst {FILL1 … FILL64}` on the same database, plus an empty Verilog module `sram_2k_macro` generated from the LEF pins, plus `gsclib045.cdl` |
+| Rules | A wrapper `rules.pvl`: `layout_path`, `layout_primary`, `lvs_black_box sram_2k_macro -source_layout`, then `include` of the original `pvlLVS.rul` deck |
 
-Pegasus 24.1 đọc thẳng Verilog bằng `-source_verilog`, nên không cần `v2lvs` (server không có). Hộp đen nghĩa là Pegasus không so bên trong macro, chỉ so chân của macro và net nối vào từng chân.
+Pegasus 24.1 reads Verilog directly with `-source_verilog`, so `v2lvs` (not available on the server) is not needed. The black box means Pegasus does not compare the inside of the macro, only the macro pins and the nets connected to each pin.
 
-Kết quả (`soc_top.lvsrpt.cls`):
+Result (`soc_top.lvsrpt.cls`):
 
-| Mục | Layout | Nguồn | Lệch |
+| Item | Layout | Source | Mismatch |
 | --- | ---: | ---: | ---: |
-| Transistor sau rút gọn (MP, MN, song song, nối tiếp) | 196,713 | 196,713 | 0 |
-| Macro `sram_2k_macro` (hộp đen, 79 chân) | 8 | 8 | 0 |
-| Chân của `soc_top` | 109 | 109 | 0 |
-| Net | 65,775 | 65,775 | 0 |
+| Transistors after reduction (MP, MN, parallel, series) | 196,713 | 196,713 | 0 |
+| `sram_2k_macro` macros (black box, 79 pins) | 8 | 8 | 0 |
+| `soc_top` pins | 109 | 109 | 0 |
+| Nets | 65,775 | 65,775 | 0 |
 
-Extraction sạch, ERC rỗng. Ba lỗi đã gặp trên đường tới kết quả, ghi lại để V2 khỏi gặp lại:
+Extraction is clean, ERC is empty. Three errors were met on the way to this result, recorded so that V2 does not meet them again:
 
-1. **Thiếu nhãn layout.** Deck để trống `layout_path` và `layout_primary`, `pegasus -p` báo `No input layout specified`. Script ghi hai dòng này vào `rules.pvl`.
-2. **Filler.** Lần đầu lệch 0 : 21,058, đúng bằng tổng số filler FILL1–FILL64 trong Verilog nguồn. Filler không có transistor nên phía layout không trích ra gì, còn phía nguồn vẫn giữ mỗi filler một instance. Script bỏ filler khỏi Verilog nguồn. Decap, tap và diode `ANTENNA` có linh kiện nên vẫn giữ, và các linh kiện đó đều khớp.
-3. **Bus của macro.** Bản đầu khai stub macro là subckt CDL với chân từng bit (`A[0]`…`A[9]`). Innovus nối macro theo cả bus (`.A({...})`), Pegasus không ghép được và thả nổi bus A, D, Q của cả 8 macro (24 cảnh báo `NVN-13267 ... Connection replaced by floating net`). Kết quả vẫn báo MATCH nhưng kết nối vào macro không thực sự được so. Script giờ sinh module Verilog rỗng có bus (`input [9:0] A`, `input [31:0] D`, `output [31:0] Q`), và in số cảnh báo `NVN-13267` (phải bằng 0) sau mỗi lần chạy.
+1. **Missing layout labels.** The deck leaves `layout_path` and `layout_primary` empty, and `pegasus -p` reports `No input layout specified`. The script writes these two lines into `rules.pvl`.
+2. **Filler.** The first run mismatched by 0 : 21,058, exactly the total number of FILL1-FILL64 fillers in the source Verilog. Fillers have no transistors, so nothing is extracted on the layout side, while the source side still keeps one instance per filler. The script removes fillers from the source Verilog. Decap, tap and `ANTENNA` diode cells have devices so they are kept, and those devices all match.
+3. **Macro buses.** The first version declared the macro stub as a CDL subckt with per-bit pins (`A[0]`...`A[9]`). Innovus connects the macro by whole bus (`.A({...})`), Pegasus could not match them and left the A, D, Q buses of all 8 macros floating (24 warnings `NVN-13267 ... Connection replaced by floating net`). The result still said MATCH but the connections into the macro were not really compared. The script now generates an empty Verilog module with buses (`input [9:0] A`, `input [31:0] D`, `output [31:0] Q`), and prints the number of `NVN-13267` warnings (must be 0) after each run.
 
-Report còn dòng `[INFO] Unconnected Corresponding Top Cell Pin(s) Exists`. Chân duy nhất không nối vào cell nào là `i2c_scl_i`: I2C master không hỗ trợ clock stretching nên không đọc mức SCL (`rtl/periph/i2c_apb.v`, `rtl/bus/soc_top.v` có `unused_i2c`). Chân vẫn có ở cả hai phía và khớp nhau, đây là thông tin, không phải lỗi.
+The report also has the line `[INFO] Unconnected Corresponding Top Cell Pin(s) Exists`. The only pin not connected to any cell is `i2c_scl_i`: the I2C master does not support clock stretching, so it does not read the SCL level (`rtl/periph/i2c_apb.v`, `rtl/bus/soc_top.v` has `unused_i2c`). The pin exists on both sides and they match, so this is information, not an error.
 
-Giới hạn: bên trong macro không kiểm được vì không có GDS và CDL. LVS chỉ chứng minh mọi chân macro nối đúng net như netlist.
+Limitation: the inside of the macro cannot be checked because there is no GDS and no CDL. LVS only proves that every macro pin connects to the same net as in the netlist.
 
-## 5. Phụ lục
+## 5. Appendix
 
 `appendix/pv_signoff_v1/`:
 
-| Thư mục | Nội dung |
+| Directory | Content |
 | --- | --- |
-| `drc/` | Lần chính (macro chỉ có chân): `summary.txt`, `result.sum`, `pegasus.log`, `rules.pvl`, `soc_top.drc.ascii` |
-| `ant/` | Antenna: cùng bộ file, `soc_top.ant.ascii` |
-| `drc_obs/` | Lần đầu (macro có OBS), để so sánh: `summary.txt`, `result.sum` |
-| `nets/` | `nets_filtered.txt` (net có dây trên lớp vi phạm tại mỗi hộp lỗi), `tech_lef_rules.txt` |
-| `lvs/` | `rules.pvl`, `pegasus.log`, `result.sum` (ERC), `soc_top.lvsrpt` (trích xuất), `soc_top.lvsrpt.cls` (so sánh), `soc_top.lvsrpt.cps` |
+| `drc/` | Main run (macro with pins only): `summary.txt`, `result.sum`, `pegasus.log`, `rules.pvl`, `soc_top.drc.ascii` |
+| `ant/` | Antenna: same set of files, `soc_top.ant.ascii` |
+| `drc_obs/` | First run (macro with OBS), for comparison: `summary.txt`, `result.sum` |
+| `nets/` | `nets_filtered.txt` (nets with wire on the violating layer at each error box), `tech_lef_rules.txt` |
+| `lvs/` | `rules.pvl`, `pegasus.log`, `result.sum` (ERC), `soc_top.lvsrpt` (extraction), `soc_top.lvsrpt.cls` (comparison), `soc_top.lvsrpt.cps` |
 
-Không đưa vào repo: GDS, Verilog nguồn của LVS (netlist), CDL và deck của PDK.
+Not put in the repo: GDS, the LVS source Verilog (netlist), CDL, and the PDK decks.
 
-## 6. Layout V2-09 (150 MHz, `route_drcfix`, 02/12)
+## 6. V2 layout (150 MHz, `route_drcfix`, 2 Dec)
 
-Database `~/rv32i-v1b/pnr/run_soc_v2_p6p667/DBS/route_drcfix.enc.dat` của Nguyên (lõi cũ, chu kỳ 6,667 ns), chỉ đọc, tag `v2p6667`. Cùng các script trên.
+Database `pnr/run_soc_v2_p6p667/DBS/route_drcfix.enc.dat` (old core, 6.667 ns period), read-only, tag `v2p6667`. Same scripts as above.
 
-| Kiểm tra | V1 (`route_trim`) | V2-09 |
+| Check | V1 (`route_trim`) | V2 |
 | --- | ---: | ---: |
-| DRC | 32 | 50, cùng loại via chồng (`VIAk.X.3_VIAk.X.4` 33, `_2` 10, `_3` 6, `_4` 1), 0 ở mép macro |
-| Antenna | 23 | 396, khoảng 274 hộp trên lưới VSS (mục 6.2) |
-| LVS | MATCH | MATCH (sau khi bổ sung lớp vào map, mục 6.1) |
+| DRC | 32 | 50, same stacked-via type (`VIAk.X.3_VIAk.X.4` 33, `_2` 10, `_3` 6, `_4` 1), 0 at the macro edge |
+| Antenna | 23 | 396, about 274 boxes on the VSS grid (section 6.2) |
+| LVS | MATCH | MATCH (after adding layers to the map, section 6.1) |
 
-### 6.1 Map của PDK dừng ở Metal9
+### 6.1 The PDK map stops at Metal9
 
-`gpdk045_v_6_0/soce/streamOut.map` không có dòng nào cho Metal10, Metal11, Via9, Via10, nên `streamOut` bỏ mọi hình trên các lớp đó mà không báo. V1 không route lên Metal10, nên không lộ ra. Router V2-09 dùng Metal10 và Metal11 cho một số net (`n_8383` có đoạn Metal11 dài 40 µm, `n_4536`, `n_9599`). Lần LVS đầu báo `Connectivity Mismatches`: transistor và macro khớp hết, net lệch 67,843 : 67,840, đúng 3 `OPEN` trên 3 net này. Innovus `verifyConnectivity -net` báo 0 lỗi cho cả 3, vì database vẫn đủ dây.
+`gpdk045_v_6_0/soce/streamOut.map` has no line for Metal10, Metal11, Via9, Via10, so `streamOut` silently drops every shape on those layers. V1 does not route up to Metal10, so this did not show. The V2 router uses Metal10 and Metal11 for some nets (`n_8383` has a 40 µm Metal11 segment, `n_4536`, `n_9599`). The first LVS run reported `Connectivity Mismatches`: transistors and macros all matched, nets mismatched 67,843 : 67,840, exactly 3 `OPEN`s on these 3 nets. Innovus `verifyConnectivity -net` reports 0 errors for all 3, because the database still has all the wires.
 
-Deck Pegasus có đủ các lớp (`pvlLVS.rul`: `layer_def Metal10 1029`, `Metal11 1030`, `Via9 1060`, `Via10 1061`; layer map của lần chạy: GDS 152, 162, 151, 161). `pnr/run_pv_stream.sh` giờ thêm 4 lớp này vào bản sao map, chép các dòng của Metal9 và Via8 rồi đổi tên và số GDS. Với map này LVS ra MATCH, DRC và antenna không đổi.
+The Pegasus deck has all the layers (`pvlLVS.rul`: `layer_def Metal10 1029`, `Metal11 1030`, `Via9 1060`, `Via10 1061`; layer map of the run: GDS 152, 162, 151, 161). `pnr/run_pv_stream.sh` now adds these 4 layers to the map copy, copying the Metal9 and Via8 lines and renaming them with new GDS numbers. With this map LVS gives MATCH, and DRC and antenna do not change.
 
-GDS chính thức `out_soc_v2_p6p667/soc_top.gds` được ghi bằng map của PDK, nên cũng thiếu các đoạn dây này.
+The official GDS `out_soc_v2_p6p667/soc_top.gds` was written with the PDK map, so it also lacks these wire segments.
 
-### 6.2 Antenna trên lưới VSS
+### 6.2 Antenna on the VSS grid
 
-V1 không có lỗi antenna nào trên VSS. Ở V2, khoảng 274 hộp lỗi có dây VSS trên đúng lớp vi phạm (ANT.4.M5 đến M9, ANT.5.V4 đến V8), ví dụ vành VSS ngoài ở x = 8,5 và các dải Metal8 ở x = 27,5. Lưới nguồn của hai bản dựng bằng cùng lệnh (`addRing`, `addStripe`, `sroute`).
+V1 has no antenna errors on VSS. In V2, about 274 error boxes have VSS wire on exactly the violating layer (ANT.4.M5 to M9, ANT.5.V4 to V8), for example the outer VSS ring at x = 8.5 and the Metal8 stripes at x = 27.5. The power grids of both builds are made with the same commands (`addRing`, `addStripe`, `sroute`).
 
-Cả hai bản không có cell TIEHI/TIELO: 137 chân hằng (phần lớn là chân `SE` của cell clock gating `TLATNTSCA`) được Innovus nối thẳng vào VSS bằng dây thường. Ở V1 các dây này chỉ lên tới Metal3. Ở V2 có một dây đi lên Metal5: chân `RC_CG_HIER_INST118/RC_CGIC_INST/SE` (`TLATNTSCAX3`, chân ở (375,54; 104,91)) nối bằng dây Metal3 tới (373,3; 105,165), rồi stack via `M4_M3` + `M5_M4` vào vành VSS quanh macro trên Metal5 (hộp lỗi `ANT.5.V4` (372,5; 8,51) – (373,5; 123,51)). Từ Metal5 tới khi các dải Metal8 nối xuống followpin, phần lưới VSS này chạm cổng transistor mà chưa nối diffusion, nên Pegasus tính diện tích kim loại của cả mảng lưới so với diện tích cổng của một chân.
+Neither build has TIEHI/TIELO cells: 137 constant pins (mostly the `SE` pins of the `TLATNTSCA` clock gating cells) are connected by Innovus straight to VSS with ordinary wires. In V1 these wires reach only Metal3. In V2 one wire goes up to Metal5: pin `RC_CG_HIER_INST118/RC_CGIC_INST/SE` (`TLATNTSCAX3`, pin at (375.54; 104.91)) connects by a Metal3 wire to (373.3; 105.165), then through an `M4_M3` + `M5_M4` via stack into the VSS ring around the macro on Metal5 (error box `ANT.5.V4` (372.5; 8.51) – (373.5; 123.51)). From Metal5 until the Metal8 stripes connect down to the followpin, this part of the VSS grid touches transistor gates without being connected to diffusion, so Pegasus compares the metal area of the whole grid segment with the gate area of one pin.
 
-Hướng sửa (chưa thử): chèn cell TIEHI/TIELO (`setTieHiLoMode`, `addTieHiLo` sau place) để chân hằng không route thẳng vào lưới nguồn.
+Possible fix (not tried): insert TIEHI/TIELO cells (`setTieHiLoMode`, `addTieHiLo` after place) so constant pins are not routed directly into the power grid.
 
-### 6.3 Các lần thử sửa via chồng và layout V2-09 mới (04/12)
+### 6.3 Attempts to fix stacked vias, and the new V2 layouts (4 Dec)
 
-Cùng các script, chỉ đọc database của Nguyên (`~/via_opt_run2`, `~/rv32i-v2b/pnr/run_soc_<tag>`). Vị trí macro đọc từ log Innovus của từng lần chạy. Ba PnR đầy đủ (`_ctrl`, `_via_high`, `_via_res`) dùng cùng netlist 6,667 ns ngày 02/12 với `route_drcfix`, lõi 420 × 420,7 µm, `SKEW` 0,050, theo `3978e11` (route dưới Metal10, cell TIE), chỉ khác option via (`docs/implementation/place_and_route.md` mục 9). Pegasus của `_ctrl` do Nguyên chạy bằng các script này (`~/rv32i-v2b/pnr/run_pv_{drc,ant,lvs}_ctrl`), Phúc đọc lại summary ngày 05/12.
+Same scripts, reading the databases read-only (`via_opt_run2`, `pnr/run_soc_<tag>`). Macro positions are read from the Innovus log of each run. Three full PnR runs (`_ctrl`, `_via_high`, `_via_res`) use the same 2 Dec 6.667 ns netlist as `route_drcfix`, a 420 × 420.7 µm core, `SKEW` 0.050, following `3978e11` (route below Metal10, TIE cells), and differ only in the via option (`docs/implementation/place_and_route.md` section 9). Pegasus for `_ctrl` was run with these scripts (`pnr/run_pv_{drc,ant,lvs}_ctrl`) and its summary was re-read on 5 Dec.
 
-| Layout | Cách làm | DRC `VIAk` (`_X.4`, `_2`, `_3`, `_4`) | Antenna | LVS |
+| Layout | Method | DRC `VIAk` (`_X.4`, `_2`, `_3`, `_4`) | Antenna | LVS |
 | --- | --- | ---: | ---: | --- |
-| `route_drcfix` (mục 6) | Gốc | 50 (33, 10, 6, 1) | 396 | MATCH |
-| `route_viaopt`, tag `v2via` | `routeDesign -viaOpt` sau route trên `route_drcfix` (`pnr/scripts/via_opt_eco.tcl`) | 55 (33, 11, 9, 2) | 396 | MATCH |
-| **`_ctrl`** (layout V2-09 Nguyên chọn) | PnR đầy đủ, không option via, database `route.enc` | **40** (`_X.4` 27, `_2` 11, luật còn lại 2) | **49** | MATCH |
-| `_via_high`, tag `v2vh` | PnR đầy đủ với `VIA_EFFORT=high`, database `route.enc` | **108** (61, 34, 12, 1) | **49** | MATCH |
-| `_via_res`, tag `v2vr` | Như `_via_high`, thêm `VIA_RESERVE=1` (`-routeReserveSpaceForMultiCut`, `-routeConcurrentMinimizeViaCountEffort high`, `99c7111`), database cuối `route_drcfix.enc` | **130** (76, 46, 7, 1) | **49** | MATCH |
+| `route_drcfix` (section 6) | Baseline | 50 (33, 10, 6, 1) | 396 | MATCH |
+| `route_viaopt`, tag `v2via` | `routeDesign -viaOpt` after route on `route_drcfix` (`pnr/scripts/via_opt_eco.tcl`) | 55 (33, 11, 9, 2) | 396 | MATCH |
+| **`_ctrl`** (selected V2 layout) | Full PnR, no via option, database `route.enc` | **40** (`_X.4` 27, `_2` 11, other rules 2) | **49** | MATCH |
+| `_via_high`, tag `v2vh` | Full PnR with `VIA_EFFORT=high`, database `route.enc` | **108** (61, 34, 12, 1) | **49** | MATCH |
+| `_via_res`, tag `v2vr` | Like `_via_high`, plus `VIA_RESERVE=1` (`-routeReserveSpaceForMultiCut`, `-routeConcurrentMinimizeViaCountEffort high`, `99c7111`), final database `route_drcfix.enc` | **130** (76, 46, 7, 1) | **49** | MATCH |
 
-- `route_viaopt`: các chồng lỗi cũ còn nguyên (ví dụ (24,06; 200,315), (41,66; 212,335)), thêm 5 lỗi. LEC g2g, IR tĩnh và IR động của layout này ở `docs/implementation/ir_drop.md` mục 9 và 10.
-- `_ctrl` (không option via) còn 40 lỗi, ít hơn 50 của `route_drcfix`. Thêm `VIA_EFFORT=high` thì lên 108, thêm cả `VIA_RESERVE=1` thì lên 130. Tăng nỗ lực via nhiều lỗ hay giữ chỗ cho via nhiều lỗ lúc route đều làm luật chồng via xấu đi, vì luật này chỉ bắt chồng đi từ Metal1 lên Metal6 có tầng `M2_M1` một lỗ, mà router không biết luật đó. Mọi lỗi ở vùng cell chuẩn, 0 ở macro. Mỗi cấu hình chỉ chạy một lần.
-- `_ctrl`, `_via_high` và `_via_res`: antenna 49 ở cả ba (trước 396). Lỗi trên lưới VSS của mục 6.2 không còn, đúng như dự kiến khi có cell TIE. Ở `_via_high`: `ANT.4.M7` 31, `ANT.4.M5` 13, `ANT.4.M3` 3, `ANT.4.M4` 1, `ANT.4.M6` 1, 8 hộp ở gần macro và 41 hộp ở vùng cell chuẩn.
-- Cả ba: LVS MATCH. LEC g2g, IR tĩnh và IR động của `_ctrl` và `_via_high` ở `docs/implementation/ir_drop.md` mục 10, phần các layout theo `3978e11`.
+- `route_viaopt`: the old error stacks remain (for example (24.06; 200.315), (41.66; 212.335)), with 5 more errors. LEC g2g, static IR and dynamic IR of this layout are in `docs/implementation/ir_drop.md` sections 9 and 10.
+- `_ctrl` (no via option) has 40 errors, fewer than the 50 of `route_drcfix`. Adding `VIA_EFFORT=high` raises it to 108, and adding `VIA_RESERVE=1` as well raises it to 130. Increasing the multi-cut via effort, or reserving space for multi-cut vias during route, makes the via stack rule worse, because this rule only catches stacks going from Metal1 up to Metal6 that have a single-cut `M2_M1` level, and the router does not know the rule. All errors are in the standard-cell area, 0 at the macro. Each configuration was run only once.
+- `_ctrl`, `_via_high` and `_via_res`: antenna 49 in all three (396 before). The errors on the VSS grid of section 6.2 are gone, as expected with TIE cells. For `_via_high`: `ANT.4.M7` 31, `ANT.4.M5` 13, `ANT.4.M3` 3, `ANT.4.M4` 1, `ANT.4.M6` 1, 8 boxes near the macro and 41 boxes in the standard-cell area.
+- All three: LVS MATCH. LEC g2g, static IR and dynamic IR of `_ctrl` and `_via_high` are in `docs/implementation/ir_drop.md` section 10, under the layouts following `3978e11`.
 
-Kết luận của V2-31 (04/12): flow Pegasus DRC, antenna và LVS với macro hộp đen chạy được trên mọi layout của nhóm. LVS luôn MATCH. Lỗi DRC còn lại chỉ thuộc một luật chồng via mà tech LEF không mô tả, nên NanoRoute không tránh được, và option via của NanoRoute làm luật này xấu đi. Nguyên chọn `_ctrl` làm layout V2-09, PnR cuối không đặt `VIA_EFFORT`, `VIA_RESERVE`. Lỗi `VIAk` còn lại của V2-31 là **40** (V1 32), ghi nhận trong báo cáo.
+Conclusion (4 Dec): the Pegasus DRC, antenna and LVS flow with a black-box macro runs on every layout of the project. LVS is always MATCH. The remaining DRC errors belong to a single via stack rule that the tech LEF does not describe, so NanoRoute cannot avoid it, and the NanoRoute via options make this rule worse. `_ctrl` was selected as the V2 layout, and the final PnR does not set `VIA_EFFORT` or `VIA_RESERVE`. The remaining `VIAk` errors are **40** (V1: 32), recorded in the report.
 
-### 6.4 Còn mở
+### 6.4 Still open
 
-- LEC g2g (PASS, 4078 Equivalent), IR tĩnh (2,42 mV ở hoạt độ 0,5) và EM (chưa kiểm được vì PDK thiếu dữ liệu EM) của `route_drcfix`: `docs/implementation/ir_drop.md` mục 9.
-- Phụ lục V2 cuối đã bổ sung cho `_v2_12` ở mục 7 và `appendix/pv_signoff_v2_12/`.
+- LEC g2g (PASS, 4078 Equivalent), static IR (2.42 mV at activity 0.5) and EM (could not be checked because the PDK lacks EM data) of `route_drcfix`: `docs/implementation/ir_drop.md` section 9.
+- The final V2 appendix for `_v2_12` was added in section 7 and `appendix/pv_signoff_v2_12/`.
 
-## 7. Layout V2 cuối `_v2_12` (V2-13, 10/12)
+## 7. Final V2 layout `_v2_12` (10 Dec)
 
-Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (Phúc chạy PnR thay Nguyên trên netlist V2-12 đóng băng `31de447`, 6,667 ns, 1 lõi, 8 macro, cấu hình `_ctrl`: lõi 420,0 × 420,7 µm, `SKEW=0.050`, `TOP_LAYER=9`, có cell TIE, không đặt `VIA_EFFORT` và `VIA_RESERVE`). Chạy cùng chuỗi script `pnr/run_pv_stream.sh`, `pnr/run_pegasus.sh` (DRC và antenna), `pnr/pv_drc_report.py` và `pnr/run_pv_lvs.sh` với `PV_TAG=v2_12`.
+Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (PnR on the frozen V2 netlist `31de447`, 6.667 ns, 1 core, 8 macros, `_ctrl` configuration: 420.0 × 420.7 µm core, `SKEW=0.050`, `TOP_LAYER=9`, with TIE cells, `VIA_EFFORT` and `VIA_RESERVE` not set). Run with the same script chain `pnr/run_pv_stream.sh`, `pnr/run_pegasus.sh` (DRC and antenna), `pnr/pv_drc_report.py` and `pnr/run_pv_lvs.sh` with `PV_TAG=v2_12`.
 
-| Kiểm tra | Innovus (`out_soc_v2_12`) | Pegasus `_ctrl` (V2-09) | Pegasus `_v2_12` (V2-13) |
+| Check | Innovus (`out_soc_v2_12`) | Pegasus `_ctrl` | Pegasus `_v2_12` |
 | --- | ---: | ---: | ---: |
 | DRC | 0 | 40 (`VIAk`) | **57** (`VIAk`: `_X.4` 37, `_2` 13, `_3` 6, `_4` 1) |
-| Antenna | 0 | 49 | **27** (6 gần macro, 21 vùng std cell) |
-| LVS | chưa có | MATCH | **MATCH** (`ERC Empty`, `Extraction Clean`) |
+| Antenna | 0 | 49 | **27** (6 near the macro, 21 in the std-cell area) |
+| LVS | not available | MATCH | **MATCH** (`ERC Empty`, `Extraction Clean`) |
 
-- **DRC (57 lỗi):** 0 lỗi ở mép macro, toàn bộ 57 lỗi nằm trong vùng cell chuẩn và đều thuộc đúng nhóm luật chồng via `VIAk.X.3_VIAk.X.4` như V1 và `_ctrl` (mục 4.1 và 6.3).
-- **Antenna (27 lỗi):** giảm gần một nửa so với 49 của `_ctrl`, gồm `ANT.4.M7` (10), `ANT.4.M5` (8), `ANT.4.M6` (6), `ANT.4.M4` (2), `ANT.4.M3` (1). Không còn lỗi trên lưới VSS.
-- **LVS (`MATCH`, 1 phút 39 giây, `soc_top.lvsrpt.cls`):** 0 filler trong Verilog nguồn, 0 cảnh báo `NVN-13267`, tổng 213 108 phần tử sau rút gọn khớp tuyệt đối hai phía:
+- **DRC (57 errors):** 0 errors at the macro edge, all 57 errors are in the standard-cell area and all belong to the same via stack rule group `VIAk.X.3_VIAk.X.4` as V1 and `_ctrl` (sections 4.1 and 6.3).
+- **Antenna (27 errors):** almost halved from the 49 of `_ctrl`, consisting of `ANT.4.M7` (10), `ANT.4.M5` (8), `ANT.4.M6` (6), `ANT.4.M4` (2), `ANT.4.M3` (1). No errors remain on the VSS grid.
+- **LVS (`MATCH`, 1 minute 39 seconds, `soc_top.lvsrpt.cls`):** 0 fillers in the source Verilog, 0 `NVN-13267` warnings, a total of 213,108 elements after reduction matching exactly on both sides:
 
-| Mục | Layout | Nguồn | Lệch |
+| Item | Layout | Source | Mismatch |
 | --- | ---: | ---: | ---: |
-| Transistor sau rút gọn (MP, MN, song song, nối tiếp) | 213 100 | 213 100 | 0 |
-| Macro `sram_2k_macro` (hộp đen, 79 chân) | 8 | 8 | 0 |
-| Chân của `soc_top` | 109 | 109 | 0 |
-| Net | 72 264 | 72 264 | 0 |
+| Transistors after reduction (MP, MN, parallel, series) | 213,100 | 213,100 | 0 |
+| `sram_2k_macro` macros (black box, 79 pins) | 8 | 8 | 0 |
+| `soc_top` pins | 109 | 109 | 0 |
+| Nets | 72,264 | 72,264 | 0 |
 
-- **Filler và well-tap (xác minh 10/12 cho bảng PPA V2):** báo cáo sau route ghi `Density: 85.724% (100.000% with Fillers)` trên `_v2_12` (và `81.022% / 100.000%` trên `_ctrl`), tức `FILL1` đến `FILL64` phủ kín 100% mọi hàng. Kiểm tra trực tiếp `gsclib045_macro.lef` cho thấy thư viện không có cell well-tap rời (chỉ có `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`) và trong `gsclib045.cdl` từng cell chuẩn nối thẳng bulk PMOS/NMOS vào `VDD`/`VSS` (thư viện tích hợp tap trong từng cell, không cần `addWellTap`).
-- **Phụ lục:** các report văn bản của `_v2_12` lưu ở `appendix/pv_signoff_v2_12/` (`drc/`, `ant/`, `lvs/`). Không đưa GDS, netlist nguồn hay file PDK vào repo.
+- **Filler and well-tap (verified 10 Dec for the V2 PPA table):** the post-route report shows `Density: 85.724% (100.000% with Fillers)` on `_v2_12` (and `81.022% / 100.000%` on `_ctrl`), meaning `FILL1` to `FILL64` fill 100% of every row. Direct inspection of `gsclib045_macro.lef` shows the library has no standalone well-tap cell (only `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`), and in `gsclib045.cdl` every standard cell connects the PMOS/NMOS bulk directly to `VDD`/`VSS` (the library integrates the tap in each cell, so `addWellTap` is not needed).
+- **Appendix:** the text reports of `_v2_12` are stored in `appendix/pv_signoff_v2_12/` (`drc/`, `ant/`, `lvs/`). GDS, source netlists and PDK files are not put in the repo.

@@ -1,162 +1,162 @@
-# Lõi 5 tầng `rv32_core5` (V2)
+# 5-stage core `rv32_core5` (V2)
 
-RTL: `rtl/core5/` (`rv32_core5.v`, `rv32_btb5.v`, `rv32_ras5.v`, `rv32_hpm5.v`). Khối dùng chung lấy từ `rtl/core/`
-(decoder, ALU, register file, CSR, MUL/DIV, LSU). Hợp đồng: Nhom36_V2_RTL_Nhan_R04 (R04 thắng R03).
-Bật bằng `CORE5=1` cho mọi mô phỏng và lint. Lõi 3 tầng `rv32_core` giữ nguyên.
+RTL: `rtl/core5/` (`rv32_core5.v`, `rv32_btb5.v`, `rv32_ras5.v`, `rv32_hpm5.v`). Shared blocks come from `rtl/core/`
+(decoder, ALU, register file, CSR, MUL/DIV, LSU). Contract: R04 (R04 takes precedence over R03).
+Enable it with `CORE5=1` for every simulation and lint run. The 3-stage core `rv32_core` is unchanged.
 
 ## 1. Pipeline
 
-| Tầng | Việc chính |
+| Stage | Main work |
 | --- | --- |
-| IF | `if_pc_q` (flop) là địa chỉ IMEM. `if_req_o = ~sleep_q`. Tra BTB và bảng return theo `if_pc_q`, chọn PC kế. Grant chỉ được dùng khi ID nhận được gói (`id_go`). Grant bị bỏ thì đọc lại cùng PC (R04 H1). |
-| ID | Chốt gói `{pc, instr, err, dự đoán}` của đúng grant, hoặc lấy từ hold slot 1 entry. Decode, đọc register file có bypass WB → ID, tính `pc + imm`. |
-| EX | Forward từ MEM và WB (chỉ producer trẻ nhất), ALU, bộ so nhánh riêng, kiểm dự đoán, redirect, địa chỉ và lane load/store, MUL/DIV. |
-| MEM | Phát request dữ liệu từ flop. Gắn ngắt (R04 H4). |
-| WB | Chờ response, căn dữ liệu load, ghi register file, CSR, trap, MRET, FENCE.I, WFI. |
+| IF | `if_pc_q` (flop) is the IMEM address. `if_req_o = ~sleep_q`. Looks up the BTB and the return table by `if_pc_q` and selects the next PC. A grant is used only when ID accepts the packet (`id_go`). If a grant is dropped, the same PC is read again (R04 H1). |
+| ID | Latches the packet `{pc, instr, err, prediction}` of the exact grant, or takes it from the 1-entry hold slot. Decode, register file read with WB → ID bypass, computes `pc + imm`. |
+| EX | Forward from MEM and WB (youngest producer only), ALU, dedicated branch comparator, prediction check, redirect, load/store address and lane, MUL/DIV. |
+| MEM | Issues the data request from a flop. Attaches interrupts (R04 H4). |
+| WB | Waits for the response, aligns load data, writes the register file, CSR, trap, MRET, FENCE.I, WFI. |
 
-## 2. Hazard và forward (R04 H2)
+## 2. Hazards and forwarding (R04 H2)
 
-- Mỗi nguồn chỉ xét producer trẻ nhất: MEM nếu MEM ghi `rd`, không thì WB.
-- Producer ở MEM là load hoặc CSR thì chưa có dữ liệu, EX dừng.
-- Producer ở WB là load: có dữ liệu khi response về không lỗi. `LOAD_FWD = 1` dùng ngay trong chu kỳ đó. `LOAD_FWD = 0`
-  chốt vào thanh ghi toán hạng và dùng chu kỳ sau.
-- EX dừng thì chỉ làm mới toán hạng giữ khi producer trẻ nhất có dữ liệu.
-- Ngoại lệ phụ thuộc giá trị toán hạng (đích nhảy lệch, load/store lệch) chỉ báo khi hết hazard (H2.8).
+- Each source considers only the youngest producer: MEM if MEM writes `rd`, otherwise WB.
+- If the producer in MEM is a load or a CSR instruction, the data is not available yet and EX stalls.
+- If the producer in WB is a load: the data is available when the response returns without error. `LOAD_FWD = 1` uses it right in that cycle. `LOAD_FWD = 0`
+  latches it into the operand register and uses it in the next cycle.
+- When EX stalls, the held operand is refreshed only when the youngest producer has data.
+- Exceptions that depend on operand values (misaligned jump target, misaligned load/store) are reported only after the hazard is gone (H2.8).
 
-## 3. Redirect từ EX tốn 3 chu kỳ
+## 3. A redirect from EX costs 3 cycles
 
-Lệnh nhảy resolve ở EX ở chu kỳ t:
+A jump resolved in EX in cycle t:
 
-1. t: `ex_redirect`. Cạnh cuối t ghi đích vào `if_pc_q`.
-2. t + 1: IMEM nhận địa chỉ từ flop. Không có đường tổ hợp từ redirect vào chân IMEM (H1), để đường găng IMEM ngắn.
-3. t + 2: SRAM đọc đồng bộ trả lệnh, ID chốt lệnh.
-4. t + 3: ID decode và chuyển lệnh sang EX.
-5. t + 4: lệnh đích ở EX.
+1. t: `ex_redirect`. The last edge of t writes the target into `if_pc_q`.
+2. t + 1: IMEM receives the address from the flop. There is no combinational path from the redirect to the IMEM pin (H1), which keeps the IMEM critical path short.
+3. t + 2: the synchronous-read SRAM returns the instruction, and ID latches it.
+4. t + 3: ID decodes and moves the instruction to EX.
+5. t + 4: the target instruction is in EX.
 
-EX trống ở t + 1, t + 2, t + 3. Dự đoán đúng ở IF (BTB, RAS) bỏ được cả 3 chu kỳ. Redirect từ WB (trap, MRET, FENCE.I,
-WFI) huỷ cả MEM và EX, nhưng hiếm.
+EX is empty at t + 1, t + 2, t + 3. A correct prediction in IF (BTB, RAS) removes all 3 cycles. A redirect from WB (trap, MRET, FENCE.I,
+WFI) kills both MEM and EX, but is rare.
 
-## 4. Dự đoán nhánh: BTB 16 và RAS 4 entry
+## 4. Branch prediction: 16-entry BTB and 4-entry RAS
 
-- BTB `rv32_btb5`: direct-mapped, mặc định 16 entry cho core5 (lõi 3 tầng vẫn 8). Tag đủ PC, nên hit là đúng lệnh đó.
-  Chỉ lưu branch và JAL. Mỗi entry có counter 2 bit và bit `call` (JAL có `rd` = x1 hoặc x5).
-- Bảng return (RT) 4 entry fully-associative trong `rv32_ras5`: PC của lệnh return (JALR pop, imm = 0) và bit push
-  (pop rồi push). Ghi khi return resolve ở EX mà lúc fetch chưa có trong bảng, thay vòng. Return để riêng vì trong BTB 16
-  direct-mapped nó đẩy branch ra và làm Dhrystone chậm hơn.
-- RAS hai bản. Bản suy đoán đổi ở IF khi grant được dùng. Bản kiến trúc đổi khi lệnh resolve ở EX. `ex_redirect` chép bản
-  kiến trúc (đã áp lệnh ở EX) sang bản suy đoán. `wb_redirect` xoá cả hai. FENCE.I xoá BTB, RAS và RT.
-- Call/return theo bảng gợi ý của RISC-V (link = x1 hoặc x5).
-- IF: dự đoán return khi PC trúng RT và RAS khác rỗng, đích là đỉnh RAS. RT so song song với so tag BTB, RAS đọc từ flop.
-  PC kế chỉ thêm một mux 2:1.
-- EX kiểm: return đúng khi `rs1[31:2]` bằng đích đã đoán. Branch và JAL kiểm hướng. Sai thì redirect như cũ.
+- BTB `rv32_btb5`: direct-mapped, 16 entries by default for core5 (the 3-stage core stays at 8). The tag is the full PC, so a hit is exactly that instruction.
+  It stores only branches and JAL. Each entry has a 2-bit counter and a `call` bit (JAL with `rd` = x1 or x5).
+- A 4-entry fully-associative return table (RT) in `rv32_ras5`: PC of the return instruction (JALR pop, imm = 0) and a push bit
+  (pop then push). It is written when a return resolves in EX but was not in the table at fetch time, with round-robin replacement. Returns are kept separate because in a 16-entry
+  direct-mapped BTB they push branches out and make Dhrystone slower.
+- The RAS has two copies. The speculative copy changes in IF when a grant is used. The architectural copy changes when an instruction resolves in EX. `ex_redirect` copies the
+  architectural copy (with the instruction in EX applied) to the speculative copy. `wb_redirect` clears both. FENCE.I clears the BTB, RAS and RT.
+- Call/return follow the RISC-V hint table (link = x1 or x5).
+- IF: predicts a return when the PC hits the RT and the RAS is not empty, and the target is the top of the RAS. The RT compares in parallel with the BTB tag compare, and the RAS is read from flops.
+  The next PC gains only one 2:1 mux.
+- EX check: a return is correct when `rs1[31:2]` equals the predicted target. Branch and JAL check the direction. A misprediction redirects as before.
 
-## 5. MEM, WB (R04 H3) và `MEM_OVERLAP`
+## 5. MEM, WB (R04 H3) and `MEM_OVERLAP`
 
-- `MEM_OVERLAP = 0` (mặc định, đúng R04 H3.1): MEM chỉ phát request khi WB không giữ giao dịch dữ liệu nào ở đầu chu kỳ.
-- `MEM_OVERLAP = 1`: MEM được phát thêm trong chu kỳ WB nhận response của nó. Response lỗi làm `wb_redirect = 1` cùng chu
-  kỳ, nên lệnh trẻ hơn không chạm bus sau lỗi bus của lệnh cũ. Vẫn tối đa 1 giao dịch chờ. `sys_bus` đã nhận request mới
-  trong chu kỳ response (luật 3). Muốn bật mặc định thì cần sửa H3.1 và có STA trên server.
-- `wb_commit` dùng cho ghi register file, CSR và `minstret`. Lệnh trap không commit.
+- `MEM_OVERLAP = 0` (default, exactly R04 H3.1): MEM issues a request only when WB holds no data transaction at the start of the cycle.
+- `MEM_OVERLAP = 1`: MEM may issue an additional request in the cycle in which WB receives the response of its own transaction. An error response sets `wb_redirect = 1` in the same
+  cycle, so a younger instruction does not touch the bus after the bus error of an older one. There is still at most 1 outstanding transaction. `sys_bus` already accepts a new request
+  in the response cycle (rule 3). Enabling it by default needs a change to H3.1 and STA results.
+- `wb_commit` is used for register file writes, CSR and `minstret`. An instruction that traps does not commit.
 
-## 6. Ngắt (R04 H4)
+## 6. Interrupts (R04 H4)
 
-Ngắt gắn vào lệnh ở MEM khi lệnh đó không có ngoại lệ và chưa hiện request. Lệnh mang ngắt không phát request, trap ở WB
-với `mepc` là PC của nó.
+An interrupt attaches to the instruction in MEM when that instruction has no exception and has not yet shown a request. An instruction carrying an interrupt does not issue a request, and traps in WB
+with `mepc` equal to its PC.
 
-## 7. Bộ đếm hiệu năng (R04 H11, `ENABLE_HPM`)
+## 7. Performance counters (R04 H11, `ENABLE_HPM`)
 
-- `ENABLE_HPM = 0` (mặc định): `rv32_csr` giữ logic như V1, mọi CSR HPM là illegal.
-  Đã kiểm bằng Yosys (02/12): `equiv_make` + `equiv_induct` giữa `rv32_csr` của `0f28ae8~1` (trước HPM) và bản hiện tại
-  với `ENABLE_HPM = 0`, cả `ENABLE_M = 0` và 1: 422/422 cell `$equiv` chứng minh được. Đối chứng `ENABLE_HPM = 1` cho
-  73 cell không chứng minh được, đúng như mong đợi. Conformal ngày 03/12 (mục 8 `server_0212.md`) so lại trên netlist.
-- `ENABLE_HPM = 1`: `rv32_csr` thêm `mcountinhibit` (0x320, bit 0 CY, bit 2 IR, bit 3 đến 6). Bộ đếm 64 bit nằm trong
-  `rv32_hpm5`, khối này nghe cùng cổng ghi CSR, nên cổng của `rv32_csr` không đổi và lõi 3 tầng không phải nối gì.
+- `ENABLE_HPM = 0` (default): `rv32_csr` keeps the V1 logic, and every HPM CSR is illegal.
+  Checked with Yosys (02 Dec): `equiv_make` + `equiv_induct` between `rv32_csr` of `0f28ae8~1` (before HPM) and the current version
+  with `ENABLE_HPM = 0`, for both `ENABLE_M = 0` and 1: 422/422 `$equiv` cells proved. The control run with `ENABLE_HPM = 1` gives
+  73 cells not proved, as expected. Conformal on 03 Dec compares again on the netlist.
+- `ENABLE_HPM = 1`: `rv32_csr` adds `mcountinhibit` (0x320, bit 0 CY, bit 2 IR, bits 3 to 6). The 64-bit counters are in
+  `rv32_hpm5`, which listens to the same CSR write port, so the `rv32_csr` ports do not change and the 3-stage core needs no extra connection.
 
-| Bộ đếm | Sự kiện |
+| Counter | Event |
 | --- | --- |
-| `mhpmcounter3` | Chu kỳ dừng vì bộ nhớ (WB chờ response, MEM chờ `ready` hoặc bị H3.1 chặn) |
-| `mhpmcounter4` | Mỗi `ex_redirect`, một lần mỗi lệnh |
-| `mhpmcounter5` | Chu kỳ dừng vì MUL/DIV hoặc chờ toán hạng ở EX |
-| `mhpmcounter6` | Chu kỳ ngủ WFI |
+| `mhpmcounter3` | Cycles stalled by memory (WB waits for a response, MEM waits for `ready` or is blocked by H3.1) |
+| `mhpmcounter4` | Each `ex_redirect`, once per instruction |
+| `mhpmcounter5` | Cycles stalled by MUL/DIV or by waiting for operands in EX |
+| `mhpmcounter6` | WFI sleep cycles |
 
-- HPM3, 5, 6 loại trừ nhau theo ưu tiên WFI, bộ nhớ, MUL/DIV. Không đếm trong chu kỳ `wb_redirect`.
-- `mhpmevent3–6` đọc 3 đến 6, ghi bị bỏ. `hpmcounter3–6` (0xC03…) chỉ đọc.
-- Ghi CSR thắng tăng cùng chu kỳ (ghi nửa nào thì cả bộ đếm không tăng chu kỳ đó, như `mcycle`).
+- HPM3, 5, 6 are mutually exclusive with priority WFI, memory, MUL/DIV. Nothing is counted in a `wb_redirect` cycle.
+- `mhpmevent3–6` read 3 to 6, writes are dropped. `hpmcounter3–6` (0xC03…) are read-only.
+- A CSR write wins over an increment in the same cycle (if either half is written, the whole counter does not increment in that cycle, like `mcycle`).
 
-## 8. Tham số
+## 8. Parameters
 
-| Tham số | Mặc định core5 | Ý nghĩa |
+| Parameter | core5 default | Meaning |
 | --- | --- | --- |
 | `ENABLE_M` | 0 | RV32M |
-| `ENABLE_WFI_SLEEP` | 1 | WFI ngủ tới khi có ngắt chờ |
-| `ENABLE_BTB` | 1 (`RV5_ENABLE_BTB_DEFAULT`, không đặt thì lấy `RV_ENABLE_BTB_DEFAULT`) | 1 có BTB. 0 hoặc 2 là không dự đoán |
-| `BTB_ENTRIES` | 16 | `BTB_N` khác 8 của Makefile áp cho core5. Muốn 8: `-DRV5_BTB_ENTRIES_DEFAULT=8` |
-| `ENABLE_RAS` | 1 | RAS và bảng return. Cần BTB. Tắt: `-DRV5_ENABLE_RAS_DEFAULT=0` |
-| `LOAD_FWD` | 1 | Forward dữ liệu load WB → EX trong chu kỳ response |
-| `MEM_OVERLAP` | 0 | Mục 5. Bật: `-DRV5_MEM_OVERLAP_DEFAULT=1` |
-| `ENABLE_HPM` | 0 | Mục 7. Bật: `-DRV5_ENABLE_HPM_DEFAULT=1` |
-| `RESET_PC` | `0x0001_0000` | Boot ROM. `tb_core` đè về đầu IMEM |
+| `ENABLE_WFI_SLEEP` | 1 | WFI sleeps until an interrupt is pending |
+| `ENABLE_BTB` | 1 (`RV5_ENABLE_BTB_DEFAULT`, if not set it takes `RV_ENABLE_BTB_DEFAULT`) | 1 has a BTB. 0 or 2 means no prediction |
+| `BTB_ENTRIES` | 16 | A Makefile `BTB_N` other than 8 applies to core5. To get 8: `-DRV5_BTB_ENTRIES_DEFAULT=8` |
+| `ENABLE_RAS` | 1 | RAS and return table. Needs the BTB. Turn off: `-DRV5_ENABLE_RAS_DEFAULT=0` |
+| `LOAD_FWD` | 1 | Forward load data WB → EX in the response cycle |
+| `MEM_OVERLAP` | 0 | Section 5. Turn on: `-DRV5_MEM_OVERLAP_DEFAULT=1` |
+| `ENABLE_HPM` | 0 | Section 7. Turn on: `-DRV5_ENABLE_HPM_DEFAULT=1` |
+| `RESET_PC` | `0x0001_0000` | Boot ROM. `tb_core` overrides it to the start of IMEM |
 
-Đặt macro `RV5_*` bằng biến `CORE5_DEFS` (mục 11). Makefile ghi `CORE5_DEFS` vào `tb/core/out/btb.cfg`, nên đổi giá trị
-là các file `.vvp` tự build lại.
+Set the `RV5_*` macros with the variable `CORE5_DEFS` (section 11). The Makefile writes `CORE5_DEFS` to `tb/core/out/btb.cfg`, so changing the value
+rebuilds the `.vvp` files automatically.
 
-## 9. Số chu kỳ
+## 9. Cycle counts
 
-`make bench-core`, `tb_core` với IMEM và DMEM 1 chu kỳ, cửa sổ đo nội bộ của benchmark (dòng `BENCH ...: cycles`).
-Chu kỳ (CPI), rv32im:
+`make bench-core`, `tb_core` with 1-cycle IMEM and DMEM, using the benchmark's internal measurement window (the `BENCH ...: cycles` line).
+Cycles (CPI), rv32im:
 
-| Cấu hình | CoreMark | Dhrystone |
+| Configuration | CoreMark | Dhrystone |
 | --- | --- | --- |
-| Lõi 3 tầng, BTB 8 | 1007398 (1,072) | 315528 (1,141) |
-| core5, BTB 16, không RAS | 1176189 (1,251) | 388559 (1,405) |
-| core5 mặc định (BTB 16 + RAS) | 1160547 (1,235) | 384059 (1,389) |
-| core5 mặc định + `MEM_OVERLAP = 1` | 1106108 (1,177) | 359059 (1,298) |
+| 3-stage core, BTB 8 | 1007398 (1.072) | 315528 (1.141) |
+| core5, BTB 16, no RAS | 1176189 (1.251) | 388559 (1.405) |
+| core5 default (BTB 16 + RAS) | 1160547 (1.235) | 384059 (1.389) |
+| core5 default + `MEM_OVERLAP = 1` | 1106108 (1.177) | 359059 (1.298) |
 
-Lõi 5 tầng nhằm tần số cao hơn. So hiệu năng thật phải nhân với F_max của từng lõi (R04 H13).
+The 5-stage core aims at a higher frequency. A real performance comparison must be multiplied by the F_max of each core (R04 H13).
 
-## 10. Test và lệnh chạy
+## 10. Tests and run commands
 
-| Lệnh | Nội dung |
+| Command | Content |
 | --- | --- |
-| `make lint-core CORE5=1` | Verilator `-Wall` cho core5 và từng khối, 0 warning |
-| `make isa-core CORE5=1` | riscv-tests, 4 cấu hình M/W, nominal và 3 chế độ stall |
-| `make fw-core CORE5=1` | Test asm trong `fw/tests/asm` |
-| `make fw-core CORE5=1 BTB=0` | Không dự đoán nhánh |
+| `make lint-core CORE5=1` | Verilator `-Wall` for core5 and each block, 0 warnings |
+| `make isa-core CORE5=1` | riscv-tests, 4 M/W configurations, nominal and 3 stall modes |
+| `make fw-core CORE5=1` | asm tests in `fw/tests/asm` |
+| `make fw-core CORE5=1 BTB=0` | No branch prediction |
 | `make fw-soc CORE5=1`, `make fw-bus CORE5=1`, `make sim-boot CORE5=1` | SoC, bus, boot ROM |
-| `make bench-core CORE5=1` | CoreMark, Dhrystone rv32i và rv32im |
+| `make bench-core CORE5=1` | CoreMark, Dhrystone rv32i and rv32im |
 
-Test asm viết cho core5, chạy được trên cả hai lõi:
+The asm tests are written for core5 and run on both cores:
 
-- `c5_ctrl`: điều khiển, ngoại lệ, fetch lỗi, FENCE.I, ECALL.
-- `c5_fwd`: forward, hazard, trường không phải nguồn (H2.6).
-- `c5_ras`: call/return lồng, RAS đầy và rỗng, sai đích, trap/IRQ/FENCE.I/WFI giữa call và return, x5, nhánh sai, alias.
-- `c5_prec`: H2.8 hai chiều, bypass WB → ID, grant khi ID dừng rồi redirect, `minstret` chỉ đếm commit, thời điểm ngắt.
-- `c5_hpm`: CSR HPM illegal khi tắt. Khi bật: đếm đúng, inhibit, tràn sang nửa cao, CSR chỉ đọc, so HPM6 với bộ đếm ngủ
-  của `tb_core`.
+- `c5_ctrl`: control flow, exceptions, fetch errors, FENCE.I, ECALL.
+- `c5_fwd`: forward, hazards, fields that are not sources (H2.6).
+- `c5_ras`: nested call/return, RAS full and empty, wrong target, trap/IRQ/FENCE.I/WFI between call and return, x5, wrong branch, alias.
+- `c5_prec`: H2.8 in both directions, WB → ID bypass, grant while ID stalls and then redirect, `minstret` counting only commits, interrupt timing.
+- `c5_hpm`: HPM CSRs illegal when off. When on: correct counting, inhibit, carry into the high half, read-only CSRs, comparing HPM6 with the sleep counter
+  of `tb_core`.
 
-## 11. Tham số cấu hình khi tổng hợp
+## 11. Configuration parameters for synthesis
 
-Sau khi chốt RTL, mọi điều chỉnh theo kết quả Genus chỉ đổi macro, không sửa RTL. Mặc định giữ đúng logic của `15d538c`.
-Một biến `CORE5_DEFS` (danh sách `TÊN=GIÁ_TRỊ` cách nhau bằng dấu cách) dùng chung cho Makefile (mô phỏng, lint) và
-`syn/scripts/synth_soc.tcl` (Genus). `CORE5_OVERLAP=1` cũ của `synth_soc.tcl` vẫn dùng được.
+After the RTL is frozen, every adjustment based on Genus results changes only macros, not the RTL. The default keeps exactly the logic of `15d538c`.
+A single variable `CORE5_DEFS` (a list of `NAME=VALUE` separated by spaces) is shared by the Makefile (simulation, lint) and
+`syn/scripts/synth_soc.tcl` (Genus). The older `CORE5_OVERLAP=1` of `synth_soc.tcl` still works.
 
-| Macro | Mặc định | Giá trị hợp lệ | Ảnh hưởng PPA (Dhrystone rv32im, mặc định 384059 chu kỳ) |
+| Macro | Default | Valid values | PPA effect (Dhrystone rv32im, default 384059 cycles) |
 | --- | --- | --- | --- |
-| `RV5_LOAD_FWD_DEFAULT` | 1 | 0, 1 | 0: bỏ đường SRAM Q → căn byte → mux forward → ALU, thêm 1 chu kỳ sau load dùng ngay. 398059 (+3,6%) |
-| `RV5_ENABLE_BTB_DEFAULT` | Lấy `RV_ENABLE_BTB_DEFAULT` (1, đổi bằng `BTB=` của Makefile) | 0, 1 (2 coi như 0) | 0: bỏ BTB, RAS và RT (khoảng 1340 flop). 468035 (+21,9%) |
-| `RV5_BTB_ENTRIES_DEFAULT` | 16 | Lũy thừa của 2, từ 2 (đã chạy 8 và 16). Chỉ có tác dụng khi `BTB_N` = 8 (mặc định) | 8: bớt 472 flop BTB. 393035 (+2,3%) |
-| `RV5_ENABLE_RAS_DEFAULT` | 1 | 0, 1 (cần BTB) | 0: bớt RAS và RT (khoảng 380 flop) và một mux 2:1 ở PC kế. 388559 (+1,2%) |
-| `RV5_MEM_OVERLAP_DEFAULT` | 0 | 0, 1 | 1: request phụ thuộc `d_rsp_valid_i` cùng chu kỳ, đường dài hơn tới bus. 359059 (−6,5%) |
-| `RV5_ENABLE_HPM_DEFAULT` | 0 | 0, 1 | 1: thêm 4 bộ đếm 64 bit (256 flop) và `mcountinhibit` (bit 0, 2 trong `rv32_csr`, bit 3 đến 6 trong `rv32_hpm5`). Số chu kỳ không đổi. 384059 |
+| `RV5_LOAD_FWD_DEFAULT` | 1 | 0, 1 | 0: removes the path SRAM Q → byte align → forward mux → ALU, adds 1 cycle after a load that is used immediately. 398059 (+3.6%) |
+| `RV5_ENABLE_BTB_DEFAULT` | Takes `RV_ENABLE_BTB_DEFAULT` (1, changed by `BTB=` of the Makefile) | 0, 1 (2 is treated as 0) | 0: removes the BTB, RAS and RT (about 1340 flops). 468035 (+21.9%) |
+| `RV5_BTB_ENTRIES_DEFAULT` | 16 | Power of 2, from 2 (8 and 16 have been run). Takes effect only when `BTB_N` = 8 (default) | 8: saves 472 BTB flops. 393035 (+2.3%) |
+| `RV5_ENABLE_RAS_DEFAULT` | 1 | 0, 1 (needs the BTB) | 0: saves the RAS and RT (about 380 flops) and one 2:1 mux at the next PC. 388559 (+1.2%) |
+| `RV5_MEM_OVERLAP_DEFAULT` | 0 | 0, 1 | 1: the request depends on `d_rsp_valid_i` in the same cycle, with a longer path to the bus. 359059 (−6.5%) |
+| `RV5_ENABLE_HPM_DEFAULT` | 0 | 0, 1 | 1: adds 4 64-bit counters (256 flops) and `mcountinhibit` (bits 0, 2 in `rv32_csr`, bits 3 to 6 in `rv32_hpm5`). The cycle count does not change. 384059 |
 
-Đường truyền:
+How the values are passed:
 
-- Makefile: `CORE5=1` thêm `-DCORE5` và `$(addprefix -D,$(CORE5_DEFS))` vào `IVERILOG` và `VERILATOR`.
-- `synth_soc.tcl`: khi `CORE5=1`, `read_hdl -define` nhận `CORE5`, `RV5_MEM_OVERLAP_DEFAULT=1` nếu `CORE5_OVERLAP=1`, và
-  từng mục của `CORE5_DEFS`. Log Genus in dòng `SYN: rv32_core5 defines ...` để kiểm.
-- `soc_top` chỉ truyền `ENABLE_M` và `ENABLE_WFI_SLEEP` cho lõi, các tham số còn lại lấy mặc định từ macro.
+- Makefile: `CORE5=1` adds `-DCORE5` and `$(addprefix -D,$(CORE5_DEFS))` to `IVERILOG` and `VERILATOR`.
+- `synth_soc.tcl`: when `CORE5=1`, `read_hdl -define` receives `CORE5`, `RV5_MEM_OVERLAP_DEFAULT=1` if `CORE5_OVERLAP=1`, and
+  each entry of `CORE5_DEFS`. The Genus log prints the line `SYN: rv32_core5 defines ...` for checking.
+- `soc_top` passes only `ENABLE_M` and `ENABLE_WFI_SLEEP` to the core, and the other parameters take their defaults from the macros.
 
-Lệnh mẫu:
+Example commands:
 
 ```sh
 make isa-core fw-core fw-soc CORE5=1 CORE5_DEFS="RV5_LOAD_FWD_DEFAULT=0 RV5_BTB_ENTRIES_DEFAULT=8"
@@ -165,27 +165,26 @@ CORE5=1 CORE5_DEFS="RV5_LOAD_FWD_DEFAULT=0" PERIODS="6.667 5.5" make synth-soc-s
 CORE5=1 CORE5_DEFS="RV5_ENABLE_RAS_DEFAULT=0" SYN_OUT=syn/out_soc_ras0 make synth-soc     # server
 ```
 
-LEC RTL so với netlist phải đọc RTL với cùng các define như lúc tổng hợp.
+LEC of RTL against the netlist must read the RTL with the same defines as used in synthesis.
 
-## 12. Bộ nhớ dùng flip-flop
+## 12. Flip-flop based memories
 
-Macro duy nhất là `sram_2k_macro`: 1024 × 32 bit, 1 cổng, đọc trễ 1 chu kỳ (Q ra ở cạnh clock sau), ghi cả word (không
-byte mask). Các bộ nhớ nhỏ dưới đây dùng flip-flop vì không hợp với macro này:
+The only macro is `sram_2k_macro`: 1024 × 32 bit, 1 port, 1-cycle read latency (Q appears at the next clock edge), whole-word writes (no
+byte mask). The small memories below use flip-flops because they do not fit this macro:
 
-| Bộ nhớ | Kích thước | Số bit | Lý do không dùng `sram_2k_macro` |
+| Memory | Size | Bits | Why `sram_2k_macro` is not used |
 | --- | --- | --- | --- |
-| Register file `rv32_regfile` | 31 × 32 (x0 nối 0) | 992 | Cần 2 cổng đọc và 1 cổng ghi mỗi chu kỳ, đọc tổ hợp trong ID/EX |
-| BTB `rv32_btb5` (core5) | 16 × 60 (valid, tag 26, target 30, counter 2, call) | 960 | Tra cứu tổ hợp từ `if_pc_q` cùng chu kỳ, cập nhật từ EX song song |
-| BTB `rv32_btb` (lõi 3 tầng) | 8 × 60 (valid, tag 27, target 30, counter 2) | 480 | Như trên |
-| RAS `rv32_ras5` | 2 bản × 4 × 30, con trỏ và đếm | 250 | Đọc đỉnh từ flop, chép cả bản kiến trúc sang bản suy đoán trong 1 chu kỳ |
-| Bảng return (RT) `rv32_ras5` | 4 × 32 (valid, push, PC 30), con trỏ 2 | 130 | So song song cả 4 entry (fully-associative) |
-| HPM `rv32_hpm5` (khi `ENABLE_HPM = 1`) | 4 × 64, bit 3 đến 6 của `mcountinhibit` | 260 (256 + 4) | Mỗi bộ đếm tăng độc lập mỗi chu kỳ |
-| `uart_fifo` (TX và RX) | 2 × 8 × 8 | 128 | Quá nhỏ, đọc và ghi cùng chu kỳ. Ô nhớ không reset (đọc khi không rỗng) |
+| Register file `rv32_regfile` | 31 × 32 (x0 tied to 0) | 992 | Needs 2 read ports and 1 write port per cycle, with a combinational read in ID/EX |
+| BTB `rv32_btb5` (core5) | 16 × 60 (valid, tag 26, target 30, counter 2, call) | 960 | Combinational lookup from `if_pc_q` in the same cycle, with parallel update from EX |
+| BTB `rv32_btb` (3-stage core) | 8 × 60 (valid, tag 27, target 30, counter 2) | 480 | Same as above |
+| RAS `rv32_ras5` | 2 copies × 4 × 30, pointer and count | 250 | Reads the top from flops, copies the whole architectural copy to the speculative copy in 1 cycle |
+| Return table (RT) `rv32_ras5` | 4 × 32 (valid, push, PC 30), pointer 2 | 130 | Compares all 4 entries in parallel (fully-associative) |
+| HPM `rv32_hpm5` (when `ENABLE_HPM = 1`) | 4 × 64, bits 3 to 6 of `mcountinhibit` | 260 (256 + 4) | Each counter increments independently every cycle |
+| `uart_fifo` (TX and RX) | 2 × 8 × 8 | 128 | Too small, with read and write in the same cycle. Cells are not reset (read when not empty) |
 
-Mỗi khối trên nhỏ hơn 1 Kbit, còn một macro là 32 Kbit và rộng khoảng 80 µm, nên dùng macro sẽ phí hơn 95% dung lượng,
-thêm 1 chu kỳ trễ vào đường dự đoán hoặc forward, và không còn chỗ trong hàng macro của floorplan.
+Each block above is smaller than 1 Kbit, while one macro is 32 Kbit and about 80 µm wide, so using the macro would waste more than 95% of its capacity,
+add 1 cycle of latency to the prediction or forward path, and leave no room in the macro row of the floorplan.
 
-Kiểm cấu trúc ngày 02/12 (Yosys `proc; flatten` trên `soc_top`, lõi 3 tầng và core5 mặc định): 0 latch, `check` 0 vấn đề
-(không vòng tổ hợp, không driver kép). Flop không có reset chỉ là ô nhớ của hai `uart_fifo`. Trong `rtl/` không có
-`initial`, `$display` hay `$readmem`.
-
+Structural check on 02 Dec (Yosys `proc; flatten` on `soc_top`, 3-stage core and default core5): 0 latches, `check` reports 0 problems
+(no combinational loops, no multiple drivers). The only flops without reset are the memory cells of the two `uart_fifo` instances. There is no
+`initial`, `$display` or `$readmem` in `rtl/`.

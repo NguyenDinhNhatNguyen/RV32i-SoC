@@ -1,15 +1,15 @@
 # Firmware
 
-Firmware RV32I chạy trên mô phỏng, biên dịch bằng riscv gcc trong container.
+RV32I firmware that runs in simulation, built with the riscv gcc in the container.
 
-| Thư mục, file | Nội dung |
+| Folder, file | Content |
 | --- | --- |
-| `common/` | Linker script (`link.ld` cho SoC, `link_isa.ld` cho riscv-tests) |
-| `tests/asm/` | Test assembly của lõi (hazard, trap, ngắt, WFI, nhân chia) |
-| `tests/bus/`, `tests/soc/` | Test mức bus và toàn SoC |
-| `tests/soc_c/` | Firmware C trên `soc_top` (VER-04, `make fw-soc-c`), `soc_hw.h` là bản đồ thanh ghi ngoại vi |
-| `bench/` | Dhrystone, CoreMark và `crt0.S` |
-| `accel.h` | Thanh ghi và hàm gọi accelerator |
-| `riscv-tests/`, `riscv-arch-test/`, `coremark/` | Submodule, lấy bằng `git submodule update --init --recursive` |
+| `common/` | Linker scripts (`link.ld` for the SoC, `link_isa.ld` for riscv-tests) |
+| `tests/asm/` | Core assembly tests (hazards, traps, interrupts, WFI, multiply and divide) |
+| `tests/bus/`, `tests/soc/` | Bus-level and whole-SoC tests |
+| `tests/soc_c/` | C firmware on `soc_top` (`make fw-soc-c`), `soc_hw.h` is the peripheral register map |
+| `bench/` | Dhrystone, CoreMark and `crt0.S` |
+| `accel.h` | Accelerator registers and call functions |
+| `riscv-tests/`, `riscv-arch-test/`, `coremark/` | Submodules, fetch with `git submodule update --init --recursive` |
 
-Địa chỉ trong `common/link.ld` phải khớp `rtl/bus/soc_map.vh`.
+The addresses in `common/link.ld` must match `rtl/bus/soc_map.vh`.

@@ -1,105 +1,105 @@
-# So trace lệnh hoàn thành giữa lõi 3 tầng và lõi 5 tầng (V2-11, phần 1)
+# Retired-instruction trace comparison between the 3-stage and 5-stage cores
 
-Kiểm lõi 5 tầng (`rtl/core5`) chạy đúng như lõi 3 tầng (`rtl/core`) theo bước S1 của `v2_plan.md`: cùng chương trình thì hai lõi phải hoàn thành cùng lệnh, cùng thứ tự, cùng kết quả. Ngày chạy: 04/12/2026, repo ở commit `82f34de` cộng các thay đổi dưới đây.
+Checks that the 5-stage core (`rtl/core5`) behaves like the 3-stage core (`rtl/core`) as required by step S1: for the same program, both cores must retire the same instructions, in the same order, with the same results. Run date: 04 Dec 2026, repo at commit `82f34de` plus the changes below.
 
-Phần 2 và 3 của V2-11 (GLS và công suất của V2) xem mục 5.
+For the GLS and power parts of V2, see section 5.
 
-## 1. Cách chạy
+## 1. How to run
 
 ```sh
-make trace-core                     # mọi chương trình, khoảng 10 phút
-make trace-core T=smoke             # một chương trình
-make trace-core TRACE_BENCH=0       # bỏ Dhrystone và CoreMark (phần chậm)
-make trace-core CORE5_DEFS=RV5_LOAD_FWD_DEFAULT=0   # núm của lõi 5 tầng, như CORE5=1
-make trace-core TRACE_KEEP=1        # giữ log của lần chạy PASS (trace CoreMark khoảng 100 MB)
+make trace-core                     # every program, about 10 minutes
+make trace-core T=smoke             # one program
+make trace-core TRACE_BENCH=0       # skip Dhrystone and CoreMark (the slow part)
+make trace-core CORE5_DEFS=RV5_LOAD_FWD_DEFAULT=0   # 5-stage core knob, same as CORE5=1
+make trace-core TRACE_KEEP=1        # keep the log of PASS runs (the CoreMark trace is about 100 MB)
 ```
 
-- Hai lõi luôn được dựng lại trong `tb/core/out/trace/`, không phụ thuộc biến `CORE5`.
-- Mỗi chương trình của `fw-core`, `isa-core` và `bench-core` chạy lõi 3 tầng một lần (chế độ `nominal`), lõi 5 tầng ở 4 chế độ bus của `fw-core` (`nominal`, `stall1`, `stall2`, `stall3`). Trace không được phụ thuộc vào stall của bus.
-- Benchmark chạy mỗi lõi một lần.
-- Kết quả ở `tb/core/out/trace/trace-core.summary`, mỗi lần so một dòng `PASS` hoặc `[FAIL]`.
+- Both cores are always rebuilt in `tb/core/out/trace/`, independent of the `CORE5` variable.
+- Every program of `fw-core`, `isa-core` and `bench-core` runs once on the 3-stage core (`nominal` mode) and in the 4 bus modes of `fw-core` on the 5-stage core (`nominal`, `stall1`, `stall2`, `stall3`). The trace must not depend on bus stalls.
+- Benchmarks run once per core.
+- Results are in `tb/core/out/trace/trace-core.summary`, one `PASS` or `[FAIL]` line per comparison.
 
-| File | Vai trò |
+| File | Role |
 | --- | --- |
-| `scripts/trace_run.sh` | Chạy `tb_core +trace` trên hai lõi cho một chương trình, gọi `trace_cmp.py` cho từng chế độ |
-| `scripts/trace_cmp.py` | So hai log trace, in một dòng `PASS` hoặc `FAIL` |
-| `Makefile` | Target `trace-core`, dựng `tb_core3_<cfg>.vvp` và `tb_core5_<cfg>.vvp` |
+| `scripts/trace_run.sh` | Runs `tb_core +trace` on both cores for one program and calls `trace_cmp.py` for each mode |
+| `scripts/trace_cmp.py` | Compares two trace logs and prints one `PASS` or `FAIL` line |
+| `Makefile` | Target `trace-core`, builds `tb_core3_<cfg>.vvp` and `tb_core5_<cfg>.vvp` |
 
-## 2. Cách so
+## 2. How the comparison works
 
-`tb_core +trace` in mỗi lệnh hoàn thành (`pc`, mã lệnh, `rd`, giá trị ghi) và mỗi trap (nguyên nhân, `mepc`, `mtval`).
+`tb_core +trace` prints every retired instruction (`pc`, instruction encoding, `rd`, written value) and every trap (cause, `mepc`, `mtval`).
 
-`trace_cmp.py` dựng lại trạng thái kiến trúc của từng lần chạy: 32 thanh ghi lấy từ trace, các byte bộ nhớ đã ghi lấy từ lệnh store. Hai lõi chạy cùng lệnh mà ra kết quả khác chỉ được phép khi đầu vào khác:
+`trace_cmp.py` rebuilds the architectural state of each run: the 32 registers come from the trace, and the written memory bytes come from the store instructions. When both cores run the same instruction and produce different results, this is allowed only if the inputs differ:
 
-- Thanh ghi nguồn khác nhau.
-- Byte đọc từ bộ nhớ khác nhau.
-- CSR phụ thuộc thời gian: `mcycle`, `cycle`, `time`, bộ đếm HPM, `mip`.
-- `TB_IRQ` và `TB_SLEEP` của khối điều khiển testbench (`0x2FFF_0000`, `0x2FFF_0004`).
-- CSR đã bị ghi trong đoạn hai lần chạy tách nhau.
+- Different source registers.
+- Different bytes read from memory.
+- Time-dependent CSRs: `mcycle`, `cycle`, `time`, HPM counters, `mip`.
+- `TB_IRQ` and `TB_SLEEP` of the testbench control block (`0x2FFF_0000`, `0x2FFF_0004`).
+- A CSR that was written in the interval where the two runs have diverged.
 
-Ngoài các trường hợp này, kết quả khác là lỗi (`result differs ... same inputs`).
+Outside these cases, a different result is an error (`result differs ... same inputs`).
 
-Hai lần chạy được phép tách nhau ở chỗ chương trình phụ thuộc thời gian: lệnh nhánh hoặc `JALR` trên thanh ghi khác nhau, hoặc ngắt đến ở lệnh khác. Khi đó script tìm điểm đầu tiên mà hai lần chạy lại thực hiện 32 lệnh giống hệt nhau (resync) rồi so tiếp. Lệnh giữa chỗ tách và chỗ resync không được so. Tách ở chỗ khác là lỗi (`runs part`).
+The two runs may diverge where the program depends on timing: a branch or `JALR` on different registers, or an interrupt arriving at a different instruction. The script then looks for the first point where the two runs again execute 32 identical instructions (resync) and continues comparing. The instructions between the divergence and the resync are not compared. Diverging anywhere else is an error (`runs part`).
 
-## 3. Kết quả
+## 3. Results
 
-`make trace-core`: **1140 PASS (1074 trace so đủ), 0 FAIL**.
+`make trace-core`: **1140 PASS (1074 traces fully compared), 0 FAIL**.
 
-| Nhóm | Lần so | So đủ | Lệnh được so |
+| Group | Comparisons | Fully compared | Instructions compared |
 | --- | --- | --- | --- |
 | `isa-core` (riscv-tests) | 944 | 944 | 100 % |
-| `fw-core` | 192 | 130 | 44,9 % |
-| `bench-core` | 4 | 0 | 99,2 % |
+| `fw-core` | 192 | 130 | 44.9 % |
+| `bench-core` | 4 | 0 | 99.2 % |
 
-Benchmark (lệnh được so trên tổng lệnh của lõi 3 tầng):
+Benchmarks (instructions compared out of the total instructions of the 3-stage core):
 
-| Chương trình | Lệnh được so |
+| Program | Instructions compared |
 | --- | --- |
-| `dhrystone_rv32i` | 295 077 / 303 237 |
-| `dhrystone_rv32im` | 281 199 / 283 319 |
-| `coremark_rv32i` | 2 174 629 / 2 187 219 |
-| `coremark_rv32im` | 870 950 / 877 023 |
+| `dhrystone_rv32i` | 295,077 / 303,237 |
+| `dhrystone_rv32im` | 281,199 / 283,319 |
+| `coremark_rv32i` | 2,174,629 / 2,187,219 |
+| `coremark_rv32im` | 870,950 / 877,023 |
 
-Các test `fw-core` không so đủ:
+`fw-core` tests that are not fully compared:
 
-| Test | Lệnh được so | Lý do |
+| Test | Instructions compared | Reason |
 | --- | --- | --- |
-| `c5_prec` | 46–96 % | Vòng chờ đọc bộ đếm chu kỳ |
-| `c5_ras` | 24–46 % | Vòng chờ theo thời gian |
-| `irq` | 16–51 % | Vòng chờ ngắt, ngắt đến ở lệnh khác |
-| `muldiv` | 86–96 % (6 lần) | Đo chu kỳ của lệnh chia |
-| `wfi` | 55–87 % | Vòng chờ ngắt và `WFI` |
+| `c5_prec` | 46–96 % | Wait loop reading the cycle counter |
+| `c5_ras` | 24–46 % | Time-based wait loop |
+| `irq` | 16–51 % | Interrupt wait loop, interrupt arrives at a different instruction |
+| `muldiv` | 86–96 % (6 runs) | Measures the cycle count of the divide instruction |
+| `wfi` | 55–87 % | Interrupt wait loop and `WFI` |
 
-Phần không so là vòng chờ có số lần lặp phụ thuộc tốc độ lõi. Hai lõi luôn gặp lại nhau sau vòng chờ, phần còn lại của test vẫn được so. Benchmark mất 0,8 % ở đoạn đọc `mcycle` để tính thời gian.
+The parts not compared are wait loops whose iteration count depends on core speed. The two cores always meet again after the wait loop, and the rest of the test is still compared. The benchmarks lose 0.8 % in the section that reads `mcycle` to compute time.
 
-## 4. Script so có bắt được lỗi không
+## 4. Does the comparison script catch faults
 
-### 4.1 Sửa log bằng tay
+### 4.1 Hand-edited logs
 
-Lấy log `irq` PASS, sửa từng chỗ rồi so lại:
+Take the PASS log of `irq`, edit one place at a time, and compare again:
 
-| Sửa | Kết quả |
+| Edit | Result |
 | --- | --- |
-| Đổi giá trị ghi của một lệnh | `FAIL: result differs ... same inputs` |
-| Xoá một dòng | `FAIL: runs part` |
-| Đổi `rd` của một lệnh | `FAIL: rd differs` |
+| Change the written value of one instruction | `FAIL: result differs ... same inputs` |
+| Delete one line | `FAIL: runs part` |
+| Change the `rd` of one instruction | `FAIL: rd differs` |
 
-### 4.2 Cấy lỗi vào lõi 5 tầng
+### 4.2 Fault injected into the 5-stage core
 
-Bản sao `rv32_core5.v` (không sửa RTL thật) đảo thứ tự ưu tiên forwarding của `rs2`: lấy kết quả ở tầng WB trước tầng MEM. Khi hai lệnh liền trước cùng ghi một thanh ghi, lệnh sau nhận giá trị cũ. Chạy 62 chương trình (`fw-core` và riscv-tests RV32I, RV32M, Dhrystone):
+A copy of `rv32_core5.v` (the real RTL is not edited) reverses the forwarding priority of `rs2`: it takes the result in the WB stage before the MEM stage. When the two preceding instructions write the same register, the later instruction receives the old value. 62 programs were run (`fw-core` and riscv-tests RV32I, RV32M, Dhrystone):
 
-| | Số chương trình |
+| | Number of programs |
 | --- | --- |
-| Test tự kiểm báo `FAIL` | 41 |
-| `trace_cmp.py` báo `FAIL` | 40 (12 `result differs`, 26 `runs part`, 2 `one run ends`) |
-| Cả hai không thấy | 21 (chương trình không có cặp lệnh này) |
+| Self-checking test reports `FAIL` | 41 |
+| `trace_cmp.py` reports `FAIL` | 40 (12 `result differs`, 26 `runs part`, 2 `one run ends`) |
+| Neither sees it | 21 (programs without this instruction pair) |
 
-- `trace_cmp.py` chỉ ra đúng lệnh sai đầu tiên. Ví dụ `c5_fwd` tách ở lệnh thứ 28, còn test tự kiểm chỉ báo test 5.
-- Test duy nhất trace không thấy là `irq`: kết quả sai rơi vào một lệnh đọc CSR thời gian nên được coi là hợp lệ, sau đó hai lần chạy không gặp lại. `trace_run.sh` vẫn báo `[FAIL]` vì lõi 5 tầng không ra `PASS`.
+- `trace_cmp.py` points to the exact first wrong instruction. For example `c5_fwd` diverges at instruction 28, while the self-checking test only reports test 5.
+- The only test the trace does not see is `irq`: the wrong result lands on a time CSR read instruction so it is treated as valid, and the two runs do not meet again afterwards. `trace_run.sh` still reports `[FAIL]` because the 5-stage core does not print `PASS`.
 
-## 5. Giới hạn
+## 5. Limits
 
-- Trace so ở mức lệnh hoàn thành trên `tb_core`, chưa so trên `soc_top`. Lõi 5 tầng trên SoC đã chạy `fw-soc` với `CORE5=1` (xem `docs/design/performance_counters.md`, `docs/verification/dual_core_tests.md`).
-- Đoạn chờ theo thời gian không so được, xem mục 3.
-- Script không biết giá trị của thiết bị ngoại vi, chỉ biết vùng điều khiển của `tb_core`.
-- GLS của V2 (phần 2 của V2-11): netlist V2-12 một lõi 79/79 PASS ngày 09/12 (`docs/implementation/timing_results.md` mục 10.6). Công suất theo testcase (phần 3) chưa chạy.
+- The trace is compared at the retired-instruction level on `tb_core`, not on `soc_top`. The 5-stage core on the SoC has run `fw-soc` with `CORE5=1` (see `docs/design/performance_counters.md`, `docs/verification/dual_core_tests.md`).
+- Time-based waiting sections cannot be compared, see section 3.
+- The script does not know peripheral values, only the `tb_core` control region.
+- GLS of V2: the single-core V2 netlist passed 79/79 on 09 Dec (`docs/implementation/timing_results.md` section 10.6). Per-testcase power has not been run.

@@ -1,3 +1,3 @@
-# Thiết kế tham chiếu
+# Reference designs
 
-`picorv32/` là submodule PicoRV32, dùng để so sánh PPA với lõi của nhóm (`make synth-compare-yosys`, `docs/yosys_compare.md`). Lấy bằng `git submodule update --init ref/picorv32`.
+`picorv32/` is the PicoRV32 submodule, used to compare PPA with the project core (`make synth-compare-yosys`). Fetch it with `git submodule update --init ref/picorv32`.

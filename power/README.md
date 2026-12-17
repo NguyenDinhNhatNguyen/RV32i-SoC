@@ -1,12 +1,12 @@
-# Phân tích công suất và IR drop (Voltus)
+# Power and IR drop analysis (Voltus)
 
-| File | Nội dung |
+| File | Content |
 | --- | --- |
-| `ir_static.tcl` | IR drop tĩnh của `soc_top` trong Innovus/Voltus, theo Lab 06 mục 3.2 (LEC-04) |
-| `run_ir.sh` | Chạy `ir_static.tcl` bằng `innovus -batch` và tóm tắt kết quả. `IR_EM=1` bật thêm EM dòng trung bình (V2-10, không có giới hạn EM trong PDK, `docs/implementation/ir_drop.md` mục 9) |
-| `ir_dyn.tcl` | IR drop động không vector (`dynamic_vectorless`, `era_dynamic`) của `soc_top` (V2-10) |
-| `run_ir_dyn.sh` | Chạy `ir_dyn.tcl` bằng `innovus -batch`, dùng lại file nguồn của `run_ir.sh` |
-| `voltus_collect.sh` | Chỉ đọc: thu thập đường dẫn database, thư viện và QRC trên server |
-| `run_power_post.sh`, `power_post.tcl` | PWR-02: công suất sau layout theo testcase (SPEF của `_p9`, SAIF của PWR-01). Chạy `bash power/run_power_post.sh`, bảng ở `power/run_post/summary.md` |
+| `ir_static.tcl` | Static IR drop of `soc_top` in Innovus/Voltus, following the course lab section 3.2 |
+| `run_ir.sh` | Run `ir_static.tcl` with `innovus -batch` and summarise the result. `IR_EM=1` also enables average-current EM (the PDK has no EM limit, `docs/implementation/ir_drop.md` section 9) |
+| `ir_dyn.tcl` | Vectorless dynamic IR drop (`dynamic_vectorless`, `era_dynamic`) of `soc_top` |
+| `run_ir_dyn.sh` | Run `ir_dyn.tcl` with `innovus -batch`, reusing the source files of `run_ir.sh` |
+| `voltus_collect.sh` | Read-only: collect database, library and QRC paths on the server |
+| `run_power_post.sh`, `power_post.tcl` | Post-layout power per testcase (layout SPEF, SAIF from gate-level simulation). Run `bash power/run_power_post.sh`, the table is in `power/run_post/summary.md` |
 
-Cách chạy, kết quả 20/11, sign-off trên layout cuối 26/11, IR động (mục 10) và giới hạn: `docs/implementation/ir_drop.md`. Công suất theo testcase (PWR-01, PWR-02) dùng SAIF từ GLS, xem `docs/implementation/power_results.md`. Thư mục `run*/` bị ignore.
+How to run, the results of 20 Nov, sign-off on the final layout of 26 Nov, dynamic IR drop (section 10) and limits: `docs/implementation/ir_drop.md`. Power per testcase uses SAIF from gate-level simulation, see `docs/implementation/power_results.md`. The `run*/` folders are ignored.

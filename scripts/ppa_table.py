@@ -153,7 +153,7 @@ def saif_table(path, instret, freq):
     per = find(r"clock\s+([0-9.]+)\s*ns", t)
     f = freq or (1000.0 / per if per else None)
     print()
-    print("| Testcase | Chu kỳ | Instret | CPI | P (mW) | Năng lượng (µJ) | EPI = E / instret (pJ) "
+    print("| Testcase | Cycles | Instret | CPI | P (mW) | Energy (µJ) | EPI = E / instret (pJ) "
           "| EPI = P × CPI / f (pJ) |")
     print("| --- |" + " ---: |" * 7)
     # Row: case | SAIF | cycles | leakage | internal | switching | total | energy
@@ -168,8 +168,8 @@ def saif_table(path, instret, freq):
         print(f"| `{name}` | {fmt(cyc)} | {fmt(n)} | {fmt(cpi, 3)} | {fmt(p, 4)} | {fmt(e_uj, 4)} "
               f"| {fmt(epi_e, 2)} | {fmt(epi_f, 2)} |")
     print()
-    print(f"- Bảng công suất theo testcase lấy từ `{path}`, f = {fmt(f, 1)} MHz.")
-    print("- CPI = chu kỳ GLS / instret RTL của cả chương trình (không chỉ vùng đo benchmark).")
+    print(f"- The per-testcase power table is taken from `{path}`, f = {fmt(f, 1)} MHz.")
+    print("- CPI = GLS cycles / RTL instret of the whole program (not only the benchmark measurement region).")
 
 
 def fmt(v, nd=2):
@@ -210,10 +210,10 @@ def main():
         if nand2 is None and r.get("nand2"):
             nand2, src = r["nand2"], r["nand2_src"]
 
-    print("| Bước | Công cụ | Module | Cell | Flop | ICG | Chu kỳ (ns) | Cell chuẩn (µm²) "
+    print("| Step | Tool | Module | Cells | Flops | ICG | Period (ns) | Std cell (µm²) "
           "| Macro (µm²) "
-          "| GE (kGE) | Mật độ (%) | Slack setup (ns) | Slack hold (ns) | F_max (MHz) | P (mW) "
-          "| P clock (mW) | E/chu kỳ (pJ) | EPI (pJ) |")
+          "| GE (kGE) | Density (%) | Setup slack (ns) | Hold slack (ns) | F_max (MHz) | P (mW) "
+          "| P clock (mW) | E/cycle (pJ) | EPI (pJ) |")
     print("| --- | --- | --- |" + " ---: |" * 15)
     for r in runs:
         period = r.get("period_ns") or (1000.0 / a.freq if a.freq else None)
@@ -233,14 +233,14 @@ def main():
               f"| {fmt(fmax, 1)} | {fmt(p, 4)} | {fmt(r.get('clk_power_mw'), 4)} | {fmt(epc, 3)} "
               f"| {fmt(epi, 3)} |")
     print()
-    print("- Năng lượng tính ở tần số " + (f"{fmt(a.freq, 1)} MHz." if a.freq
-                                           else "của chu kỳ clock từng dòng."))
-    print(f"- NAND2X1 = {fmt(nand2, 4)} µm², lấy từ `{src}`. GE chỉ tính cell chuẩn." if nand2
-          else "- Không tìm được diện tích NAND2X1, cột GE để trống.")
-    print("- F_max = 1 / (chu kỳ clock − slack setup), chỉ là ước lượng của tool.")
-    print(f"- EPI = P × CPI / f với CPI = {fmt(a.cpi, 3)}." if a.cpi
-          else "- Chưa có CPI (`--cpi`) nên cột EPI để trống.")
-    print("- Công suất Genus và Innovus tính với hoạt động mặc định của tool nếu không nạp SAIF/VCD.")
+    print("- Energy is computed at " + (f"{fmt(a.freq, 1)} MHz." if a.freq
+                                           else "the clock period of each row."))
+    print(f"- NAND2X1 = {fmt(nand2, 4)} µm², taken from `{src}`. GE counts standard cells only." if nand2
+          else "- NAND2X1 area not found, the GE column is left empty.")
+    print("- F_max = 1 / (clock period - setup slack), a tool estimate only.")
+    print(f"- EPI = P × CPI / f with CPI = {fmt(a.cpi, 3)}." if a.cpi
+          else "- No CPI (`--cpi`) given, so the EPI column is left empty.")
+    print("- Genus and Innovus power uses the tool default activity unless SAIF/VCD is loaded.")
     if a.saif:
         instret = {}
         for spec in a.instret:

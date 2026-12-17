@@ -1,182 +1,175 @@
-# GLS soc_top (VER-07)
+# GLS of soc_top
 
-Chủ: Hiếu. Mô phỏng mức cổng netlist `soc_top` của Genus bằng `tb_soc` và các chương trình của `make fw-soc` (cấu hình M1W1). Mục tiêu là kiểm netlist chạy đúng chức năng như RTL, trước khi chạy với SDF ở VER-08.
+Gate-level simulation of the Genus `soc_top` netlist using `tb_soc` and the programs of `make fw-soc` (M1W1 configuration). The goal is to check that the netlist works functionally like the RTL, before running with SDF (section 8).
 
-**Trạng thái (19/11):** PASS. Netlist Genus chính thức (STA-04) chạy trên server bằng Xcelium, 71/71 test PASS, zero delay (mục 5). GLS có SDF sau layout (VER-08) xong 26/11, 71/71 PASS (mục 8). GLS hai góc max và min (VER-09) xong 26/11, 71/71 PASS mỗi góc (mục 9).
+**Status (19 Nov):** PASS. The official Genus netlist ran on the server with Xcelium, 71/71 tests PASS, zero delay (section 5). GLS with post-layout SDF finished on 26 Nov, 71/71 PASS (section 8). GLS at the max and min corners finished on 26 Nov, 71/71 PASS at each corner (section 9).
 
-## 1. Cách tb_soc chạy ở mức cổng
+## 1. How tb_soc runs at gate level
 
-Bật bằng define `GLS` (`tb/soc/tb_soc.v`). Chế độ RTL không đổi.
+Enabled by the define `GLS` (`tb/soc/tb_soc.v`). RTL mode is unchanged.
 
-- Top là `soc_top` của netlist, không truyền parameter. Netlist chính thức có `ENABLE_M=1`, `ENABLE_WFI_SLEEP=1`, `ENABLE_DMA=1`, nên chỉ chạy các chương trình của cấu hình M1W1.
-- Netlist giữ 8 macro `sram_2k_macro` (4 IMEM, 4 DMEM). `scripts/gls_paths.py` đọc netlist, tìm đường dẫn của từng macro và ghi `gls_paths.vh`. Tên sau Genus có thể là tên escape hoặc phẳng. Script xử lý cả hai. Với `CORE1=1` netlist có thêm macro thứ 9 (IMEM1 của lõi 2, `u_core1_imem`), script ghi thêm `GLS_C1` và `tb_soc` nạp nó bằng `+imem1=` (V2-29).
-- Chương trình được nạp thẳng vào mảng word của từng macro sau thời điểm 0. Bank chọn theo bit [11:10] của địa chỉ word, như RTL.
-- tb không đọc được tín hiệu bên trong lõi. Kết quả lấy từ lệnh ghi vào `tohost` ở chân của macro chứa địa chỉ đó (`CEN`, `WEN`, `A`, `D`). Ghi 1 là PASS. Giá trị khác là FAIL kèm số test.
-- Chương trình fw-soc đặt `tohost` trong DMEM. riscv-tests đặt `tohost` trong IMEM (ví dụ `0x6c0`). tb chọn macro IMEM hay DMEM theo địa chỉ `tohost`.
-- Mỗi chu kỳ tb kiểm `uart_tx` không là X, và dừng khi quá `+timeout`.
-- Bộ giải mã UART, thống kê DMA và phép kiểm reset của chế độ RTL bị tắt.
-- Clock mặc định 10 ns như RTL. `GLS_HALF` đổi nửa chu kỳ. `GLS_SDF` gọi `$sdf_annotate` (để dành cho VER-08).
+- The top is the netlist `soc_top`, with no parameters passed. The official netlist has `ENABLE_M=1`, `ENABLE_WFI_SLEEP=1`, `ENABLE_DMA=1`, so only the M1W1 configuration programs are run.
+- The netlist keeps 8 `sram_2k_macro` macros (4 IMEM, 4 DMEM). `scripts/gls_paths.py` reads the netlist, finds the path of each macro and writes `gls_paths.vh`. After Genus the name may be an escaped name or a flat name. The script handles both. With `CORE1=1` the netlist has a ninth macro (IMEM1 of core 2, `u_core1_imem`); the script also writes `GLS_C1` and `tb_soc` loads it with `+imem1=`.
+- The program is loaded directly into the word array of each macro after time 0. The bank is selected by bits [11:10] of the word address, as in the RTL.
+- The tb cannot read signals inside the core. The result comes from the write to `tohost` at the pins of the macro that holds that address (`CEN`, `WEN`, `A`, `D`). Writing 1 is PASS. Any other value is FAIL with the test number.
+- The fw-soc programs place `tohost` in DMEM. riscv-tests place `tohost` in IMEM (for example `0x6c0`). The tb selects the IMEM or DMEM macro by the `tohost` address.
+- Every cycle the tb checks that `uart_tx` is not X, and stops when `+timeout` is exceeded.
+- The UART decoder, the DMA statistics and the reset check of RTL mode are disabled.
+- The default clock is 10 ns as in the RTL. `GLS_HALF` changes the half period. `GLS_SDF` calls `$sdf_annotate` (see section 8).
 
-## 2. Ở nhà: chuẩn bị file hex
+## 2. At home: prepare the hex files
 
-Server không có đủ toolchain để dịch firmware, nên tạo file hex ở nhà rồi chép lên.
+The server does not have a complete toolchain to build firmware, so the hex files are created at home and then copied over.
 
 ```bash
 scripts/eda.sh run "make fw-soc fw-soc-c"
 scripts/eda.sh run "make gls-soc-pack"
 ```
 
-`gls-soc-pack` gói 213 file (71 chương trình, mỗi chương trình có `.imem.hex`, `.dmem.hex`, `.tohost`) vào `tb/soc/out/gls_images.tgz`. Chép lên server (lệnh này chạy ở máy nhà):
+`gls-soc-pack` packs 213 files (71 programs, each with `.imem.hex`, `.dmem.hex`, `.tohost`) into `tb/soc/out/gls_images.tgz`. Copy it to the server.
+
+Test the flow at home, without the server (optional, Icarus on the Yosys netlist, slow):
 
 ```bash
-scp tb/soc/out/gls_images.tgz s23521043@192.168.26.26:~/RV32i-SoC-main/
+scripts/eda.sh run "make gls-soc-home"                    # soc and rv32ui-p-add
+scripts/eda.sh run "make gls-soc-home T=soc_fw_rv32im"    # C firmware, about 20 minutes
 ```
 
-Kiểm thử flow ở nhà, không cần server (tùy chọn, Icarus trên netlist Yosys, chậm):
+## 3. On the server: run GLS
+
+Run in a clone of the repo on the `main` branch.
 
 ```bash
-scripts/eda.sh run "make gls-soc-home"                    # soc và rv32ui-p-add
-scripts/eda.sh run "make gls-soc-home T=soc_fw_rv32im"    # firmware C, khoảng 20 phút
-```
-
-## 3. Trên server: chạy GLS
-
-Chạy trong bản clone `~/RV32i-SoC-main` (nhánh main). Lúc viết, `~/RV32i-SoC` còn ở nhánh của Phúc. Từ 14/11 `~/RV32i-SoC` đã về `main`, nhưng ngày 26/11 lại ở nhánh của Phúc (Nguyên báo). Không checkout, reset hay pull trong `~/RV32i-SoC`, chạy ở `~/RV32i-SoC-main`. Push lên `main` từ `~/rv32i-push`.
-
-```bash
-cd ~/RV32i-SoC-main
 git pull
 tar xzf gls_images.tgz
 ls -la syn/out_soc/soc_top_netlist.v
-make gls-soc T="soc rv32ui-p-add"     # chạy thử 2 test
-make gls-soc                           # đủ 71 test
+make gls-soc T="soc rv32ui-p-add"     # trial run of 2 tests
+make gls-soc                           # all 71 tests
 ```
 
-- Netlist mặc định là `syn/out_soc/soc_top_netlist.v` (STA-04, RTL `e60437a`, Genus 9 ns). Nếu netlist ở chỗ khác thì thêm `NETLIST=<đường dẫn>`.
-- Thư viện cell mặc định là `~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v` (đổi bằng `GLS_LIB=...`).
-- Với xrun, model macro mặc định là model thật `~/PDK_GPDK45/lib/sram_2k_macro.v`. Script tự tìm tên mảng word trong model và in ra dòng `word array "..."`. Nếu script báo không tìm được thì xem model và đặt `MACRO_MEM=<tên mảng>`.
-- Nếu model thật lưu dữ liệu khác kiểu một word 32 bit cho mỗi địa chỉ, chạy bằng model ở nhà để kiểm chức năng: `MACRO_V=tb/models/sram_2k_macro.v make gls-soc`. Hai model cùng chân và cùng hành vi đọc ghi (`docs/design/bus_and_memory.md` mục 6).
-- Zero delay là mặc định (`-nospecify -notimingchecks`). Có SDF thì thêm `SDF=<file> HALF=5` và `GLS_LIB` là model Stratus (mục 10).
+- The default netlist is `syn/out_soc/soc_top_netlist.v` (RTL `e60437a`, Genus 9 ns). If the netlist is elsewhere, add `NETLIST=<path>`.
+- The default cell library is `~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v` (change with `GLS_LIB=...`).
+- With xrun, the default macro model is the real model `~/PDK_GPDK45/lib/sram_2k_macro.v`. The script finds the name of the word array in the model by itself and prints a line `word array "..."`. If the script reports it cannot find it, look at the model and set `MACRO_MEM=<array name>`.
+- If the real model stores data differently from one 32-bit word per address, run with the home model to check function: `MACRO_V=tb/models/sram_2k_macro.v make gls-soc`. The two models have the same pins and the same read and write behavior (`docs/design/bus_and_memory.md` section 6).
+- Zero delay is the default (`-nospecify -notimingchecks`). With SDF, add `SDF=<file> HALF=5` and set `GLS_LIB` to the Stratus model (section 10).
 
-Đạt khi dòng cuối là `gls-soc: 71 passed, 0 failed`. Log từng test, `elab.log`, `gls_paths.vh` và `summary.txt` ở `syn/out_soc/gls/`.
+Pass when the last line is `gls-soc: 71 passed, 0 failed`. Per-test logs, `elab.log`, `gls_paths.vh` and `summary.txt` are in `syn/out_soc/gls/`.
 
-Lưu kết quả cho repo (chỉ file text do nhóm tạo, không có dữ liệu thư viện):
+Save the results for the repo (only text files created by the team, no library data):
 
 ```bash
 mkdir -p appendix/gls_soc
 cp syn/out_soc/gls/summary.txt syn/out_soc/gls/gls_paths.log appendix/gls_soc/
 ```
 
-Rồi chép `appendix/gls_soc/` về máy nhà bằng scp và commit.
+## 4. Variables of scripts/gls_soc.sh
 
-## 4. Các biến của scripts/gls_soc.sh
-
-| Biến | Mặc định | Ý nghĩa |
+| Variable | Default | Meaning |
 |------|----------|---------|
-| `SIM` | `xrun` | `xrun` hoặc `iverilog` |
-| `NETLIST` | `syn/out_soc/soc_top_netlist.v` | Netlist `soc_top` |
-| `GLS_LIB` | `~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v` | Model Verilog của cell |
-| `MACRO_V` | model thật nếu có (xrun), không thì `tb/models/sram_2k_macro.v` | Model `sram_2k_macro` |
-| `MACRO_MEM` | tự tìm | Tên mảng word trong `MACRO_V` |
-| `SDF` | rỗng (zero delay) | File SDF cho VER-08, bật timing check |
-| `SDF_MTM` | `MAXIMUM` | Giá trị nào trong bộ ba min:typ:max của SDF |
-| `HALF` | 5 | Nửa chu kỳ clock (ns) |
-| `T` | cả 71 test | Danh sách tên test |
-| `OUT` | `syn/out_soc/gls` | Thư mục chạy |
+| `SIM` | `xrun` | `xrun` or `iverilog` |
+| `NETLIST` | `syn/out_soc/soc_top_netlist.v` | `soc_top` netlist |
+| `GLS_LIB` | `~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v` | Verilog cell model |
+| `MACRO_V` | real model if present (xrun), otherwise `tb/models/sram_2k_macro.v` | `sram_2k_macro` model |
+| `MACRO_MEM` | auto-detected | Name of the word array in `MACRO_V` |
+| `SDF` | empty (zero delay) | SDF file for the SDF run, enables timing checks |
+| `SDF_MTM` | `MAXIMUM` | Which value of the min:typ:max triple in the SDF |
+| `HALF` | 5 | Clock half period (ns) |
+| `T` | all 71 tests | List of test names |
+| `OUT` | `syn/out_soc/gls` | Run directory |
 
-`bash scripts/gls_soc.sh --list` in danh sách file hex cần có.
+`bash scripts/gls_soc.sh --list` prints the list of required hex files.
 
-## 5. Kết quả
+## 5. Results
 
-### 5.1 Server, netlist Genus (19/11)
+### 5.1 Server, Genus netlist (19 Nov)
 
-- Netlist: `soc_top_netlist.v` của STA-04 (RTL `e60437a`, Genus 9 ns, 4068 flop, 136 ICG), ngày 14/11.
-- Xcelium 24.03, `slow_vdd1v0_basiccells.v`, model macro thật `sram_2k_macro.v` (mảng word tên `mem`).
-- Zero delay, clock 10 ns. Repo ở `a561331`.
+- Netlist: official `soc_top_netlist.v` (RTL `e60437a`, Genus 9 ns, 4068 flops, 136 ICGs), dated 14 Nov.
+- Xcelium 24.03, `slow_vdd1v0_basiccells.v`, real macro model `sram_2k_macro.v` (word array named `mem`).
+- Zero delay, 10 ns clock. Repo at `a561331`.
 
-| Test | Kết quả |
+| Test | Result |
 |------|---------|
-| `soc` | PASS, 2458 chu kỳ |
-| `rv32ui-p-add` | PASS, 590 chu kỳ |
-| Cả 71 test (fw-soc M1W1, fw-soc-c, riscv-tests rv32ui, rv32mi, rv32um) | **71 PASS, 0 FAIL** |
+| `soc` | PASS, 2458 cycles |
+| `rv32ui-p-add` | PASS, 590 cycles |
+| All 71 tests (fw-soc M1W1, fw-soc-c, riscv-tests rv32ui, rv32mi, rv32um) | **71 PASS, 0 FAIL** |
 
-Số chu kỳ trùng với lần chạy ở nhà trên netlist Yosys. Genus làm phẳng phân cấp phía trên macro thành một tên escape (`\u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac`). `gls_paths.py` vẫn tìm đúng 8 macro. Log ở `appendix/gls_soc/`.
+The cycle counts match the run at home on the Yosys netlist. Genus flattens the hierarchy above the macro into one escaped name (`\u_imem_u_sram_u_arr_g_multi.g_bank[0].u_mac`). `gls_paths.py` still finds all 8 macros. Logs are in `appendix/gls_soc/`.
 
-Lỗi gặp trên server: `python3` báo `undefined symbol: _Py_LegacyLocaleDetected` vì `LD_LIBRARY_PATH` của tool trỏ tới libpython khác. `gls_soc.sh` tự thử lại với `env -u LD_LIBRARY_PATH python3`.
+Error seen on the server: `python3` reported `undefined symbol: _Py_LegacyLocaleDetected` because the tool's `LD_LIBRARY_PATH` points to a different libpython. `gls_soc.sh` automatically retries with `env -u LD_LIBRARY_PATH python3`.
 
-### 5.2 Ở nhà, netlist Yosys (17/11)
+### 5.2 At home, Yosys netlist (17 Nov)
 
-Netlist Yosys của `soc_top` (`syn/yosys/gls_home.tcl`, cổng generic, giữ phân cấp, macro là black box), mô phỏng bằng Icarus với `simcells.v` và model macro ở nhà. Zero delay, clock 10 ns.
+Yosys netlist of `soc_top` (`syn/yosys/gls_home.tcl`, generic gates, hierarchy kept, macro as a black box), simulated with Icarus using `simcells.v` and the home macro model. Zero delay, 10 ns clock.
 
 | Test | GLS | RTL (fw-soc, fw-soc-c) |
 |------|-----|-----|
-| `soc` | PASS, 2458 chu kỳ | PASS, 2459 chu kỳ |
-| `soc_fw_rv32im` | PASS, 247980 chu kỳ | PASS, 247981 chu kỳ |
-| `rv32ui-p-add` | PASS, 590 chu kỳ | PASS |
-| `rv32um-p-div` | PASS, 488 chu kỳ | PASS |
-| `rv32ui-p-add` bị sửa (mã PASS đổi thành 7) | FAIL, `tohost = 0x00000007 (test 3)` | |
-| Cả 71 test | 71 PASS, 0 FAIL (20 phút) | 71 PASS (fw-soc M1W1 và fw-soc-c) |
+| `soc` | PASS, 2458 cycles | PASS, 2459 cycles |
+| `soc_fw_rv32im` | PASS, 247980 cycles | PASS, 247981 cycles |
+| `rv32ui-p-add` | PASS, 590 cycles | PASS |
+| `rv32um-p-div` | PASS, 488 cycles | PASS |
+| `rv32ui-p-add` modified (PASS code changed to 7) | FAIL, `tohost = 0x00000007 (test 3)` | |
+| All 71 tests | 71 PASS, 0 FAIL (20 minutes) | 71 PASS (fw-soc M1W1 and fw-soc-c) |
 
-Số chu kỳ lệch 1 vì ở GLS tb bắt lệnh ghi `tohost` ở cạnh xuống tại chân macro, sớm hơn RTL một chu kỳ.
+The cycle counts differ by 1 because in GLS the tb captures the `tohost` write on the falling edge at the macro pins, one cycle earlier than in RTL.
 
-Phép thử âm: sửa lệnh `li gp,1` của `RVTEST_PASS` trong file hex thành `li gp,7`. tb phải in FAIL với `tohost = 0x00000007 (test 3)`. Phép thử này cho thấy tb không báo PASS khi chương trình ghi sai mã.
+Negative test: the `li gp,1` instruction of `RVTEST_PASS` in the hex file was changed to `li gp,7`. The tb must print FAIL with `tohost = 0x00000007 (test 3)`. This test shows the tb does not report PASS when the program writes the wrong code.
 
-`gls_paths.py` đã thử trên netlist Yosys giữ phân cấp (tên `\g_multi.g_bank[0]` escape) và netlist phẳng (một tên escape cho mỗi macro).
+`gls_paths.py` was tried on the Yosys netlist with hierarchy kept (escaped name `\g_multi.g_bank[0]`) and on the flat netlist (one escaped name per macro).
 
-## 6. Giới hạn
+## 6. Limitations
 
-- Không kiểm tín hiệu nội bộ (thanh ghi, PC). Chỉ kiểm mã ghi vào `tohost`, X trên `uart_tx` và timeout.
-- Chỉ cấu hình M1W1, đúng cấu hình của netlist.
-- Zero delay chỉ kiểm chức năng. Timing kiểm bằng STA, và bằng GLS có SDF ở mục 8.
-- Icarus với netlist cổng chậm (khoảng 20 phút cho 250 nghìn chu kỳ). Xcelium nhanh hơn nhiều.
+- Internal signals (registers, PC) are not checked. Only the code written to `tohost`, X on `uart_tx` and timeout are checked.
+- Only the M1W1 configuration, which is the configuration of the netlist.
+- Zero delay checks function only. Timing is checked by STA, and by GLS with SDF in section 8.
+- Icarus with a gate netlist is slow (about 20 minutes for 250 thousand cycles). Xcelium is much faster.
 
-## 7. File
+## 7. Files
 
-| File | Nội dung |
+| File | Content |
 |------|----------|
-| `tb/soc/tb_soc.v` | Nhánh `` `ifdef GLS `` (nạp chương trình qua macro, bắt `tohost` ở chân DMEM) |
-| `scripts/gls_soc.sh` | Dịch một lần, chạy từng test, in bảng PASS/FAIL (`make gls-soc`) |
-| `scripts/gls_paths.py` | Tìm 8 macro (9 với `CORE1=1`) trong netlist, ghi `gls_paths.vh` |
-| `syn/yosys/gls_home.tcl` | Netlist Yosys để thử ở nhà (`make gls-soc-home`) |
+| `tb/soc/tb_soc.v` | The `` `ifdef GLS `` branch (loads programs through the macros, captures `tohost` at the DMEM pins) |
+| `scripts/gls_soc.sh` | Compiles once, runs each test, prints the PASS/FAIL table (`make gls-soc`) |
+| `scripts/gls_paths.py` | Finds the 8 macros (9 with `CORE1=1`) in the netlist, writes `gls_paths.vh` |
+| `syn/yosys/gls_home.tcl` | Yosys netlist for trials at home (`make gls-soc-home`) |
 
-## 8. GLS có SDF (VER-08)
+## 8. GLS with SDF
 
-Chạy netlist sau layout (sau ECO) với SDF của Innovus. Mục tiêu là kiểm netlist có delay thật vẫn chạy đúng ở 100 MHz và không có vi phạm timing trong mô phỏng.
+Run the post-layout netlist (after ECO) with the Innovus SDF. The goal is to check that the netlist with real delays still runs correctly at 100 MHz and has no timing violations in simulation.
 
-**Trạng thái (26/11):** xong. Trên server `gls-soc: 71 passed, 0 failed` với netlist và SDF sau ECO, clock 10 ns. Mọi test có số chu kỳ bằng RTL và 0 vi phạm timing sau khi reset nhả (mục 8.5, `appendix/gls_soc_sdf/`).
+**Status (26 Nov):** done. On the server `gls-soc: 71 passed, 0 failed` with the post-ECO netlist and SDF, 10 ns clock. Every test has the same cycle count as the RTL and 0 timing violations after reset release (section 8.5, `appendix/gls_soc_sdf/`).
 
-### 8.1 Khác với zero delay
+### 8.1 Differences from zero delay
 
-- Netlist là `pnr/out_soc_p9/soc_top_pnr.v`, không phải netlist Genus. Netlist sau layout có thêm buffer clock tree và cell sửa hold, nên phải đi đúng cặp với SDF của nó (`pnr/out_soc_p9/soc_top.sdf`, `write_sdf -view av_setup`, góc slow). Không dùng thư mục `pre_eco/`.
-- Model cell phải có khối `specify`. Model trong PDK (`~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v`) không có khối nào, chỉ mô tả chức năng, nên SDF không gán được delay cell vào đó. `make gls-soc-sdf` vì vậy mặc định dùng model gsclib045 đi kèm Stratus (`GLS_TIMING_LIB` trong Makefile, cùng thư mục với Stratus 24.01). Model này có 978 khối `specify` và có đủ 222 loại cell của netlist PnR.
-- Bật specify và timing check của model cell (không có `-nospecify -notimingchecks`). Test chỉ PASS khi chương trình ghi 1 vào `tohost` **và** có 0 vi phạm timing sau khi reset nhả.
-- Vi phạm trước khi reset nhả không được tính. tb in dòng `GLS: reset released at <t> PS` khi reset nhả. Script chỉ đếm các `Timing violation` có `Time:` từ thời điểm đó trở đi. Trước đó netlist đang đi từ X về giá trị reset và mạch còn đang reset, nên một check ở đây không phải đường timing thật. Số vi phạm trước reset vẫn được ghi trong log (dòng `NOTE:`) và trên dòng PASS.
-- tb bắt lệnh ghi `tohost` ở cạnh lên của clock tại port. Clock tới macro muộn hơn (qua clock tree), nên lúc đó chân macro vẫn giữ giá trị mà macro sắp chốt. Ở zero delay vẫn bắt ở cạnh xuống như trước. Vì vậy số chu kỳ có SDF bằng số của RTL, hơn zero delay 1 chu kỳ.
-- `$sdf_annotate` dùng giá trị `MAXIMUM` của bộ ba (đổi bằng `SDF_MTM`) và ghi `sdf_annotate.log`. Script chép SDF vào thư mục chạy trước khi đọc, vì Xcelium ghi bản SDF đã dịch cạnh file nó đọc.
-- Clock 10 ns (`HALF=5`), đúng tần số signoff. Có thể thử tần số cao hơn bằng `HALF`, ví dụ `HALF=4.5` cho 9 ns.
+- The netlist is `pnr/out_soc_p9/soc_top_pnr.v`, not the Genus netlist. The post-layout netlist has extra clock tree buffers and hold-fix cells, so it must be paired with its own SDF (`pnr/out_soc_p9/soc_top.sdf`, `write_sdf -view av_setup`, slow corner). Do not use the `pre_eco/` directory.
+- The cell model must have a `specify` block. The PDK model (`~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v`) has none, it describes function only, so the SDF cannot assign cell delays to it. `make gls-soc-sdf` therefore defaults to the gsclib045 model shipped with Stratus (`GLS_TIMING_LIB` in the Makefile, same directory as Stratus 24.01). This model has 978 `specify` blocks and covers all 222 cell types of the PnR netlist.
+- The specify blocks and timing checks of the cell model are enabled (no `-nospecify -notimingchecks`). A test PASSes only when the program writes 1 to `tohost` **and** there are 0 timing violations after reset release.
+- Violations before reset release are not counted. The tb prints the line `GLS: reset released at <t> PS` when reset is released. The script counts only the `Timing violation` lines whose `Time:` is from that moment on. Before that the netlist is going from X to the reset values and the circuit is still in reset, so a check there is not a real timing path. The number of violations before reset is still recorded in the log (`NOTE:` line) and on the PASS line.
+- The tb captures the `tohost` write on the rising clock edge at the port. The clock reaches the macro later (through the clock tree), so at that moment the macro pins still hold the value the macro is about to latch. At zero delay it still captures on the falling edge as before. Therefore the cycle count with SDF equals the RTL count, 1 cycle more than zero delay.
+- `$sdf_annotate` uses the `MAXIMUM` value of the triple (change with `SDF_MTM`) and writes `sdf_annotate.log`. The script copies the SDF into the run directory before reading it, because Xcelium writes the compiled SDF next to the file it reads.
+- The clock is 10 ns (`HALF=5`), the sign-off frequency. A higher frequency can be tried with `HALF`, for example `HALF=4.5` for 9 ns.
 
-### 8.2 Trên server
+### 8.2 On the server
 
-PnR `_p9` chạy trong clone có `pnr/out_soc_p9/`. Tìm thư mục đó trước:
+The `_p9` PnR run is in a clone that has `pnr/out_soc_p9/`. Locate that directory first:
 
 ```bash
-ls -la ~/RV32i-SoC/pnr/out_soc_p9/soc_top_pnr.v ~/RV32i-SoC/pnr/out_soc_p9/soc_top.sdf
+ls -la pnr/out_soc_p9/soc_top_pnr.v pnr/out_soc_p9/soc_top.sdf
 ```
 
-Chạy trong `~/RV32i-SoC-main`, chỉ đọc file PnR:
+Run in the main clone, reading only the PnR files:
 
 ```bash
-cd ~/RV32i-SoC-main && git pull
-P=~/RV32i-SoC/pnr/out_soc_p9
+git pull
+P=pnr/out_soc_p9
 NETLIST=$P/soc_top_pnr.v SDF=$P/soc_top.sdf make gls-soc-sdf T="soc rv32ui-p-add"
 nohup env NETLIST=$P/soc_top_pnr.v SDF=$P/soc_top.sdf make gls-soc-sdf > ~/gls_sdf_run.log 2>&1 &
 ```
 
-Nếu model Stratus nằm chỗ khác, thêm `GLS_LIB=<đường dẫn model có specify>`.
+If the Stratus model is elsewhere, add `GLS_LIB=<path of a model with specify>`.
 
-Đạt khi dòng cuối là `gls-soc: 71 passed, 0 failed` và mỗi dòng PASS ghi `0 timing violations`. Log ở `syn/out_soc/gls_sdf/`. Kiểm thêm `syn/out_soc/gls_sdf/sdf_annotate.first.log` (hoặc `elab.log`): số cell được annotate và không có lỗi `SDFNEP`, `SDFINF` hàng loạt.
+Pass when the last line is `gls-soc: 71 passed, 0 failed` and every PASS line shows `0 timing violations`. Logs are in `syn/out_soc/gls_sdf/`. Also check `syn/out_soc/gls_sdf/sdf_annotate.first.log` (or `elab.log`): the number of annotated cells and no mass of `SDFNEP`, `SDFINF` errors.
 
-Lưu kết quả cho repo:
+Save the results for the repo:
 
 ```bash
 mkdir -p appendix/gls_soc_sdf
@@ -184,167 +177,167 @@ cp syn/out_soc/gls_sdf/summary.txt syn/out_soc/gls_sdf/gls_paths.log appendix/gl
 grep -E '\*[WE],SDF|Annotat' syn/out_soc/gls_sdf/elab.log | sort | uniq -c > appendix/gls_soc_sdf/sdf_annotate_summary.txt
 ```
 
-Không đưa file SDF, netlist hay log có dữ liệu thư viện lên repo.
+Do not put SDF files, netlists or logs with library data in the repo.
 
-### 8.3 Nếu gặp lỗi
+### 8.3 If an error occurs
 
-- **Có timing violation:** script in 2 dòng đầu sau mỗi `Timing violation` (loại check, cell, thời điểm). Gửi phần đó để xem đó là đường thật (so với report Tempus của Phát) hay là input bất đồng bộ từ tb, như `rst_n` hoặc `uart_rx`, đã được false path trong `soc.sdc`.
-- **Elaboration báo SDF không khớp netlist:** kiểm netlist và SDF cùng một lần xuất (cùng ngày trong `ls -la`).
-- **Test timeout nhưng không có violation:** chạy riêng test đó với `HALF=10` (clock 20 ns). Nếu khi đó PASS thì đường đó không đạt 100 MHz trong mô phỏng, cần đối chiếu với STA.
+- **Timing violation:** the script prints the first 2 lines after each `Timing violation` (check type, cell, time). Compare them with the Tempus report to see whether it is a real path or an asynchronous input from the tb, such as `rst_n` or `uart_rx`, that is already a false path in `soc.sdc`.
+- **Elaboration reports an SDF/netlist mismatch:** check that the netlist and the SDF come from the same export (same date in `ls -la`).
+- **Test times out but there is no violation:** run that test alone with `HALF=10` (20 ns clock). If it then PASSes, that path does not meet 100 MHz in simulation and must be compared with STA.
 
-### 8.4 Kiểm ở nhà (21/11)
+### 8.4 Check at home (21 Nov)
 
-Icarus với netlist Yosys và một SDF rỗng (model `simcells.v` không có specify, nên không có delay thật): `soc`, `rv32ui-p-add`, `dma` PASS. Phép thử này chỉ cho thấy tb dịch được với `GLS_SDF`, gọi được `$sdf_annotate`, và phần bắt `tohost` ở cạnh lên đúng (2459 chu kỳ, bằng RTL). Zero delay không đổi (`soc` 2458 chu kỳ).
+Icarus with the Yosys netlist and an empty SDF (the `simcells.v` model has no specify, so there are no real delays): `soc`, `rv32ui-p-add`, `dma` PASS. This test only shows that the tb compiles with `GLS_SDF`, can call `$sdf_annotate`, and that the rising-edge `tohost` capture is correct (2459 cycles, equal to RTL). Zero delay is unchanged (`soc` 2458 cycles).
 
-### 8.5 Kết quả trên server (26/11)
+### 8.5 Results on the server (26 Nov)
 
-Netlist và SDF của `pnr/out_soc_p9` (18/11, sau ECO, `av_setup`), góc slow, `MAXIMUM`, clock 10 ns.
+Netlist and SDF of `pnr/out_soc_p9` (18 Nov, post-ECO, `av_setup`), slow corner, `MAXIMUM`, 10 ns clock.
 
-| Bước | Kết quả |
+| Step | Result |
 |------|---------|
-| Netlist PnR, zero delay (model PDK) | `soc` PASS, 2458 chu kỳ. Netlist sau layout đúng chức năng |
-| SDF với model PDK | timeout. Model không có `specify`, nên delay cell không được gán, chỉ còn delay dây, và mạch chạy sai |
-| SDF với model gsclib045 của Stratus | 71/71 PASS (`soc` 2459 chu kỳ, `rv32ui-p-add` 591 chu kỳ, bằng RTL), 0 vi phạm sau khi reset nhả |
+| PnR netlist, zero delay (PDK model) | `soc` PASS, 2458 cycles. The post-layout netlist is functionally correct |
+| SDF with the PDK model | timeout. The model has no `specify`, so cell delays are not assigned, only wire delays remain, and the circuit runs incorrectly |
+| SDF with the Stratus gsclib045 model | 71/71 PASS (`soc` 2459 cycles, `rv32ui-p-add` 591 cycles, equal to RTL), 0 violations after reset release |
 
-Vi phạm timing của lần chạy `soc`: 2 vi phạm hold, cả hai ở cạnh clock đầu tiên (5416 ps), khi reset đang giữ:
+Timing violations of the `soc` run: 2 hold violations, both at the first clock edge (5416 ps), while reset is held:
 
-- `u_uart_bcnt_reg[12]`: D đổi ở 5362 ps, hold yêu cầu 46 ps.
-- `u_uart_bcnt_reg[14]`: D đổi ở 5470 ps, hold yêu cầu 64 ps.
+- `u_uart_bcnt_reg[12]`: D changes at 5362 ps, hold requires 46 ps.
+- `u_uart_bcnt_reg[14]`: D changes at 5470 ps, hold requires 64 ps.
 
-Reset nhả sau đó nhiều chu kỳ. Hai vi phạm này là lúc netlist đi từ X về giá trị reset, không phải đường thật, nên không tính (mục 8.1). Sau khi reset nhả không có vi phạm nào.
+Reset is released many cycles later. These two violations occur while the netlist is going from X to the reset values, not on a real path, so they are not counted (section 8.1). After reset release there is no violation.
 
-Cảnh báo khi elaborate (`appendix/gls_soc_sdf/sdf_annotate_summary.txt`). Xcelium dừng in ở 1000 cảnh báo, nên số đếm bị cắt, số thật nhiều hơn:
+Warnings during elaboration (`appendix/gls_soc_sdf/sdf_annotate_summary.txt`). Xcelium stops printing at 1000 warnings, so the counts are truncated and the real numbers are larger:
 
-| Cảnh báo | Ở đâu | Nghĩa |
+| Warning | Where | Meaning |
 |----------|-------|-------|
-| `SDFNET` (500 dòng in ra) | flop có reset hoặc set: `DFFRHQX1` (netlist có khoảng 3680 cell này), `DFFRX1`, `DFFSX1`, `DFFSHQX1` | SDF ghi check `RECREM (posedge RN) (posedge CK)`. Model gsclib045 không có check `$recrem` này, nên check recovery/removal của chân reset không được kiểm. Delay của flop vẫn được gán |
-| `SDFNSB` (500 dòng in ra) | cả 8 `sram_2k_macro` | Model `sram_2k_macro.v` trong PDK không có khối `specify`. Macro không nhận delay từ SDF và không có check setup/hold ở chân macro. Dữ liệu đọc ra có ngay khi clock tới macro |
+| `SDFNET` (500 lines printed) | flops with reset or set: `DFFRHQX1` (the netlist has about 3680 of this cell), `DFFRX1`, `DFFSX1`, `DFFSHQX1` | The SDF has a check `RECREM (posedge RN) (posedge CK)`. The gsclib045 model has no such `$recrem` check, so the recovery/removal check of the reset pin is not verified. The flop delays are still assigned |
+| `SDFNSB` (500 lines printed) | all 8 `sram_2k_macro` | The `sram_2k_macro.v` model in the PDK has no `specify` block. The macro receives no delay from the SDF and has no setup/hold check at the macro pins. Read data is available as soon as the clock reaches the macro |
 
-Giới hạn của GLS có SDF vì vậy là:
+The limitations of GLS with SDF are therefore:
 
-- Không kiểm recovery/removal của reset. Reset vào chip qua bộ đồng bộ 2 flop, nên reset nhả đồng bộ với clock. Recovery/removal được kiểm bằng STA (Tempus).
-- Không kiểm setup/hold ở chân macro, và đường từ chân ra macro lạc quan về setup (macro không có delay clock tới Q). Đường vào và ra macro được kiểm bằng STA với file `.lib` của macro.
-- Mọi đường giữa các cell chuẩn có delay thật từ SDF và có check setup/hold. GLS có SDF kiểm các đường đó, cùng với việc netlist sau layout chạy đúng chức năng ở 100 MHz.
+- Reset recovery/removal is not checked. Reset enters the chip through a 2-flop synchronizer, so reset release is synchronous with the clock. Recovery/removal is checked by STA (Tempus).
+- Setup/hold at the macro pins is not checked, and the path from the macro output pins is optimistic for setup (the macro has no clock-to-Q delay). Paths into and out of the macro are checked by STA with the macro `.lib` file.
+- All paths between standard cells have real delays from the SDF and have setup/hold checks. GLS with SDF checks those paths, together with the post-layout netlist running correctly at 100 MHz.
 
 
-## 9. GLS có SDF ở hai góc max và min (VER-09)
+## 9. GLS with SDF at the max and min corners
 
-VER-08 chỉ chạy góc max: thư viện slow, SDF `av_setup`, giá trị `MAXIMUM`. Góc này kiểm setup. VER-09 thêm góc min để kiểm hold: thư viện fast, delay nhỏ nhất.
+The section 8 run covers only the max corner: slow library, `av_setup` SDF, `MAXIMUM` value. That corner checks setup. This run adds the min corner to check hold: fast library, smallest delays.
 
-**Trạng thái (26/11):** xong. Trên server, cả hai góc đều `gls-soc: 71 passed, 0 failed`, không có vi phạm timing sau khi reset nhả (mục 9.4, `appendix/gls_soc_sdf_minmax/`).
+**Status (26 Nov):** done. On the server, both corners give `gls-soc: 71 passed, 0 failed`, with no timing violations after reset release (section 9.4, `appendix/gls_soc_sdf_minmax/`).
 
-### 9.1 Hai lần chạy
+### 9.1 The two runs
 
-| Lần chạy | Model cell | SDF | Bộ ba | Kiểm chủ yếu | Thư mục |
+| Run | Cell model | SDF | Triple | Mainly checks | Directory |
 |----------|------------|-----|-------|--------------|---------|
-| max | gsclib045 `slow_vdd1v0_basicCells.v` | `soc_top.sdf` của Innovus (`av_setup`, slow, RC typical) | `MAXIMUM` | setup | `syn/out_soc/gls_sdf_max/` |
-| min | gsclib045 `fast_vdd1v0_basicCells.v` | `soc_top_hold.sdf` của Tempus (`av_hold`, fast, RC typical) | `MINIMUM` | hold | `syn/out_soc/gls_sdf_min/` |
+| max | gsclib045 `slow_vdd1v0_basicCells.v` | Innovus `soc_top.sdf` (`av_setup`, slow, RC typical) | `MAXIMUM` | setup | `syn/out_soc/gls_sdf_max/` |
+| min | gsclib045 `fast_vdd1v0_basicCells.v` | Tempus `soc_top_hold.sdf` (`av_hold`, fast, RC typical) | `MINIMUM` | hold | `syn/out_soc/gls_sdf_min/` |
 
-- Flow PnR (`pnr/scripts/run_all.tcl`) chỉ ghi SDF `av_setup`. SDF `av_hold` do `make sdf-soc-hold` tạo bằng Tempus (`sta/scripts/sdf_soc.tcl`). Script đọc đúng netlist và SPEF sau ECO của `pnr/out_soc_p9`, cùng `mmmc.view` của PnR và STA. Script chỉ đọc file PnR, không mở database của Innovus.
-- `write_sdf` dùng `-recompute_delay_calc`, để mỗi cung giữa hai chân có delay riêng, đúng như Tempus khuyên cho mô phỏng (cảnh báo `SDF-808` ở lần chạy đầu 26/11).
-- Script cũng ghi `soc_top_setup.sdf` bằng Tempus. File này dùng để so với SDF của Innovus nếu kết quả hai góc khác nhau bất thường.
-- SDC là `syn/constraints/soc.sdc` ở 10 ns. Delay trong SDF không phụ thuộc chu kỳ, SDC chỉ cần để Tempus dựng clock.
-- Cả hai lần chạy ở clock 10 ns, bật timing check, cùng quy tắc như VER-08: chỉ đếm vi phạm sau khi reset nhả (mục 8.1).
-- SDF hold có 259 delay dây (`INTERCONNECT`) âm, lớn nhất -6 ps. Ở góc fast, slew tại chân nhận tốt hơn tại chân lái, nên Tempus tính ra delay dây hơi âm. Xcelium không nhận delay âm và đặt 258 giá trị về 0 (cảnh báo `SDFNDP`). Sai lệch tối đa 6 ps, nhỏ hơn biên hold +20 ps của STA. Các timing check âm trong SDF (ví dụ `RECREM (-0.087)`) là hợp lệ và không bị đổi.
-- Thư viện SRAM chỉ có góc typical, và model `sram_2k_macro.v` không có `specify` (mục 8.5). Ở cả hai góc macro không có delay và không có check. Hold ở chân macro do STA kiểm (hold +0,020 ns, `docs/implementation/timing_results.md` mục 6).
+- The PnR flow (`pnr/scripts/run_all.tcl`) writes only the `av_setup` SDF. The `av_hold` SDF is produced by `make sdf-soc-hold` using Tempus (`sta/scripts/sdf_soc.tcl`). The script reads the post-ECO netlist and SPEF of `pnr/out_soc_p9`, together with the `mmmc.view` shared by PnR and STA. The script reads only PnR files and does not open the Innovus database.
+- `write_sdf` uses `-recompute_delay_calc`, so each arc between two pins has its own delay, as Tempus recommends for simulation (warning `SDF-808` in the first run on 26 Nov).
+- The script also writes `soc_top_setup.sdf` using Tempus. This file is for comparison with the Innovus SDF if the two corners give unusually different results.
+- The SDC is `syn/constraints/soc.sdc` at 10 ns. Delays in the SDF do not depend on the period, the SDC is only needed for Tempus to build the clock.
+- Both runs use a 10 ns clock with timing checks enabled, under the same rule as section 8: only violations after reset release are counted (section 8.1).
+- The hold SDF has 259 negative wire delays (`INTERCONNECT`), the largest -6 ps. At the fast corner the slew at the receiving pin is better than at the driving pin, so Tempus computes a slightly negative wire delay. Xcelium does not accept negative delays and sets 258 values to 0 (warning `SDFNDP`). The maximum error is 6 ps, smaller than the +20 ps hold margin of STA. Negative timing checks in the SDF (for example `RECREM (-0.087)`) are valid and are not changed.
+- The SRAM library has only the typical corner, and the `sram_2k_macro.v` model has no `specify` (section 8.5). At both corners the macro has no delay and no check. Hold at the macro pins is checked by STA (hold +0.020 ns, `docs/implementation/timing_results.md` section 6).
 
-### 9.2 Trên server
+### 9.2 On the server
 
 ```bash
-cd ~/RV32i-SoC-main && git pull
-P=$HOME/RV32i-SoC/pnr/out_soc_p9
+git pull
+P=pnr/out_soc_p9
 make sdf-soc-hold GLS_PNR=$P
 make gls-soc-sdf-minmax GLS_PNR=$P RUN=min T="soc rv32ui-p-add"
 nohup make gls-soc-sdf-minmax GLS_PNR=$P > ~/gls_minmax_run.log 2>&1 &
 ```
 
-- `sdf-soc-hold` in 2 dòng `SDF: hold ...` và `SDF: setup ...` có kích thước file. SDF và log ở `syn/out_soc/sdf_minmax/`.
-- Đạt khi cả hai lần chạy ghi `gls-soc: 71 passed, 0 failed`. Xem `grep -E '^=====|^gls-soc:' ~/gls_minmax_run.log`.
-- Chạy một góc: `RUN=max` hoặc `RUN=min`.
+- `sdf-soc-hold` prints 2 lines, `SDF: hold ...` and `SDF: setup ...`, with the file sizes. The SDFs and the log are in `syn/out_soc/sdf_minmax/`.
+- Pass when both runs report `gls-soc: 71 passed, 0 failed`. See `grep -E '^=====|^gls-soc:' ~/gls_minmax_run.log`.
+- To run a single corner: `RUN=max` or `RUN=min`.
 
-Lưu kết quả cho repo:
+Save the results for the repo:
 
 ```bash
 for c in max min; do mkdir -p appendix/gls_soc_sdf_minmax/$c; cp syn/out_soc/gls_sdf_$c/summary.txt appendix/gls_soc_sdf_minmax/$c/; grep -E '\*[WE],SDF' syn/out_soc/gls_sdf_$c/elab.log | sed -E 's/.*(\*[WE],[A-Z]+).*of module ([A-Za-z0-9_]+).*/\1 \2/; t; s/.*(\*[WE],[A-Z]+).*/\1/' | sort | uniq -c > appendix/gls_soc_sdf_minmax/$c/sdf_annotate_summary.txt; done
 grep -hE '^(SDF|WARNING)' syn/out_soc/sdf_minmax/tempus.out > appendix/gls_soc_sdf_minmax/tempus_sdf.txt
 ```
 
-Không đưa SDF, netlist, SPEF hay log có dữ liệu thư viện lên repo.
+Do not put SDF files, netlists, SPEF files or logs with library data in the repo.
 
-### 9.3 Nếu gặp lỗi
+### 9.3 If an error occurs
 
-- **`sdf-soc-hold` không ghi SDF:** xem `syn/out_soc/sdf_minmax/tempus.log`, tìm dòng `ERROR` hoặc `WARNING: command "write_sdf`.
-- **Góc min có vi phạm hold:** gửi dòng `Scope:` và `Time:` của vi phạm. So với `hold.rpt` của Tempus ở `appendix/sta_soc_p9_sta05/route_10_cross/`. STA báo hold dư +0,020 ns, nên một vi phạm trong mô phỏng là đường mà STA và GLS hiểu khác nhau, thường là đường bất đồng bộ đã false path.
-- **Góc min timeout nhưng không có vi phạm:** chạy test đó với `TRACE=50` để so chân macro với lần chạy max.
+- **`sdf-soc-hold` does not write the SDF:** see `syn/out_soc/sdf_minmax/tempus.log`, look for `ERROR` or `WARNING: command "write_sdf`.
+- **The min corner has a hold violation:** take the `Scope:` and `Time:` lines of the violation. Compare with the Tempus `hold.rpt` in `appendix/sta_soc_p9_sta05/route_10_cross/`. STA reports a hold margin of +0.020 ns, so a violation in simulation is a path that STA and GLS interpret differently, usually an asynchronous path that is a false path.
+- **The min corner times out but there is no violation:** run that test with `TRACE=50` to compare the macro pins with the max run.
 
-### 9.4 Kết quả trên server (26/11)
+### 9.4 Results on the server (26 Nov)
 
-Netlist sau ECO của `pnr/out_soc_p9`, clock 10 ns, bật timing check. Chạy bằng `make gls-soc-sdf-minmax`, xong lúc 10:51.
+Post-ECO netlist of `pnr/out_soc_p9`, 10 ns clock, timing checks enabled. Run with `make gls-soc-sdf-minmax`, finished at 10:51.
 
-| Góc | Model, SDF | Kết quả | Vi phạm trước reset nhả | Cảnh báo SDF |
+| Corner | Model, SDF | Result | Violations before reset release | SDF warnings |
 |-----|------------|---------|-------------------------|--------------|
-| max | slow, `av_setup` của Innovus, `MAXIMUM` | 71/71 PASS, số chu kỳ bằng RTL, 0 vi phạm | 2 (hold ở `u_uart_bcnt_reg`, như mục 8.5) | `SDFNET` (RECREM), `SDFNSB` (macro) |
-| min | fast, `av_hold` của Tempus, `MINIMUM` | 71/71 PASS, số chu kỳ bằng RTL, 0 vi phạm | 0 | như góc max, thêm 258 `SDFNDP` (delay dây âm đặt về 0, mục 9.1) |
+| max | slow, Innovus `av_setup`, `MAXIMUM` | 71/71 PASS, cycle counts equal to RTL, 0 violations | 2 (hold at `u_uart_bcnt_reg`, as in section 8.5) | `SDFNET` (RECREM), `SDFNSB` (macro) |
+| min | fast, Tempus `av_hold`, `MINIMUM` | 71/71 PASS, cycle counts equal to RTL, 0 violations | 0 | same as the max corner, plus 258 `SDFNDP` (negative wire delays set to 0, section 9.1) |
 
-Kết luận: netlist sau layout chạy đúng 71 chương trình ở cả delay lớn nhất (góc slow) và delay nhỏ nhất (góc fast). Mọi đường giữa các cell chuẩn đạt setup ở góc max và đạt hold ở góc min. Hai giới hạn của mục 8.5 vẫn còn (không kiểm recovery/removal, không có timing ở macro), và các phần đó do STA kiểm.
+Conclusion: the post-layout netlist runs all 71 programs correctly at both the largest delays (slow corner) and the smallest delays (fast corner). All paths between standard cells meet setup at the max corner and meet hold at the min corner. The two limitations of section 8.5 remain (no recovery/removal check, no timing at the macro), and STA checks those parts.
 
-## 10. V2: GLS có SDF phải dùng model Stratus (11/12)
+## 10. V2: GLS with SDF must use the Stratus model
 
-**Quy tắc bắt buộc:** mọi lần GLS có SDF phải đặt `GLS_LIB` là model Stratus (`gsclib045_svt`, có `specify`). Không dùng số của lần chạy SDF với model PDK.
+**Mandatory rule:** every GLS with SDF must set `GLS_LIB` to the Stratus model (`gsclib045_svt`, which has `specify`). Do not use the figures of an SDF run with the PDK model.
 
-Gọi thẳng `scripts/gls_soc.sh` với `SDF=...` mà không đặt `GLS_LIB` thì script dùng model PDK (`~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v`). Model này không có khối `specify` (mục 8.1), nên SDF chỉ gán được delay dây. CPU kẹt từ chu kỳ 0, test hết giờ mà log vẫn ghi 0 vi phạm timing. Số 0 này không có nghĩa, vì model không có timing check nào để báo. `make gls-soc-sdf` và `make gls-soc-sdf-minmax` không bị, vì Makefile đặt sẵn model Stratus.
+Calling `scripts/gls_soc.sh` directly with `SDF=...` without setting `GLS_LIB` makes the script use the PDK model (`~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v`). This model has no `specify` block (section 8.1), so the SDF can only assign wire delays. The CPU is stuck from cycle 0, the test times out, yet the log still reports 0 timing violations. This 0 is meaningless, because the model has no timing check to report one. `make gls-soc-sdf` and `make gls-soc-sdf-minmax` are not affected, because the Makefile presets the Stratus model.
 
-### 10.1 Lệnh đúng
+### 10.1 Correct commands
 
 ```bash
 STR=/home/eda/cadence/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog
-# Góc setup
+# Setup corner
 NETLIST=$P/soc_top_pnr.v SDF=$P/soc_top.sdf SDF_MTM=MAXIMUM \
-  GLS_LIB=$STR/slow_vdd1v0_basicCells.v OUT=syn/<thư mục> bash scripts/gls_soc.sh
-# Góc hold, SDF av_hold của make sdf-soc-hold
+  GLS_LIB=$STR/slow_vdd1v0_basicCells.v OUT=syn/<directory> bash scripts/gls_soc.sh
+# Hold corner, av_hold SDF from make sdf-soc-hold
 NETLIST=$P/soc_top_pnr.v SDF=<soc_top_hold.sdf> SDF_MTM=MINIMUM \
-  GLS_LIB=$STR/fast_vdd1v0_basicCells.v OUT=syn/<thư mục> bash scripts/gls_soc.sh
+  GLS_LIB=$STR/fast_vdd1v0_basicCells.v OUT=syn/<directory> bash scripts/gls_soc.sh
 ```
 
-Kiểm model đã nạp trước khi tin kết quả. Tên của Stratus viết `basicCells`, tên của PDK viết `basiccells`:
+Check which model was loaded before trusting the result. The Stratus name is spelled `basicCells`, the PDK name is spelled `basiccells`:
 
 ```bash
 grep -oE '[^ ]*basic[Cc]ells\.v' <OUT>/elab.log | sort -u
 ```
 
-### 10.2 Kết quả V2-13 và V2-F (12/12 đến 14/12)
+### 10.2 Results for the V2 `_v2_12` layout and the V2 frequency sweep (12 Dec to 14 Dec)
 
-Các lần chạy để tìm nguyên nhân (11/12):
+Runs to find the cause (11 Dec):
 
-| Netlist | Model cell | SDF | Kết quả |
+| Netlist | Cell model | SDF | Result |
 |---------|------------|-----|---------|
-| Layout V2-13 `_v2_12` | PDK | không (zero delay) | CoreMark, Dhrystone PASS |
-| Layout V2-13 `_v2_12` | PDK | có | CoreMark, Dhrystone timeout ở 2 000 000 chu kỳ, 0 vi phạm |
-| Genus | PDK | có | timeout |
-| Layout `_ctrl` | Stratus | có | PASS |
+| `_v2_12` layout | PDK | none (zero delay) | CoreMark, Dhrystone PASS |
+| `_v2_12` layout | PDK | yes | CoreMark, Dhrystone timeout at 2,000,000 cycles, 0 violations |
+| Genus | PDK | yes | timeout |
+| `_ctrl` layout | Stratus | yes | PASS |
 
-- Log của lần timeout nạp `slow_vdd1v0_basiccells.v` (PDK), có 1 000 cảnh báo `SDFNSB` và 736 `SDFNDP`. Con số tròn 1 000 có thể do Xcelium dừng in (mục 8.5), nên số thật có thể nhiều hơn. Trong lần chạy đúng ở mục 8.5, `SDFNSB` chỉ có ở 8 macro SRAM.
-- Zero delay PASS nên netlist đúng chức năng. Netlist Genus với SDF cũng timeout, nên lỗi không phải do layout V2-13. Lần `_ctrl` PASS nạp model Stratus. Đây là đúng hiện tượng đã gặp ở V1 (mục 8.5, dòng "SDF với model PDK").
+- The log of the timeout run loaded `slow_vdd1v0_basiccells.v` (PDK), with 1,000 `SDFNSB` warnings and 736 `SDFNDP`. The round number 1,000 may be due to Xcelium stopping printing (section 8.5), so the real number may be larger. In the correct run of section 8.5, `SDFNSB` appears only for the 8 SRAM macros.
+- Zero delay PASSes, so the netlist is functionally correct. The Genus netlist with SDF also times out, so the fault is not in the `_v2_12` layout. The `_ctrl` run PASSes and loaded the Stratus model. This is exactly the behavior seen in V1 (section 8.5, row "SDF with the PDK model").
 
-**V2-13 `_v2_12` với model Stratus**, clock 10 ns, bật timing check. Cả ba lần đều PASS, 0 vi phạm sau khi reset nhả:
+**`_v2_12` layout with the Stratus model**, 10 ns clock, timing checks enabled. All three runs PASS, 0 violations after reset release:
 
-| Lần chạy | Model, SDF | Kết quả | Vi phạm trước reset nhả | Thư mục trên server |
+| Run | Model, SDF | Result | Violations before reset release | Directory on the server |
 |----------|------------|---------|------------------------:|---------------------|
 | Benchmark | slow, `MAXIMUM` | CoreMark, Dhrystone 2/2 PASS | 4 | `syn/out_gls_v212_stratus` |
 | max | slow, `MAXIMUM` | **82/82 PASS** | 4 | `syn/out_gls_v212_all` |
 | min | fast, `MINIMUM` | **82/82 PASS** | 0 | `syn/out_gls_v212_min` |
 
-CoreMark chạy 1 040 708 chu kỳ, Dhrystone 378 276, `accel_bench` 186 673, bằng số của RTL (`docs/evaluation/ppa_results.md` mục 10.4). Summary ở `appendix/gls_soc_v2_12_sdf/`. Lần chạy benchmark cũng ghi SAIF cho `docs/implementation/power_results.md` mục 10.
+CoreMark runs 1,040,708 cycles, Dhrystone 378,276, `accel_bench` 186,673, equal to the RTL figures (`docs/evaluation/ppa_results.md` section 10.4). Summaries are in `appendix/gls_soc_v2_12_sdf/`. The benchmark run also records SAIF for `docs/implementation/power_results.md` section 10.
 
-**V2-F**, hai bản chạy đủ 82 test ở hai góc, cùng model và clock:
+**V2 frequency sweep**, two builds run through all 82 tests at the two corners, with the same model and clock:
 
-| Bản | Benchmark (max) | max | min |
+| Build | Benchmark (max) | max | min |
 |-----|-----------------|-----|-----|
 | `p52` | 3/3 PASS | 81/82, `spi_pwm` FAIL | 81/82, `spi_pwm` FAIL |
 | `opt52` | 3/3 PASS | **82/82 PASS** | **82/82 PASS** |
 
-- `p52` hỏng `spi_pwm` ở cả hai góc với cùng một dòng `uart_tx = X (gate level, cycle 2025)`. Cả 69 vi phạm của mỗi lần chạy nằm ở một flop, `u_gpio_in_s1_reg[15]`, tầng đầu của bộ đồng bộ GPIO. Chân D đổi trước cạnh clock 21 ps ở góc max và 18 ps ở góc min, rơi vào cửa sổ setup/hold, nên flop ra X.
-- `tb_soc` nối `pwm_o` về `gpio_i[15]` không có delay. `soc.sdc` đặt false path cho `gpio_i`, vì đây là ngõ vào bất đồng bộ, nên Tempus không báo đường này. Trên chip, bộ đồng bộ 2 flop xử lý trường hợp này, còn mô phỏng thì truyền tiếp X. X nhiều khả năng ra `uart_tx` khi firmware đọc GPIO, nhóm chưa dò dạng sóng để xác nhận. Kết quả vẫn ghi là FAIL.
-- `opt52` PASS ở góc min dù hold của Tempus âm (−0,175 ns theo `soc.sdc`). GLS chỉ kiểm những đường mà chương trình kích hoạt và không cộng uncertainty, nên không thay được STA.
-- `p48`, `opt48`, `opt50` chỉ chạy benchmark ở góc max, 3/3 PASS. `opt46` hết giờ ở CoreMark và Dhrystone, có vi phạm timing, và bị cắt ở giới hạn 8 giờ trước khi xong `accel_bench` (`docs/evaluation/ppa_results.md` mục 10.2).
-- Summary ở `appendix/v2f_survey/<bản>/gls/`.
+- `p52` fails `spi_pwm` at both corners with the same line `uart_tx = X (gate level, cycle 2025)`. All 69 violations of each run are at one flop, `u_gpio_in_s1_reg[15]`, the first stage of the GPIO synchronizer. Pin D changes 21 ps before the clock edge at the max corner and 18 ps at the min corner, falling in the setup/hold window, so the flop outputs X.
+- `tb_soc` connects `pwm_o` back to `gpio_i[15]` with no delay. `soc.sdc` sets a false path on `gpio_i`, because it is an asynchronous input, so Tempus does not report this path. On the chip, the 2-flop synchronizer handles this case, while the simulation propagates X. The X most likely reaches `uart_tx` when the firmware reads GPIO; the waveform has not been traced to confirm this. The result is still recorded as FAIL.
+- `opt52` PASSes at the min corner although the Tempus hold is negative (-0.175 ns per `soc.sdc`). GLS checks only the paths that the program exercises and does not add uncertainty, so it cannot replace STA.
+- `p48`, `opt48`, `opt50` ran only the benchmark at the max corner, 3/3 PASS. `opt46` timed out in CoreMark and Dhrystone, had timing violations, and was cut at the 8-hour limit before finishing `accel_bench` (`docs/evaluation/ppa_results.md` section 10.2).
+- Summaries are in `appendix/v2f_survey/<build>/gls/`.

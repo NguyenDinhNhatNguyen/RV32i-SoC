@@ -1,25 +1,25 @@
-# Script tiện ích
+# Utility scripts
 
-| Script | Việc | Chạy ở |
+| Script | Purpose | Runs on |
 | --- | --- | --- |
-| `eda.sh` | Bật, tắt container và chạy lệnh trong đó (`start`, `status`, `check`, `run`, `wave`, `stop`) | Nhà (WSL) |
-| `core_run.sh`, `bus_run.sh`, `soc_run.sh` | Chạy một bài mô phỏng, được `make fw-*` gọi | Container |
-| `bench_soc_run.sh` | Chạy một benchmark trên `tb_soc`, được `make bench-soc` gọi | Container |
-| `gls_core.sh` | GLS netlist `rv32_core` với `tb_core -DGLS`, rv32ui và rv32um (`make gls-core`, `docs/implementation/core_synthesis.md`) | Server trường |
-| `arch_run.sh` | Chạy một bài riscv-arch-test | Container |
-| `elf2hex.py` | Tách ELF thành ảnh IMEM, DMEM cho `$readmemh` | Container |
-| `gen_boot_rom.py` | ELF của bootloader ra `rtl/mem/boot_rom_init.vh` (`make boot-gen`) | Container |
-| `uart_pack.py` | Đóng gói ELF (mỗi section một gói) hoặc `.bin` theo giao thức bootloader, hoặc gửi xuống board | Bất kỳ |
-| `isa_status.py` | Lập bảng kết quả riscv-tests | Container |
-| `trace_cmp.py` | So sánh vết lệnh hoàn tất (`+trace` trên `tb_core`) giữa lõi 3 tầng và lõi 5 tầng, tự đồng bộ lại qua vùng phụ thuộc thời gian (V2-11) | Bất kỳ |
-| `trace_run.sh` | Chạy một bài `make trace-core`: mô phỏng lõi 3 tầng và các chế độ lõi 5 tầng với `+trace`, gọi `trace_cmp.py` (V2-11) | Container / WSL |
-| `yosys_summary.sh`, `get_nangate45.sh` | Tóm tắt Yosys, tải thư viện Nangate45 mở | Container |
-| `ppa_table.py` | Gom số PPA từ report Genus, Innovus | Bất kỳ |
-| `macro_info.sh` | Tóm tắt SRAM macro, không copy file thư viện | Server trường |
-| `save_reports.sh` | Chép report văn bản vào `appendix/`, bỏ qua netlist, SPEF, GDS (`make save-pnr-soc`) | Server trường |
-| `regress.sh` | Chạy toàn bộ regression, in bảng PASS/FAIL (`make regress`, VER-05) | Container |
-| `gls_soc.sh` | GLS netlist `soc_top` với `tb_soc -DGLS` (`make gls-soc`, VER-07), có SAIF (`make gls-soc-saif`, PWR-01), có SDF (`make gls-soc-sdf`, VER-08, và `make gls-soc-sdf-minmax`, VER-09) | Server (xrun), container (Icarus) |
-| `gls_paths.py` | Tìm 8 macro SRAM trong netlist, ghi `gls_paths.vh` cho `tb_soc` | Cả hai |
-| `power_soc.sh` | Genus tính công suất cho từng SAIF và toggle rate mặc định, bảng `summary.md` (`make power-soc`, PWR-01) | Server |
-| `soc_cov.sh` | Coverage line, toggle và SVA của `soc_top` bằng Verilator (`make cov-soc`, VER-05) | Container |
-| `hal_lint.sh` | Lint HAL cho `soc_top`, đếm thông báo theo mức và rule (`make lint-hal`, VER-03) | Server trường |
+| `eda.sh` | Start and stop the container and run commands inside it (`start`, `status`, `check`, `run`, `wave`, `stop`) | Home (WSL) |
+| `core_run.sh`, `bus_run.sh`, `soc_run.sh` | Run one simulation, called by `make fw-*` | Container |
+| `bench_soc_run.sh` | Run one benchmark on `tb_soc`, called by `make bench-soc` | Container |
+| `gls_core.sh` | Gate-level simulation of the `rv32_core` netlist with `tb_core -DGLS`, rv32ui and rv32um (`make gls-core`, `docs/implementation/core_synthesis.md`) | Lab server |
+| `arch_run.sh` | Run one riscv-arch-test test | Container |
+| `elf2hex.py` | Split an ELF into IMEM and DMEM images for `$readmemh` | Container |
+| `gen_boot_rom.py` | Turn the bootloader ELF into `rtl/mem/boot_rom_init.vh` (`make boot-gen`) | Container |
+| `uart_pack.py` | Pack an ELF (one packet per section) or a `.bin` with the bootloader protocol, or send it to the board | Any |
+| `isa_status.py` | Build the riscv-tests result table | Container |
+| `trace_cmp.py` | Compare the retired-instruction trace (`+trace` on `tb_core`) of the 3-stage and 5-stage cores, resynchronising across timing-dependent regions | Any |
+| `trace_run.sh` | Run one `make trace-core` test: simulate the 3-stage core and the 5-stage modes with `+trace`, then call `trace_cmp.py` | Container / WSL |
+| `yosys_summary.sh`, `get_nangate45.sh` | Summarise Yosys results, download the open Nangate45 library | Container |
+| `ppa_table.py` | Collect PPA numbers from Genus and Innovus reports | Any |
+| `macro_info.sh` | Summarise the SRAM macro without copying library files | Lab server |
+| `save_reports.sh` | Copy text reports into `appendix/`, skipping netlists, SPEF and GDS (`make save-pnr-soc`) | Lab server |
+| `regress.sh` | Run the whole regression and print a PASS/FAIL table (`make regress`) | Container |
+| `gls_soc.sh` | Gate-level simulation of the `soc_top` netlist with `tb_soc -DGLS` (`make gls-soc`), with SAIF (`make gls-soc-saif`), with SDF (`make gls-soc-sdf` and `make gls-soc-sdf-minmax`) | Server (xrun), container (Icarus) |
+| `gls_paths.py` | Find the 8 SRAM macros in the netlist and write `gls_paths.vh` for `tb_soc` | Both |
+| `power_soc.sh` | Genus power for each SAIF and for the default toggle rate, `summary.md` table (`make power-soc`) | Server |
+| `soc_cov.sh` | Line, toggle and SVA coverage of `soc_top` with Verilator (`make cov-soc`) | Container |
+| `hal_lint.sh` | HAL lint for `soc_top`, counts messages by severity and rule (`make lint-hal`) | Lab server |

@@ -1,254 +1,254 @@
-# Theo dõi PnR `soc_top`
+# PnR tracking for `soc_top`
 
-Danh sách việc PnR sau buổi trường 29–30/10, theo bản tổng hợp của Phát ngày 30/10. Cập nhật 26/11. Floorplan và số liệu chi tiết ở `docs/design/floorplan.md`, cách chạy ở `docs/implementation/flow_guide.md`.
+PnR task list after the lab sessions of 29-30 Oct. Updated 26 Nov. The floorplan and detailed numbers are in `docs/design/floorplan.md`, how to run is in `docs/implementation/flow_guide.md`.
 
-## 1. Tình trạng từng mục
+## 1. Status of each item
 
-| # | Vấn đề | Trạng thái | Đã làm hoặc còn lại |
+| # | Issue | Status | Done or remaining |
 | --- | --- | --- | --- |
-| 1 | GDS, SPEF và netlist sau PnR của `soc_top` bị đưa lên repo công khai (commit 29/10) | Xong 31/10 | Đã xoá khỏi repo và khỏi lịch sử Git. `.gitignore` chặn các file này ở mọi thư mục kể cả `appendix/`. Xem mục 2 |
-| 2 | Netlist `soc_top` đã đổi sau lần PnR 29/10 (bản giữ flop cho LEC, sắp có bản buffer mạng reset) | Xong 12/11 | Phát chạy lại `make synth-soc` ngày 31/10 và 12/11 (commit `eced27a`, có DMA, SPI, PWM, I2C): giữ flop, mạng reset có buffer, 0 `CLKBUFX2` (`docs/implementation/timing_results.md` mục 1). `make pnr-soc` đã chạy trên netlist 12/11, kết quả ở mục 4 |
-| 3 | `run_all.tcl` chưa gọi `soc_floorplan.tcl`, macro do Innovus tự đặt | Xong 31/10 | `make pnr-soc` chạy `run_all.tcl` với `TOP=soc_top` và gọi `soc_floorplan.tcl` |
-| 4 | 1220 cell `CLKBUFX2` trong netlist PnR | Xong 31/10 | `CLKBUFX2` bị cấm ngay sau `init_design`, trước mọi bước tối ưu. 11 cell còn lại từ Genus đã hết từ 31/10, vì `CLKBUFX2` có trong `DONT_USE_CELLS` của `config.tcl` |
-| 5 | `run_all.tcl` bị đổi cứng sang `soc_top`, `make pnr-accel` hỏng | Xong 31/10 | Chọn khối bằng biến `TOP`. `make pnr-accel` dùng `TOP=accel_wrapper` như cũ |
-| 6 | Hold trước CTS: 1081 đường vi phạm, xấu nhất −0,147 ns ở chân CEN của macro IMEM. Removal trước layout chỉ dư 6 ps (Tempus 31/10) | Xong 13/11 | `run_all.tcl` sửa hold sau CTS và sau route, với biên `holdTargetSlack 0.020` (04/11). Chạy 12/11: hold +0,020 ns (sau CTS) và +0,019 ns (sau route), removal +0,029 ns (Tempus). Riêng `slack_summary.txt` ghi `n/a` cho hold và removal, vì Innovus chỉ báo hai loại này ở chế độ hold (lỗi TCLCMD-1045). Đã sửa `slack_reports` trong `run_all.tcl` (chuyển sang `setAnalysisMode -checkType hold` khi đo hold và removal). Kiểm trên `DBS/route.enc` ngày 12/11: setup −0,027, hold +0,019, recovery +17,869, removal +0,026 ns. Chạy lại `make pnr-soc` ngày 13/11 (commit `7715481`): `slack_summary.txt` ghi đủ hold +0,020 và removal +0,023 ns sau CTS, hold +0,019 và removal +0,028 ns sau route |
-| 7 | Chưa có report timing, DRC của `soc_top` trong repo. Ảnh layout có 5 dấu X trắng | Xong 12/11 | Report đã ở `appendix/pnr_soc/` (commit `7691865`). Ảnh 12/11 có 12 dấu X thẳng hàng ở mép trên vành macro IMEM. Đó là 12 đoạn dây VDD Metal7 dài 0 (xem mục 4), không phải lỗi DRC |
-| 8 | Diện tích logic thật 53 408 µm², lõi tính theo số cũ | Xong 31/10 | Lõi đúng là 394 × 395 µm ở mật độ 70%, nới thành 397 × 400 µm ngày 07/11 khi có SPI, PWM, rồi 402 × 404 µm cùng ngày khi bật DMA, 405 × 405 µm ngày 10/11 khi ghép I2C (4 chân mới). Lõi 524 × 523 µm của lần 29/10 tính sai (nhập tổng có cả macro vào `--std-area`) |
-| 9 | `appendix/macro_check/sram_2k_macro_20261030.txt` còn trên server | Xong 12/11 | Đã commit trong `7691865`. Hướng macro không còn phụ thuộc file này: `soc_floorplan.tcl` tự đọc cạnh có chân tín hiệu từ LEF (31/10). Log Innovus in lớp chân VDD/VSS để kiểm lớp ring |
+| 1 | GDS, SPEF and post-PnR netlist of `soc_top` were pushed to the public repo (commit of 29 Oct) | Done 31 Oct | Removed from the repo and from the Git history. `.gitignore` blocks these files in every directory including `appendix/`. See section 2 |
+| 2 | The `soc_top` netlist changed after the PnR run of 29 Oct (a version keeping flops for LEC, with a reset-network buffered version coming) | Done 12 Nov | `make synth-soc` was re-run on 31 Oct and 12 Nov (commit `eced27a`, with DMA, SPI, PWM, I2C): flops kept, reset network buffered, 0 `CLKBUFX2` (`docs/implementation/timing_results.md` section 1). `make pnr-soc` ran on the 12 Nov netlist, results in section 4 |
+| 3 | `run_all.tcl` did not call `soc_floorplan.tcl`, macros were placed by Innovus itself | Done 31 Oct | `make pnr-soc` runs `run_all.tcl` with `TOP=soc_top` and calls `soc_floorplan.tcl` |
+| 4 | 1220 `CLKBUFX2` cells in the PnR netlist | Done 31 Oct | `CLKBUFX2` is marked don't-use right after `init_design`, before any optimisation step. The 11 remaining cells from Genus are gone since 31 Oct, because `CLKBUFX2` is in `DONT_USE_CELLS` of `config.tcl` |
+| 5 | `run_all.tcl` was hard-coded to `soc_top`, `make pnr-accel` broken | Done 31 Oct | The block is selected with the variable `TOP`. `make pnr-accel` uses `TOP=accel_wrapper` as before |
+| 6 | Hold before CTS: 1081 violating paths, worst −0.147 ns at the CEN pin of the IMEM macro. Removal before layout had only 6 ps margin (Tempus, 31 Oct) | Done 13 Nov | `run_all.tcl` fixes hold after CTS and after route, with margin `holdTargetSlack 0.020` (4 Nov). Run of 12 Nov: hold +0.020 ns (after CTS) and +0.019 ns (after route), removal +0.029 ns (Tempus). Only `slack_summary.txt` shows `n/a` for hold and removal, because Innovus reports these two only in hold mode (error TCLCMD-1045). `slack_reports` in `run_all.tcl` was fixed (it switches to `setAnalysisMode -checkType hold` when measuring hold and removal). Checked on `DBS/route.enc` on 12 Nov: setup −0.027, hold +0.019, recovery +17.869, removal +0.026 ns. Re-ran `make pnr-soc` on 13 Nov (commit `7715481`): `slack_summary.txt` now shows hold +0.020 and removal +0.023 ns after CTS, hold +0.019 and removal +0.028 ns after route |
+| 7 | No timing or DRC reports of `soc_top` in the repo. The layout image has 5 white X marks | Done 12 Nov | Reports are in `appendix/pnr_soc/` (commit `7691865`). The 12 Nov image has 12 X marks in a line on the top edge of the IMEM macro ring. They are 12 zero-length VDD Metal7 wire segments (see section 4), not DRC errors |
+| 8 | Real logic area 53,408 µm², core computed from the old number | Done 31 Oct | The correct core is 394 × 395 µm at 70% density, enlarged to 397 × 400 µm on 7 Nov with SPI, PWM, then 402 × 404 µm the same day when DMA was enabled, and 405 × 405 µm on 10 Nov when I2C was merged (4 new pins). The 524 × 523 µm core of the 29 Oct run was computed wrongly (the total including macros was entered into `--std-area`) |
+| 9 | `appendix/macro_check/sram_2k_macro_20261030.txt` was still on the server | Done 12 Nov | Committed in `7691865`. The macro orientation no longer depends on this file: `soc_floorplan.tcl` reads the signal-pin edge from the LEF itself (31 Oct). The Innovus log prints the VDD/VSS pin layer to check the ring layer |
 
-## 2. File bản quyền trong repo (31/10)
+## 2. Copyrighted files in the repo (31 Oct)
 
-Nhóm thống nhất giữ repo công khai, sửa `.gitignore` và xoá file dựng từ PDK:
+The repo stays public, `.gitignore` was fixed and the PDK-derived files were removed:
 
-- Xoá `pnr/out_soc/soc_top.gds`, `soc_top.spef`, `soc_top_pnr.v` khỏi repo, rồi xoá khỏi lịch sử bằng `git filter-repo` (chỉ viết lại các commit từ 29/10 chiều trở đi) và force push `main`, `feat/nhan-core-signoff`.
-- Commit trước 16:04 ngày 29/10 giữ nguyên mã. 19 commit sau đó đổi mã nhưng giữ nguyên nội dung, tác giả, ngày và message. Commit chỉ chứa 3 file kia (`576960e`) không còn.
-- Repo trên GitHub từ khoảng 16 MB còn 2 MB.
+- `pnr/out_soc/soc_top.gds`, `soc_top.spef`, `soc_top_pnr.v` were removed from the repo, then from the history with `git filter-repo` (rewriting only the commits from the afternoon of 29 Oct onwards) and `main`, `feat/nhan-core-signoff` were force pushed.
+- Commits before 16:04 on 29 Oct keep their hashes. The 19 commits after that have new hashes but keep their content, author, date and message. The commit that contained only those 3 files (`576960e`) no longer exists.
+- The repo on GitHub went from about 16 MB to 2 MB.
 
-Ai còn bản clone cũ (máy nhà hoặc server) chạy một lần:
+Anyone who still has an old clone (home machine or server) must run once:
 
 ```sh
 git fetch origin
 git reset --hard origin/main
 ```
 
-Không push từ bản clone cũ chưa reset, vì như vậy GDS sẽ quay lại GitHub.
+Do not push from an old clone that has not been reset, because that would bring the GDS back to GitHub.
 
-`.gitignore` giờ chặn ở mọi thư mục: thư viện (`.lib`, `.lef`, `.gds`, `.cdl`...), SPEF, SDF, `*_netlist.v`, `*_pnr.v`, `*_pnr_pg.v`, database Innovus. Mấy dòng này nằm cuối file nên `!appendix/**` không mở lại được. Không dùng `git add -f` cho output của flow.
+`.gitignore` now blocks in every directory: libraries (`.lib`, `.lef`, `.gds`, `.cdl`...), SPEF, SDF, `*_netlist.v`, `*_pnr.v`, `*_pnr_pg.v`, Innovus databases. These lines are at the end of the file so `!appendix/**` cannot re-open them. Do not use `git add -f` for flow output.
 
-## 3. Việc cho buổi lên trường 12/11 (đã hoàn thành 13/11)
+## 3. Tasks for the 12 Nov lab session (completed 13 Nov)
 
-Synth, PnR, lưu report và đường dẫn cho Tempus đều đã làm. Kết quả ở mục 4 và 5. Đường dẫn Tempus sau layout ở `docs/implementation/flow_guide.md` (dòng STA-05).
+Synthesis, PnR, saving reports and the path for Tempus are all done. Results are in sections 4 and 5. The post-layout Tempus path is in `docs/implementation/flow_guide.md`.
 
-## 4. Kết quả chạy 12/11 (PD-04)
+## 4. Results of the 12 Nov run
 
 Netlist `eced27a` (DMA, SPI, PWM, I2C), clock 20 ns, Innovus 21.19, Tempus 23.14.
 
-| Mục | Kết quả |
+| Item | Result |
 | --- | --- |
-| Macro | 8 macro đúng chỗ: DMEM hàng dưới (R0), IMEM hàng trên (MX) |
-| Cell chuẩn | 68 227 µm², mật độ 68,1% ngoài macro. Tăng khoảng 16% so với 58 843 µm² sau tổng hợp (CTS và sửa hold) |
-| Hold | +0,020 ns sau CTS, +0,019 ns sau route, 0 đường vi phạm |
-| Setup | Innovus −0,024 ns (1 đường), Tempus +0,007 ns. Genus dừng tối ưu ở 20 ns nên không có biên, xem `docs/implementation/timing_results.md` mục 1 |
-| Recovery, removal | Recovery +17,92 ns, removal +0,029 ns (Tempus) |
-| CTS | 0 vi phạm transition, skew 0,115 ns (mục tiêu 0,080 ns) |
-| DRC, antenna, PDN | Sạch |
-| Connectivity | 12 cảnh báo IMPVFC-94: dây VDD Metal7 dài 0 ở đầu dải VDD của vành macro, mép trên. Lần 29/10 không có. Sửa ở PD-08 nếu còn (bản `_p9` ở mục 6) (đã hoàn thành 26/11, mục 8). IR drop VDD chạy 20/11, sụt khoảng 1 đến 2 mV (`docs/implementation/ir_drop.md`) |
-| Fanout | 190 net vượt `set_max_fanout 32`: 27 net clock và 163 net khác (khoảng 61 net cây reset, 102 net dữ liệu). Giữ ràng buộc này vì Genus cần nó để buffer mạng reset (`docs/implementation/timing_results.md` mục 1). Max_cap 0, max_tran 3 net (xấu nhất −0,069 ns, ví dụ `n_5552`) cần sửa |
-| Công suất | 1,261 mW, activity mặc định 0,2, chưa phải theo testcase |
-| GDS | Có ghi file. Cảnh báo IMPOGDS-1176: 26 cell rỗng vì map thiếu luật, chưa rõ cell nào |
+| Macros | 8 macros in the right places: DMEM bottom row (R0), IMEM top row (MX) |
+| Standard cells | 68,227 µm², density 68.1% outside macros. About 16% more than the 58,843 µm² after synthesis (CTS and hold fixing) |
+| Hold | +0.020 ns after CTS, +0.019 ns after route, 0 violating paths |
+| Setup | Innovus −0.024 ns (1 path), Tempus +0.007 ns. Genus stops optimising at 20 ns so there is no margin, see `docs/implementation/timing_results.md` section 1 |
+| Recovery, removal | Recovery +17.92 ns, removal +0.029 ns (Tempus) |
+| CTS | 0 transition violations, skew 0.115 ns (target 0.080 ns) |
+| DRC, antenna, PDN | Clean |
+| Connectivity | 12 IMPVFC-94 warnings: zero-length VDD Metal7 wires at the start of the VDD strip of the macro ring, top edge. Not present in the 29 Oct run. Fixed in the final check if still present (the `_p9` version is in section 6) (done 26 Nov, section 8). VDD IR drop ran on 20 Nov, drop about 1 to 2 mV (`docs/implementation/ir_drop.md`) |
+| Fanout | 190 nets exceed `set_max_fanout 32`: 27 clock nets and 163 other nets (about 61 reset tree nets, 102 data nets). The constraint is kept because Genus needs it to buffer the reset network (`docs/implementation/timing_results.md` section 1). Max_cap 0, max_tran 3 nets (worst −0.069 ns, for example `n_5552`) need fixing |
+| Power | 1.261 mW, default activity 0.2, not testcase-based |
+| GDS | File written. Warning IMPOGDS-1176: 26 empty cells because of missing map rules, which cells is unknown |
 
-Chạy Tempus sau route phải dùng đường dẫn tuyệt đối, vì script chạy trong `sta/run_soc`:
+Running Tempus after route must use absolute paths, because the script runs in `sta/run_soc`:
 
 ```sh
 make sta-soc SPEF=$PWD/pnr/out_soc/soc_top.spef NETLIST=$PWD/pnr/out_soc/soc_top_pnr.v SDC=$PWD/syn/out_soc/soc_top_synth.sdc
 ```
 
-## 5. Chạy thử ba cỡ lõi (PD-07, 13/11)
+## 5. Trial runs of three core sizes (13 Nov)
 
-Cùng netlist `eced27a`, clock 20 ns. Mỗi cỡ chạy bằng `make pnr-soc TAG=<tag> CORE_W=<w> CORE_H=<h>`, kết quả ở `pnr/out_soc<tag>/`, report ở `appendix/pnr_soc<tag>/`.
+Same netlist `eced27a`, clock 20 ns. Each size is run with `make pnr-soc TAG=<tag> CORE_W=<w> CORE_H=<h>`, results in `pnr/out_soc<tag>/`, reports in `appendix/pnr_soc<tag>/`.
 
-| Lõi (µm) | Thư mục | Cell chuẩn (µm²) | Mật độ ngoài macro | Setup sau route | Hold sau route | Removal sau route | DRC |
+| Core (µm) | Directory | Standard cells (µm²) | Density outside macros | Setup after route | Hold after route | Removal after route | DRC |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 405 × 405,3 | `pnr_soc` | 68 227 | 68,1% | −0,024 | +0,019 | +0,028 | 0 |
-| 412 × 413,8 | `pnr_soc_u75` | 68 116 | 64,0% | +0,016 | +0,019 | +0,034 | 1, ECO sửa về 0 |
-| 420 × 420,7 | `pnr_soc_u70` | 67 988 | 60,3% | +0,165 | +0,013 | +0,032 | 1, ECO sửa về 0 |
-| 430 × 429,2 | `pnr_soc_u65` | 67 978 | 56,4% | +0,190 | +0,017 | +0,029 | 0 |
+| 405 × 405.3 | `pnr_soc` | 68,227 | 68.1% | −0.024 | +0.019 | +0.028 | 0 |
+| 412 × 413.8 | `pnr_soc_u75` | 68,116 | 64.0% | +0.016 | +0.019 | +0.034 | 1, ECO fixed to 0 |
+| 420 × 420.7 | `pnr_soc_u70` | 67,988 | 60.3% | +0.165 | +0.013 | +0.032 | 1, ECO fixed to 0 |
+| 430 × 429.2 | `pnr_soc_u65` | 67,978 | 56.4% | +0.190 | +0.017 | +0.029 | 0 |
 
-Số timing là của Innovus, tính bằng ns. Lõi lớn hơn thì setup tăng, nhảy mạnh nhất ở 420 µm. Hai lỗi DRC cùng loại Metal1 `ParallelRunLength`, cách sửa ở `docs/implementation/flow_guide.md` mục "DRC còn lại sau route". Cỡ lõi chính thức chốt cùng chu kỳ ở STA-04, vì setup sau route phụ thuộc cả hai. Nếu bản chính thức dùng `TAG`, lệnh Tempus sau route đổi `pnr/out_soc` thành `pnr/out_soc<tag>`.
+The timing numbers are from Innovus, in ns. A larger core increases setup, with the biggest jump at 420 µm. The two DRC errors are the same Metal1 `ParallelRunLength` type, the fix is in `docs/implementation/flow_guide.md` section "DRC remaining after route". The official core size is fixed together with the clock period in the timing sign-off step, because setup after route depends on both. If the official version uses `TAG`, the post-route Tempus command changes `pnr/out_soc` to `pnr/out_soc<tag>`.
 
-Bốn dòng ở bảng trên là của netlist cũ `eced27a` ở 20 ns, giữ lại để đối chiếu.
+The four rows in the table above are for the old netlist `eced27a` at 20 ns, kept for comparison.
 
-## 6. Layout chính thức `_p9` (18/11)
+## 6. Official layout `_p9` (18 Nov)
 
-Netlist chính thức STA-04 (RTL `e60437a`, Genus 9 ns, `docs/implementation/timing_results.md` mục 5), `make pnr-soc TAG=_p9 CORE_W=420.0 CORE_H=420.7`, SDC 9 ns do Genus ghi. Nguyên chạy PnR, Phát làm ECO. Report ở `appendix/pnr_soc_p9/` (bản của Nguyên) và `appendix/pnr_soc_p9/eco/` (sau ECO).
+Official timing sign-off netlist (RTL `e60437a`, Genus 9 ns, `docs/implementation/timing_results.md` section 5), `make pnr-soc TAG=_p9 CORE_W=420.0 CORE_H=420.7`, 9 ns SDC written by Genus. Reports are in `appendix/pnr_soc_p9/` (pre-ECO version) and `appendix/pnr_soc_p9/eco/` (after ECO).
 
-| Mục | Kết quả |
+| Item | Result |
 | --- | --- |
-| Lõi, cell chuẩn | 420 × 420,7 µm, 71 800 µm², mật độ 63,7% ngoài macro. 0 `BUFX2`, 0 `CLKBUFX2`, 8 macro |
-| CTS | Skew 0,112 ns (mục tiêu 0,080 ns) |
-| Timing Innovus trước ECO | Setup sau route -0,043 ns ở 9 ns, hold +0,020, recovery +6,355, removal +0,025 |
-| DRC | 5 lỗi sau route, `fix_drc_boxes` sửa còn 1 (Metal1 `ParallelRunLength` giữa `FE_OFN1608_inc_u_core_u_csr_add_258_50_n_29` và `n_9957`), ECO sửa còn 0 |
-| max_tran | 1 net (2 điểm, xấu nhất -0,025 ns, ví dụ `n_5414`) trước ECO, 0 sau ECO |
-| Sau ECO (Innovus, 9 ns) | Setup -0,047, hold +0,020, max_cap 0, max_tran 0, antenna sạch |
-| Connectivity | 19 thông báo, có từ trước ECO (bản của Nguyên và bản sau ECO giống nhau). 2 chỗ hở `VSS` (IMPVFC-200) ở góc vành nguồn, (8,5, 8,5) và (21,6, 327,5). 17 đoạn dây `VSS` Metal7 dài 0 (IMPVFC-94) ở mép vành macro, y = 328,26 và 418,26, cùng loại với 12 đoạn `VDD` của 12/11. Sửa ở PD-08 |
-| Fanout | 134 net vượt `set_max_fanout 32`, như các lần trước |
-| Công suất | 3,235 mW (Innovus, activity mặc định, 9 ns) |
-| Signoff Tempus 10 ns | Setup +0,977, hold +0,020, recovery +7,434, removal +0,023 (`docs/implementation/timing_results.md` mục 6), chốt 100 MHz |
+| Core, standard cells | 420 × 420.7 µm, 71,800 µm², density 63.7% outside macros. 0 `BUFX2`, 0 `CLKBUFX2`, 8 macros |
+| CTS | Skew 0.112 ns (target 0.080 ns) |
+| Innovus timing before ECO | Setup after route -0.043 ns at 9 ns, hold +0.020, recovery +6.355, removal +0.025 |
+| DRC | 5 errors after route, `fix_drc_boxes` reduces to 1 (Metal1 `ParallelRunLength` between `FE_OFN1608_inc_u_core_u_csr_add_258_50_n_29` and `n_9957`), ECO reduces to 0 |
+| max_tran | 1 net (2 points, worst -0.025 ns, for example `n_5414`) before ECO, 0 after ECO |
+| After ECO (Innovus, 9 ns) | Setup -0.047, hold +0.020, max_cap 0, max_tran 0, antenna clean |
+| Connectivity | 19 messages, present before ECO (the pre-ECO version and the post-ECO version are the same). 2 `VSS` gaps (IMPVFC-200) at the power ring corner, (8.5, 8.5) and (21.6, 327.5). 17 zero-length `VSS` Metal7 wires (IMPVFC-94) at the macro ring edge, y = 328.26 and 418.26, the same type as the 12 `VDD` segments of 12 Nov. Fixed in the final check (section 8) |
+| Fanout | 134 nets exceed `set_max_fanout 32`, as in earlier runs |
+| Power | 3.235 mW (Innovus, default activity, 9 ns) |
+| Tempus sign-off 10 ns | Setup +0.977, hold +0.020, recovery +7.434, removal +0.023 (`docs/implementation/timing_results.md` section 6), 100 MHz chosen |
 
-ECO (18/11, script `eco_p9.tcl` và `eco_out_p9.tcl` ở `appendix/pnr_soc_p9/eco/scripts/`):
+ECO (18 Nov, scripts `eco_p9.tcl` and `eco_out_p9.tcl` in `appendix/pnr_soc_p9/eco/scripts/`):
 
-1. Khôi phục `DBS/route_drcfix.enc`, gỡ filler, `optDesign -postRoute -drv` cho max_tran.
-2. `editDelete -net n_9957` rồi `ecoRoute`. Innovus 21.19 không có `deleteRoute`, gõ lệnh này thì Innovus đoán thành `deleteRouteBlk` và báo lỗi.
-3. Chèn lại filler, lưu `DBS/route_eco.enc`, kiểm DRC, connectivity, antenna, `timeDesign` setup và hold.
-4. Xuất lại netlist, netlist PG, SPEF, SDF, GDS vào `pnr/out_soc_p9/` bằng đúng lệnh của `run_all.tcl`. Bản gốc của Nguyên chuyển vào `pnr/out_soc_p9/pre_eco/`.
+1. Restore `DBS/route_drcfix.enc`, remove fillers, `optDesign -postRoute -drv` for max_tran.
+2. `editDelete -net n_9957` then `ecoRoute`. Innovus 21.19 has no `deleteRoute`, typing this command makes Innovus guess `deleteRouteBlk` and report an error.
+3. Re-insert fillers, save `DBS/route_eco.enc`, check DRC, connectivity, antenna, `timeDesign` setup and hold.
+4. Re-export the netlist, PG netlist, SPEF, SDF, GDS into `pnr/out_soc_p9/` with exactly the commands of `run_all.tcl`. The original pre-ECO output is moved into `pnr/out_soc_p9/pre_eco/`.
 
-LEC-03 (Phúc) và GLS có SDF (Hiếu) dùng file trong `pnr/out_soc_p9/`, không dùng `pre_eco/`.
+LEC and SDF-annotated GLS use the files in `pnr/out_soc_p9/`, not `pre_eco/`.
 
-## 7. PD-07: ba cỡ lõi trên netlist chính thức (26/11)
+## 7. Three core sizes on the official netlist (26 Nov)
 
-Cùng netlist STA-04, clock 9 ns. Số lấy từ flow tự chạy, trước mọi ECO tay. Report ở `appendix/pnr_soc_p9_412/`, `appendix/pnr_soc_p9/`, `appendix/pnr_soc_p9_430/`.
+Same official netlist, clock 9 ns. The numbers come from the automatic flow, before any manual ECO. Reports are in `appendix/pnr_soc_p9_412/`, `appendix/pnr_soc_p9/`, `appendix/pnr_soc_p9_430/`.
 
-| Mục | `_p9_412` | `_p9` | `_p9_430` |
+| Item | `_p9_412` | `_p9` | `_p9_430` |
 | --- | --- | --- | --- |
-| Lõi (µm) | 412 × 413,8 | 420 × 420,7 | 430 × 429,2 |
-| Diện tích lõi (µm²) | 170 494 (-3,5%) | 176 677 | 184 560 (+4,5%) |
-| Cell chuẩn (µm²) | 71 441 | 71 800 | 71 714 |
-| Mật độ ngoài macro | 67,1% | 63,7% | 59,5% |
-| Setup sau route (ns) | -0,062 | -0,043 | -0,039 |
-| Hold (ns) | +0,020 | +0,020 | +0,019 |
-| Recovery (ns) | +6,891 | +6,355 | +6,712 |
-| Removal (ns) | +0,023 | +0,025 | +0,085 |
-| DRC trước và sau tự sửa | 2, còn 0 | 5, còn 1 | 7, còn 0 |
-| Connectivity | Sạch | 2 chỗ hở, 17 dây thừa | Sạch |
-| Antenna | Sạch | Sạch sau ECO | Sạch |
+| Core (µm) | 412 × 413.8 | 420 × 420.7 | 430 × 429.2 |
+| Core area (µm²) | 170,494 (-3.5%) | 176,677 | 184,560 (+4.5%) |
+| Standard cells (µm²) | 71,441 | 71,800 | 71,714 |
+| Density outside macros | 67.1% | 63.7% | 59.5% |
+| Setup after route (ns) | -0.062 | -0.043 | -0.039 |
+| Hold (ns) | +0.020 | +0.020 | +0.019 |
+| Recovery (ns) | +6.891 | +6.355 | +6.712 |
+| Removal (ns) | +0.023 | +0.025 | +0.085 |
+| DRC before and after auto fix | 2, left 0 | 5, left 1 | 7, left 0 |
+| Connectivity | Clean | 2 gaps, 17 extra wires | Clean |
+| Antenna | Clean | Clean after ECO | Clean |
 
-Mật độ giảm khi lõi lớn hơn, còn setup chỉ tốt lên 23 ps từ 412 đến 430. Nhóm giữ `_p9` làm bản chính thức vì bản này đã có ECO, signoff Tempus 100 MHz, LEC, GLS và công suất. Cỡ 420 được chọn theo bản thử 13/11 trên netlist cũ (mục 5). Trên netlist mới, hai cỡ còn lại cho DRC và connectivity sạch ngay từ flow.
+Density drops as the core grows, while setup improves by only 23 ps from 412 to 430. `_p9` is kept as the official version because it already has the ECO, Tempus 100 MHz sign-off, LEC, GLS and power. The 420 size was chosen from the 13 Nov trial on the old netlist (section 5). On the new netlist, the other two sizes give clean DRC and connectivity directly from the flow.
 
-## 8. PD-08: kiểm cuối và xuất GDS (26/11)
+## 8. Final check and GDS export (26 Nov)
 
-Làm trên `DBS/route_eco.enc` của `_p9`, bản cuối là `DBS/route_trim.enc`. `route_eco.enc` giữ nguyên. Hai bước: xoá đoạn nổi (`route_vssfix.enc`, report ở `appendix/pnr_soc_p9/vssfix/`), rồi cắt đầu thừa (report ở `appendix/pnr_soc_p9/trim/`).
+Done on `DBS/route_eco.enc` of `_p9`, the final version is `DBS/route_trim.enc`. `route_eco.enc` is left unchanged. Two steps: remove the floating segment (`route_vssfix.enc`, report in `appendix/pnr_soc_p9/vssfix/`), then trim the extra ends (report in `appendix/pnr_soc_p9/trim/`).
 
-| Mục | Kết quả |
+| Item | Result |
 | --- | --- |
-| Chỗ hở `VSS` | Một đoạn stripe Metal7 nổi ở (21,625, 327,51) - (23,125, 329,01). Xoá bằng `editDelete`, sau đó không còn chỗ hở |
-| Dây thừa `VSS` | Sau khi xoá đoạn nổi còn 15 IMPVFC-94 trên Metal7. `editTrim -nets VSS -layers Metal7` còn 1 trên Metal8, `editTrim -nets VSS -layers Metal8` hết |
-| Kiểm cuối | Connectivity không có vấn đề, DRC 0, antenna 0 |
-| Skew cây clock | Góc slow 0,131 ns (mục tiêu 0,080 ns, không đạt), góc fast 0,050 ns. Sau CTS là 0,112 ns. Report `appendix/pnr_soc_p9/trim/skew_final.rpt` |
-| GDS | `pnr/out_soc_p9/soc_top_final.gds`, Metal1-Metal9, đã ghép `gsclib045.gds`. Chỉ thiếu `sram_2k_macro` (macro không cần GDS, thầy xác nhận 22/10) |
+| `VSS` gap | One floating Metal7 stripe segment at (21.625, 327.51) - (23.125, 329.01). Removed with `editDelete`, after which no gap remains |
+| Extra `VSS` wires | After removing the floating segment, 15 IMPVFC-94 remain on Metal7. `editTrim -nets VSS -layers Metal7` leaves 1 on Metal8, `editTrim -nets VSS -layers Metal8` clears it |
+| Final check | No connectivity issues, DRC 0, antenna 0 |
+| Clock tree skew | Slow corner 0.131 ns (target 0.080 ns, not met), fast corner 0.050 ns. After CTS it was 0.112 ns. Report `appendix/pnr_soc_p9/trim/skew_final.rpt` |
+| GDS | `pnr/out_soc_p9/soc_top_final.gds`, Metal1-Metal9, merged with `gsclib045.gds`. Only `sram_2k_macro` is missing (the macro does not need a GDS) |
 
-Các file GDS xuất trước 26/11 thiếu Metal7 trở lên vì dùng `streamOut.map` trong `PDK_DIR`, không dùng nữa. `config.tcl` đã trỏ sang map của PDK GPDK045 v6.0 (commit `09c7b46`).
+GDS files exported before 26 Nov lack Metal7 and above because they used `streamOut.map` in `PDK_DIR`, which is no longer used. `config.tcl` now points to the map of PDK GPDK045 v6.0 (commit `09c7b46`).
 
-Các lệnh sửa chỉ chạy trên net `VSS` (ghi lại ở `pnr/scripts/pd08_vss_fix.tcl`). Netlist xuất từ `route_trim.enc` giống bản sau ECO, chỉ khác header. SDF giống hệt ngoài dòng ngày giờ, còn SPEF chỉ đổi tổng điện dung ở 2 trên 27 329 net (nhiều nhất 0,049%). Dây nguồn trong GDS từ 935 còn 933. STA đã chạy lại trên layout cuối (`docs/implementation/timing_results.md` mục 6). Nhóm không chạy lại SDF, GLS và công suất. LEC (LEC-05, `docs/implementation/equivalence_checking.md` mục 4) và IR drop (LEC-06, `docs/implementation/ir_drop.md` mục 7) đã chạy lại trên layout cuối.
+The fix commands run only on net `VSS` (recorded in `pnr/scripts/pd08_vss_fix.tcl`). The netlist exported from `route_trim.enc` is the same as the post-ECO version, only the header differs. The SDF is identical apart from the date and time line, and the SPEF changes only the total capacitance of 2 of 27,329 nets (at most 0.049%). The power wires in the GDS go from 935 to 933. STA was re-run on the final layout (`docs/implementation/timing_results.md` section 6). SDF, GLS and power are not re-run. LEC (`docs/implementation/equivalence_checking.md` section 4) and IR drop (`docs/implementation/ir_drop.md` section 7) were re-run on the final layout.
 
-Skew của layout cuối vượt mục tiêu CTS 0,051 ns. Setup +0,977 ns và hold +0,020 ns ở Tempus 10 ns vẫn đạt (đo lại trên layout cuối), nên nhóm giữ nguyên cây clock.
+The skew of the final layout exceeds the CTS target by 0.051 ns. Setup +0.977 ns and hold +0.020 ns at Tempus 10 ns are still met (re-measured on the final layout), so the clock tree is left unchanged.
 
-Hình layout cuối (chụp 26/11 từ `route_trim.enc`):
+Final layout images (captured on 26 Nov from `route_trim.enc`):
 
-| Hình | Nội dung |
+| Image | Content |
 | --- | --- |
-| `figures/soc_top_layout.png` | Toàn chip |
-| `figures/soc_top_floorplan.png` | Floorplan: 8 SRAM macro, vùng cell và lưới nguồn |
-| `figures/soc_top_zoom.png` | Phóng to: cell chuẩn, dây tín hiệu, stripe `VDD`/`VSS` |
-| `figures/soc_top_cts.png` | Cây clock, góc `dc_slow`, skew 0,131 ns |
+| `figures/soc_top_layout.png` | Whole chip |
+| `figures/soc_top_floorplan.png` | Floorplan: 8 SRAM macros, cell area and power grid |
+| `figures/soc_top_zoom.png` | Zoom: standard cells, signal wires, `VDD`/`VSS` stripes |
+| `figures/soc_top_cts.png` | Clock tree, `dc_slow` corner, skew 0.131 ns |
 
-## 9. V2-09: lõi 3 tầng ở 150 MHz (02/12)
+## 9. 3-stage core at 150 MHz (2 Dec)
 
-Netlist Genus ở 6,667 ns của tag `v1-signoff` (`docs/implementation/timing_results.md` mục 7), `make pnr-soc TAG=_v2_p6p667 CORE_W=420.0 CORE_H=420.7 SKEW=0.050`. Dùng `run_all.tcl` của `main`, có `FIX_FANOUT` (mặc định bật) và `SKEW`. Report ở `appendix/pnr_soc_v2_p6p667/`, Tempus ở `appendix/sta_soc_v2_p6p667/`.
+Genus netlist at 6.667 ns of tag `v1-signoff` (`docs/implementation/timing_results.md` section 7), `make pnr-soc TAG=_v2_p6p667 CORE_W=420.0 CORE_H=420.7 SKEW=0.050`. Uses `run_all.tcl` of `main`, which has `FIX_FANOUT` (default on) and `SKEW`. Reports are in `appendix/pnr_soc_v2_p6p667/`, Tempus in `appendix/sta_soc_v2_p6p667/`.
 
-| Mục | V1 (9 ns) | V2 (6,667 ns) |
+| Item | V1 (9 ns) | V2 (6.667 ns) |
 | --- | --- | --- |
-| Setup sau CTS | | +0,003 ns |
-| Setup sau route (Innovus) | -0,043 ns | -0,044 ns |
-| Hold sau route | +0,020 ns | +0,019 ns |
-| Recovery, removal sau route | +6,355 ns, +0,025 ns | +4,325 ns, +0,024 ns |
-| Tempus 4 view (setup, hold, recovery, removal) | +0,977, +0,020, +7,434, +0,023 ns (10 ns) | **-0,038**, +0,022, +4,428, +0,029 ns |
-| `max_fanout` | 134 vi phạm | **0** |
+| Setup after CTS | | +0.003 ns |
+| Setup after route (Innovus) | -0.043 ns | -0.044 ns |
+| Hold after route | +0.020 ns | +0.019 ns |
+| Recovery, removal after route | +6.355 ns, +0.025 ns | +4.325 ns, +0.024 ns |
+| Tempus 4 views (setup, hold, recovery, removal) | +0.977, +0.020, +7.434, +0.023 ns (10 ns) | **-0.038**, +0.022, +4.428, +0.029 ns |
+| `max_fanout` | 134 violations | **0** |
 | `max_cap` | 0 | 0 |
-| `max_tran` | 1 net (-0,025 ns) trước ECO | 4 net (8 điểm), xấu nhất -0,198 ns |
-| DRC sau route | 5 lỗi, tự sửa còn 1, ECO còn 0 | 1 lỗi, `ecoRoute` sửa còn 0 |
-| Antenna | Sạch | Sạch |
-| Connectivity | 2 `IMPVFC-200` và 17 `IMPVFC-94` | Đúng 2 và 17 |
-| Skew sau CTS | 112 ps | 115 ps, 79,4% điểm cuối trong cửa sổ 50 ps |
+| `max_tran` | 1 net (-0.025 ns) before ECO | 4 nets (8 points), worst -0.198 ns |
+| DRC after route | 5 errors, auto fix leaves 1, ECO leaves 0 | 1 error, `ecoRoute` leaves 0 |
+| Antenna | Clean | Clean |
+| Connectivity | 2 `IMPVFC-200` and 17 `IMPVFC-94` | Exactly 2 and 17 |
+| Skew after CTS | 112 ps | 115 ps, 79.4% of endpoints in the 50 ps window |
 
-- Tempus ở 6,667 ns thiếu 38 ps, nên lõi cũ đóng được khoảng 6,70 ns sau layout, tức khoảng **149 MHz**. Để sạch ở 150 MHz phải tổng hợp chặt hơn (khoảng 6,5 ns) để bù phần mất ở bước route.
-- Đường găng của Tempus kết thúc ở `u_muldiv.p_hi_q` và `p_lo_q`. Ở bước tổng hợp, đường này bắt đầu từ `CLK` của macro IMEM.
-- `max_fanout` về 0 nhờ `setOptMode -fixFanoutLoad true` và `set_ccopt_property max_fanout`.
-- Mục tiêu CTS 50 ps có hiệu lực (`explicit *0.050`) nhưng skew lớn nhất vẫn 115 ps. Hai đầu cực trị là `u_muldiv.dvs_q_reg[4]` (0,353 ns) và `g_i2c.u_i2c.sda_reg_reg` (0,468 ns), cả hai không nằm trên đường găng.
-- Connectivity là cùng lỗi lưới `VSS` như V1 trước PD-08 (mục 8). Chưa sửa. `max_tran` chưa chạy ECO.
+- Tempus at 6.667 ns is short by 38 ps, so the old core closes at about 6.70 ns after layout, i.e. about **149 MHz**. To be clean at 150 MHz, synthesis must be tighter (about 6.5 ns) to compensate for the loss at the route step.
+- The critical path in Tempus ends at `u_muldiv.p_hi_q` and `p_lo_q`. At synthesis, this path starts from `CLK` of the IMEM macro.
+- `max_fanout` drops to 0 thanks to `setOptMode -fixFanoutLoad true` and `set_ccopt_property max_fanout`.
+- The 50 ps CTS target is in effect (`explicit *0.050`) but the largest skew is still 115 ps. The two extreme endpoints are `u_muldiv.dvs_q_reg[4]` (0.353 ns) and `g_i2c.u_i2c.sda_reg_reg` (0.468 ns), neither of which is on the critical path.
+- Connectivity shows the same `VSS` grid errors as V1 before the final check (section 8). Not fixed. No ECO was run for `max_tran`.
 
-### Thử 182 MHz (5,5 ns)
+### 182 MHz trial (5.5 ns)
 
-- Lõi 420 × 420,7 µm: `place_opt_design` không hội tụ. WNS trước CTS quanh -0,4 đến -0,7 ns trong tám vòng, mật độ lên 91%, rồi nhảy sang -21,8 ns. Dừng sau khoảng 40 phút.
-- Lõi 450 × 450 µm: mật độ thấp hơn (58 đến 81%) nhưng WNS trước CTS vẫn dao động từ -0,3 đến -4,7 ns. Sau 58 phút chưa qua placement (V1 chạy cả quy trình 49 phút).
-- Kết luận: với flow hiện tại lõi 3 tầng **không đóng được 182 MHz sau layout**, dù tổng hợp đạt.
+- Core 420 × 420.7 µm: `place_opt_design` does not converge. WNS before CTS hovers around -0.4 to -0.7 ns for eight iterations, density rises to 91%, then jumps to -21.8 ns. Stopped after about 40 minutes.
+- Core 450 × 450 µm: lower density (58 to 81%) but WNS before CTS still oscillates between -0.3 and -4.7 ns. After 58 minutes it has not passed placement (V1 ran the whole flow in 49 minutes).
+- Conclusion: with the current flow the 3-stage core **cannot close 182 MHz after layout**, even though synthesis succeeds.
 
-### Hai sửa cho lần PnR sau (03/12)
+### Two fixes for the next PnR run (3 Dec)
 
-Do kết quả Pegasus của Phúc trên layout dự phòng 6,667 ns (V2-31). Lần PnR tới chạy với `run_all.tcl` mới.
+Based on the Pegasus results on the 6.667 ns fallback layout. The next PnR run uses the new `run_all.tcl`.
 
-| Vấn đề | Sửa | Kiểm |
+| Problem | Fix | Check |
 | --- | --- | --- |
-| GDS thiếu dây ở Metal10 và Metal11, LVS báo 3 chỗ đứt | `TOP_LAYER` mặc định 9 (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). `TOP_LAYER=11` giữ cách cũ | Log `NR-eGR` phải ghi `layer range [2, 9]`. Chưa chạy |
-| 137 chân buộc thẳng vào lưới VSS, deck Pegasus báo 396 lỗi antenna (khoảng 274 trên VSS) | `setTieHiLoMode` và `addTieHiLo` sau `timeDesign -preCTS` | Thử trên `DBS/placement.enc` của `_v2_p6p667`: 1 TIEHI và 137 TIELO được chèn, 0 error |
+| GDS lacks wires on Metal10 and Metal11, LVS reports 3 opens | `TOP_LAYER` default 9 (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). `TOP_LAYER=11` keeps the old behaviour | The `NR-eGR` log must show `layer range [2, 9]`. Not run yet |
+| 137 pins tied directly to the VSS grid, the Pegasus deck reports 396 antenna errors (about 274 on VSS) | `setTieHiLoMode` and `addTieHiLo` after `timeDesign -preCTS` | Tried on `DBS/placement.enc` of `_v2_p6p667`: 1 TIEHI and 137 TIELO inserted, 0 errors |
 
-Innovus báo 0 vi phạm antenna ở cả hai layout, nên hai công cụ khác nhau về luật antenna.
+Innovus reports 0 antenna violations on both layouts, so the two tools differ on the antenna rules.
 
-### Lỗi DRC via chồng của Pegasus (03/12)
+### Pegasus stacked-via DRC errors (3 Dec)
 
-- Cả 50 lỗi thuộc luật `VIAk.X.3_VIAk.X.4`: chồng via từ Metal1 lên Metal6 phải có ít nhất 2 lỗ ở mọi tầng. Chia theo luật: 33, 10, 6, 1, tức khoảng 39 vị trí riêng, đều ở vùng cell chuẩn (y từ 133 đến 320 µm). Các chồng lỗi có tầng dưới cùng là via đơn M2_M1. Innovus không báo vì tech LEF không có luật này. Số liệu từ Phúc.
-- Thử `pnr/scripts/via_opt_eco.tcl` trên `route_drcfix` (Innovus, 1 CPU, 2 phút): `-drouteUseMultiCutViaEffort high` rồi `routeDesign -viaOpt`.
+- All 50 errors belong to rule `VIAk.X.3_VIAk.X.4`: a via stack from Metal1 up to Metal6 must have at least 2 cuts on every level. By rule: 33, 10, 6, 1, about 39 distinct locations, all in the standard cell area (y from 133 to 320 µm). The failing stacks have a single M2_M1 via as the lowest level. Innovus does not report it because the tech LEF has no such rule.
+- Tried `pnr/scripts/via_opt_eco.tcl` on `route_drcfix` (Innovus, 1 CPU, 2 minutes): `-drouteUseMultiCutViaEffort high` then `routeDesign -viaOpt`.
 
-| Mục | Gốc | Sau `-viaOpt` |
+| Item | Original | After `-viaOpt` |
 | --- | --- | --- |
-| Via đơn | 22 064 (10,5%) | 14 570 (7,0%) |
-| Via đơn Metal1 (M2_M1) | 16 252 | 12 961 |
-| Setup WNS Innovus | -0,048 ns (đối chứng, restore không sửa) | -0,061 ns |
-| `max_tran` | 4 net, -0,198 ns | 5 net, -0,218 ns |
-| Connectivity | 2 và 17 | 2 và 17 |
+| Single vias | 22,064 (10.5%) | 14,570 (7.0%) |
+| Single vias Metal1 (M2_M1) | 16,252 | 12,961 |
+| Innovus setup WNS | -0.048 ns (control, restore without fix) | -0.061 ns |
+| `max_tran` | 4 nets, -0.198 ns | 5 nets, -0.218 ns |
+| Connectivity | 2 and 17 | 2 and 17 |
 
-- Pegasus của Phúc trên `route_viaopt.enc` (04/12): DRC `VIAk` **55** lỗi (33, 11, 9, 2), trước là 50 (33, 10, 6, 1), 0 lỗi ở macro. Antenna 396, LVS MATCH, IR tĩnh 0,967 và 2,42 mV, LEC g2g PASS (4078 Equivalent, 0 Non-eq), đều không đổi. Số via đơn M2_M1 toàn chip không phải số lỗi, vì luật chỉ bắt chồng đi lên tới Metal6.
-- Kết luận: `routeDesign -viaOpt` sau route không sửa được các chồng via này, còn làm setup xấu thêm 13 ps. Hướng bật via nhiều lỗ lúc route đã chạy ở ba bước dưới đây và cũng không giúp.
-- Layout này làm từ `route_drcfix`, trước `3978e11`, chưa có cell TIE và còn route lên Metal10 và 11. Bản nộp cuối phải PnR lại đầy đủ sau RTL freeze.
+- Pegasus on `route_viaopt.enc` (4 Dec): `VIAk` DRC **55** errors (33, 11, 9, 2), previously 50 (33, 10, 6, 1), 0 errors at macros. Antenna 396, LVS MATCH, static IR 0.967 and 2.42 mV, LEC g2g PASS (4078 Equivalent, 0 Non-eq), all unchanged. The chip-wide count of single M2_M1 vias is not the error count, because the rule only catches stacks that go up to Metal6.
+- Conclusion: `routeDesign -viaOpt` after route cannot fix these via stacks, and it makes setup worse by 13 ps. Enabling multi-cut vias during route was tried in the three runs below and also did not help.
+- This layout was made from `route_drcfix`, before `3978e11`, has no TIE cells and still routes up to Metal10 and 11. The final submitted version must be fully re-run through PnR after the RTL freeze.
 
-### Ba lần PnR đầy đủ so sánh option via (04/12)
+### Three full PnR runs comparing via options (4 Dec)
 
-Cùng netlist 02/12, lõi 420 x 420,7 µm, `SKEW=0,050`, theo `3978e11` (TOP_LAYER 9, cell TIE), chạy trong `~/rv32i-v2b`. Chỉ khác option via. Pegasus của Nguyên chạy bằng `pnr/run_pv_*.sh`, mỗi bước dưới 2 phút.
+Same netlist of 2 Dec, core 420 x 420.7 µm, `SKEW=0.050`, per `3978e11` (TOP_LAYER 9, TIE cells). Only the via option differs. Pegasus is run with `pnr/run_pv_*.sh`, each step under 2 minutes.
 
-| Lần chạy | Option | Database sign-off | DRC `VIAk` | Antenna | LVS |
+| Run | Option | Sign-off database | `VIAk` DRC | Antenna | LVS |
 | --- | --- | --- | ---: | ---: | --- |
-| `_ctrl` | không | `route.enc` | **40** (27, 11, 2) | 49 | MATCH |
+| `_ctrl` | none | `route.enc` | **40** (27, 11, 2) | 49 | MATCH |
 | `_via_high` | `VIA_EFFORT=high` (commit `9fb2cfc`) | `route.enc` | 108 (61, 34, 12, 1) | 49 | MATCH |
-| `_via_res` | `VIA_EFFORT=high` và `VIA_RESERVE=1` (commit `99c7111`) | `route_drcfix.enc` | 130 (76, 46, 7, 1) | 49 | MATCH |
+| `_via_res` | `VIA_EFFORT=high` and `VIA_RESERVE=1` (commit `99c7111`) | `route_drcfix.enc` | 130 (76, 46, 7, 1) | 49 | MATCH |
 
-- Cả ba có 0 lỗi ở macro, toàn bộ lỗi ở vùng cell chuẩn. Innovus báo 0 DRC ở cả ba (riêng `_via_res` có 2 lỗi trước ECO, sau ECO còn 0).
-- Mỗi cấu hình chỉ chạy một lần, chưa kiểm dao động giữa các lần chạy của Innovus.
-- Setup `postroute_async` của Innovus: `_ctrl` -0,048, `_via_high` -0,014, `_via_res` -0,055 ns. Chưa rõ đường "async" gồm những nhóm nào, nên chưa dùng để so timing. Setup chính thức phải lấy từ Tempus 4 view.
-- Antenna giảm từ 396 (V2-09 cũ) xuống 49 ở cả ba lần, nên đến từ `3978e11` (cell TIE), không phải option via.
-- Các số trước đó cùng luật: V1 32, V2-09 cũ 50, `route_viaopt` 55.
-- Kết luận: option via làm lỗi `VIAk` tăng chứ không giảm. Chọn `_ctrl` làm layout V2-09. Lần PnR cuối sau RTL freeze chạy không đặt `VIA_EFFORT` và `VIA_RESERVE`. Hai biến vẫn nằm trong `run_all.tcl`, mặc định tắt. Còn khoảng 40 lỗi `VIAk`, mức gần V1, ghi nhận trong báo cáo.
+- All three have 0 errors at macros, all errors are in the standard cell area. Innovus reports 0 DRC in all three (`_via_res` alone has 2 errors before ECO, 0 after ECO).
+- Each configuration was run once, the run-to-run variation of Innovus is not checked.
+- Innovus `postroute_async` setup: `_ctrl` -0.048, `_via_high` -0.014, `_via_res` -0.055 ns. It is not clear which groups the "async" path includes, so it is not used for timing comparison. Official setup must come from Tempus 4 views.
+- Antenna drops from 396 (old V2 run) to 49 in all three runs, so it comes from `3978e11` (TIE cells), not from the via option.
+- Earlier numbers for the same rule: V1 32, old V2 50, `route_viaopt` 55.
+- Conclusion: the via options increase `VIAk` errors instead of reducing them. `_ctrl` is chosen as the V2 layout. The final PnR run after the RTL freeze runs without `VIA_EFFORT` and `VIA_RESERVE`. Both variables remain in `run_all.tcl`, off by default. About 40 `VIAk` errors remain, close to V1, to be noted in the report.
 
-## 10. V2-13: layout V2 cuối `_v2_12` (10/12, Phúc chạy)
+## 10. Final V2 layout `_v2_12` (10 Dec)
 
-Netlist V2-12 đóng băng `31de447` (Genus 6,667 ns, một lõi, 8 macro), lõi 420,0 × 420,7 µm, `SKEW=0.050`, không đặt `VIA_EFFORT` và `VIA_RESERVE`, theo `3978e11`. Phúc chạy thay Nguyên vì Nguyên chưa vào được server. Database `~/rv32i-phuc/pnr/run_soc_v2_12/DBS/route.enc.dat`. Report ở `appendix/pnr_soc_v2_12/`, `appendix/pv_signoff_v2_12/`, `appendix/ir_drop_v2_12/`, `appendix/sta_soc_v2_12/`.
+Frozen V2 netlist `31de447` (Genus 6.667 ns, one core, 8 macros), core 420.0 × 420.7 µm, `SKEW=0.050`, `VIA_EFFORT` and `VIA_RESERVE` not set, per `3978e11`. Database `pnr/run_soc_v2_12/DBS/route.enc.dat`. Reports are in `appendix/pnr_soc_v2_12/`, `appendix/pv_signoff_v2_12/`, `appendix/ir_drop_v2_12/`, `appendix/sta_soc_v2_12/`.
 
-| Mục | `_v2_12` (V2-13) | `_ctrl` (V2-09) | V1 |
+| Item | `_v2_12` | `_ctrl` | V1 |
 | --- | --- | --- | --- |
-| Cell chuẩn (µm²), số cell | 82 852, 29 680 | 78 307 | |
-| Setup Innovus sau route (ns) | -0,143 | -0,048 | |
-| Tempus 4 view theo `soc.sdc` (ns) | -0,112 ở 6,667 ns (ước tính 147,5 MHz), **+0,021 ở 6,8 ns (147 MHz, sign-off)** | -0,053 | +0,977 ở 10 ns |
-| Tempus chỉ jitter (ns) | -0,012 (khoảng 149,7 MHz) | +0,047 | |
-| Hold, recovery, removal Tempus (ns) | +0,011, +3,966, +0,027 | +0,013, +4,110, +0,099 | |
+| Standard cells (µm²), cell count | 82,852, 29,680 | 78,307 | |
+| Innovus setup after route (ns) | -0.143 | -0.048 | |
+| Tempus 4 views per `soc.sdc` (ns) | -0.112 at 6.667 ns (estimated 147.5 MHz), **+0.021 at 6.8 ns (147 MHz, sign-off)** | -0.053 | +0.977 at 10 ns |
+| Tempus jitter only (ns) | -0.012 (about 149.7 MHz) | +0.047 | |
+| Tempus hold, recovery, removal (ns) | +0.011, +3.966, +0.027 | +0.013, +4.110, +0.099 | |
 | Pegasus DRC (VIAk) | 57 | 40 | 32 |
 | Pegasus antenna | 27 | 49 | 23 |
 | LVS | MATCH | MATCH | MATCH |
 | LEC g2g | PASS, 0 Non-eq | PASS, 0 Non-eq | |
-| IR tĩnh A / B (mV) | 1,47 / 3,01 | 1,30 / 3,41 | 1,69 (A) |
-| IR động A / B (mV) | 17,9 / 20,4 | 11,0 / 14,8 | |
-| Skew góc slow (ps) | 100 | 122 | 131 |
-| `max_tran` sau route | 5 net, -0,109 ns | 7 net, -0,103 ns | 0 |
+| Static IR A / B (mV) | 1.47 / 3.01 | 1.30 / 3.41 | 1.69 (A) |
+| Dynamic IR A / B (mV) | 17.9 / 20.4 | 11.0 / 14.8 | |
+| Skew slow corner (ps) | 100 | 122 | 131 |
+| `max_tran` after route | 5 nets, -0.109 ns | 7 nets, -0.103 ns | 0 |
 
-- Số `_v2_12` đối chiếu từ file đã commit trong `appendix/` ngày 12/12. Riêng LEC g2g chưa mở lại report gốc.
-- Cả 57 lỗi VIAk nằm ở vùng cell chuẩn, 0 ở macro. Antenna 27 gồm 6 lỗi gần macro và 21 ở vùng cell chuẩn.
-- Netlist V2-12 có thêm SYSCTRL, CRC32, ngắt, spinlock, mailbox nên cell chuẩn tăng 5,0% so với V1 và setup kém `_ctrl` 59 ps theo `soc.sdc`.
-- Theo `soc.sdc`, `_v2_12` sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns (Tempus 4 view, 14/12, `appendix/sta_soc_v2_12_p68/`). Ở đúng 6,667 ns (150 MHz) chưa sạch. Số 6,78 ns (147,5 MHz) là ước tính từ WNS ở 6,667 ns.
-- Bản `_v2_12` còn `max_tran` 5 net. ECO 14/12 (`v212eco`) đã đưa về 0 (`docs/evaluation/ppa_results.md` mục 10). Còn mở: Skew 100 ps (mục tiêu 50 ps), VIAk 57, antenna 27. Còn 19 cảnh báo special-route trên lưới VSS Metal7 (0 net tín hiệu).
+- The `_v2_12` numbers were cross-checked against the files committed in `appendix/` on 12 Dec. Only LEC g2g was not re-checked against the original report.
+- All 57 VIAk errors are in the standard cell area, 0 at macros. The 27 antenna errors are 6 near macros and 21 in the standard cell area.
+- The V2 netlist adds SYSCTRL, CRC32, interrupts, spinlock and mailbox, so standard cells grow 5.0% over V1 and setup is 59 ps worse than `_ctrl` per `soc.sdc`.
+- Per `soc.sdc`, `_v2_12` signs off at 6.8 ns (147 MHz) with setup +0.021 and hold +0.011 ns (Tempus 4 views, 14 Dec, `appendix/sta_soc_v2_12_p68/`). At exactly 6.667 ns (150 MHz) it is not clean. The 6.78 ns (147.5 MHz) figure is an estimate from the WNS at 6.667 ns.
+- The `_v2_12` version still had 5 `max_tran` nets. The ECO of 14 Dec (`v212eco`) brought them to 0 (`docs/evaluation/ppa_results.md` section 10). Still open: skew 100 ps (target 50 ps), VIAk 57, antenna 27. There are also 19 special-route warnings on the VSS Metal7 grid (0 signal nets).

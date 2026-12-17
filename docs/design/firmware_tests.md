@@ -1,8 +1,8 @@
-# Firmware C trên SoC (VER-04)
+# C firmware on the SoC
 
-Chương trình C chạy trên `soc_top` trong `tb_soc`. Nó kiểm tra ngoại vi, ngắt, accelerator và lệnh nhân chia từ phía phần mềm. Phần này bổ sung cho các test assembly trong `fw/tests/soc` (`make fw-soc`).
+C programs run on `soc_top` in `tb_soc`. They check the peripherals, interrupts, the accelerator and the multiply/divide instructions from the software side. This complements the assembly tests in `fw/tests/soc` (`make fw-soc`).
 
-## Cách chạy
+## How to run
 
 ```sh
 cd ~/eda/designs/rv32i-soc
@@ -10,58 +10,58 @@ scripts/eda.sh start
 scripts/eda.sh run "make fw-soc-c"
 ```
 
-Đạt khi dòng cuối là `fw-soc-c: 2 passed, 0 failed`.
+Pass when the last line is `fw-soc-c: 2 passed, 0 failed`.
 
-| Bản build | Cấu hình `tb_soc` | Ghi chú |
+| Build | `tb_soc` configuration | Notes |
 | --- | --- | --- |
-| `soc_fw_rv32i` | M0W0 (`ENABLE_M=0`, không ngủ khi WFI) | Lệnh `MUL` phải gây trap illegal instruction |
-| `soc_fw_rv32im` | M1W1 (`ENABLE_M=1`, WFI ngủ, có DMA) | Kiểm tra đủ 8 lệnh của phần mở rộng M |
+| `soc_fw_rv32i` | M0W0 (`ENABLE_M=0`, no sleep on WFI) | The `MUL` instruction must cause an illegal instruction trap |
+| `soc_fw_rv32im` | M1W1 (`ENABLE_M=1`, WFI sleeps, DMA present) | Checks all 8 instructions of the M extension |
 
-Timeout là 2 000 000 chu kỳ. Một lần chạy cần khoảng 65 000 chu kỳ (rv32i) và 250 000 chu kỳ (rv32im).
+The timeout is 2,000,000 cycles. One run needs about 65,000 cycles (rv32i) and 250,000 cycles (rv32im).
 
-## File
+## Files
 
-| File | Nội dung |
+| File | Content |
 | --- | --- |
-| `fw/tests/soc_c/soc_fw.c` | Chương trình test |
-| `fw/tests/soc_c/soc_hw.h` | Địa chỉ và bit thanh ghi của Timer, UART, GPIO, IRQC, các bit CSR |
-| `fw/bench/common/crt0.S` | Khởi động: `gp`, `sp`, xóa `.bss`, đặt BAUDDIV = 1, gọi `main`, chờ UART gửi xong, ghi `tohost` |
-| `fw/bench/common/bench.c` | `bench_printf` qua UART |
-| `fw/common/link.ld` | `.text` ở IMEM, dữ liệu và stack ở DMEM |
+| `fw/tests/soc_c/soc_fw.c` | Test program |
+| `fw/tests/soc_c/soc_hw.h` | Addresses and register bits of Timer, UART, GPIO, IRQC, and the CSR bits |
+| `fw/bench/common/crt0.S` | Startup: `gp`, `sp`, clear `.bss`, set BAUDDIV = 1, call `main`, wait for the UART to finish sending, write `tohost` |
+| `fw/bench/common/bench.c` | `bench_printf` over the UART |
+| `fw/common/link.ld` | `.text` in IMEM, data and stack in DMEM |
 
-`main` trả về 0 thì crt0 ghi `tohost = 1` (PASS). Trả về mã `n` thì `tohost = 2n + 1` và tb in `FAIL ... (test n)`.
+If `main` returns 0, crt0 writes `tohost = 1` (PASS). If it returns code `n`, `tohost = 2n + 1` and the testbench prints `FAIL ... (test n)`.
 
-## Các nhóm kiểm tra
+## Check groups
 
-| Mã lỗi | Nhóm | Kiểm tra |
+| Error code | Group | Check |
 | --- | --- | --- |
-| 1-3 | `crt0` | Biến `.data` có giá trị đầu, `.bss` bằng 0, bảng `.rodata` đọc đúng |
-| 4-7 | `uart` | In dòng hello, TX xong, gửi 1 byte và nhận lại qua loopback, không có cờ lỗi |
-| 8-10 | `gpio` | DIR = 0 đọc `PAD_IN`, DIR = 1 đọc lại giá trị xuất, trả về trạng thái đầu |
-| 11-13 | `timer` | `mtime` tăng, CSR `time` khớp `MTIME`, `MTIMECMP` có giá trị reset |
-| 14-16 | `timer` | Ngắt timer đánh thức WFI, ngắt mềm MSIP, đúng `mcause` |
-| 17-19 | `accel` | 3 bộ ma trận 4 x 4 (ngẫu nhiên, biên -128 và 127, ma trận đơn vị) so với golden C, chờ bằng polling |
-| 20-22 | `accel_irq` | DONE của accelerator qua IRQC thành ngắt ngoài, handler xóa DONE, kết quả khớp golden |
-| 23-25 | `uart_irq` | RXNE của UART qua IRQC thành ngắt ngoài, handler đọc byte |
-| 26-28 | `rv32um` | MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU so với mô hình dịch và cộng. Có chia cho 0 và INT_MIN / -1 |
-| 26-28 | `no_m` | Bản rv32i: `MUL` gây trap mã 2, không ghi `rd` |
+| 1-3 | `crt0` | `.data` variables have their initial value, `.bss` is zero, the `.rodata` table reads correctly |
+| 4-7 | `uart` | Print the hello line, TX done, send 1 byte and receive it back through loopback, no error flag |
+| 8-10 | `gpio` | DIR = 0 reads `PAD_IN`, DIR = 1 reads back the output value, return to the initial state |
+| 11-13 | `timer` | `mtime` increments, the CSR `time` matches `MTIME`, `MTIMECMP` has its reset value |
+| 14-16 | `timer` | Timer interrupt wakes WFI, software interrupt MSIP, correct `mcause` |
+| 17-19 | `accel` | 3 sets of 4 x 4 matrices (random, boundary -128 and 127, identity matrix) compared with the C golden model, waiting by polling |
+| 20-22 | `accel_irq` | Accelerator DONE becomes an external interrupt through IRQC, the handler clears DONE, the result matches the golden model |
+| 23-25 | `uart_irq` | UART RXNE becomes an external interrupt through IRQC, the handler reads the byte |
+| 26-28 | `rv32um` | MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU compared with a shift-and-add model. Includes divide by zero and INT_MIN / -1 |
+| 26-28 | `no_m` | rv32i build: `MUL` causes a trap with code 2 and does not write `rd` |
 
-Mỗi nhóm in một dòng `soc_fw: <nhóm> ok` qua UART. `make fw-soc-c` gom các dòng này từ log.
+Each group prints a line `soc_fw: <group> ok` over the UART. `make fw-soc-c` collects these lines from the log.
 
-Trong log có thêm hai ký tự lạ ở đầu dòng (byte 0xA7 và `<`). Đó là byte mà test UART gửi qua loopback, không phải lỗi.
+The log also shows two odd characters at the start of a line (byte 0xA7 and `<`). These are bytes that the UART test sends through loopback, not an error.
 
-## Đã kiểm tra test bắt được lỗi
+## Check that the tests catch errors
 
-Ngày 12/11 cố tình làm sai 3 chỗ trong một bản sao của `soc_fw.c`. Cả 3 đều FAIL đúng mã:
+On 12 Nov, 3 deliberate errors were made in a copy of `soc_fw.c`. All 3 FAIL with the expected code:
 
-| Lỗi cài vào | Kết quả |
+| Injected error | Result |
 | --- | --- |
-| Golden của accelerator lệch 1 ở hàng 2 | FAIL mã 17 |
-| Thay `mulhu` bằng `mul` | FAIL mã 26, in phép tính sai |
-| `PAD_IN` kỳ vọng sai 1 bit | FAIL mã 8 |
+| Accelerator golden model off by 1 in row 2 | FAIL code 17 |
+| `mulhu` replaced by `mul` | FAIL code 26, prints the wrong operation |
+| `PAD_IN` expected value wrong by 1 bit | FAIL code 8 |
 
-## Kết quả
+## Results
 
-| Ngày | Commit `main` | Kết quả | Ghi chú |
+| Date | `main` commit | Result | Notes |
 | --- | --- | --- | --- |
-| 12/11 | `16b790b` | PASS 2/2 | rv32i 65 428 chu kỳ, rv32im 247 981 chu kỳ. `fw-soc` vẫn 131/131 |
+| 12 Nov | `16b790b` | PASS 2/2 | rv32i 65,428 cycles, rv32im 247,981 cycles. `fw-soc` still 131/131 |

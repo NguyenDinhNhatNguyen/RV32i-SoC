@@ -1,251 +1,251 @@
-# Benchmark trên soc_top (EVA-01)
+# Benchmarks on soc_top
 
-Đo CPI, DMIPS/MHz, CoreMark/MHz của core khi chạy trong `soc_top` (bus, SRAM macro, APB), so với `tb_core` ở `docs/evaluation/benchmarks.md`. Đo thêm speedup của accelerator nhân ma trận so với phần mềm.
-Tất cả chạy bằng Icarus trên `tb/soc/tb_soc.v`, không sửa RTL hay testbench của SoC.
+Measures CPI, DMIPS/MHz and CoreMark/MHz of the core running inside `soc_top` (bus, SRAM macro, APB), compared with `tb_core` in `docs/evaluation/benchmarks.md`. Also measures the speedup of the matrix-multiply accelerator over software.
+Everything runs with Icarus on `tb/soc/tb_soc.v`, without modifying the SoC RTL or testbench.
 
-## Cách chạy
+## How to run
 
 ```sh
-git submodule update --init --recursive   # lần đầu, lấy riscv-tests và coremark
-make bench-soc                            # 6 lần chạy song song, khoảng 15 phút
-make bench-soc T=accel_bench              # chỉ phần accelerator, khoảng 2 phút
-make bench-soc T=dhrystone                # chỉ Dhrystone
+git submodule update --init --recursive   # first time, fetch riscv-tests and coremark
+make bench-soc                            # 6 parallel runs, about 15 minutes
+make bench-soc T=accel_bench              # accelerator part only, about 2 minutes
+make bench-soc T=dhrystone                # Dhrystone only
 ```
 
-Log ở `tb/core/out/bench_soc/<tên>.<cấu hình>.log`. Dòng `BENCH` là kết quả đo. `tb_soc` chạy khoảng 5 000 chu kỳ mỗi giây khi chạy một mình (đo 27/10/2026: Dhrystone rv32i trên `soc_top`, 414 120 chu kỳ trong 79 s, Icarus 12.0 trong WSL). Chạy song song thì chậm hơn, nên CoreMark rv32i (khoảng 2,7 triệu chu kỳ) mất khoảng 9 đến 12 phút.
+Logs are in `tb/core/out/bench_soc/<name>.<config>.log`. The `BENCH` line is the measurement result. `tb_soc` runs about 5,000 cycles per second when run alone (measured 27 Oct 2026: Dhrystone rv32i on `soc_top`, 414,120 cycles in 79 s, Icarus 12.0 under WSL). Parallel runs are slower, so CoreMark rv32i (about 2.7 million cycles) takes about 9 to 12 minutes.
 
-## Kết quả trên RTL chốt (12/11/2026, VER-06)
+## Results on the frozen RTL (12 Nov 2026)
 
-Đo lại trên `main` ở commit `6f02f2b`, trước RTL freeze 15/11. So với lần đo 26/10 ở các mục dưới, có hai thay đổi:
+Re-measured on `main` at commit `6f02f2b`, before the RTL freeze on 15 Nov. Compared with the 26 Oct measurement in the sections below, two things changed:
 
-- RTL: BTB 8 entry bật mặc định (`ENABLE_BTB=1`, D-041), nhận ngắt ngay sau khi ghi MIE (D-038), `soc_top` có thêm SPI, PWM, I2C và DMA.
-- Công cụ: Docker của nhóm, GCC 16.1 và Icarus 14. Lần trước dùng GCC 13.2 nên chương trình sinh ra khác, số lệnh khác.
+- RTL: the 8-entry BTB is enabled by default (`ENABLE_BTB=1`, D-041), interrupts are taken right after a MIE write (D-038), and `soc_top` gained SPI, PWM, I2C and DMA.
+- Tools: the project Docker image, GCC 16.1 and Icarus 14. The previous run used GCC 13.2, so the generated programs and instruction counts differ.
 
-Lệnh chạy:
+Run commands:
 
 ```sh
 scripts/eda.sh run "make bench-core"
 scripts/eda.sh run "make bench-soc"
 ```
 
-Cả 10 lần chạy đều PASS. CoreMark tự kiểm CRC đúng, Dhrystone kiểm giá trị cuối đúng, accelerator khớp phần mềm (checksum `52119321`). Output đầy đủ ở `appendix/ver06_bench/`.
+All 10 runs PASS. CoreMark self-checks its CRC correctly, Dhrystone checks its final values correctly, and the accelerator matches software (checksum `52119321`). Full output is in `appendix/ver06_bench/`.
 
-Chu kỳ và số lệnh trong vùng đo (`mcycle`, `minstret`):
+Cycles and instruction counts in the measured region (`mcycle`, `minstret`):
 
-| Benchmark | Cấu hình | Lệnh | Chu kỳ `tb_core` | CPI `tb_core` | Chu kỳ `soc_top` | CPI `soc_top` | Hiệu năng `soc_top` |
+| Benchmark | Config | Instructions | `tb_core` cycles | `tb_core` CPI | `soc_top` cycles | `soc_top` CPI | `soc_top` performance |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Dhrystone, 500 lần | rv32i, M0W1 | 282 521 | 306 522 | 1,085 | 323 022 | 1,143 | 0,881 DMIPS/MHz |
-| Dhrystone, 500 lần | rv32im, M1W1 | 267 521 | 306 021 | 1,144 | 322 521 | 1,206 | 0,882 DMIPS/MHz |
-| CoreMark, 3 vòng | rv32i, M0W1 | 2 154 015 | 2 376 501 | 1,103 | 2 380 148 | 1,105 | 1,260 CoreMark/MHz |
-| CoreMark, 3 vòng | rv32im, M1W1 | 854 541 | 930 994 | 1,089 | 934 641 | 1,094 | 3,210 CoreMark/MHz |
+| Dhrystone, 500 runs | rv32i, M0W1 | 282,521 | 306,522 | 1.085 | 323,022 | 1.143 | 0.881 DMIPS/MHz |
+| Dhrystone, 500 runs | rv32im, M1W1 | 267,521 | 306,021 | 1.144 | 322,521 | 1.206 | 0.882 DMIPS/MHz |
+| CoreMark, 3 iterations | rv32i, M0W1 | 2,154,015 | 2,376,501 | 1.103 | 2,380,148 | 1.105 | 1.260 CoreMark/MHz |
+| CoreMark, 3 iterations | rv32im, M1W1 | 854,541 | 930,994 | 1.089 | 934,641 | 1.094 | 3.210 CoreMark/MHz |
 
-Trên `tb_core` (bộ nhớ không wait state): Dhrystone 0,928 và 0,930 DMIPS/MHz, CoreMark 1,262 và 3,222 CoreMark/MHz.
+On `tb_core` (memory without wait states): Dhrystone 0.928 and 0.930 DMIPS/MHz, CoreMark 1.262 and 3.222 CoreMark/MHz.
 
-Kiểm tra chéo:
+Cross-checks:
 
-- Số lệnh trên `soc_top` bằng đúng `tb_core` ở cả 4 lần chạy, nên chuỗi lệnh giống hệt.
-- Phần chu kỳ chênh bằng đúng số chu kỳ dừng do SB/SH mà `bench_soc_mon` đếm: 16 500 với Dhrystone, 3 647 với CoreMark. Lấy lệnh không bị chặn lần nào, không có truy cập APB trong vùng đo. Giống kết luận ngày 26/10.
-- BTB đoán đúng 63,6 đến 72,8% lệnh nhảy (dòng `branch` trong log). Đây là lý do CPI giảm so với 26/10.
+- The instruction count on `soc_top` equals `tb_core` exactly in all 4 runs, so the instruction stream is identical.
+- The cycle difference equals exactly the stall cycles caused by SB/SH that `bench_soc_mon` counts: 16,500 for Dhrystone, 3,647 for CoreMark. Instruction fetch is never blocked and there are no APB accesses in the measured region. This matches the 26 Oct conclusion.
+- The BTB predicts 63.6 to 72.8% of taken jumps correctly (the `branch` line in the log). This is why CPI dropped compared with 26 Oct.
 
-Accelerator 16 × 16 trên `soc_top`:
+16 × 16 accelerator on `soc_top`:
 
-| Cấu hình | sw | poll | irq | Speedup poll | Speedup irq |
+| Config | sw | poll | irq | Poll speedup | Irq speedup |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| rv32i, M0W1 | 505 265 | 21 855 | 24 526 | 23,12× | 20,60× |
-| rv32im, M1W1 | 35 218 | 21 896 | 24 502 | 1,61× | 1,44× |
+| rv32i, M0W1 | 505,265 | 21,855 | 24,526 | 23.12× | 20.60× |
+| rv32im, M1W1 | 35,218 | 21,896 | 24,502 | 1.61× | 1.44× |
 
-Mỗi phép nhân khối tốn 230 chu kỳ (nạp A, B 35, START tới DONE 23, đọc C 166, xoá DONE 6). Speedup thấp hơn 26/10 một chút vì BTB làm bản phần mềm nhanh hơn nhiều hơn bản accelerator.
+Each block multiply costs 230 cycles (load A, B 35, START to DONE 23, read C 166, clear DONE 6). The speedup is slightly lower than on 26 Oct because the BTB speeds up the software version much more than the accelerator version.
 
-Kích thước, so với IMEM và DMEM 16 KB:
+Sizes, against the 16 KB IMEM and DMEM:
 
-| Chương trình | `.text` (IMEM) | DMEM đã dùng, chưa tính stack |
+| Program | `.text` (IMEM) | DMEM used, stack not included |
 | --- | ---: | ---: |
-| Dhrystone rv32i | 6 904 B | 12 396 B |
-| Dhrystone rv32im | 6 568 B | 12 396 B |
-| CoreMark rv32i | 15 272 B | 4 492 B |
-| CoreMark rv32im | 14 232 B | 4 492 B |
-| accel_bench rv32i | 5 808 B | 4 440 B |
+| Dhrystone rv32i | 6,904 B | 12,396 B |
+| Dhrystone rv32im | 6,568 B | 12,396 B |
+| CoreMark rv32i | 15,272 B | 4,492 B |
+| CoreMark rv32im | 14,232 B | 4,492 B |
+| accel_bench rv32i | 5,808 B | 4,440 B |
 
-SRAM đủ cho cả hai benchmark. CoreMark rv32i chỉ còn khoảng 1,1 KB IMEM. Dhrystone còn khoảng 4 KB DMEM cho stack.
+The SRAM is enough for both benchmarks. CoreMark rv32i leaves only about 1.1 KB of IMEM. Dhrystone leaves about 4 KB of DMEM for the stack.
 
-Số liệu ở các mục dưới là lần đo 26/10 (GCC 13.2, chưa có BTB). Giữ lại để so sánh, phần giải thích vẫn đúng.
+The figures in the sections below are from the 26 Oct measurement (GCC 13.2, no BTB). They are kept for comparison, and the explanations still apply.
 
-## Cách đo
+## Measurement method
 
-- Cùng mã nguồn và cờ dịch với `bench-core` (GCC 13.2 ngày 26/10, GCC 16.1 từ 12/11, `-O2`). Bản `rv32i` chạy trên `ENABLE_M=0`, bản `rv32im` chạy trên `ENABLE_M=1`, cả hai có `ENABLE_WFI_SLEEP=1`.
-- Thêm `-DBENCH_SOC`: `crt0.S` đặt UART `BAUDDIV = 1` (16 chu kỳ mỗi bit) cho mô phỏng nhanh, và chờ UART gửi hết rồi mới ghi `tohost`. `bench_putchar` chờ khi TX FIFO đầy. Phần in nằm ngoài vùng đo.
-- Chu kỳ và số lệnh lấy từ `mcycle`/`minstret` trong vùng đo, giống `bench-core`.
-- `scripts/bench_soc_mon.v` là module theo dõi biên dịch cùng `tb_soc` (gốc mô phỏng thứ hai, không sửa `tb_soc`). Nó đếm trong vùng đo số chu kỳ bus dữ liệu dừng, số lệnh SB/SH, số chu kỳ lấy lệnh bị chặn và số truy cập APB. Kết quả ở dòng `BENCH soc region`.
-- `soc_top` không có tham số bật tắt wait state. Wait state duy nhất của bộ nhớ là đọc–sửa–ghi của SB/SH ở `sram_wrap` (1 chu kỳ, vì macro GPDK45 không có chân ghi theo byte). Vì vậy cấu hình "không wait state" là `tb_core` (bộ nhớ lý tưởng, chạy cùng chuỗi lệnh), cấu hình "có wait state" là `soc_top`.
+- Same sources and compile flags as `bench-core` (GCC 13.2 on 26 Oct, GCC 16.1 from 12 Nov, `-O2`). The `rv32i` build runs with `ENABLE_M=0`, the `rv32im` build runs with `ENABLE_M=1`, and both have `ENABLE_WFI_SLEEP=1`.
+- Adds `-DBENCH_SOC`: `crt0.S` sets the UART `BAUDDIV = 1` (16 cycles per bit) for fast simulation, and waits for the UART to finish sending before writing `tohost`. `bench_putchar` waits while the TX FIFO is full. Printing is outside the measured region.
+- Cycles and instruction counts come from `mcycle`/`minstret` in the measured region, as in `bench-core`.
+- `scripts/bench_soc_mon.v` is a monitor module compiled together with `tb_soc` (a second simulation root, `tb_soc` is not modified). In the measured region it counts the data-bus stall cycles, the number of SB/SH instructions, the blocked instruction-fetch cycles and the number of APB accesses. The result is in the `BENCH soc region` line.
+- `soc_top` has no parameter to turn wait states on or off. The only memory wait state is the read-modify-write of SB/SH in `sram_wrap` (1 cycle, because the GPDK45 macro has no byte-write pin). So the "no wait state" configuration is `tb_core` (ideal memory, same instruction stream) and the "with wait state" configuration is `soc_top`.
 
-## Kết quả CPI (26/10/2026)
+## CPI results (26 Oct 2026)
 
-`make bench-soc` và `make bench-core` in nhãn `<chương trình> on <cấu hình>` trên mỗi dòng kết quả, ví dụ `[dhrystone_rv32im on M1W1]`.
+`make bench-soc` and `make bench-core` print the label `<program> on <config>` on each result line, for example `[dhrystone_rv32im on M1W1]`.
 
-| Benchmark | Cấu hình | Chu kỳ, `tb_core` (không wait state) | Chu kỳ, `soc_top` | Lệnh | CPI `tb_core` | CPI `soc_top` |
+| Benchmark | Config | Cycles, `tb_core` (no wait state) | Cycles, `soc_top` | Instructions | CPI `tb_core` | CPI `soc_top` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Dhrystone, 500 lần | rv32i, ENABLE_M=0 | 339 028 | 355 528 | 291 528 | 1,163 | 1,220 |
-| Dhrystone, 500 lần | rv32im, ENABLE_M=1 | 339 028 | 355 528 | 276 528 | 1,226 | 1,286 |
-| CoreMark, 3 vòng | rv32i, ENABLE_M=0 | 2 693 735 | 2 697 382 | 2 239 763 | 1,203 | 1,204 |
-| CoreMark, 3 vòng | rv32im, ENABLE_M=1 | 1 085 261 | 1 088 908 | 939 989 | 1,155 | 1,158 |
+| Dhrystone, 500 runs | rv32i, ENABLE_M=0 | 339,028 | 355,528 | 291,528 | 1.163 | 1.220 |
+| Dhrystone, 500 runs | rv32im, ENABLE_M=1 | 339,028 | 355,528 | 276,528 | 1.226 | 1.286 |
+| CoreMark, 3 iterations | rv32i, ENABLE_M=0 | 2,693,735 | 2,697,382 | 2,239,763 | 1.203 | 1.204 |
+| CoreMark, 3 iterations | rv32im, ENABLE_M=1 | 1,085,261 | 1,088,908 | 939,989 | 1.155 | 1.158 |
 
-| Benchmark | Cấu hình | `tb_core` | `soc_top` |
+| Benchmark | Config | `tb_core` | `soc_top` |
 | --- | --- | --- | --- |
-| Dhrystone | rv32i và rv32im | 0,839 DMIPS/MHz (1474 Dhrystone/s/MHz) | 0,800 DMIPS/MHz (1406 Dhrystone/s/MHz) |
-| CoreMark | rv32i | 1,114 CoreMark/MHz | 1,112 CoreMark/MHz |
-| CoreMark | rv32im | 2,764 CoreMark/MHz | 2,755 CoreMark/MHz |
+| Dhrystone | rv32i and rv32im | 0.839 DMIPS/MHz (1474 Dhrystone/s/MHz) | 0.800 DMIPS/MHz (1406 Dhrystone/s/MHz) |
+| CoreMark | rv32i | 1.114 CoreMark/MHz | 1.112 CoreMark/MHz |
+| CoreMark | rv32im | 2.764 CoreMark/MHz | 2.755 CoreMark/MHz |
 
-CoreMark tự kiểm CRC đúng ở cả 2 bản (seedcrc 0xe9f5, list 0xe714, matrix 0x1fd7, state 0x8e3a). Dhrystone kiểm giá trị cuối đúng.
+CoreMark self-checks its CRC correctly in both builds (seedcrc 0xe9f5, list 0xe714, matrix 0x1fd7, state 0x8e3a). Dhrystone checks its final values correctly.
 
-## Giải thích chênh lệch
+## Explaining the difference
 
-Số lệnh trên `soc_top` bằng đúng `tb_core`, nên chuỗi lệnh giống hệt. Toàn bộ phần chênh là chu kỳ dừng của bus, và module theo dõi đếm được đúng bằng phần chênh:
+The instruction count on `soc_top` equals `tb_core` exactly, so the instruction stream is identical. The whole difference is bus stall cycles, and the monitor module counts exactly the difference:
 
-| Benchmark | Chu kỳ thêm | SB/SH trong vùng đo | Chu kỳ dừng bus dữ liệu | Lấy lệnh bị chặn | APB |
+| Benchmark | Extra cycles | SB/SH in measured region | Data-bus stall cycles | Blocked fetch | APB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Dhrystone (cả 2 bản) | 16 500 (+4,9%) | 16 500 | 16 500 | 0 | 0 |
-| CoreMark (cả 2 bản) | 3 647 (+0,1% và +0,3%) | 3 647 | 3 647 | 0 | 0 |
+| Dhrystone (both builds) | 16,500 (+4.9%) | 16,500 | 16,500 | 0 | 0 |
+| CoreMark (both builds) | 3,647 (+0.1% and +0.3%) | 3,647 | 3,647 | 0 | 0 |
 
-- **Wait state SB/SH:** mỗi lệnh SB hoặc SH vào DMEM tốn thêm đúng 1 chu kỳ. Dhrystone có 33 lệnh ghi byte mỗi lần chạy: 31 ở `strcpy` (chép chuỗi 30 ký tự và byte 0 cuối, từng byte), 1 ở `Proc_4`, 1 ở `Proc_5` (đếm từ vết lệnh của `tb_core`). Vì vậy chậm 4,9% và DMIPS/MHz giảm từ 0,839 xuống 0,800. Đây là chi phí thật của phần cứng (macro không có chân ghi byte), không phải lỗi đo. CoreMark gần như chỉ ghi word nên chỉ chậm 0,1 đến 0,3%.
-- **Dhrystone M=0 và M=1 cùng số chu kỳ:** trùng hợp, giải thích ở `docs/evaluation/benchmarks.md`. Trên `soc_top` cả hai cùng thêm 16 500 chu kỳ SB/SH nên vẫn trùng nhau (355 528).
-- **Bus:** `sys_bus` không thêm chu kỳ cho đọc và ghi word vào SRAM, giống bộ nhớ lý tưởng của `tb_core`.
-- **Lấy lệnh:** 0 chu kỳ bị chặn, vì `.rodata` nằm ở DMEM (`fw/common/link.ld`). Không có lệnh đọc dữ liệu nào vào IMEM để tranh cổng với lấy lệnh.
-- **APB:** benchmark không truy cập ngoại vi trong vùng đo. APB chỉ ảnh hưởng tới phần accelerator bên dưới.
+- **SB/SH wait state:** each SB or SH to DMEM costs exactly 1 extra cycle. Dhrystone has 33 byte-store instructions per run: 31 in `strcpy` (copying a 30-character string and the final 0 byte, one byte at a time), 1 in `Proc_4`, 1 in `Proc_5` (counted from the `tb_core` instruction trace). This makes it 4.9% slower and lowers DMIPS/MHz from 0.839 to 0.800. This is a real hardware cost (the macro has no byte-write pin), not a measurement error. CoreMark writes almost only words, so it is only 0.1 to 0.3% slower.
+- **Dhrystone M=0 and M=1 have the same cycle count:** a coincidence, explained in `docs/evaluation/benchmarks.md`. On `soc_top` both add the same 16,500 SB/SH cycles, so they still match (355,528).
+- **Bus:** `sys_bus` adds no cycles for word reads and writes to SRAM, like the ideal memory of `tb_core`.
+- **Instruction fetch:** 0 blocked cycles, because `.rodata` is in DMEM (`fw/common/link.ld`). No data-read instruction goes to IMEM to compete with instruction fetch for the port.
+- **APB:** the benchmarks do not access peripherals in the measured region. APB only affects the accelerator part below.
 
-Muốn bỏ chênh lệch của Dhrystone thì dùng `strcpy` theo word khi địa chỉ thẳng hàng. Phần cứng không cần đổi, vì macro không có chân ghi byte.
+To remove the Dhrystone difference, use a word-wise `strcpy` when the address is aligned. No hardware change is needed, because the macro has no byte-write pin.
 
-## Speedup accelerator
+## Accelerator speedup
 
-Bài toán `fw/bench/accel_bench.c`: C = A × B với A, B là ma trận 16 × 16 int8 có dấu (đúng kiểu dữ liệu của lõi Lab 2), C là int32. Ba bản:
+The problem in `fw/bench/accel_bench.c`: C = A × B, where A and B are signed int8 16 × 16 matrices (the exact data type of the Lab 2 core) and C is int32. Three versions:
 
-- **sw:** 3 vòng `for` bằng C. Bản rv32i nhân bằng hàm mềm của libgcc, bản rv32im dùng lệnh MUL.
-- **poll:** chia thành khối 4 × 4, mỗi khối C cộng dồn 4 phép nhân khối trên accelerator (64 phép nhân khối). Mỗi phép: ghi 4 word A và 4 word B qua APB, ghi START, chờ `STATUS.DONE`, đọc 16 word C và cộng dồn, ghi 1 để xoá DONE.
-- **irq:** như poll nhưng ghi CTRL = START | IRQ_EN và chờ bằng WFI. Ngắt đi qua IRQC bit 1. Handler kiểm `mcause = 0x8000000B` và `PENDING` bit 1, xoá DONE ở accelerator rồi `mret`.
+- **sw:** 3 nested `for` loops in C. The rv32i build multiplies with the libgcc software routine, the rv32im build uses the MUL instruction.
+- **poll:** split into 4 × 4 blocks, each C block accumulates 4 block multiplies on the accelerator (64 block multiplies). Each multiply: write 4 words of A and 4 words of B over APB, write START, wait for `STATUS.DONE`, read 16 words of C and accumulate, write 1 to clear DONE.
+- **irq:** like poll but writes CTRL = START | IRQ_EN and waits with WFI. The interrupt goes through IRQC bit 1. The handler checks `mcause = 0x8000000B` and `PENDING` bit 1, clears DONE at the accelerator, then `mret`.
 
-Hai bản accelerator ra kết quả giống hệt bản phần mềm (so cả 256 phần tử, checksum `52119321`). Bản irq nhận đúng 64 ngắt.
+Both accelerator versions produce results identical to the software version (all 256 elements compared, checksum `52119321`). The irq version receives exactly 64 interrupts.
 
-| Cấu hình | sw | poll | irq | Speedup poll | Speedup irq |
+| Config | sw | poll | irq | Poll speedup | Irq speedup |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| rv32i, ENABLE_M=0 | 577 522 | 23 046 | 25 471 | 25,06× | 22,67× |
-| rv32im, ENABLE_M=1 | 39 039 | 23 100 | 25 458 | 1,69× | 1,53× |
+| rv32i, ENABLE_M=0 | 577,522 | 23,046 | 25,471 | 25.06× | 22.67× |
+| rv32im, ENABLE_M=1 | 39,039 | 23,100 | 25,458 | 1.69× | 1.53× |
 
-Đơn vị là chu kỳ cho cả phép nhân 16 × 16.
+The unit is cycles for the whole 16 × 16 multiply.
 
-Chu kỳ của một phép nhân khối (poll, đo bằng `mcycle`, mỗi số gồm 1 lệnh `csrr`):
+Cycles of one block multiply (poll, measured with `mcycle`, each number includes 1 `csrr` instruction):
 
-| Bước | Chu kỳ | Ghi chú |
+| Step | Cycles | Note |
 | --- | ---: | --- |
-| Nạp A và B | 41 | 8 lệnh đọc DMEM và 8 lệnh ghi APB |
-| START tới DONE | 24 | Accelerator tính 12 chu kỳ, phần còn lại là ghi START và đọc STATUS qua APB |
-| Đọc C và cộng dồn | 164 | 16 lệnh đọc APB, khoảng 10 chu kỳ mỗi word |
-| Xoá DONE | 6 | 1 lệnh ghi APB |
-| Tổng | 235 | |
+| Load A and B | 41 | 8 DMEM reads and 8 APB writes |
+| START to DONE | 24 | The accelerator computes for 12 cycles, the rest is the START write and the STATUS read over APB |
+| Read C and accumulate | 164 | 16 APB reads, about 10 cycles per word |
+| Clear DONE | 6 | 1 APB write |
+| Total | 235 | |
 
-Nhận xét:
+Remarks:
 
-- Accelerator chỉ tính 12 chu kỳ trên 235 chu kỳ của mỗi khối. Khoảng 95% thời gian là chuyển dữ liệu qua APB. Riêng đọc 16 word C đã chiếm 70%.
-- Với rv32i, phần mềm phải gọi hàm nhân mềm (khoảng 140 chu kỳ mỗi phép nhân–cộng) nên accelerator nhanh hơn 25 lần dù tốn phí APB.
-- Với rv32im, lệnh MUL làm phần mềm chỉ còn khoảng 9,5 chu kỳ mỗi phép nhân–cộng, nên accelerator chỉ nhanh hơn 1,69 lần. Nếu bỏ hết phí APB (64 × 12 = 768 chu kỳ) thì giới hạn trên khoảng 51 lần.
-- Bản irq chậm hơn poll khoảng 37 chu kỳ mỗi khối: vào trap, handler (xoá DONE và đọc `PENDING` qua APB), `mret`, thức dậy sau WFI. Đổi lại, lõi ngủ trong lúc chờ và có thể làm việc khác. Vòng chờ là `csrc MIE`, kiểm cờ, `wfi`, `csrs MIE`, không race, nhờ core nhận ngắt ngay ở lệnh sau `csrs mstatus` (D-038).
-- Số truy cập APB khớp với tính tay. Poll: 64 × (8 + 1 + 16 + 1) cộng 192 lần đọc STATUS = 1856. Irq: 64 × (8 + 1 + 16) cộng 3 truy cập của handler mỗi lần = 1792.
-- Bản accelerator còn 1024 lệnh SB (xoá mảng cộng dồn bằng `memset` từng byte của `bench.c`), tốn 1024 chu kỳ wait state, khoảng 4% thời gian.
+- The accelerator computes for only 12 of the 235 cycles of each block. About 95% of the time is data transfer over APB. Reading the 16 words of C alone takes 70%.
+- With rv32i, software must call the software multiply routine (about 140 cycles per multiply-add), so the accelerator is 25 times faster despite the APB overhead.
+- With rv32im, the MUL instruction brings software down to about 9.5 cycles per multiply-add, so the accelerator is only 1.69 times faster. If all APB overhead were removed (64 × 12 = 768 cycles), the upper bound would be about 51 times.
+- The irq version is about 37 cycles per block slower than poll: trap entry, the handler (clear DONE and read `PENDING` over APB), `mret`, and wake-up after WFI. In return, the core sleeps while waiting and could do other work. The wait loop is `csrc MIE`, check the flag, `wfi`, `csrs MIE`, which is race-free because the core takes the interrupt right at the instruction after `csrs mstatus` (D-038).
+- The APB access count matches the hand calculation. Poll: 64 × (8 + 1 + 16 + 1) plus 192 STATUS reads = 1856. Irq: 64 × (8 + 1 + 16) plus 3 handler accesses each time = 1792.
+- The accelerator version still has 1024 SB instructions (clearing the accumulation array with the byte-wise `memset` of `bench.c`), costing 1024 wait-state cycles, about 4% of the time.
 
-Hướng tăng speedup: bộ đệm C đọc được nhiều phần tử mỗi lần đọc (gói 2 kết quả 16 bit vào 1 word nếu đủ), hoặc DMA chép C về DMEM. Cả hai cần đổi RTL accelerator hoặc thêm DMA.
+Directions to raise the speedup: a C buffer that can be read several elements at a time (pack 2 16-bit results into 1 word if they fit), or a DMA that copies C to DMEM. Both need an accelerator RTL change or an added DMA.
 
-## Giới hạn đo
+## Measurement limits
 
-- Mô phỏng RTL bằng Icarus, chưa tính trễ thật của macro và dây. Tần số chính thức lấy từ Genus và Innovus.
-- CoreMark chỉ chạy 3 vòng (luật chính thức cần ít nhất 10 giây), nên đây chưa phải điểm CoreMark chính thức. Dòng `ERROR! Must execute for at least 10 secs` là bình thường. `scripts/bench_soc_run.sh` bỏ qua dòng này giống `bench-core`.
-- `soc_top` không có tham số tắt wait state, nên so sánh "không wait state" dùng `tb_core`. Hai bên chạy đúng cùng số lệnh, nên so sánh vẫn công bằng.
-- Vùng đo của module theo dõi tính từ lệnh `csrr minstret` này tới lệnh kia, nên nhiều hơn số `mcycle` của firmware 3 chu kỳ.
-- `BAUDDIV = 1` chỉ dùng cho mô phỏng. Phần in nằm ngoài vùng đo nên không ảnh hưởng kết quả.
-- Phép nhân 16 × 16 được chọn để vừa IMEM và DMEM 16 KB và chạy nhanh trong mô phỏng. Ma trận lớn hơn cho speedup gần như không đổi, vì chi phí mỗi khối cố định.
+- RTL simulation with Icarus, which does not include the real macro and wire delays. The official frequency comes from Genus and Innovus.
+- CoreMark runs only 3 iterations (the official rules need at least 10 seconds), so this is not an official CoreMark score. The line `ERROR! Must execute for at least 10 secs` is normal. `scripts/bench_soc_run.sh` ignores this line, like `bench-core`.
+- `soc_top` has no parameter to turn off wait states, so the "no wait state" comparison uses `tb_core`. Both run exactly the same instruction count, so the comparison is still fair.
+- The monitor module's measured region runs from one `csrr minstret` instruction to the other, so it is 3 cycles more than the firmware `mcycle` count.
+- `BAUDDIV = 1` is for simulation only. Printing is outside the measured region, so it does not affect the results.
+- The 16 × 16 multiply was chosen to fit the 16 KB IMEM and DMEM and to run fast in simulation. Larger matrices give almost the same speedup, because the cost per block is fixed.
 
-## Accelerator tự cộng dồn (V2, 28/11)
+## Self-accumulating accelerator (V2, 28 Nov)
 
-Mô phỏng RTL trên Icarus, rv32im, `make bench-soc T=accel_bench`. RTL V2 chưa tổng hợp.
+RTL simulation with Icarus, rv32im, `make bench-soc T=accel_bench`. The V2 RTL is not synthesized.
 
-| Bản | Chu kỳ | Speedup so với phần mềm |
+| Version | Cycles | Speedup over software |
 | --- | ---: | ---: |
-| sw | 35 219 | 1 |
-| poll | 21 825 | 1,61× |
-| acc (cộng dồn 4 khối, đọc C một lần) | 7 779 | 4,53× |
+| sw | 35,219 | 1 |
+| poll | 21,825 | 1.61× |
+| acc (accumulate 4 blocks, read C once) | 7,779 | 4.53× |
 
-rv32i: sw 513 282, acc 7 779, speedup 65,98×. Kết quả giống bản phần mềm, checksum `52119321`.
+rv32i: sw 513,282, acc 7,779, speedup 65.98×. The result matches the software version, checksum `52119321`.
 
 
 ## Core-only benchmarks
 
-Dhrystone 2.2 (bản trong `fw/riscv-tests/benchmarks/dhrystone`) và CoreMark 1.0 (submodule `fw/coremark`) chạy trên `tb_core` bằng Icarus.
-Mục đích là đo CPI và hiệu năng trên mỗi MHz của core, chưa phải kết quả CoreMark chính thức.
+Dhrystone 2.2 (the version in `fw/riscv-tests/benchmarks/dhrystone`) and CoreMark 1.0 (submodule `fw/coremark`) run on `tb_core` with Icarus.
+The purpose is to measure CPI and performance per MHz of the core. This is not an official CoreMark result.
 
-### Cách chạy
+### How to run
 
 ```sh
-git submodule update --init --recursive   # lần đầu, lấy riscv-tests và coremark
-make bench-core                           # 4 lần chạy, khoảng 8 phút
-make bench-core T=dhrystone               # chỉ Dhrystone, khoảng 1 phút
-make bench-core T=coremark CM_ITER=10     # đổi số vòng CoreMark (mặc định 3)
+git submodule update --init --recursive   # first time, fetch riscv-tests and coremark
+make bench-core                           # 4 runs, about 8 minutes
+make bench-core T=dhrystone               # Dhrystone only, about 1 minute
+make bench-core T=coremark CM_ITER=10     # change the CoreMark iteration count (default 3)
 ```
 
-Log ở `tb/core/out/bench/<tên>.<cấu hình>.bench.log`. Dòng `BENCH` là kết quả đo.
+Logs are in `tb/core/out/bench/<name>.<config>.bench.log`. The `BENCH` line is the measurement result.
 
-### Cách đo
+### Measurement method
 
-- Bản `rv32i` dịch với `-march=rv32i_zicsr`, phép nhân chia gọi hàm mềm của libgcc, chạy trên `ENABLE_M=0`.
-- Bản `rv32im` dịch với `-march=rv32im_zicsr`, chạy trên `ENABLE_M=1`.
-- GCC 13.2, `-O2`, không dùng newlib. In ra UART của tb bằng `fw/bench/common/bench.c`.
-- Bus không chèn stall, bật `+strict_timing` để tb kiểm đúng số bubble.
-- Số chu kỳ và số lệnh lấy từ `mcycle`/`minstret`, chỉ trong vùng đo của benchmark (bỏ khởi động và phần in).
-- Dhrystone/s/MHz = số lần chạy × 10^6 / số chu kỳ. DMIPS/MHz = Dhrystone/s/MHz / 1757.
-- CoreMark/MHz = số vòng × 10^6 / số chu kỳ.
+- The `rv32i` build is compiled with `-march=rv32i_zicsr`, multiply and divide call the libgcc software routines, and it runs on `ENABLE_M=0`.
+- The `rv32im` build is compiled with `-march=rv32im_zicsr` and runs on `ENABLE_M=1`.
+- GCC 13.2, `-O2`, no newlib. Output goes to the testbench UART through `fw/bench/common/bench.c`.
+- The bus inserts no stalls, and `+strict_timing` is enabled so the testbench checks the exact number of bubbles.
+- Cycle and instruction counts come from `mcycle`/`minstret`, only in the benchmark's measured region (startup and printing excluded).
+- Dhrystone/s/MHz = number of runs × 10^6 / cycles. DMIPS/MHz = Dhrystone/s/MHz / 1757.
+- CoreMark/MHz = number of iterations × 10^6 / cycles.
 
-### Kết quả mới nhất (12/11/2026, VER-06)
+### Latest results (12 Nov 2026)
 
-Đo lại trên RTL chốt (BTB 8 entry bật mặc định), GCC 16.1 trong Docker. Bảng đầy đủ, so sánh với `soc_top` và kích thước bộ nhớ ở `docs/evaluation/benchmarks.md`, mục "Kết quả trên RTL chốt".
+Re-measured on the frozen RTL (8-entry BTB enabled by default), GCC 16.1 in Docker. The full table, the comparison with `soc_top` and the memory sizes are in `docs/evaluation/benchmarks.md`, section "Results on the frozen RTL".
 
-| Benchmark | Cấu hình | Chu kỳ đo | Lệnh | CPI | Hiệu năng |
+| Benchmark | Config | Measured cycles | Instructions | CPI | Performance |
 | --- | --- | ---: | ---: | ---: | --- |
-| Dhrystone, 500 lần | rv32i, ENABLE_M=0 | 306 522 | 282 521 | 1,085 | 0,928 DMIPS/MHz |
-| Dhrystone, 500 lần | rv32im, ENABLE_M=1 | 306 021 | 267 521 | 1,144 | 0,930 DMIPS/MHz |
-| CoreMark, 3 vòng | rv32i, ENABLE_M=0 | 2 376 501 | 2 154 015 | 1,103 | 1,262 CoreMark/MHz |
-| CoreMark, 3 vòng | rv32im, ENABLE_M=1 | 930 994 | 854 541 | 1,089 | 3,222 CoreMark/MHz |
+| Dhrystone, 500 runs | rv32i, ENABLE_M=0 | 306,522 | 282,521 | 1.085 | 0.928 DMIPS/MHz |
+| Dhrystone, 500 runs | rv32im, ENABLE_M=1 | 306,021 | 267,521 | 1.144 | 0.930 DMIPS/MHz |
+| CoreMark, 3 iterations | rv32i, ENABLE_M=0 | 2,376,501 | 2,154,015 | 1.103 | 1.262 CoreMark/MHz |
+| CoreMark, 3 iterations | rv32im, ENABLE_M=1 | 930,994 | 854,541 | 1.089 | 3.222 CoreMark/MHz |
 
-Các mục dưới là lần đo 22/10 (GCC 13.2, chưa có BTB).
+The sections below are from the 22 Oct measurement (GCC 13.2, no BTB).
 
-### Kết quả (22/10/2026, commit core 2193cd1)
+### Results (22 Oct 2026, core commit 2193cd1)
 
-| Benchmark | Cấu hình | Chu kỳ đo | Lệnh | CPI | Hiệu năng |
+| Benchmark | Config | Measured cycles | Instructions | CPI | Performance |
 | --- | --- | ---: | ---: | ---: | --- |
-| Dhrystone, 500 lần | rv32i, ENABLE_M=0 | 339 028 | 291 528 | 1,163 | 1474 Dhrystone/s/MHz, 0,839 DMIPS/MHz |
-| Dhrystone, 500 lần | rv32im, ENABLE_M=1 | 339 028 | 276 528 | 1,226 | 1474 Dhrystone/s/MHz, 0,839 DMIPS/MHz |
-| CoreMark, 3 vòng | rv32i, ENABLE_M=0 | 2 693 735 | 2 239 763 | 1,203 | 1,114 CoreMark/MHz |
-| CoreMark, 3 vòng | rv32im, ENABLE_M=1 | 1 085 261 | 939 989 | 1,155 | 2,764 CoreMark/MHz |
+| Dhrystone, 500 runs | rv32i, ENABLE_M=0 | 339,028 | 291,528 | 1.163 | 1474 Dhrystone/s/MHz, 0.839 DMIPS/MHz |
+| Dhrystone, 500 runs | rv32im, ENABLE_M=1 | 339,028 | 276,528 | 1.226 | 1474 Dhrystone/s/MHz, 0.839 DMIPS/MHz |
+| CoreMark, 3 iterations | rv32i, ENABLE_M=0 | 2,693,735 | 2,239,763 | 1.203 | 1.114 CoreMark/MHz |
+| CoreMark, 3 iterations | rv32im, ENABLE_M=1 | 1,085,261 | 939,989 | 1.155 | 2.764 CoreMark/MHz |
 
-Ghi chú:
+Notes:
 
-- Dhrystone ra cùng số chu kỳ ở hai cấu hình là trùng hợp thật, không phải đọc nhầm log (kiểm lại 26/10). Mỗi cấu hình có log riêng, tổng chu kỳ cả chương trình khác nhau (364 705 và 360 178), và `make bench-core` in nhãn cấu hình trên từng dòng. Đếm từ vết lệnh (`PLUSARGS=+trace`) trong vùng đo, chu kỳ = số lệnh + số bubble:
+- Dhrystone giving the same cycle count in both configurations is a real coincidence, not a misread log (re-checked on 26 Oct). Each configuration has its own log, the total cycles of the whole program differ (364,705 and 360,178), and `make bench-core` prints the configuration label on each line. Counted from the instruction trace (`PLUSARGS=+trace`) in the measured region, cycles = instructions + bubbles:
 
-| Cấu hình | Lệnh | Nhảy (1 bubble) | MUL (1) | DIV (33) | Tổng chu kỳ |
+| Config | Instructions | Jumps (1 bubble) | MUL (1) | DIV (33) | Total cycles |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| rv32i, ENABLE_M=0 | 291 528 | 47 500 | 0 | 0 | 339 028 |
-| rv32im, ENABLE_M=1 | 276 528 | 45 500 | 500 | 500 × 33 = 16 500 | 339 028 |
+| rv32i, ENABLE_M=0 | 291,528 | 47,500 | 0 | 0 | 339,028 |
+| rv32im, ENABLE_M=1 | 276,528 | 45,500 | 500 | 500 × 33 = 16,500 | 339,028 |
 
-  Mỗi lần chạy có 1 phép nhân và 1 phép chia. Bản rv32i gọi `__mulsi3`, `__divsi3` của libgcc: thêm 30 lệnh và 4 lần nhảy, tức 34 chu kỳ. Bản rv32im mất 1 + 33 = 34 chu kỳ dừng. Hai bên bằng nhau đúng 34 chu kỳ mỗi lần nên tổng trùng nhau. CPI khác nhau vì số lệnh khác nhau.
-- CoreMark nhân nhiều trong phần ma trận nên RV32M nhanh gấp khoảng 2,5 lần.
-- CoreMark tự kiểm CRC đúng (seedcrc 0xe9f5, list 0xe714, matrix 0x1fd7, state 0x8e3a). Dòng `ERROR! Must execute for at least 10 secs` và `Errors detected` là do mô phỏng quá ngắn so với luật chạy chính thức, `make bench-core` bỏ qua lỗi này.
-- CPI chỉ phản ánh core với bộ nhớ không wait state. Số đo trên `soc_top` và phần giải thích chênh lệch ở `docs/evaluation/benchmarks.md`.
+  Each run has 1 multiply and 1 divide. The rv32i build calls libgcc `__mulsi3` and `__divsi3`: 30 more instructions and 4 jumps, that is 34 cycles. The rv32im build has 1 + 33 = 34 stall cycles. Both sides are equal at exactly 34 cycles per run, so the totals match. CPI differs because the instruction counts differ.
+- CoreMark multiplies a lot in the matrix part, so RV32M is about 2.5 times faster.
+- CoreMark self-checks its CRC correctly (seedcrc 0xe9f5, list 0xe714, matrix 0x1fd7, state 0x8e3a). The lines `ERROR! Must execute for at least 10 secs` and `Errors detected` are because the simulation is too short for the official run rules, and `make bench-core` ignores this error.
+- CPI reflects only the core with memory without wait states. The measurements on `soc_top` and the explanation of the difference are in `docs/evaluation/benchmarks.md`.
 
-### Kích thước bộ nhớ
+### Memory sizes
 
-IMEM và DMEM của tb_core mỗi vùng 16 KB (`tb/core/core_tb_map.vh`). Cả hai benchmark đều vừa:
+The tb_core IMEM and DMEM are 16 KB each (`tb/core/core_tb_map.vh`). Both benchmarks fit:
 
-| Chương trình | .text (IMEM) | .rodata + .data + .bss (DMEM, chưa tính stack) |
+| Program | .text (IMEM) | .rodata + .data + .bss (DMEM, stack not included) |
 | --- | ---: | ---: |
-| Dhrystone rv32i | 8 420 B | 12 396 B |
-| Dhrystone rv32im | 7 008 B | 12 396 B |
-| CoreMark rv32i | 15 008 B | 3 980 B |
-| CoreMark rv32im | 12 892 B | 3 980 B |
+| Dhrystone rv32i | 8,420 B | 12,396 B |
+| Dhrystone rv32im | 7,008 B | 12,396 B |
+| CoreMark rv32i | 15,008 B | 3,980 B |
+| CoreMark rv32im | 12,892 B | 3,980 B |
 
-CoreMark bản rv32i chỉ còn dư khoảng 1,4 KB IMEM. Nếu đổi sang `-O3` hoặc thêm thư viện in, cần IMEM 32 KB.
-Dhrystone dùng nhiều DMEM vì mảng `Arr_2_Glob` 10 KB, phần còn lại khoảng 4 KB cho stack.
+CoreMark rv32i leaves only about 1.4 KB of IMEM. Switching to `-O3` or adding a print library would need 32 KB of IMEM.
+Dhrystone uses a lot of DMEM because of the 10 KB `Arr_2_Glob` array, leaving about 4 KB for the stack.

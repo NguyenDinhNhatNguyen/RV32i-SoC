@@ -1,63 +1,63 @@
-# So sánh với lõi RISC-V khác (EVA-02)
+# Comparison with other RISC-V cores
 
-Chủ: Hiếu, cùng Phát. So `rv32_core` với ba lõi RV32 mã nguồn mở: PicoRV32, Ibex, SERV. PicoRV32 chạy qua cùng flow Genus của nhóm (Phát, 19/11). Ibex và SERV lấy số liệu đã công bố, quy về cùng đơn vị kGE.
+Compares `rv32_core` with three open-source RV32 cores: PicoRV32, Ibex and SERV. PicoRV32 was run through the same Genus flow as this project (19 Nov). The Ibex and SERV figures are published numbers, converted to the same unit (kGE).
 
-**Trạng thái (25/11):** xong. Số liệu của bảng này dùng cho EVA-03 (bảng PPA) và EVA-05 (đánh giá, so sánh).
+**Status (25 Nov):** done. The numbers in this table feed the PPA table and the evaluation and comparison write-up.
 
-## 1. Cách quy đổi
+## 1. Conversion method
 
-- **kGE** = diện tích cell chuẩn / diện tích NAND2X1 / 1000. Trong GPDK45 (`slow_vdd1v0`), NAND2X1 = 1,026 µm² (410,4 µm² cho 400 cell trong `appendix/core_signoff/synthesis/gates.rpt`). Cùng cách tính với `scripts/ppa_table.py`.
-- **Hiệu năng:** CoreMark/MHz và DMIPS/MHz, đều là số trên mỗi MHz nên không phụ thuộc tần số.
-- **Hiệu năng trên diện tích:** CoreMark/MHz chia kGE (hoặc DMIPS/MHz chia kGE).
-- Số của `rv32_core`: Genus 28/10 (`appendix/core_signoff/`), cấu hình IM, BTB 8 entry. CoreMark và Dhrystone trên `tb_core` (bộ nhớ không wait state, `docs/evaluation/benchmarks.md` dòng 42) và trên `soc_top`.
+- **kGE** = standard cell area / NAND2X1 area / 1000. In GPDK45 (`slow_vdd1v0`), NAND2X1 = 1.026 µm² (410.4 µm² for 400 cells in `appendix/core_signoff/synthesis/gates.rpt`). Same calculation as `scripts/ppa_table.py`.
+- **Performance:** CoreMark/MHz and DMIPS/MHz, both per-MHz figures that do not depend on frequency.
+- **Performance per area:** CoreMark/MHz divided by kGE (or DMIPS/MHz divided by kGE).
+- `rv32_core` figures: Genus 28 Oct (`appendix/core_signoff/`), IM configuration, 8-entry BTB. CoreMark and Dhrystone on `tb_core` (zero-wait-state memory, `docs/evaluation/benchmarks.md` line 42) and on `soc_top`.
 
-## 2. Bảng so sánh
+## 2. Comparison table
 
-| Lõi | Cấu hình | ISA | Diện tích (kGE) | Nguồn diện tích | CoreMark/MHz | DMIPS/MHz | CPI |
+| Core | Configuration | ISA | Area (kGE) | Area source | CoreMark/MHz | DMIPS/MHz | CPI |
 |-----|----------|-----|----------------:|-----------------|-------------:|----------:|----:|
-| **`rv32_core`** | 3 tầng, BTB 8 entry, nhân chia | RV32IM | **29,46** | Genus 21.1, GPDK45, 20 ns | **3,22** (tb_core), 3,21 (soc_top) | **0,93** (tb_core), 0,88 (soc_top) | 1,09 (CoreMark, soc_top) |
-| PicoRV32 | mặc định | RV32I | 17,54 | Genus, cùng flow | - | - | khoảng 4 |
-| PicoRV32 | I (barrel shifter, IRQ) | RV32I | 20,72 | Genus, cùng flow | - | - | khoảng 4 |
-| PicoRV32 | IM (nhân nhanh, chia) | RV32IM | 28,78 | Genus, cùng flow | - | 0,516 | 4,1 (Dhrystone) |
-| Ibex | micro | RV32EC | 16,85 (khoảng 15) | README Ibex: Yosys (ước lượng thương mại) | 0,904 | - | - |
-| Ibex | small, nhân 3 chu kỳ | RV32IMC | 26,60 (khoảng 24) | như trên | 2,47 | - | - |
-| Ibex | maxperf, nhân 1 chu kỳ, branch target ALU, tầng writeback | RV32IMC | 32,48 (khoảng 30) | như trên | 3,13 | - | - |
-| Ibex | maxperf-pmp-bmfull, thêm B và 16 vùng PMP | RV32IMCB | 66,02 (khoảng 61) | như trên | 3,13 | - | - |
-| SERV | tối giản, bit-serial | RV32I (M, C tuỳ chọn) | 2,1 | README SERV: "CMOS điển hình" | - | - | khoảng 32 đến 64 |
+| **`rv32_core`** | 3-stage, 8-entry BTB, multiply and divide | RV32IM | **29.46** | Genus 21.1, GPDK45, 20 ns | **3.22** (tb_core), 3.21 (soc_top) | **0.93** (tb_core), 0.88 (soc_top) | 1.09 (CoreMark, soc_top) |
+| PicoRV32 | default | RV32I | 17.54 | Genus, same flow | - | - | about 4 |
+| PicoRV32 | I (barrel shifter, IRQ) | RV32I | 20.72 | Genus, same flow | - | - | about 4 |
+| PicoRV32 | IM (fast multiply, divide) | RV32IM | 28.78 | Genus, same flow | - | 0.516 | 4.1 (Dhrystone) |
+| Ibex | micro | RV32EC | 16.85 (about 15) | Ibex README: Yosys (commercial estimate) | 0.904 | - | - |
+| Ibex | small, 3-cycle multiply | RV32IMC | 26.60 (about 24) | as above | 2.47 | - | - |
+| Ibex | maxperf, 1-cycle multiply, branch target ALU, writeback stage | RV32IMC | 32.48 (about 30) | as above | 3.13 | - | - |
+| Ibex | maxperf-pmp-bmfull, adds B and 16 PMP regions | RV32IMCB | 66.02 (about 61) | as above | 3.13 | - | - |
+| SERV | minimal, bit-serial | RV32I (M, C optional) | 2.1 | SERV README: "typical CMOS" | - | - | about 32 to 64 |
 
-Ghi chú:
-- PicoRV32: số DMIPS/MHz và CPI lấy từ README PicoRV32 (có `ENABLE_FAST_MUL`, `ENABLE_DIV`, `BARREL_SHIFTER`, dùng look-ahead interface). Không có look-ahead thì còn 0,305 DMIPS/MHz, CPI 5,232. README không có số CoreMark.
-- Ibex: CoreMark/MHz đo trên Ibex Simple System. Diện tích Yosys dùng register file kiểu latch. Số trong ngoặc là ước lượng của lowRISC cho flow thương mại.
-- SERV: README chỉ cho diện tích, không cho hiệu năng. CPI lấy từ các bài đo SERV: lệnh một pha khoảng 32 chu kỳ cộng thời gian fetch, lệnh hai pha khoảng 64 chu kỳ, lệnh store đo được khoảng 69 chu kỳ.
+Notes:
+- PicoRV32: DMIPS/MHz and CPI are from the PicoRV32 README (with `ENABLE_FAST_MUL`, `ENABLE_DIV`, `BARREL_SHIFTER`, using the look-ahead interface). Without look-ahead it drops to 0.305 DMIPS/MHz, CPI 5.232. The README has no CoreMark figure.
+- Ibex: CoreMark/MHz measured on Ibex Simple System. The Yosys area uses a latch-based register file. The numbers in brackets are lowRISC estimates for a commercial flow.
+- SERV: the README gives area only, no performance. CPI comes from SERV measurement papers: a single-phase instruction takes about 32 cycles plus fetch time, a two-phase instruction about 64 cycles, and a store was measured at about 69 cycles.
 
-## 3. Hiệu năng trên diện tích
+## 3. Performance per area
 
-| Lõi | CoreMark/MHz / kGE | DMIPS/MHz / kGE |
+| Core | CoreMark/MHz / kGE | DMIPS/MHz / kGE |
 |-----|-------------------:|----------------:|
-| **`rv32_core`** (IM) | **0,109** | **0,032** (tb_core), 0,030 (soc_top) |
-| Ibex small (IMC) | 0,093 (Yosys), 0,103 (thương mại) | - |
-| Ibex maxperf (IMC) | 0,096 (Yosys), 0,104 (thương mại) | - |
-| Ibex micro (EC) | 0,054 | - |
-| PicoRV32 IM | - | 0,018 |
+| **`rv32_core`** (IM) | **0.109** | **0.032** (tb_core), 0.030 (soc_top) |
+| Ibex small (IMC) | 0.093 (Yosys), 0.103 (commercial) | - |
+| Ibex maxperf (IMC) | 0.096 (Yosys), 0.104 (commercial) | - |
+| Ibex micro (EC) | 0.054 | - |
+| PicoRV32 IM | - | 0.018 |
 
-## 4. Nhận xét
+## 4. Observations
 
-- **So với PicoRV32 (cùng flow, so trực tiếp được):** cùng RV32IM, diện tích gần bằng (29,46 so với 28,78 kGE, lớn hơn 2,4%). DMIPS/MHz cao hơn khoảng 1,7 lần (0,88 đến 0,93 so với 0,516) vì CPI khoảng 1,1 so với khoảng 4. Hiệu năng trên diện tích cao hơn khoảng 1,7 lần.
-- **So với Ibex (số công bố, so gần đúng):** `rv32_core` có CoreMark/MHz (3,22) ngang Ibex maxperf (3,13) và cao hơn Ibex small (2,47). Diện tích 29,46 kGE nằm giữa small và maxperf. Hiệu năng trên diện tích ngang hoặc nhỉnh hơn Ibex một chút (0,109 so với 0,093 đến 0,104).
-- **So với SERV:** SERV nhỏ hơn khoảng 14 lần (2,1 kGE) nhưng mỗi lệnh mất khoảng 32 đến 64 chu kỳ, nên chậm hơn khoảng 30 đến 60 lần ở cùng tần số. SERV hợp với điều khiển đơn giản, không hợp với tính toán.
-- Phần lớn diện tích của `rv32_core` là flop: 2163 flop `DFFRHQX1` chiếm 13 254 µm² (44% lõi). Riêng register file có 992 flop, khoảng 6 kGE. Đổi register file sang latch như Ibex là hướng giảm diện tích lớn nhất (đề xuất cho EVA-05).
+- **Versus PicoRV32 (same flow, directly comparable):** same RV32IM, nearly the same area (29.46 versus 28.78 kGE, 2.4% larger). DMIPS/MHz is about 1.7 times higher (0.88 to 0.93 versus 0.516) because the CPI is about 1.1 versus about 4. Performance per area is about 1.7 times higher.
+- **Versus Ibex (published numbers, approximate comparison):** `rv32_core` has CoreMark/MHz (3.22) on par with Ibex maxperf (3.13) and higher than Ibex small (2.47). Its area of 29.46 kGE lies between small and maxperf. Performance per area is on par with or slightly above Ibex (0.109 versus 0.093 to 0.104).
+- **Versus SERV:** SERV is about 14 times smaller (2.1 kGE) but each instruction takes about 32 to 64 cycles, so it is about 30 to 60 times slower at the same clock. SERV suits simple control, not computation.
+- Most of the `rv32_core` area is flops: 2163 `DFFRHQX1` flops take 13,254 µm² (44% of the core). The register file alone has 992 flops, about 6 kGE. Converting the register file to latches as Ibex does is the largest area reduction available.
 
-## 5. Giới hạn của phép so sánh
+## 5. Limits of the comparison
 
-- Chỉ PicoRV32 chạy cùng flow, cùng thư viện. Số Ibex và SERV từ flow và thư viện khác, nên kGE chỉ so được gần đúng (sai khác có thể 10 đến 20%, như khoảng cách giữa số Yosys và số thương mại của Ibex).
-- Ibex có lệnh nén C, `rv32_core` không có. Lệnh C làm code nhỏ hơn nhưng ảnh hưởng ít tới CoreMark/MHz.
-- CoreMark phụ thuộc trình biên dịch và cờ. Nhóm dùng GCC 16 (`docs/evaluation/benchmarks.md`), Ibex Simple System dùng toolchain của lowRISC.
-- `rv32_core` dùng register file flop có reset, Ibex dùng latch. Diện tích Ibex vì vậy thấp hơn một phần do cách làm register file, không chỉ do kiến trúc.
-- Công suất không so, vì các nguồn không công bố công suất cùng điều kiện. Công suất của `soc_top` theo testcase ở `docs/implementation/power_results.md` (PWR-01).
+- Only PicoRV32 ran through the same flow and library. The Ibex and SERV numbers come from other flows and libraries, so the kGE values are comparable only approximately (the difference can be 10 to 20%, like the gap between the Yosys and commercial figures of Ibex).
+- Ibex has the compressed C extension and `rv32_core` does not. C instructions make code smaller but affect CoreMark/MHz little.
+- CoreMark depends on the compiler and flags. This project uses GCC 16 (`docs/evaluation/benchmarks.md`), while Ibex Simple System uses the lowRISC toolchain.
+- `rv32_core` uses a flop register file with reset, Ibex uses latches. The lower Ibex area is therefore partly due to the register file style, not only the architecture.
+- Power is not compared, because the sources do not publish power under the same conditions. The `soc_top` power per testcase is in `docs/implementation/power_results.md`.
 
-## 6. Nguồn
+## 6. Sources
 
-- PicoRV32: `ref/picorv32` commit `ef203c2`, Genus ở `appendix/synth_picorv32/`, `docs/implementation/timing_results.md` mục 3. README: https://github.com/YosysHQ/picorv32
-- Ibex README (bảng cấu hình): https://github.com/lowRISC/ibex
-- SERV README (bảng tài nguyên): https://github.com/olofk/serv
-- CPI của SERV: arXiv 2304.05837 (đo CPI từng lệnh trên bộ compliance test), arXiv 2509.08193 (32 chu kỳ cho lệnh một pha, khoảng 64 cho lệnh hai pha).
+- PicoRV32: `ref/picorv32` commit `ef203c2`, Genus in `appendix/synth_picorv32/`, `docs/implementation/timing_results.md` section 3. README: https://github.com/YosysHQ/picorv32
+- Ibex README (configuration table): https://github.com/lowRISC/ibex
+- SERV README (resource table): https://github.com/olofk/serv
+- SERV CPI: arXiv 2304.05837 (per-instruction CPI measured on the compliance tests), arXiv 2509.08193 (32 cycles for a single-phase instruction, about 64 for a two-phase one).

@@ -1,106 +1,106 @@
-# SRAM macro qua từng bước flow
+# SRAM macro through each flow step
 
-Thầy nhắc xem kỹ cách làm với macro. Tài liệu này gom những gì đã biết về `sram_2k_macro`, việc phải làm với macro ở từng tool, và những điểm còn phải kiểm tra hoặc hỏi thầy. Chủ: Nguyên (PD), Phát (RTL-08 wrapper SRAM, STA).
+This document gathers what is known about `sram_2k_macro`, what must be done with the macro in each tool, and the points that still need to be checked or clarified.
 
-## 1. Đã biết (HT-01, 21/10)
+## 1. Known facts (21 Oct)
 
-| Thông số | Giá trị |
+| Parameter | Value |
 | --- | --- |
-| Tên | `sram_2k_macro` |
-| Tổ chức | 1024 word × 32 bit = 4 KB, 1 cổng đọc/ghi |
-| Kích thước | 80 × 100 µm |
-| Chân | `CLK`, `CEN` (tích cực thấp), `WEN` (tích cực thấp), `A[9:0]`, `D[31:0]`, `Q[31:0]` |
-| Ghi theo byte | Không có |
-| File trên server | `~/PDK_GPDK45/lef/sram_2k_macro.lef`, `lib/sram_2k_macro.lib`, `lib/sram_2k_macro.v` |
-| Không có | GDS, file CDL/SPICE. Thầy xác nhận ngày 22/10 là không cần (mục 3.7) |
-| Corner của `.lib` | Chỉ có 1 file, corner typical (1,0 V, 25 °C), không có bản fast hay slow (đọc trên server 29/10) |
+| Name | `sram_2k_macro` |
+| Organization | 1024 words × 32 bits = 4 KB, 1 read/write port |
+| Size | 80 × 100 µm |
+| Pins | `CLK`, `CEN` (active low), `WEN` (active low), `A[9:0]`, `D[31:0]`, `Q[31:0]` |
+| Byte write | Not available |
+| Files on the server | `~/PDK_GPDK45/lef/sram_2k_macro.lef`, `lib/sram_2k_macro.lib`, `lib/sram_2k_macro.v` |
+| Not available | GDS, CDL/SPICE files. Confirmed on 22 Oct as not needed (section 3.7) |
+| Corner of the `.lib` | Only 1 file, typical corner (1.0 V, 25 °C), no fast or slow version (read on the server 29 Oct) |
 
-## 2. Kiểm tra trên server (đã hoàn thành 30/10)
+## 2. Check on the server (completed 30 Oct)
 
-Đã chạy `scripts/macro_info.sh` trên server ngày 29/10 và 30/10, output ở `appendix/macro_check/`. Hướng macro do `pnr/scripts/soc_floorplan.tcl` tự đọc từ LEF (31/10), log Innovus in lớp chân VDD/VSS.
+`scripts/macro_info.sh` was run on the server on 29 Oct and 30 Oct, output in `appendix/macro_check/`. The macro orientation is read from the LEF automatically by `pnr/scripts/soc_floorplan.tcl` (31 Oct), and the Innovus log prints the VDD/VSS pin layer.
 
-## 3. Macro ở từng bước
+## 3. The macro in each step
 
-### 3.1 RTL và mô phỏng (RTL-08)
+### 3.1 RTL and simulation
 
-- Wrapper SRAM chuyển giao diện bus (`docs/spec/core.md` mục 5.1) sang chân macro: đảo `CEN`, `WEN` (tích cực thấp), cắt địa chỉ word `A[9:0]`.
-- Không có ghi theo byte: `SB`, `SH` phải đọc, sửa, ghi (spec SoC mục 7.3).
-- Nhiều macro cho một vùng (ví dụ 16 KB = 4 macro): bit địa chỉ cao chọn macro, chỉ macro được chọn có `CEN=0`. Mux chọn `Q` phải dùng bit chọn **đã chốt ở chu kỳ trước**, vì `Q` ra ở chu kỳ sau.
-- `tb/models/sram_2k_macro.v` là model ở nhà có **đúng tên và chân** của macro thật, dùng cho `tb_core_bus`, `tb_soc`, `tb_boot` và unit test bộ nhớ. Trên server thay bằng model thật. `tb/models/sram_1rw_model.v` (sâu 4096, `ce`/`we` tích cực cao, có byte enable) chỉ dùng cho `tb_core`.
+- The SRAM wrapper converts the bus interface (`docs/spec/core.md` section 5.1) to macro pins: inverts `CEN`, `WEN` (active low), and slices the word address `A[9:0]`.
+- There is no byte write: `SB`, `SH` must read, modify, write (SoC spec section 7.3).
+- Several macros for one region (for example 16 KB = 4 macros): the upper address bits select the macro, and only the selected macro has `CEN=0`. The `Q` select mux must use the select bits **latched in the previous cycle**, because `Q` appears in the next cycle.
+- `tb/models/sram_2k_macro.v` is an in-house model with the **exact name and pins** of the real macro, used for `tb_core_bus`, `tb_soc`, `tb_boot` and the memory unit tests. On the server it is replaced by the real model. `tb/models/sram_1rw_model.v` (depth 4096, active-high `ce`/`we`, with byte enable) is used only for `tb_core`.
 
 ### 3.2 Genus
 
-- Đọc `.lib` của macro cùng thư viện cell: `read_libs {slow_vdd1v0_basiccells.lib sram_2k_macro.lib}`. Macro là hộp đen có timing, Genus không tổng hợp bên trong.
-- `check_design -unresolved` phải 0. Nếu báo unresolved `sram_2k_macro` là quên đọc `.lib` của macro.
-- Đường găng dự kiến đi từ `CLK→Q` của SRAM (`docs/spec/core.md` mục 4.5). Kiểm tra `report_timing` có path bắt đầu từ chân `Q` của macro.
+- Read the macro `.lib` together with the cell library: `read_libs {slow_vdd1v0_basiccells.lib sram_2k_macro.lib}`. The macro is a black box with timing, and Genus does not synthesize inside it.
+- `check_design -unresolved` must be 0. If it reports `sram_2k_macro` unresolved, the macro `.lib` was not read.
+- The critical path is expected to start at `CLK→Q` of the SRAM (`docs/spec/core.md` section 4.5). Check that `report_timing` has a path starting from the `Q` pin of the macro.
 
 ### 3.3 LEC
 
-- Macro là hộp đen ở cả golden và revised. Đọc `.lib` của macro (hoặc khai báo `add black box`) để Conformal không cố so bên trong.
-- Kiểm tra chân của hộp đen được nối giống nhau ở hai phía.
+- The macro is a black box in both golden and revised. Read the macro `.lib` (or declare `add black box`) so Conformal does not try to compare inside it.
+- Check that the black box pins are connected the same way on both sides.
 
 ### 3.4 GLS
 
-- Chỉ chạy trên server: dịch netlist cùng `sram_2k_macro.v` thật và thư viện cell `.v`.
+- Runs only on the server: compile the netlist with the real `sram_2k_macro.v` and the cell library `.v`.
 
 ### 3.5 Innovus
 
-- Thứ tự LEF: tech LEF, LEF cell, rồi LEF macro (biến `SRAM_LEF` trong `pnr/scripts/config.tcl`).
-- Đặt macro **trước** placement và cố định: `placeInstance <inst> x y <hướng> -fixed`.
-  - Sát biên core hoặc góc, chân quay vào giữa, nơi có logic.
-  - Giữa hai macro chừa khe đủ rộng để đi dây, hoặc ghép sát hẳn. Khe hẹp gây nghẽn dây.
-- Halo quanh macro để cell không đặt sát chân: `addHaloToBlock 5 5 5 5 <inst>` (`estimate_die.py` đã tính 5 µm).
-- Hàng cell chuẩn bị cắt dưới macro (kiểm tra bằng `checkPlace` và xem floorplan).
-- Nguồn: nối chân VDD/VSS của macro bằng `sroute -connect {blockPin}`. Nếu chân nguồn của macro ở lớp thấp hoặc là ring riêng, thêm ring quanh macro: `addRing -type block_rings`.
-- Đi dây: dây tín hiệu chỉ qua macro ở các lớp không bị OBS.
+- LEF order: tech LEF, cell LEF, then macro LEF (variable `SRAM_LEF` in `pnr/scripts/config.tcl`).
+- Place the macro **before** placement and fix it: `placeInstance <inst> x y <orientation> -fixed`.
+  - Close to the core edge or corner, pins facing inward where the logic is.
+  - Leave a gap between two macros wide enough for routing, or abut them completely. A narrow gap causes routing congestion.
+- A halo around the macro keeps cells from being placed next to the pins: `addHaloToBlock 5 5 5 5 <inst>` (`estimate_die.py` already counts 5 µm).
+- The standard cell rows are cut under the macro (check with `checkPlace` and look at the floorplan).
+- Power: connect the VDD/VSS pins of the macro with `sroute -connect {blockPin}`. If the macro power pins are on a low layer or are a separate ring, add a ring around the macro: `addRing -type block_rings`.
+- Routing: signal wires cross the macro only on layers without OBS.
 
 ### 3.6 STA
 
-- Dùng `.lib` của macro cho cả setup và hold. File này chỉ có corner typical (mục 1), nên cả hai view dùng chung file đó và report ghi rõ đường qua macro hơi lạc quan (`docs/implementation/timing_results.md` mục 1).
+- Use the macro `.lib` for both setup and hold. This file has only the typical corner (section 1), so both views share it, and the report states that paths through the macro are slightly optimistic (`docs/implementation/timing_results.md` section 1).
 
-### 3.7 Kiểm tra cuối và xuất file
+### 3.7 Final checks and file export
 
-- Thầy xác nhận ngày 22/10: đồ án không đi tới sản xuất, chỉ cần đủ flow PD như bình thường. Không cần GDS và CDL của macro.
-- Kiểm tra cuối làm trong Innovus như PD-01: `verify_drc`, `verifyConnectivity`, `verifyProcessAntenna`, timing sau route. Macro được kiểm theo LEF (chân, OBS), không cần hình học bên trong.
-- `streamOut` vẫn chạy được, GDS chỉ có phần do Innovus vẽ, vùng macro để trống. Ghi rõ điều này trong report.
+- Confirmed on 22 Oct: the project does not go to fabrication, only a complete PD flow as usual is needed. The GDS and CDL of the macro are not needed.
+- Final checks are done in Innovus: `verify_drc`, `verifyConnectivity`, `verifyProcessAntenna`, timing after route. The macro is checked from the LEF (pins, OBS), with no need for its internal geometry.
+- `streamOut` still runs, and the GDS contains only what Innovus draws, with the macro area left empty. State this clearly in the report.
 
-## 4. Hỏi thầy
+## 4. Open questions
 
-Đã trả lời (22/10): không cần GDS và CDL của macro, chỉ cần đủ flow PD.
+Resolved (22 Oct): the GDS and CDL of the macro are not needed, only a complete PD flow.
 
-Còn hỏi:
+Still open:
 
-1. Macro chỉ có `.lib` corner typical (đã kiểm 29/10). Hold cho đường qua macro tính thế nào, có bản slow và fast không?
-2. Tên "2k" là 2 KB hay 2K word? File `.v` cho thấy 1024 word × 32 bit = 4 KB.
-3. Được dùng bao nhiêu macro trong một thiết kế (spec SoC mục 7.2 đề xuất 8 macro cho 32 KB)?
+1. The macro has only a typical-corner `.lib` (checked 29 Oct). How is hold computed for paths through the macro, are there slow and fast versions?
+2. Does the name "2k" mean 2 KB or 2K words? The `.v` file shows 1024 words × 32 bits = 4 KB.
+3. How many macros may be used in one design (SoC spec section 7.2 proposes 8 macros for 32 KB)?
 
-## 5. Thử trước trên một khối nhỏ
+## 5. Trial on a small block first
 
-Genus cho `sram_wrap` với 1 macro đã chạy 29/10 (`make synth-block B=sram_wrap1`, `docs/implementation/timing_results.md` mục 3). Không chạy LEC, Innovus riêng cho 1 macro vì cả `soc_top` với 8 macro đã qua PnR từ 12/11 (`docs/implementation/place_and_route.md`).
+Genus for `sram_wrap` with 1 macro was run on 29 Oct (`make synth-block B=sram_wrap1`, `docs/implementation/timing_results.md` section 3). LEC and a separate Innovus run for 1 macro were not done, because the whole `soc_top` with 8 macros has gone through PnR since 12 Nov (`docs/implementation/place_and_route.md`).
 
-## 6. Ràng buộc thời gian của macro với tần số (V2, 02/12)
+## 6. Macro timing constraints versus frequency (02 Dec)
 
-Số lấy từ `sram_2k_macro.lib` trên server (`~/PDK_GPDK45/lib/`, chỉ corner typical, đọc ngày 02/12). Bảng trong file là hằng số, không phụ thuộc slew hay tải, nên mọi đường qua macro lạc quan hơn thực tế ở corner slow.
+Numbers are taken from `sram_2k_macro.lib` on the server (`~/PDK_GPDK45/lib/`, typical corner only, read on 02 Dec). The tables in the file are constants, independent of slew or load, so every path through the macro is more optimistic than reality at the slow corner.
 
-| Thông số | Giá trị |
+| Parameter | Value |
 | --- | --- |
-| Thời gian truy cập `CLK` đến `Q` | 1,20 ns |
-| Setup trước sườn clock | `CEN`, `WEN` 0,40 ns, `A` 0,35 ns, `D` 0,30 ns |
-| Hold sau sườn clock | 0,20 ns, mọi chân vào |
-| Độ rộng xung tối thiểu | 0,45 ns (file ghi chú "Fmax khoảng 1 GHz") |
+| Access time `CLK` to `Q` | 1.20 ns |
+| Setup before the clock edge | `CEN`, `WEN` 0.40 ns, `A` 0.35 ns, `D` 0.30 ns |
+| Hold after the clock edge | 0.20 ns, every input pin |
+| Minimum pulse width | 0.45 ns (the file notes "Fmax about 1 GHz") |
 
-Macro tự nó không giới hạn tần số, vì chu kỳ tối thiểu theo độ rộng xung chỉ 0,9 ns. Nó chiếm một phần cố định của chu kỳ: `Q` chiếm 1,20 ns, tức 18% ở 150 MHz, 24% ở 200 MHz và 30% ở 250 MHz.
+The macro by itself does not limit the frequency, because the minimum period from the pulse width is only 0.9 ns. It takes a fixed part of the period: `Q` takes 1.20 ns, which is 18% at 150 MHz, 24% at 200 MHz and 30% at 250 MHz.
 
-### Vì sao lõi 3 tầng trượt ở 4,5 ns
+### Why the 3-stage core misses 4.5 ns
 
-Đường găng ở 4,5 ns là từ macro IMEM, qua ALU và so sánh nhánh, tới chân `CEN` của chính macro IMEM (`docs/implementation/timing_results.md` mục 4, WNS -0,208 ns). Tổng thời gian là 1,20 ns (`Q`) cộng logic ở giữa cộng 0,40 ns (setup `CEN`). Chu kỳ tối thiểu khoảng 4,7 ns, tức khoảng 212 MHz, logic ở giữa khoảng 3,1 ns. Số này tính thô, bỏ qua skew và độ dài dây. Địa chỉ IMEM của lõi 3 tầng phụ thuộc tổ hợp vào kết quả nhánh, nên macro đứng ở cả hai đầu của một đường dài.
+The critical path at 4.5 ns runs from the IMEM macro, through the ALU and branch compare, to the `CEN` pin of the IMEM macro itself (`docs/implementation/timing_results.md` section 4, WNS -0.208 ns). The total time is 1.20 ns (`Q`) plus the logic in between plus 0.40 ns (`CEN` setup). The minimum period is about 4.7 ns, which is about 212 MHz, with about 3.1 ns of logic in between. This is a rough estimate that ignores skew and wire length. The IMEM address of the 3-stage core depends combinationally on the branch result, so the macro sits at both ends of one long path.
 
-### Cách lõi 5 tầng tránh đường này
+### How the 5-stage core avoids this path
 
-`rv32_core5` không có đường tổ hợp từ redirect vào chân IMEM (hợp đồng H1, `spec/core5.md` mục 3). Lệnh từ `Q` của macro vào thẳng flop ID, địa chỉ phát từ flop `if_pc_q`. Đường qua macro còn `Q` cộng setup của flop, và flop cộng setup của macro, đều ngắn. Đường găng chuyển vào trong lõi (ALU, forward, bộ nhân), và tổng hợp mới cho biết tần số thật.
+`rv32_core5` has no combinational path from the redirect to the IMEM pins (contract H1, `spec/core5.md` section 3). The instruction goes from `Q` of the macro straight into the ID flop, and the address is issued from the flop `if_pc_q`. The paths through the macro are `Q` plus flop setup, and flop plus macro setup, both short. The critical path moves inside the core (ALU, forward, multiplier), and a new synthesis will show the real frequency.
 
-### Hạn chế của số liệu
+### Limits of the data
 
-- Macro chỉ có một corner typical, nên không có số slow và fast cho đường qua macro.
-- Hold 0,20 ns ở mọi chân vào macro là nguồn của hơn một nghìn đường hold vi phạm trước CTS ở V1 (`docs/implementation/place_and_route.md` mục 1). Skew cây clock (131 ps ở layout cuối) trừ trực tiếp vào các biên 0,30 đến 0,40 ns này.
-- Macro thứ chín của lõi thứ hai (`u_core1_imem`) dùng cùng macro, không thêm ràng buộc mới (`spec/v2_map.md` mục 6).
+- The macro has only one typical corner, so there are no slow and fast numbers for paths through the macro.
+- The 0.20 ns hold at every macro input pin is the source of more than a thousand hold violations before CTS in V1 (`docs/implementation/place_and_route.md` section 1). The clock tree skew (131 ps in the final layout) subtracts directly from these 0.30 to 0.40 ns margins.
+- The ninth macro of the second core (`u_core1_imem`) uses the same macro and adds no new constraint (`spec/v2_map.md` section 6).

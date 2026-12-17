@@ -21,7 +21,7 @@ for line in open(path, encoding="utf-8"):
     res[test][cfg][0] += ok
 
 cfgs = sorted(cfgs)
-print("| Test | " + " | ".join(cfgs) + " | Kết quả |")
+print("| Test | " + " | ".join(cfgs) + " | Result |")
 print("| --- | " + " | ".join("---" for _ in cfgs) + " | --- |")
 for suite in ("rv32ui", "rv32mi", "rv32um"):
     for test in sorted(t for t in res if t.startswith(suite)):

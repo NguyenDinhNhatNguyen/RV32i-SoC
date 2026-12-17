@@ -1,22 +1,22 @@
-# Yêu cầu đề bài (CE434 Final Project) và nơi đáp ứng
+# Course requirements (CE434 Final Project) and where they are met
 
-Nguồn: slide Final Project môn CE434 (GV Tạ Trí Đức, 16/10/2026), lưu trong Drive nhóm, không đưa lên repo công khai.
+Source: CE434 Final Project course slides (16 Oct 2026).
 
-Hạn nộp report PDF qua Courses: 20/12/2026.
+The report PDF is due through Courses on 20 Dec 2026.
 
-| Yêu cầu | Đáp ứng ở đâu | Chủ |
-| --- | --- | --- |
-| Kiến trúc bắt buộc: core RV32I, SRAM hard macro, accelerator (Lab 2 + wrapper), interconnect, Timer, UART, GPIO | `rtl/core`, `rtl/mem`, `rtl/accel`, `rtl/bus`, `rtl/periph` | Nhân, Phát, Nguyên, Phúc |
-| Process Cadence GPDK 45nm, tần số tối thiểu 50 MHz | `pnr/scripts/config.tcl`, `syn/constraints/*.sdc` (mặc định 20 ns). Chốt 100 MHz ngày 18/11: Genus và Innovus 9 ns, Tempus 10 ns (`docs/implementation/timing_results.md` mục 5, 6) | Phát, Nguyên |
-| Thiết kế RTL và kiểm tra chức năng | `tb/`, `fw/`, riscv-tests | Hiếu |
-| Bộ ràng buộc thiết kế | `syn/constraints/` | Phát |
-| Tổng hợp, tối ưu mức cổng, báo cáo | `syn/scripts/`, `appendix/syn*/` | Phát |
-| Kiểm tra mức cổng: timing, trùng khớp, chức năng | STA (`sta/`), LEC (`lec/`), GLS (`tb/`) | Phát, Phúc, Hiếu |
-| Thiết kế vật lý, báo cáo | `pnr/scripts/`, `appendix/pnr*/` | Nguyên |
-| Signoff: timing, trùng khớp, chức năng, luật thiết kế, kết nối, lỗi điện | Tempus, LEC sau layout, GLS có SDF, DRC/LVS/antenna, IR drop/EM | Phát, Phúc, Hiếu, Nguyên |
-| Đánh giá kết quả, so sánh thiết kế tương tự | Bảng PPA, so với PicoRV32/Ibex/SERV | Nhân, Hiếu |
-| Thiết kế CLEAN, đạt chức năng và tần số | Mốc M3 Signoff clean 03/12 | Cả nhóm |
-| Report: mọi bước, kết quả, tối ưu, kết luận, script/report/log ở phụ lục | `appendix/<bước>/` | Hiếu biên tập |
+| Requirement | Where it is met |
+| --- | --- |
+| Mandatory architecture: RV32I core, SRAM hard macro, accelerator (Lab 2 + wrapper), interconnect, Timer, UART, GPIO | `rtl/core`, `rtl/mem`, `rtl/accel`, `rtl/bus`, `rtl/periph` |
+| Cadence GPDK 45nm process, minimum frequency 50 MHz | `pnr/scripts/config.tcl`, `syn/constraints/*.sdc` (default 20 ns). 100 MHz fixed on 18 Nov: Genus and Innovus 9 ns, Tempus 10 ns (`docs/implementation/timing_results.md` sections 5, 6) |
+| RTL design and functional verification | `tb/`, `fw/`, riscv-tests |
+| Design constraints | `syn/constraints/` |
+| Synthesis, gate-level optimisation, report | `syn/scripts/`, `appendix/syn*/` |
+| Gate-level checks: timing, equivalence, function | STA (`sta/`), LEC (`lec/`), GLS (`tb/`) |
+| Physical design, report | `pnr/scripts/`, `appendix/pnr*/` |
+| Signoff: timing, equivalence, function, design rules, connectivity, electrical errors | Tempus, post-layout LEC, GLS with SDF, DRC/LVS/antenna, IR drop/EM |
+| Result evaluation, comparison with similar designs | PPA table, comparison with PicoRV32/Ibex/SERV |
+| CLEAN design, meets function and frequency | Milestone M3 Signoff clean, 03 Dec |
+| Report: every step, results, optimisation, conclusion, scripts/reports/logs in the appendix | `appendix/<step>/` |
 
-Điểm cộng nhóm chọn: tối ưu PPA (F_max, CPI, power theo testcase, EPI, area, GE, density), mở rộng lõi (ngắt, RV32IM, dự đoán nhánh), accelerator dùng ngắt, ngoại vi SPI/PWM (I2C tầng 2), DMA (tầng 2).
-Không làm: đa lõi, bảo mật.
+Bonus options chosen: PPA optimisation (F_max, CPI, per-testcase power, EPI, area, GE, density), core extensions (interrupts, RV32IM, branch prediction), an interrupt-driven accelerator, SPI/PWM peripherals (I2C in tier 2), DMA (tier 2).
+Two-core option (`CORE1=1`): RTL and simulation done, layout sign-off not finished (see `../verification/dual_core_tests.md`). Not done: security.

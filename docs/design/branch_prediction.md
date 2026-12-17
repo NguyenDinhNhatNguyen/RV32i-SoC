@@ -1,178 +1,178 @@
-# Thử nghiệm dự đoán nhánh cho rv32_core
+# Branch prediction experiment for rv32_core
 
-Chủ: Nhân. Đã merge vào main, mặc định `ENABLE_BTB=1`. Nhóm đã chốt bật BTB 8 entry ngày 07/11 (RTL-18).
-Quyết định ghi ở `docs/design/core_decisions.md` (D-041).
+Merged into main, default `ENABLE_BTB=1`. The 8-entry BTB was selected on 07 Nov.
+The decision is recorded in `docs/design/core_decisions.md` (D-041).
 
-## 1. Tóm tắt
+## 1. Summary
 
-- Core hiện tại đoán không nhảy. Mỗi lệnh nhảy (nhánh nhảy, JAL, JALR) mất 1 chu kỳ. Ở Dhrystone và CoreMark đây là phần lớn số bubble.
-- Đã thử hai phương án qua tham số `ENABLE_BTB` của `rv32_core`:
-  - (a) `ENABLE_BTB=2`: đoán tĩnh, nhánh lùi và JAL coi là nhảy.
-  - (b) `ENABLE_BTB=1`: BTB 8 hoặc 16 entry, bộ đếm 2 bit, tra ở IF.
-- Hai phương án tăng hiệu năng 7 đến 11 %. BTB 8 entry thêm khoảng 4 400 µm² (Nangate45, +15 % core có RV32M). Phương án tĩnh gần như không tốn diện tích nhưng nối tổ hợp ngõ ra IMEM vào địa chỉ IMEM.
-- **Đã chốt (07/11):** bật BTB 8 entry (`ENABLE_BTB=1`) cho bản nộp, chốt trước khi chạy Genus (STA-03 từ 9/11). Không dùng phương án tĩnh. Lý do ở mục 5.
-- `ENABLE_BTB=0` giống hệt RTL trước đây về logic: Yosys chứng minh tương đương (mục 4.1).
+- The current core predicts not-taken. Every taken control transfer (taken branch, JAL, JALR) costs 1 cycle. In Dhrystone and CoreMark this accounts for most of the bubbles.
+- Two options were tried through the `ENABLE_BTB` parameter of `rv32_core`:
+  - (a) `ENABLE_BTB=2`: static prediction, backward branches and JAL are treated as taken.
+  - (b) `ENABLE_BTB=1`: 8 or 16 entry BTB, 2-bit counters, looked up in IF.
+- Both options raise performance by 7 to 11 %. The 8-entry BTB adds about 4,400 µm² (Nangate45, +15 % of the core with RV32M). The static option costs almost no area but connects the IMEM output combinationally to the IMEM address.
+- **Decided (07 Nov):** enable the 8-entry BTB (`ENABLE_BTB=1`) for the submitted design, decided before the Genus runs. The static option is not used. Reasons in section 5.
+- `ENABLE_BTB=0` is logically identical to the previous RTL: Yosys proves equivalence (section 4.1).
 
-## 2. Thiết kế
+## 2. Design
 
-Pipeline 3 tầng. Lệnh lấy ở chu kỳ t chỉ có ở ngõ ra IMEM (vào EX) ở chu kỳ t+1. EX quyết định nhánh ngay chu kỳ đó, nên đoán sai vẫn chỉ mất 1 chu kỳ như cũ. Dự đoán đúng thì lệnh ở đích đã được lấy, không mất chu kỳ nào.
+3-stage pipeline. An instruction fetched in cycle t appears at the IMEM output (entering EX) in cycle t+1. EX decides the branch in that same cycle, so a misprediction still costs only 1 cycle as before. A correct prediction means the instruction at the target has already been fetched, so no cycle is lost.
 
-EX luôn tính hướng và đích thật, rồi so với dự đoán:
+EX always computes the real direction and target, then compares them with the prediction:
 
-| Dự đoán | Thật | EX làm gì |
+| Prediction | Actual | What EX does |
 | --- | --- | --- |
-| Không nhảy | Không nhảy | Không gì |
-| Không nhảy | Nhảy | Chuyển hướng tới đích (như core cũ) |
-| Nhảy | Nhảy | Không gì, lệnh ở đích đã vào IF |
-| Nhảy | Không nhảy | Chuyển hướng về PC+4 |
+| Not taken | Not taken | Nothing |
+| Not taken | Taken | Redirect to the target (as the old core) |
+| Taken | Taken | Nothing, the instruction at the target is already in IF |
+| Taken | Not taken | Redirect to PC+4 |
 
-Chỉ nhánh và JAL được đoán. Đích của chúng cố định theo PC nên EX chỉ cần so hướng, không cần so 30 bit đích. JALR không đoán (đích lấy từ thanh ghi).
+Only branches and JAL are predicted. Their target is fixed by the PC, so EX only compares the direction, without comparing 30 target bits. JALR is not predicted (its target comes from a register).
 
-### (a) Tĩnh, `ENABLE_BTB=2`
+### (a) Static, `ENABLE_BTB=2`
 
-- Lệnh chỉ biết được ở EX. Muốn không mất chu kỳ thì đích (`ex_pc_q + imm`) phải đi **tổ hợp** từ EX ra `if_addr_o` ngay trong chu kỳ đó.
-- Nếu đi qua flop như mọi chuyển hướng khác thì kết quả giống hệt core cũ, vì EX đã quyết định nhánh ở cùng chu kỳ. Nghĩa là đoán tĩnh ở pipeline này chỉ có lợi khi có đường tổ hợp.
-- Đường mới: ngõ ra IMEM → giải mã → bộ cộng → mux → địa chỉ IMEM. Điều này phá quy tắc "`if_addr_o` ra thẳng từ flop" (mục 4.3 của `docs/spec/core.md`).
+- The instruction is only known in EX. To lose no cycle, the target (`ex_pc_q + imm`) must go **combinationally** from EX to `if_addr_o` within that cycle.
+- If it went through a flop like every other redirect, the result would be identical to the old core, because EX already decides the branch in the same cycle. So static prediction in this pipeline only helps when a combinational path exists.
+- New path: IMEM output → decode → adder → mux → IMEM address. This breaks the rule "`if_addr_o` comes straight from a flop" (section 4.3 of `docs/spec/core.md`).
 
 ### (b) BTB, `ENABLE_BTB=1`
 
-- Module `rtl/core/rv32_btb.v`. Ánh xạ trực tiếp, `BTB_ENTRIES` entry (8 hoặc 16), chỉ số `pc[IDX+1:2]`.
-- Mỗi entry: valid, tag đầy đủ `pc[31:IDX+2]`, đích `[31:2]`, bộ đếm 2 bit bão hoà.
-- Tra ở IF bằng `if_pc_q` (flop). Trúng và bit 1 của bộ đếm bằng 1 thì PC kế là đích, không thì PC+4. `if_addr_o` vẫn ra thẳng từ flop.
-- Cập nhật ở EX khi nhánh hoặc JAL rời EX. Trúng thì đẩy bộ đếm về phía kết quả. Trượt mà nhảy thì cấp entry (JAL đếm 3, nhánh đếm 2).
-- Tag đầy đủ nên trúng nghĩa là đúng lệnh đó. FENCE.I xoá hết valid, nên code bị sửa (bootloader) không bao giờ bị đoán theo bản cũ.
-- Mọi flop có reset bất đồng bộ về 0, giống regfile.
+- Module `rtl/core/rv32_btb.v`. Direct mapped, `BTB_ENTRIES` entries (8 or 16), index `pc[IDX+1:2]`.
+- Each entry: valid, full tag `pc[31:IDX+2]`, target `[31:2]`, 2-bit saturating counter.
+- Looked up in IF with `if_pc_q` (a flop). On a hit with counter bit 1 set, the next PC is the target, otherwise PC+4. `if_addr_o` still comes straight from a flop.
+- Updated in EX when a branch or JAL leaves EX. On a hit, the counter moves toward the outcome. On a miss with a taken branch, an entry is allocated (JAL counter 3, branch counter 2).
+- The tag is full, so a hit means exactly that instruction. FENCE.I clears all valid bits, so modified code (bootloader) is never predicted from a stale copy.
+- Every flop has an asynchronous reset to 0, like the regfile.
 
-### Tham số
+### Parameters
 
-| Tham số `rv32_core` | Mặc định | Ý nghĩa |
+| `rv32_core` parameter | Default | Meaning |
 | --- | --- | --- |
-| `ENABLE_BTB` | 1 | 0 không đoán, 1 BTB, 2 tĩnh |
-| `BTB_ENTRIES` | 8 | Số entry BTB, luỹ thừa của 2 |
+| `ENABLE_BTB` | 1 | 0 no prediction, 1 BTB, 2 static |
+| `BTB_ENTRIES` | 8 | Number of BTB entries, a power of 2 |
 
-Mặc định lấy từ macro `RV_ENABLE_BTB_DEFAULT`, `RV_BTB_ENTRIES_DEFAULT` trong `rtl/core/rv32_defs.vh`. Vì vậy có thể bật cho `soc_top` bằng `-D` mà không sửa `soc_top`.
+The defaults come from the macros `RV_ENABLE_BTB_DEFAULT`, `RV_BTB_ENTRIES_DEFAULT` in `rtl/core/rv32_defs.vh`. So it can be enabled for `soc_top` with `-D` without editing `soc_top`.
 
-## 3. Hiệu năng
+## 3. Performance
 
-Đo bằng `make bench-core` và `make bench-soc` (cách đo ở `docs/evaluation/benchmarks.md`, `docs/evaluation/benchmarks.md`). "Đoán đúng" là tỉ lệ lệnh nhánh, JAL, JALR rời EX mà không phải chuyển hướng, đếm trong vùng đo. Core cũ "đoán không nhảy" nên tỉ lệ này thấp.
+Measured with `make bench-core` and `make bench-soc` (measurement method in `docs/evaluation/benchmarks.md`). "Correct prediction" is the fraction of branch, JAL, JALR instructions that leave EX without a redirect, counted in the measured region. The old "predict not-taken" core has a low value.
 
-### tb_core (bộ nhớ không wait state)
+### tb_core (memory without wait states)
 
-| Benchmark | Đo | Base | (b) BTB 8 | (b) BTB 16 | (a) Tĩnh |
+| Benchmark | Metric | Base | (b) BTB 8 | (b) BTB 16 | (a) Static |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Dhrystone rv32i | CPI | 1,163 | 1,084 | 1,081 | 1,048 |
-| | DMIPS/MHz | 0,839 | 0,900 | 0,903 | 0,931 |
-| | Đoán đúng | 28,0 % | 62,9 % | 64,4 % | 78,8 % |
-| Dhrystone rv32im | CPI | 1,226 | 1,141 | 1,130 | 1,105 |
-| | DMIPS/MHz | 0,839 | 0,902 | 0,911 | 0,931 |
-| | Đoán đúng | 24,2 % | 63,3 % | 68,3 % | 80,0 % |
-| CoreMark rv32i | CPI | 1,203 | 1,094 | 1,086 | 1,083 |
-| | CoreMark/MHz | 1,114 | 1,224 | 1,233 | 1,236 |
-| | Đoán đúng | 33,8 % | 69,3 % | 71,9 % | 72,8 % |
-| CoreMark rv32im | CPI | 1,155 | 1,072 | 1,063 | 1,071 |
-| | CoreMark/MHz | 2,764 | 2,978 | 3,003 | 2,979 |
-| | Đoán đúng | 39,8 % | 79,8 % | 84,1 % | 80,1 % |
+| Dhrystone rv32i | CPI | 1.163 | 1.084 | 1.081 | 1.048 |
+| | DMIPS/MHz | 0.839 | 0.900 | 0.903 | 0.931 |
+| | Correct prediction | 28.0 % | 62.9 % | 64.4 % | 78.8 % |
+| Dhrystone rv32im | CPI | 1.226 | 1.141 | 1.130 | 1.105 |
+| | DMIPS/MHz | 0.839 | 0.902 | 0.911 | 0.931 |
+| | Correct prediction | 24.2 % | 63.3 % | 68.3 % | 80.0 % |
+| CoreMark rv32i | CPI | 1.203 | 1.094 | 1.086 | 1.083 |
+| | CoreMark/MHz | 1.114 | 1.224 | 1.233 | 1.236 |
+| | Correct prediction | 33.8 % | 69.3 % | 71.9 % | 72.8 % |
+| CoreMark rv32im | CPI | 1.155 | 1.072 | 1.063 | 1.071 |
+| | CoreMark/MHz | 2.764 | 2.978 | 3.003 | 2.979 |
+| | Correct prediction | 39.8 % | 79.8 % | 84.1 % | 80.1 % |
 
 ### soc_top (SRAM macro, bus, APB)
 
-| Benchmark | Đo | Base | (b) BTB 8 | (b) BTB 16 | (a) Tĩnh |
+| Benchmark | Metric | Base | (b) BTB 8 | (b) BTB 16 | (a) Static |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Dhrystone rv32i | CPI | 1,220 | 1,141 | 1,137 | 1,105 |
-| | DMIPS/MHz | 0,800 | 0,856 | 0,858 | 0,884 |
-| Dhrystone rv32im | CPI | 1,286 | 1,201 | 1,190 | 1,165 |
-| | DMIPS/MHz | 0,800 | 0,857 | 0,865 | 0,884 |
-| CoreMark rv32i | CPI | 1,204 | 1,096 | 1,088 | 1,085 |
-| | CoreMark/MHz | 1,112 | 1,223 | 1,232 | 1,235 |
-| CoreMark rv32im | CPI | 1,158 | 1,076 | 1,067 | 1,075 |
-| | CoreMark/MHz | 2,755 | 2,967 | 2,992 | 2,969 |
-| Nhân ma trận phần mềm rv32i (`accel_sw`) | CPI | 1,198 | 1,057 | 1,057 | 1,043 |
+| Dhrystone rv32i | CPI | 1.220 | 1.141 | 1.137 | 1.105 |
+| | DMIPS/MHz | 0.800 | 0.856 | 0.858 | 0.884 |
+| Dhrystone rv32im | CPI | 1.286 | 1.201 | 1.190 | 1.165 |
+| | DMIPS/MHz | 0.800 | 0.857 | 0.865 | 0.884 |
+| CoreMark rv32i | CPI | 1.204 | 1.096 | 1.088 | 1.085 |
+| | CoreMark/MHz | 1.112 | 1.223 | 1.232 | 1.235 |
+| CoreMark rv32im | CPI | 1.158 | 1.076 | 1.067 | 1.075 |
+| | CoreMark/MHz | 2.755 | 2.967 | 2.992 | 2.969 |
+| Software matrix multiply rv32i (`accel_sw`) | CPI | 1.198 | 1.057 | 1.057 | 1.043 |
 
-Tỉ lệ đoán đúng trên `soc_top` bằng đúng tb_core, vì dự đoán không phụ thuộc wait state.
+The correct-prediction fraction on `soc_top` equals that of tb_core, because prediction does not depend on wait states.
 
-Lợi so với base (CoreMark/MHz và DMIPS/MHz trên `soc_top`):
+Gain over base (CoreMark/MHz and DMIPS/MHz on `soc_top`):
 
-| | BTB 8 | BTB 16 | Tĩnh |
+| | BTB 8 | BTB 16 | Static |
 | --- | ---: | ---: | ---: |
-| CoreMark rv32i | +10,0 % | +10,8 % | +11,1 % |
-| CoreMark rv32im | +7,7 % | +8,6 % | +7,8 % |
-| Dhrystone rv32i | +7,0 % | +7,3 % | +10,5 % |
-| Dhrystone rv32im | +7,1 % | +8,1 % | +10,5 % |
+| CoreMark rv32i | +10.0 % | +10.8 % | +11.1 % |
+| CoreMark rv32im | +7.7 % | +8.6 % | +7.8 % |
+| Dhrystone rv32i | +7.0 % | +7.3 % | +10.5 % |
+| Dhrystone rv32im | +7.1 % | +8.1 % | +10.5 % |
 
-Nhận xét:
+Observations:
 
-- Hai phương án đều lấy lại phần lớn bubble do nhánh lặp. Phần còn lại chủ yếu là JALR (lệnh `ret`), không phương án nào đoán. Ví dụ Dhrystone rv32i với BTB 8: 24 503 lần chuyển hướng, trong đó 8 001 là JALR.
-- Tĩnh thắng ở Dhrystone vì Dhrystone gọi nhiều hàm. Mọi JAL đều đoán đúng, còn BTB 8 entry bị các lệnh gọi đẩy nhau ra.
-- BTB thắng ở CoreMark rv32im. Nhánh tiến hay nhảy (ví dụ `if` trong vòng lặp) BTB học được, còn đoán tĩnh luôn sai.
-- Từ 8 lên 16 entry chỉ thêm khoảng 1 %.
-- Speedup của accelerator giảm nhẹ (poll 25,1 → 24,3 lần ở rv32i), vì bản phần mềm nhanh lên.
+- Both options recover most of the bubbles caused by loop branches. The remainder is mostly JALR (the `ret` instruction), which neither option predicts. For example Dhrystone rv32i with BTB 8: 24,503 redirects, of which 8,001 are JALR.
+- Static wins on Dhrystone because Dhrystone calls many functions. Every JAL is predicted correctly, while the 8-entry BTB suffers from the calls evicting each other.
+- BTB wins on CoreMark rv32im. Forward branches that are often taken (for example an `if` inside a loop) are learned by the BTB, while static prediction is always wrong.
+- Going from 8 to 16 entries adds only about 1 %.
+- The accelerator speedup drops slightly (poll 25.1 → 24.3 times at rv32i), because the software version gets faster.
 
-## 4. Diện tích và timing
+## 4. Area and timing
 
-`make sta-core-nangate` (Yosys + OpenSTA, Nangate45, flow nhà, chỉ để xem xu hướng). Diện tích ở mục tiêu abc `-D 2000`. Chu kỳ nhỏ nhất của đường flop tới flop lấy khoảng min đến max khi quét `-D` = 1500, 2000, 2500, 3000 ps, vì abc dao động khoảng ±0,3 ns.
+`make sta-core-nangate` (Yosys + OpenSTA, Nangate45, in-house flow, for trend only). Area is at abc target `-D 2000`. The minimum flop-to-flop period is the min to max range when sweeping `-D` = 1500, 2000, 2500, 3000 ps, because abc varies by about ±0.3 ns.
 
-| Cấu hình | Diện tích (µm²) | Thêm | Flop tới flop (ns) | `if_rdata_i` → `if_addr_o` (ns) | flop → `if_addr_o` (ns) |
+| Configuration | Area (µm²) | Added | Flop to flop (ns) | `if_rdata_i` → `if_addr_o` (ns) | flop → `if_addr_o` (ns) |
 | --- | ---: | ---: | --- | ---: | ---: |
-| ENABLE_M=0, base | 16 981 | | 2,46 đến 2,94 | không có | 0,12 |
-| ENABLE_M=0, BTB 8 | 21 557 | +4 576 (+27 %) | 2,66 đến 3,32 | không có | 0,14 |
-| ENABLE_M=0, tĩnh | 17 530 | +549 (+3 %) | 3,07 đến 3,67 | 1,89 | 2,51 |
-| ENABLE_M=1, base | 28 339 | | 3,24 đến 3,68 | không có | 0,12 |
-| ENABLE_M=1, BTB 8 | 32 652 | +4 313 (+15 %) | 3,28 đến 3,67 | không có | 0,14 |
-| ENABLE_M=1, BTB 16 | 37 189 | +8 850 (+31 %) | 3,13 đến 3,49 | không có | 0,14 |
-| ENABLE_M=1, tĩnh | 27 985 | khoảng 0 | 3,27 đến 3,73 | 1,89 | 2,51 |
+| ENABLE_M=0, base | 16,981 | | 2.46 to 2.94 | not available | 0.12 |
+| ENABLE_M=0, BTB 8 | 21,557 | +4,576 (+27 %) | 2.66 to 3.32 | not available | 0.14 |
+| ENABLE_M=0, static | 17,530 | +549 (+3 %) | 3.07 to 3.67 | 1.89 | 2.51 |
+| ENABLE_M=1, base | 28,339 | | 3.24 to 3.68 | not available | 0.12 |
+| ENABLE_M=1, BTB 8 | 32,652 | +4,313 (+15 %) | 3.28 to 3.67 | not available | 0.14 |
+| ENABLE_M=1, BTB 16 | 37,189 | +8,850 (+31 %) | 3.13 to 3.49 | not available | 0.14 |
+| ENABLE_M=1, static | 27,985 | about 0 | 3.27 to 3.73 | 1.89 | 2.51 |
 
-Đo lại ngày 27/10 trong cùng một môi trường (WSL, Yosys 0.33 git sha1 2584903a060, OpenSTA 2.3.1, `make sta-core-nangate`, `-D 2000`), ra đúng các số ở `-D 2000` dùng cho bảng trên:
+Re-measured on 27 Oct in one environment (WSL, Yosys 0.33 git sha1 2584903a060, OpenSTA 2.3.1, `make sta-core-nangate`, `-D 2000`), giving exactly the `-D 2000` numbers used in the table above:
 
-| Cấu hình | ENABLE_M=0 | ENABLE_M=1 |
+| Configuration | ENABLE_M=0 | ENABLE_M=1 |
 | --- | --- | --- |
-| Base (`ENABLE_BTB=0`) | 2,852 ns, 16 981 µm² | 3,235 ns, 28 339 µm² |
-| BTB 8 | 2,852 ns, 21 557 µm² | 3,276 ns, 32 652 µm² |
-| BTB 16 | | 3,129 ns, 37 189 µm² |
-| Tĩnh | 3,067 ns, 17 530 µm² | 3,274 ns, 27 985 µm² |
-| Main sau D-038 (không có tham số BTB) | 2,856 ns, 16 929 µm² | 3,113 ns, 27 876 µm² |
+| Base (`ENABLE_BTB=0`) | 2.852 ns, 16,981 µm² | 3.235 ns, 28,339 µm² |
+| BTB 8 | 2.852 ns, 21,557 µm² | 3.276 ns, 32,652 µm² |
+| BTB 16 | | 3.129 ns, 37,189 µm² |
+| Static | 3.067 ns, 17,530 µm² | 3.274 ns, 27,985 µm² |
+| Main after D-038 (no BTB parameter) | 2.856 ns, 16,929 µm² | 3.113 ns, 27,876 µm² |
 
-Base ở nhánh này tương đương logic với main (mục 4.1) nhưng mã nguồn khác cấu trúc, nên abc cho ENABLE_M=1 chậm hơn 3,9% và diện tích lệch dưới 2%, cỡ mức nhiễu. Bảng so sánh các phương án dùng base cùng nhánh. Chi tiết ở `docs/timing_core.md` trên main.
+The base on this branch is logically equivalent to main (section 4.1) but the source is structured differently, so abc gives ENABLE_M=1 a result 3.9% slower and the area differs by less than 2%, which is within noise. The comparison table of the options uses the base from the same branch.
 
-- BTB 8 entry có khoảng 480 flop (8 × (1 + 27 + 30 + 2)). Phần lớn diện tích thêm là flop của tag và đích.
-- BTB: đường flop tới flop ở ENABLE_M=1 không đổi (cùng khoảng dao động). Ở ENABLE_M=0 chậm hơn 0 đến 0,4 ns tuỳ `-D`, cỡ vùng dao động của abc. Netlist không giữ tên net nên chưa đọc được đường găng đi qua đâu. Đường tra BTB (`if_pc_q` → so tag 27 bit → mux PC kế) về lý thuyết ngắn hơn đường cũ (giữ lệnh, forward, so sánh nhánh, `ex_go`).
-- Phương án tĩnh: đường flop tới flop chậm hơn 0,2 đến 0,7 ns ở ENABLE_M=0. Quan trọng hơn là đường mới từ IMEM về IMEM. Trên `soc_top` đường này là: SRAM clock → Q, cộng 1,9 ns trong core, cộng mux của `imem_port`, rồi tới setup địa chỉ SRAM. Ở 50 MHz (20 ns) vẫn đủ, nhưng nó gắn timing của SRAM macro với logic core. Floorplan và SDC phải tính đường này.
-- Ở 50 MHz mọi cấu hình đều còn dư nhiều. Timing không phải lý do để chọn hay bỏ.
+- The 8-entry BTB has about 480 flops (8 × (1 + 27 + 30 + 2)). Most of the added area is the tag and target flops.
+- BTB: the flop-to-flop path at ENABLE_M=1 is unchanged (same range of variation). At ENABLE_M=0 it is 0 to 0.4 ns slower depending on `-D`, about the size of the abc variation. The netlist does not keep net names, so the critical path could not be read. The BTB lookup path (`if_pc_q` → 27-bit tag compare → next-PC mux) is in theory shorter than the old path (hold instruction, forward, branch compare, `ex_go`).
+- Static option: the flop-to-flop path is 0.2 to 0.7 ns slower at ENABLE_M=0. More important is the new IMEM-to-IMEM path. On `soc_top` this path is: SRAM clock → Q, plus 1.9 ns inside the core, plus the `imem_port` mux, then the SRAM address setup. At 50 MHz (20 ns) it still fits, but it ties the SRAM macro timing to the core logic. Floorplan and SDC must account for this path.
+- At 50 MHz every configuration has a large margin. Timing is not a reason to choose or reject an option.
 
-### 4.1 `ENABLE_BTB=0` giống RTL cũ
+### 4.1 `ENABLE_BTB=0` is identical to the old RTL
 
-Yosys `equiv_make`, `equiv_simple -seq 2`, `equiv_induct -seq 2` so `rv32_core` mới (`ENABLE_BTB=0`) với bản trên `main`: 4 512 điểm (ENABLE_M=0) và 5 247 điểm (ENABLE_M=1) đều được chứng minh. So với `ENABLE_BTB=2` thì có 32 điểm không chứng minh được, tức phép kiểm có tác dụng.
+Yosys `equiv_make`, `equiv_simple -seq 2`, `equiv_induct -seq 2` compare the new `rv32_core` (`ENABLE_BTB=0`) with the version on `main`: 4,512 points (ENABLE_M=0) and 5,247 points (ENABLE_M=1) are all proven. Against `ENABLE_BTB=2`, 32 points cannot be proven, so the check is effective.
 
-## 5. Đề xuất
+## 5. Recommendation
 
-**Bật BTB 8 entry (`ENABLE_BTB=1`, `BTB_ENTRIES=8`) cho bản nộp. Đã chốt ngày 07/11 (RTL-18), trước khi chạy Genus (STA-03 từ 9/11).**
+**Enable the 8-entry BTB (`ENABLE_BTB=1`, `BTB_ENTRIES=8`) for the submitted design. Decided on 07 Nov, before the Genus runs.**
 
-- Dự đoán nhánh là một điểm cộng nhóm đã chọn (`docs/spec/requirements.md`, mở rộng lõi), cùng nhóm với tối ưu CPI. BTB 8 entry tăng CoreMark/MHz và DMIPS/MHz 7 đến 10 % trên `soc_top`.
-- Lần chạy Genus `soc_top` đầu tiên ở trường (29/10, `docs/implementation/timing_results.md`) đã dùng BTB 8 entry và đạt 20 ns. Chốt BTB trước STA-03 nên giữ được cấu hình này, không tốn thêm vòng flow nào.
-- BTB 8 entry thêm khoảng 4 400 µm² (+15 % core có RV32M, flow nhà), khoảng 480 flop. So với cả SoC (SRAM macro, accelerator) thì nhỏ. Timing ở 50 MHz còn dư nhiều, `if_addr_o` vẫn ra từ flop nên không đổi quy tắc thiết kế của core.
-- BTB đã kiểm chứng đủ: `tb_rv32_btb` so với mô hình, toàn bộ test PASS với `ENABLE_BTB=1` (mục 7). `ENABLE_BTB=0` vẫn giống hệt RTL cũ (mục 4.1), nên nếu sau này phải tắt thì chỉ cần đổi lại một define.
-- BTB 16 entry tốn gấp đôi diện tích BTB 8 để lời thêm khoảng 1 %. Không đáng.
-- Phương án tĩnh rẻ về diện tích và nhanh nhất ở Dhrystone. Nhưng nó nối tổ hợp ngõ ra IMEM vào địa chỉ IMEM, phá quy tắc thiết kế của core và làm khó floorplan, SDC. Không dùng.
-- Muốn thêm hiệu năng sau này thì bước rẻ nhất là ngăn xếp địa chỉ trả về (RAS) 2 đến 4 entry cho `ret`. JALR đang chiếm khoảng 1/3 số lần đoán sai còn lại ở Dhrystone.
+- Branch prediction is an optional extra feature that was selected (`docs/spec/requirements.md`, core extensions), in the same group as CPI optimization. The 8-entry BTB raises CoreMark/MHz and DMIPS/MHz by 7 to 10 % on `soc_top`.
+- The first Genus run of `soc_top` (29 Oct, `docs/implementation/timing_results.md`) already used the 8-entry BTB and met 20 ns. Fixing the BTB before the later STA runs keeps this configuration and costs no extra flow iteration.
+- The 8-entry BTB adds about 4,400 µm² (+15 % of the core with RV32M, in-house flow), about 480 flops. Compared with the whole SoC (SRAM macros, accelerator) this is small. Timing at 50 MHz has a large margin, and `if_addr_o` still comes from a flop, so the core design rule is unchanged.
+- The BTB is fully verified: `tb_rv32_btb` against a model, and all tests PASS with `ENABLE_BTB=1` (section 7). `ENABLE_BTB=0` is still identical to the old RTL (section 4.1), so if it must be disabled later, changing one define is enough.
+- The 16-entry BTB costs twice the area of the 8-entry BTB for about 1 % extra gain. Not worth it.
+- The static option is cheap in area and fastest on Dhrystone. But it connects the IMEM output combinationally to the IMEM address, which breaks the core design rule and complicates floorplan and SDC. Not used.
+- For more performance later, the cheapest step is a 2 to 4 entry return address stack (RAS) for `ret`. JALR accounts for about 1/3 of the remaining mispredictions in Dhrystone.
 
-## 6. Cách chạy
+## 6. How to run
 
 ```sh
-make bench-core                    # BTB 8 entry (mặc định)
-make bench-core BTB=0              # không đoán, như RTL trên main
-make bench-soc BTB_N=16            # BTB 16 entry trên soc_top
-make fw-core BTB=2                 # phương án tĩnh
-make sta-core-nangate              # diện tích và timing mọi cấu hình
+make bench-core                    # 8-entry BTB (default)
+make bench-core BTB=0              # no prediction, as the RTL on main
+make bench-soc BTB_N=16            # 16-entry BTB on soc_top
+make fw-core BTB=2                 # static option
+make sta-core-nangate              # area and timing of every configuration
 ```
 
-- `BTB` và `BTB_N` đổi mặc định của `rv32_core` qua `-D` cho mọi bản dịch Icarus và Verilator (`tb_core`, `tb_soc`, `tb_boot`, `lint-soc`).
-- File `.vvp` không ghi lại cấu hình. Khi `BTB`/`BTB_N` khác lần chạy trước (lưu ở `tb/core/out/btb.cfg`), Makefile xoá mọi `.vvp` trong `tb/core/out`, `tb/soc/out`, `tb/boot/out`. Đừng chạy hai cấu hình cùng lúc trên một bản checkout.
-- Log có thêm dòng `BENCH branch` (tb_core) và `BENCH soc region <k> branch` (`scripts/bench_soc_mon.v`): số nhánh, số nhảy, JAL, JALR, số lần chuyển hướng và tỉ lệ đoán đúng.
-- Flow Cadence đọc `rv32_defs.vh` nên tự dùng BTB 8 entry. Nếu sau này phải tắt thì đổi `RV_ENABLE_BTB_DEFAULT` về 0 trong `rv32_defs.vh`, hoặc thêm define đó khi đọc RTL trong Genus. Không cần sửa `soc_top`.
+- `BTB` and `BTB_N` change the `rv32_core` defaults through `-D` for every Icarus and Verilator build (`tb_core`, `tb_soc`, `tb_boot`, `lint-soc`).
+- A `.vvp` file does not record the configuration. When `BTB`/`BTB_N` differ from the previous run (stored in `tb/core/out/btb.cfg`), the Makefile deletes every `.vvp` in `tb/core/out`, `tb/soc/out`, `tb/boot/out`. Do not run two configurations at the same time in one checkout.
+- The log has extra lines `BENCH branch` (tb_core) and `BENCH soc region <k> branch` (`scripts/bench_soc_mon.v`): number of branches, taken, JAL, JALR, redirects and the correct-prediction fraction.
+- The Cadence flow reads `rv32_defs.vh`, so it uses the 8-entry BTB automatically. If it must be disabled later, set `RV_ENABLE_BTB_DEFAULT` back to 0 in `rv32_defs.vh`, or add that define when reading the RTL in Genus. No change to `soc_top` is needed.
 
-## 7. Kiểm chứng
+## 7. Verification
 
-- `tb/unit/tb_rv32_btb.v`: so `rv32_btb` với mô hình entry (cấp phát, bộ đếm bão hoà, thay entry cùng chỉ số, flush, reset giữa chu kỳ), 8 và 16 entry. Cấy 3 lỗi (bộ đếm khi cấp phát, cấp phát cả khi không nhảy, so tag 4 bit) thì đều FAIL.
-- `tb_core` với `+strict_timing` kiểm đúng số bubble: 1 sau mỗi lần EX chuyển hướng, 0 khi đoán đúng. Bench chạy ở chế độ này nên số chu kỳ trong bảng đã được kiểm.
-- Toàn bộ test với từng chế độ (26/10/2026, 0 `%Warning`):
+- `tb/unit/tb_rv32_btb.v`: compares `rv32_btb` against an entry model (allocation, saturating counter, replacing an entry with the same index, flush, reset in mid-cycle), for 8 and 16 entries. Three injected bugs (counter on allocation, allocating even when not taken, 4-bit tag compare) all FAIL.
+- `tb_core` with `+strict_timing` checks the exact bubble count: 1 after every EX redirect, 0 on a correct prediction. The bench runs in this mode, so the cycle counts in the tables were checked.
+- All tests in each mode (26 Oct 2026, 0 `%Warning`):
 
 | Test | `BTB=0` | `BTB=1` | `BTB=2` |
 | --- | --- | --- | --- |
@@ -180,22 +180,22 @@ make sta-core-nangate              # diện tích và timing mọi cấu hình
 | `unit-core` | 11/11 | 11/11 | 11/11 |
 | `unit-bus` | 8/8 | 8/8 | 8/8 |
 | `isa-core` | 472/472 | 472/472 | 472/472 |
-| `arch-core` (RISCOF, so với Spike) | 55/55, 63/63 | 55/55, 63/63 | 55/55, 63/63 |
+| `arch-core` (RISCOF, against Spike) | 55/55, 63/63 | 55/55, 63/63 | 55/55, 63/63 |
 | `fw-core` | 112/112 | 112/112 | 112/112 |
 | `fw-soc` | 127/127 | 127/127 | 127/127 |
 | `fw-bus` | 124/124 | 124/124 | 124/124 |
 | `sim-boot` | 7/7 | 7/7 | 7/7 |
-| `bench-core`, `bench-soc` | PASS | PASS (8 và 16 entry) | PASS |
+| `bench-core`, `bench-soc` | PASS | PASS (8 and 16 entries) | PASS |
 
-`sim-boot` với BTB kiểm cả việc xoá BTB bằng FENCE.I: bootloader chạy từ ROM, ghi IMEM, `fence.i` rồi nhảy.
+`sim-boot` with the BTB also checks that FENCE.I clears the BTB: the bootloader runs from ROM, writes IMEM, runs `fence.i`, then jumps.
 
 ## BTB size on the 3-stage and 5-stage cores
 
-So hiệu năng và diện tích của BTB 8 và 16 entry trên cả lõi 3 tầng (`rv32_core`) và lõi 5 tầng (`rv32_core5`). Ngày chạy: 03/12/2026, repo ở commit `4e454ee`. Kết quả cũ của lõi 3 tầng ở `docs/design/branch_prediction.md`.
+Compares performance and area of the 8 and 16 entry BTB on both the 3-stage core (`rv32_core`) and the 5-stage core (`rv32_core5`). Run date: 03 Dec 2026, repo at commit `4e454ee`. Earlier 3-stage results are in `docs/design/branch_prediction.md`.
 
-### 1. Cách chạy
+### 1. How to run
 
-Trong container (`scripts/eda.sh run "..."`), mỗi cấu hình chạy riêng, không chạy song song trên cùng một bản checkout:
+Inside the container (`scripts/eda.sh run "..."`), each configuration runs on its own, not in parallel in the same checkout:
 
 ```sh
 make bench-soc T='dhrystone coremark' CORE5=0 BTB_N=8
@@ -204,60 +204,60 @@ make bench-soc T='dhrystone coremark' CORE5=1
 make bench-soc T='dhrystone coremark' CORE5=1 CORE5_DEFS=RV5_BTB_ENTRIES_DEFAULT=8
 ```
 
-- Lõi 5 tầng mặc định BTB 16 entry, RAS 4 entry, `MEM_OVERLAP=0`.
-- Cờ `-O2`, `strcpy` gốc, CoreMark 3 vòng, Dhrystone 500 lần. Đo trên `soc_top`.
-- 16 lần chạy đều PASS. Dhrystone in "final values OK", CoreMark đúng CRC.
+- The 5-stage core defaults to a 16-entry BTB, 4-entry RAS, `MEM_OVERLAP=0`.
+- Flags `-O2`, original `strcpy`, CoreMark 3 iterations, Dhrystone 500 runs. Measured on `soc_top`.
+- All 16 runs PASS. Dhrystone prints "final values OK", CoreMark has the right CRC.
 
-### 2. Hiệu năng trên `soc_top`
+### 2. Performance on `soc_top`
 
-"Đoán đúng" là tỉ lệ lệnh nhánh, JAL, JALR không phải chuyển hướng, đếm trong vùng đo.
+"Correct prediction" is the fraction of branch, JAL, JALR instructions that are not redirected, counted in the measured region.
 
-| Lõi | Bench | BTB 8 | BTB 16 | Lợi |
+| Core | Bench | BTB 8 | BTB 16 | Gain |
 | --- | --- | --- | --- | --- |
-| 3 tầng | Dhrystone rv32i (DMIPS/MHz) | 0,881 | 0,888 | +0,8 % |
-| 3 tầng | Dhrystone rv32im (DMIPS/MHz) | 0,882 | 0,893 | +1,2 % |
-| 3 tầng | CoreMark rv32i (CoreMark/MHz) | 1,260 | 1,272 | +1,0 % |
-| 3 tầng | CoreMark rv32im (CoreMark/MHz) | 3,210 | 3,250 | +1,2 % |
-| 5 tầng | Dhrystone rv32i (DMIPS/MHz) | 0,698 | 0,711 | +1,9 % |
-| 5 tầng | Dhrystone rv32im (DMIPS/MHz) | 0,709 | 0,731 | +3,1 % |
-| 5 tầng | CoreMark rv32i (CoreMark/MHz) | 1,054 | 1,080 | +2,5 % |
-| 5 tầng | CoreMark rv32im (CoreMark/MHz) | 2,643 | 2,725 | +3,1 % |
+| 3-stage | Dhrystone rv32i (DMIPS/MHz) | 0.881 | 0.888 | +0.8 % |
+| 3-stage | Dhrystone rv32im (DMIPS/MHz) | 0.882 | 0.893 | +1.2 % |
+| 3-stage | CoreMark rv32i (CoreMark/MHz) | 1.260 | 1.272 | +1.0 % |
+| 3-stage | CoreMark rv32im (CoreMark/MHz) | 3.210 | 3.250 | +1.2 % |
+| 5-stage | Dhrystone rv32i (DMIPS/MHz) | 0.698 | 0.711 | +1.9 % |
+| 5-stage | Dhrystone rv32im (DMIPS/MHz) | 0.709 | 0.731 | +3.1 % |
+| 5-stage | CoreMark rv32i (CoreMark/MHz) | 1.054 | 1.080 | +2.5 % |
+| 5-stage | CoreMark rv32im (CoreMark/MHz) | 2.643 | 2.725 | +3.1 % |
 
-Chi tiết số chu kỳ và redirect:
+Cycle and redirect details:
 
-| Lõi | Bench | Chu kỳ BTB 8 | Chu kỳ BTB 16 | Redirect BTB 8 | Redirect BTB 16 | Đoán đúng BTB 8 | Đoán đúng BTB 16 |
+| Core | Bench | Cycles BTB 8 | Cycles BTB 16 | Redirects BTB 8 | Redirects BTB 16 | Correct BTB 8 | Correct BTB 16 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 3 tầng | Dhrystone rv32i | 323 022 | 320 527 | 24 004 | 21 509 | 63,6 % | 67,4 % |
-| 3 tầng | Dhrystone rv32im | 322 521 | 318 531 | 21 503 | 17 513 | 64,2 % | 70,8 % |
-| 3 tầng | CoreMark rv32i | 2 380 148 | 2 357 866 | 222 489 | 200 207 | 66,7 % | 70,0 % |
-| 3 tầng | CoreMark rv32im | 934 641 | 923 206 | 48 268 | 36 833 | 72,8 % | 79,2 % |
-| 5 tầng | Dhrystone rv32i | 407 531 | 400 046 | 22 504 | 20 009 | 65,9 % | 69,7 % |
-| 5 tầng | Dhrystone rv32im | 401 528 | 389 558 | 20 003 | 16 013 | 66,7 % | 73,3 % |
-| 5 tầng | CoreMark rv32i | 2 845 768 | 2 778 922 | 189 101 | 166 819 | 71,7 % | 75,0 % |
-| 5 tầng | CoreMark rv32im | 1 135 255 | 1 100 950 | 43 054 | 31 619 | 75,7 % | 82,2 % |
+| 3-stage | Dhrystone rv32i | 323,022 | 320,527 | 24,004 | 21,509 | 63.6 % | 67.4 % |
+| 3-stage | Dhrystone rv32im | 322,521 | 318,531 | 21,503 | 17,513 | 64.2 % | 70.8 % |
+| 3-stage | CoreMark rv32i | 2,380,148 | 2,357,866 | 222,489 | 200,207 | 66.7 % | 70.0 % |
+| 3-stage | CoreMark rv32im | 934,641 | 923,206 | 48,268 | 36,833 | 72.8 % | 79.2 % |
+| 5-stage | Dhrystone rv32i | 407,531 | 400,046 | 22,504 | 20,009 | 65.9 % | 69.7 % |
+| 5-stage | Dhrystone rv32im | 401,528 | 389,558 | 20,003 | 16,013 | 66.7 % | 73.3 % |
+| 5-stage | CoreMark rv32i | 2,845,768 | 2,778,922 | 189,101 | 166,819 | 71.7 % | 75.0 % |
+| 5-stage | CoreMark rv32im | 1,135,255 | 1,100,950 | 43,054 | 31,619 | 75.7 % | 82.2 % |
 
-- Số redirect giảm gần như nhau ở hai lõi.
-- Lõi 3 tầng: mỗi redirect bớt được 1 chu kỳ.
-- Lõi 5 tầng: mỗi redirect bớt được khoảng 3 chu kỳ (CoreMark rv32im: 11 435 redirect bớt 34 305 chu kỳ), vì nhánh giải quyết muộn hơn. Vì vậy BTB lớn có lợi gấp 2 đến 3 lần so với lõi 3 tầng.
-- Số lõi 3 tầng khớp với `docs/design/branch_prediction.md` (lợi khoảng 1 %).
+- The redirect count drops by about the same amount on both cores.
+- 3-stage core: each redirect saved is 1 cycle.
+- 5-stage core: each redirect saved is about 3 cycles (CoreMark rv32im: 11,435 fewer redirects save 34,305 cycles), because the branch resolves later. So a larger BTB is 2 to 3 times more useful than on the 3-stage core.
+- The 3-stage numbers match `docs/design/branch_prediction.md` (gain about 1 %).
 
-### 3. Diện tích
+### 3. Area
 
-BTB ánh xạ trực tiếp. Mỗi entry có bit valid, tag `pc[31:IDX+2]`, đích `[31:2]`, bộ đếm 2 bit. BTB của lõi 5 tầng (`rv32_btb5`) thêm 1 bit call cho RAS.
+Direct-mapped BTB. Each entry has a valid bit, tag `pc[31:IDX+2]`, target `[31:2]`, 2-bit counter. The BTB of the 5-stage core (`rv32_btb5`) adds 1 call bit for the RAS.
 
-| | BTB 8 | BTB 16 | Thêm |
+| | BTB 8 | BTB 16 | Added |
 | --- | --- | --- | --- |
-| Flop BTB lõi 5 tầng (tính tay) | 8 × 61 = 488 | 16 × 60 = 960 | +472 |
-| Lõi 5 tầng, Yosys + Nangate45 (`ENABLE_M=1`) | 41 553 µm², 3 134 flop | 45 496 µm², 3 606 flop | +3 943 µm² (+9,5 %) |
-| Lõi 3 tầng, Yosys + Nangate45 (`docs/design/branch_prediction.md` mục 4) | 32 652 µm² | 37 189 µm² | +4 537 µm² (+13,9 %) |
+| BTB flops, 5-stage core (by hand) | 8 × 61 = 488 | 16 × 60 = 960 | +472 |
+| 5-stage core, Yosys + Nangate45 (`ENABLE_M=1`) | 41,553 µm², 3,134 flops | 45,496 µm², 3,606 flops | +3,943 µm² (+9.5 %) |
+| 3-stage core, Yosys + Nangate45 (`docs/design/branch_prediction.md` section 4) | 32,652 µm² | 37,189 µm² | +4,537 µm² (+13.9 %) |
 
-- Số flop của Yosys khớp với tính tay (+472).
-- Số Nangate45 chỉ để xem xu hướng. Số GPDK45 chính thức phải lấy từ Genus ở trường.
-- Diện tích tính trên lõi. So với cả `soc_top` (cell chuẩn khoảng 60 000 µm² cộng 8 macro 64 000 µm² trên GPDK45), phần thêm nhỏ hơn nhiều.
-- Chưa đo timing. Đường găng của lõi 5 tầng nằm ở bộ nhân (`docs/implementation/timing_results.md`), của lõi 3 tầng từ macro IMEM tới `CEN`. Tra BTB là logic tổ hợp từ PC ở IF, cần xem lại nếu BTB 16 làm dài đường từ IMEM.
+- The Yosys flop count matches the hand count (+472).
+- The Nangate45 numbers are for trend only. Official GPDK45 numbers must come from Genus.
+- Area is computed on the core. Compared with the whole `soc_top` (standard cells about 60,000 µm² plus 8 macros 64,000 µm² on GPDK45), the addition is much smaller.
+- Timing not measured. The critical path of the 5-stage core is in the multiplier (`docs/implementation/timing_results.md`), and for the 3-stage core from the IMEM macro to `CEN`. The BTB lookup is combinational logic from the PC in IF, and needs a re-check if the 16-entry BTB lengthens the path from IMEM.
 
-### 4. Kết luận
+### 4. Conclusion
 
-- **Lõi 3 tầng: giữ BTB 8.** BTB 16 chỉ lời khoảng 1 % nhưng thêm khoảng 14 % diện tích lõi. Kết luận giống `docs/design/branch_prediction.md`.
-- **Lõi 5 tầng: BTB 16 có lý.** Lời 2 đến 3 % (CoreMark rv32im 2,643 lên 2,725) cho khoảng 9,5 % diện tích lõi. Lợi lớn hơn lõi 3 tầng vì mỗi lần đoán sai tốn nhiều chu kỳ hơn.
-- BTB 16 không đổi được kết luận so sánh hai lõi ở `docs/implementation/timing_results.md`. Lõi 5 tầng với BTB 16 vẫn có CoreMark/MHz 2,725, thấp hơn lõi 3 tầng BTB 8 (3,210) khoảng 15 %. Nếu nhóm giữ lõi 3 tầng thì V2-21 chỉ ảnh hưởng tới BTB của lõi đó (giữ 8 entry).
+- **3-stage core: keep the 8-entry BTB.** The 16-entry BTB gains only about 1 % but adds about 14 % core area. Same conclusion as `docs/design/branch_prediction.md`.
+- **5-stage core: the 16-entry BTB makes sense.** It gains 2 to 3 % (CoreMark rv32im 2.643 to 2.725) for about 9.5 % core area. The gain is larger than on the 3-stage core because each misprediction costs more cycles.
+- The 16-entry BTB does not change the comparison of the two cores in `docs/implementation/timing_results.md`. The 5-stage core with a 16-entry BTB still has CoreMark/MHz 2.725, about 15 % below the 3-stage core with an 8-entry BTB (3.210). If the 3-stage core is kept, this only affects the BTB of that core (keep 8 entries).

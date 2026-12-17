@@ -1,33 +1,33 @@
 # Place and route
 
-Script Innovus, chỉ chạy trên server trường.
+Innovus scripts. They run only on the lab server.
 
-| File | Nội dung |
+| File | Content |
 | --- | --- |
-| `scripts/config.tcl` | Đường dẫn PDK, thư viện, tên net nguồn |
-| `scripts/mmmc.view` | Corner slow và fast cho MMMC |
-| `scripts/run_all.tcl` | Flow trọn: floorplan, power, place, CTS, route, kiểm tra. Chọn khối bằng biến `TOP` (`accel_wrapper` hoặc `soc_top`) |
-| `scripts/soc_floorplan.tcl` | Floorplan SoC: lõi mặc định 405 × 405 µm (đổi bằng `CORE_W`, `CORE_H`), 8 SRAM macro, pin plan, power plan (PD-02). Từ V2-30 macro thứ 9 `u_core1_imem` (nếu có) xếp cuối hàng IMEM, script dừng với `ERROR` khi lõi hẹp hơn hàng macro |
-| `scripts/estimate_die.py` | Ước lượng kích thước die |
-| `run_signoff_reports.sh`, `scripts/signoff_reports.tcl` | Xuất 8 report sign-off theo checklist (thiết kế, cây clock, QoR, vi phạm ràng buộc, công suất, DRC, connectivity, antenna) từ database layout cuối, chỉ đọc (V2-14). Chạy trên server: `bash pnr/run_signoff_reports.sh` |
-| `scripts/pd08_vss_fix.tcl` | Ghi lại các lệnh sửa lưới `VSS` của PD-08 (26/11) trên `_p9`. Chạy lại thì lưu sang database mới, không ghi đè `route_trim.enc` |
-| `run_pv_stream.sh`, `scripts/pv_stream.tcl` | Xuất GDS cho Pegasus từ database đã route, chỉ đọc: `streamOut -outputMacros`, map bỏ `LEFOBS` của macro, thêm Metal10, Metal11, Via9, Via10 (V2-31) |
-| `run_pegasus.sh` | Pegasus DRC (`PV_FLOW=drc`) hoặc antenna (`PV_FLOW=ant`) bằng deck PVL của PDK, in tóm tắt theo luật (V2-31) |
-| `run_pv_lvs.sh`, `scripts/pv_lvs_netlist.tcl` | Pegasus LVS, macro SRAM là hộp đen, netlist nguồn ghi từ database (V2-31) |
-| `run_pv_nets.sh`, `scripts/pv_nets.tcl` | Tra net tại mỗi hộp lỗi DRC và antenna của Pegasus, in luật antenna và via của tech LEF (V2-31) |
-| `pv_drc_report.py` | Đọc file kết quả ASCII của Pegasus, đếm lỗi theo luật, tách lỗi ở mép macro (V2-31). Trên server chạy `env -u LD_LIBRARY_PATH python3 -I` |
-| `scripts/via_opt_eco.tcl` | Thử đổi via đơn thành via nhiều lỗ trên database đã route cho luật Pegasus `VIAk.X.3_VIAk.X.4` (V2-31, 03/12). Đọc `VIA_DB`, ghi sang `VIA_OUT`, không đụng database gốc (`docs/implementation/place_and_route.md` mục 9) |
+| `scripts/config.tcl` | PDK paths, libraries, power net names |
+| `scripts/mmmc.view` | Slow and fast corners for MMMC |
+| `scripts/run_all.tcl` | Full flow: floorplan, power, place, CTS, route, checks. Select the block with the `TOP` variable (`accel_wrapper` or `soc_top`) |
+| `scripts/soc_floorplan.tcl` | SoC floorplan: default core 405 × 405 µm (override with `CORE_W`, `CORE_H`), 8 SRAM macros, pin plan, power plan. A ninth macro `u_core1_imem` (if present) is placed at the end of the IMEM row, and the script stops with `ERROR` when the core is narrower than the macro row |
+| `scripts/estimate_die.py` | Die size estimate |
+| `run_signoff_reports.sh`, `scripts/signoff_reports.tcl` | Write the 8 sign-off reports (design, clock trees, QoR, constraint violations, power, DRC, connectivity, antenna) from the final layout database, read-only. On the server: `bash pnr/run_signoff_reports.sh` |
+| `scripts/pd08_vss_fix.tcl` | Record of the `VSS` grid fix commands applied to `_p9` on 26 Nov. Re-running it saves to a new database and does not overwrite `route_trim.enc` |
+| `run_pv_stream.sh`, `scripts/pv_stream.tcl` | Write the GDS for Pegasus from the routed database, read-only: `streamOut -outputMacros`, a map without the macro `LEFOBS` lines, plus Metal10, Metal11, Via9, Via10 |
+| `run_pegasus.sh` | Pegasus DRC (`PV_FLOW=drc`) or antenna (`PV_FLOW=ant`) with the PDK PVL deck, prints a per-rule summary |
+| `run_pv_lvs.sh`, `scripts/pv_lvs_netlist.tcl` | Pegasus LVS with the SRAM macro as a black box, source netlist written from the database |
+| `run_pv_nets.sh`, `scripts/pv_nets.tcl` | Look up the net at each Pegasus DRC and antenna error box, print the antenna and via rules of the tech LEF |
+| `pv_drc_report.py` | Read the Pegasus ASCII result file, count errors per rule, separate errors at the macro edge. On the server run `env -u LD_LIBRARY_PATH python3 -I` |
+| `scripts/via_opt_eco.tcl` | Try replacing single vias with multi-cut vias on a routed database for the Pegasus rule `VIAk.X.3_VIAk.X.4` (3 Dec). Reads `VIA_DB`, writes to `VIA_OUT`, leaves the source database untouched (`docs/implementation/place_and_route.md` section 9) |
 
-Chạy: `make pnr-accel` hoặc `make pnr-soc`. Thư mục `run*/`, `out*/` bị ignore. Netlist, SPEF, SDF, GDS trong `out*/` dựng từ thư viện của trường, không bao giờ commit. Chỉ copy report văn bản vào `appendix/`. Hướng dẫn: `docs/implementation/flow_guide.md`, floorplan SoC: `docs/design/floorplan.md`, Pegasus: `docs/implementation/physical_verification.md`.
+Run: `make pnr-accel` or `make pnr-soc`. The `run*/` and `out*/` folders are ignored. The netlists, SPEF, SDF and GDS in `out*/` are built from the university library and are never committed. Copy only text reports into `appendix/`. Guide: `docs/implementation/flow_guide.md`, SoC floorplan: `docs/design/floorplan.md`, Pegasus: `docs/implementation/physical_verification.md`.
 
-Layout chính thức (18/11): `make pnr-soc TAG=_p9 CORE_W=420.0 CORE_H=420.7` trên netlist STA-04, kết quả và các bước ECO ở `docs/implementation/place_and_route.md` mục 6. Layout cuối (26/11) là `pnr/run_soc_p9/DBS/route_trim.enc` sau PD-08, GDS `pnr/out_soc_p9/soc_top_final.gds` (`docs/implementation/place_and_route.md` mục 8).
+Official layout (18 Nov): `make pnr-soc TAG=_p9 CORE_W=420.0 CORE_H=420.7` on the STA netlist, results and ECO steps in `docs/implementation/place_and_route.md` section 6. The final layout (26 Nov) is `pnr/run_soc_p9/DBS/route_trim.enc` after the sign-off fixes, GDS `pnr/out_soc_p9/soc_top_final.gds` (`docs/implementation/place_and_route.md` section 8).
 
-Chạy ở cỡ lõi khác (PD-07): ví dụ `make pnr-soc TAG=_p9_412 CORE_W=412.0 CORE_H=413.8` (lần chạy 26/11 trên netlist chính thức, so sánh ở `docs/implementation/place_and_route.md` mục 7). Kết quả ra `pnr/out_soc_p9_412` và `pnr/run_soc_p9_412`, lần chạy mặc định không bị đụng. Chép report: `make save-pnr-soc TAG=_p9_412`. Cỡ lõi theo mức utilization tính bằng `pnr/scripts/estimate_die.py`.
+Running at another core size: for example `make pnr-soc TAG=_p9_412 CORE_W=412.0 CORE_H=413.8` (run of 26 Nov on the official netlist, compared in `docs/implementation/place_and_route.md` section 7). Results go to `pnr/out_soc_p9_412` and `pnr/run_soc_p9_412`, the default run is not touched. Copy reports with `make save-pnr-soc TAG=_p9_412`. The core size for a given utilization is computed by `pnr/scripts/estimate_die.py`.
 
-Biến môi trường cho V2 (28/11): `SKEW` (mục tiêu skew của CTS, mặc định 0,080 ns), `FIX_FANOUT` (mặc định 1: `setOptMode -fixFanoutLoad true` và `set_ccopt_property max_fanout`, để Innovus sửa max fanout như Genus, `0` giữ cách chạy cũ của `_p9`), `MAX_FANOUT` (mặc định 32, bằng `soc.sdc`). Layout `_p9` có 134 vi phạm max fanout, đều do buffer Innovus chèn (`FE_OFC*`, cây reset, ngõ ra ICG, buffer CTS), còn netlist Genus không có vi phạm nào.
+Environment variables for V2 (28 Nov): `SKEW` (CTS skew target, default 0.080 ns), `FIX_FANOUT` (default 1: `setOptMode -fixFanoutLoad true` and `set_ccopt_property max_fanout`, so Innovus fixes max fanout like Genus, `0` keeps the old `_p9` behaviour), `MAX_FANOUT` (default 32, equal to `soc.sdc`). The `_p9` layout has 134 max-fanout violations, all on buffers inserted by Innovus (`FE_OFC*`, reset tree, ICG outputs, CTS buffers), while the Genus netlist has none.
 
-`UNC_SETUP`, `UNC_HOLD` (02/12, mặc định trống): thay clock uncertainty của `soc.sdc` sau CTS bằng giá trị chỉ gồm jitter, vì clock propagated đã có skew thật. Trống thì giữ 0,15 / 0,08 ns như V1. Cùng ý nghĩa ở `sta/scripts/sta_soc.tcl`. Thử trên layout 150 MHz ngày 03/12 (0,05 / 0,03 ns): setup từ -0,038 lên +0,062 ns (`docs/implementation/timing_results.md` mục 9.1).
+`UNC_SETUP`, `UNC_HOLD` (2 Dec, default empty): replace the clock uncertainty of `soc.sdc` after CTS with a jitter-only value, because a propagated clock already carries the real skew. Empty keeps 0.15 / 0.08 ns as in V1. Same meaning in `sta/scripts/sta_soc.tcl`. Tried on the 150 MHz layout on 3 Dec (0.05 / 0.03 ns): setup went from -0.038 to +0.062 ns (`docs/implementation/timing_results.md` section 9.1).
 
-`TOP_LAYER` (03/12, Nguyên, mặc định 9): lớp kim loại cao nhất mà router được dùng (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). Map stream-out của PDK chỉ tới Metal9, nên dây ở Metal10 và Metal11 bị mất trong GDS và LVS báo đứt (V2-31). `TOP_LAYER=11` giữ cách chạy cũ. Kiểm trong log: dòng `NR-eGR ... layer range [2, 9]`.
+`TOP_LAYER` (3 Dec, default 9): highest metal layer the router may use (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). The PDK stream-out map only reaches Metal9, so wires on Metal10 and Metal11 are lost in the GDS and LVS reports opens. `TOP_LAYER=11` keeps the old behaviour. Check in the log: the line `NR-eGR ... layer range [2, 9]`.
 
-Tie cell (03/12, Nguyên, luôn bật): `setTieHiLoMode` và `addTieHiLo` sau `timeDesign -preCTS`. Chân nối hằng (ví dụ chân `SE` của cell clock gating) đi qua `TIEHI`, `TIELO` thay vì nối thẳng vào lưới nguồn, vì deck antenna của Pegasus đếm các chân nối thẳng vào `VSS` là lỗi (`docs/implementation/place_and_route.md` mục 9).
+Tie cells (3 Dec, always on): `setTieHiLoMode` and `addTieHiLo` after `timeDesign -preCTS`. Pins tied to a constant (for example the `SE` pin of the clock gating cells) go through `TIEHI` and `TIELO` instead of connecting straight to the power grid, because the Pegasus antenna deck counts pins tied straight to `VSS` as errors (`docs/implementation/place_and_route.md` section 9).

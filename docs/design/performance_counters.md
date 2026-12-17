@@ -1,20 +1,20 @@
-# Bộ đếm hiệu năng của lõi 5 tầng (V2-05)
+# Performance counters of the 5-stage core
 
-Kiểm `ENABLE_HPM` của `rv32_core5` (đặc tả ở `docs/spec/core5.md` mục 7), rồi dùng bộ đếm để xem lõi 5 tầng mất chu kỳ ở đâu trong Dhrystone và CoreMark. Ngày chạy: 03/12/2026, repo ở commit `d420d62`.
+Verifies `ENABLE_HPM` of `rv32_core5` (specification in `docs/spec/core5.md` section 7), then uses the counters to see where the 5-stage core loses cycles in Dhrystone and CoreMark. Run date: 03 Dec 2026, repo at commit `d420d62`.
 
-## 1. Phần mềm đã đổi
+## 1. Software changes
 
-- `fw/bench/common/bench.c`, `bench.h`: thêm nhánh `BENCH_HPM`.
-  - `bench_start` và `bench_stop` đọc thêm `mhpmcounter3` đến `mhpmcounter6`.
-  - `bench_report` in thêm dòng `BENCH <tên> hpm: mem ..., redirect ..., md_hazard ..., wfi ...`.
-  - Lệnh đọc HPM nằm ngoài cặp đọc `mcycle`, `minstret`, nên số chu kỳ và số lệnh của vùng đo không đổi. Cửa sổ HPM rộng hơn vài lệnh.
-  - Không có `-DBENCH_HPM` thì code giống hệt bản cũ.
-- Chỉ build `BENCH_HPM` cho lõi 5 tầng có `ENABLE_HPM=1`. Lõi 3 tầng và lõi 5 tầng mặc định sẽ trap khi đọc HPM.
-- RTL không đổi.
+- `fw/bench/common/bench.c`, `bench.h`: added a `BENCH_HPM` branch.
+  - `bench_start` and `bench_stop` also read `mhpmcounter3` to `mhpmcounter6`.
+  - `bench_report` prints an extra line `BENCH <name> hpm: mem ..., redirect ..., md_hazard ..., wfi ...`.
+  - The HPM reads sit outside the `mcycle`, `minstret` read pair, so the cycle and instruction counts of the measured region do not change. The HPM window is a few instructions wider.
+  - Without `-DBENCH_HPM` the code is identical to the old version.
+- `BENCH_HPM` is built only for the 5-stage core with `ENABLE_HPM=1`. The 3-stage core and the default 5-stage core trap when reading HPM.
+- The RTL is unchanged.
 
-## 2. Kiểm chức năng
+## 2. Functional check
 
-Trong container (`scripts/eda.sh run "..."`), mỗi lệnh chạy riêng:
+Inside the container (`scripts/eda.sh run "..."`), each command runs on its own:
 
 ```sh
 make fw-core T=c5_hpm CORE5=1 CORE5_DEFS=RV5_ENABLE_HPM_DEFAULT=1
@@ -23,20 +23,20 @@ make fw-core isa-core CORE5=1 CORE5_DEFS=RV5_ENABLE_HPM_DEFAULT=1
 make lint-core CORE5=1 CORE5_DEFS=RV5_ENABLE_HPM_DEFAULT=1
 ```
 
-| Kiểm | Kết quả |
+| Check | Result |
 | --- | --- |
-| `c5_hpm`, HPM bật (4 cấu hình M/W × 4 chế độ stall) | 16/16 PASS, chạy nhánh HPM đầy đủ (instret khoảng 360) |
-| `c5_hpm`, HPM tắt (mặc định) | 16/16 PASS, chạy nhánh illegal (instret 99) |
-| `fw-core` toàn bộ, HPM bật | 192/192 PASS |
-| `isa-core` toàn bộ, HPM bật | 944/944 PASS |
-| `lint-core`, HPM bật | PASS |
+| `c5_hpm`, HPM on (4 M/W configurations × 4 stall modes) | 16/16 PASS, runs the full HPM branch (instret about 360) |
+| `c5_hpm`, HPM off (default) | 16/16 PASS, runs the illegal branch (instret 99) |
+| Full `fw-core`, HPM on | 192/192 PASS |
+| Full `isa-core`, HPM on | 944/944 PASS |
+| `lint-core`, HPM on | PASS |
 
-- `mhpmcounter4` (redirect) bằng đúng số redirect do `bench_soc_mon` đếm ở cả 4 bài. Ví dụ CoreMark rv32im: 31 619 và 31 619.
-- `mhpmcounter6` (WFI) bằng 0 trong vùng đo, đúng vì bench không ngủ.
+- `mhpmcounter4` (redirect) equals the redirect count from `bench_soc_mon` in all 4 benchmarks. For example CoreMark rv32im: 31,619 and 31,619.
+- `mhpmcounter6` (WFI) is 0 in the measured region, as expected because the bench does not sleep.
 
-## 3. Lõi 5 tầng mất chu kỳ ở đâu
+## 3. Where the 5-stage core loses cycles
 
-Cách chạy:
+How to run:
 
 ```sh
 rm -rf tb/core/out/bench_soc
@@ -44,80 +44,79 @@ make bench-soc T='dhrystone coremark' CORE5=1 CORE5_DEFS=RV5_ENABLE_HPM_DEFAULT=
      BENCH_OPT='-O2 -DBENCH_HPM'
 ```
 
-Cấu hình lõi 5 tầng mặc định: BTB 16, RAS 4, `LOAD_FWD=1`, `MEM_OVERLAP=0`. Cờ `-O2`, `strcpy` gốc, CoreMark 3 vòng, Dhrystone 500 lần, đo trên `soc_top`. Cả 4 bài PASS.
+Default 5-stage core configuration: BTB 16, RAS 4, `LOAD_FWD=1`, `MEM_OVERLAP=0`. Flags `-O2`, original `strcpy`, CoreMark 3 iterations, Dhrystone 500 runs, measured on `soc_top`. All 4 benchmarks PASS.
 
-| Bench | Chu kỳ | instret | HPM3 bộ nhớ | HPM5 MUL/DIV, hazard | HPM4 redirect | 3 × redirect |
+| Bench | Cycles | instret | HPM3 memory | HPM5 MUL/DIV, hazard | HPM4 redirect | 3 × redirect |
 | --- | --- | --- | --- | --- | --- | --- |
-| Dhrystone rv32i | 400 043 | 282 521 | 44 502 | 13 006 | 20 008 | 60 024 |
-| Dhrystone rv32im | 392 549 | 267 521 | 44 002 | 30 006 | 17 010 | 51 030 |
-| CoreMark rv32i | 2 778 923 | 2 154 016 | 59 219 | 65 241 | 166 819 | 500 457 |
-| CoreMark rv32im | 1 100 951 | 854 542 | 58 133 | 93 429 | 31 619 | 94 857 |
+| Dhrystone rv32i | 400,043 | 282,521 | 44,502 | 13,006 | 20,008 | 60,024 |
+| Dhrystone rv32im | 392,549 | 267,521 | 44,002 | 30,006 | 17,010 | 51,030 |
+| CoreMark rv32i | 2,778,923 | 2,154,016 | 59,219 | 65,241 | 166,819 | 500,457 |
+| CoreMark rv32im | 1,100,951 | 854,542 | 58,133 | 93,429 | 31,619 | 94,857 |
 
-- Ở cả 4 bài: **chu kỳ = instret + HPM3 + HPM5 + 3 × HPM4**, lệch đúng 10 chu kỳ (do cửa sổ HPM rộng hơn vùng đo). Ba bộ đếm giải thích hết số chu kỳ dư.
-- Mỗi redirect tốn đúng 3 chu kỳ. Lõi 3 tầng chỉ tốn 1.
-- HPM5 của CoreMark rv32im trừ đi rv32i ra 28 188, đúng bằng số lệnh MUL (`v2_cpi_estimate.md` mục 4). Vậy MUL tốn 1 chu kỳ như lõi 3 tầng, phần còn lại 65 241 là chờ toán hạng (chủ yếu load-use, ước lượng ở V2-01 là 65 235).
+- In all 4 benchmarks: **cycles = instret + HPM3 + HPM5 + 3 × HPM4**, off by exactly 10 cycles (because the HPM window is wider than the measured region). The three counters explain all the extra cycles.
+- Each redirect costs exactly 3 cycles. The 3-stage core costs only 1.
+- HPM5 of CoreMark rv32im minus rv32i gives 28,188, exactly the number of MUL instructions. So MUL costs 1 cycle as on the 3-stage core, and the remaining 65,241 is operand waiting (mostly load-use, estimated earlier as 65,235).
 
-Tỉ lệ phần chu kỳ dư (ngoài 1 chu kỳ mỗi lệnh):
+Share of the extra cycles (beyond 1 cycle per instruction):
 
-| Bench | Chu kỳ dư | Redirect | MUL/DIV, hazard | Bộ nhớ |
+| Bench | Extra cycles | Redirect | MUL/DIV, hazard | Memory |
 | --- | --- | --- | --- | --- |
-| Dhrystone rv32i | 117 522 | 51 % | 11 % | 38 % |
-| CoreMark rv32im | 246 409 | 38 % | 38 % | 24 % |
+| Dhrystone rv32i | 117,522 | 51 % | 11 % | 38 % |
+| CoreMark rv32im | 246,409 | 38 % | 38 % | 24 % |
 
-### 3.1 So với lõi 3 tầng
+### 3.1 Compared with the 3-stage core
 
-Lõi 3 tầng (BTB 8) trên `soc_top` cũng tách được như vậy: chu kỳ = instret + redirect + MUL + stall SB/SH, không có load-use.
+The 3-stage core (BTB 8) on `soc_top` can be split the same way: cycles = instret + redirect + MUL + SB/SH stall, with no load-use.
 
-| CoreMark rv32im | Lõi 3 tầng | Lõi 5 tầng | Thêm |
+| CoreMark rv32im | 3-stage core | 5-stage core | Added |
 | --- | --- | --- | --- |
-| Redirect | 48 268 × 1 = 48 268 | 31 619 × 3 = 94 857 | +46 589 |
-| Chờ toán hạng (load-use) | 0 | 65 241 | +65 241 |
-| MUL | 28 188 | 28 188 | 0 |
-| Bộ nhớ | 3 647 (SB/SH) | 58 133 | +54 486 |
-| Tổng chu kỳ | 934 641 | 1 100 951 | +166 310 |
+| Redirect | 48,268 × 1 = 48,268 | 31,619 × 3 = 94,857 | +46,589 |
+| Operand wait (load-use) | 0 | 65,241 | +65,241 |
+| MUL | 28,188 | 28,188 | 0 |
+| Memory | 3,647 (SB/SH) | 58,133 | +54,486 |
+| Total cycles | 934,641 | 1,100,951 | +166,310 |
 
-Với Dhrystone rv32i, lõi 5 tầng thêm 77 021 chu kỳ: redirect +36 020, load-use +13 006, bộ nhớ +28 002.
+For Dhrystone rv32i, the 5-stage core adds 77,021 cycles: redirect +36,020, load-use +13,006, memory +28,002.
 
-## 4. Thử `MEM_OVERLAP=1`
+## 4. Trying `MEM_OVERLAP=1`
 
-HPM3 lớn hơn nhiều so với stall SB/SH của `soc_top`. Với `MEM_OVERLAP=0` (R04 H3.1), MEM không gửi request khi WB còn giữ một giao dịch, nên hai lệnh load/store liền nhau tốn thêm 1 chu kỳ. Chạy lại với `CORE5_DEFS='RV5_ENABLE_HPM_DEFAULT=1 RV5_MEM_OVERLAP_DEFAULT=1'`, cả 4 bài PASS:
+HPM3 is much larger than the SB/SH stall of `soc_top`. With `MEM_OVERLAP=0`, MEM does not send a request while WB still holds a transaction, so two back-to-back load/store instructions cost 1 extra cycle. Rerun with `CORE5_DEFS='RV5_ENABLE_HPM_DEFAULT=1 RV5_MEM_OVERLAP_DEFAULT=1'`, all 4 benchmarks PASS:
 
-| Bench | HPM3, overlap 0 | HPM3, overlap 1 | Chu kỳ, overlap 0 | Chu kỳ, overlap 1 | Hiệu năng |
+| Bench | HPM3, overlap 0 | HPM3, overlap 1 | Cycles, overlap 0 | Cycles, overlap 1 | Performance |
 | --- | --- | --- | --- | --- | --- |
-| Dhrystone rv32i | 44 502 | 16 500 | 400 043 | 372 043 | 0,711 lên 0,765 DMIPS/MHz (+7,6 %) |
-| Dhrystone rv32im | 44 002 | 16 500 | 392 549 | 365 049 | 0,725 lên 0,780 DMIPS/MHz (+7,6 %) |
-| CoreMark rv32i | 59 219 | 3 647 | 2 778 923 | 2 723 353 | 1,080 lên 1,102 CoreMark/MHz (+2,0 %) |
-| CoreMark rv32im | 58 133 | 3 647 | 1 100 951 | 1 046 467 | 2,725 lên 2,867 CoreMark/MHz (+5,2 %) |
+| Dhrystone rv32i | 44,502 | 16,500 | 400,043 | 372,043 | 0.711 to 0.765 DMIPS/MHz (+7.6 %) |
+| Dhrystone rv32im | 44,002 | 16,500 | 392,549 | 365,049 | 0.725 to 0.780 DMIPS/MHz (+7.6 %) |
+| CoreMark rv32i | 59,219 | 3,647 | 2,778,923 | 2,723,353 | 1.080 to 1.102 CoreMark/MHz (+2.0 %) |
+| CoreMark rv32im | 58,133 | 3,647 | 1,100,951 | 1,046,467 | 2.725 to 2.867 CoreMark/MHz (+5.2 %) |
 
-- Với overlap, HPM3 chỉ còn đúng stall SB/SH của `soc_top` (16 500 và 3 647). Phần chờ thêm biến mất.
-- Tỉ lệ chu kỳ so với lõi 3 tầng giảm: CoreMark rv32im từ 1,178 xuống 1,120, Dhrystone rv32i từ 1,239 xuống 1,152.
-- Theo `docs/implementation/timing_results.md` mục 8, lõi 3 tầng tổng hợp tới khoảng 4,80 ns. Lõi 5 tầng cần 4,29 ns (CoreMark) hoặc 4,17 ns (Dhrystone) trở xuống mới thắng (tính). Lõi 5 tầng hiện dừng ở khoảng 4,5 ns vì bộ nhân, nên vẫn chậm hơn khoảng 5 % (CoreMark) và 8 % (Dhrystone), so với 9 % và 14 % khi không có overlap.
-- `MEM_OVERLAP=1` mới tổng hợp tới 5,5 ns (WNS +0,1 ps). Đường găng ở 4,5 ns là bộ nhân, nhưng chưa có số để chắc overlap không làm dài đường từ `d_rsp_valid` tới `d_req_valid`.
+- With overlap, HPM3 is left with exactly the SB/SH stall of `soc_top` (16,500 and 3,647). The extra waiting disappears.
+- The cycle ratio against the 3-stage core drops: CoreMark rv32im from 1.178 to 1.120, Dhrystone rv32i from 1.239 to 1.152.
+- According to `docs/implementation/timing_results.md` section 8, the 3-stage core synthesizes to about 4.80 ns. The 5-stage core needs 4.29 ns (CoreMark) or 4.17 ns (Dhrystone) or lower to win (calculated). The 5-stage core currently stops at about 4.5 ns because of the multiplier, so it is still about 5 % (CoreMark) and 8 % (Dhrystone) slower, compared with 9 % and 14 % without overlap.
+- `MEM_OVERLAP=1` has so far been synthesized only at 5.5 ns (WNS +0.1 ps). The critical path at 4.5 ns is the multiplier, but there is no number yet to be sure overlap does not lengthen the path from `d_rsp_valid` to `d_req_valid`.
 
-## 5. Diện tích
+## 5. Area
 
 Yosys + Nangate45, `rv32_core5`, `ENABLE_M=1`, BTB 16:
 
-| | `ENABLE_HPM=0` | `ENABLE_HPM=1` | Thêm |
+| | `ENABLE_HPM=0` | `ENABLE_HPM=1` | Added |
 | --- | --- | --- | --- |
-| Diện tích | 45 496 µm² | 48 699 µm² | +3 203 µm² (+7,0 %) |
-| Flop | 3 606 | 3 872 | +266 |
+| Area | 45,496 µm² | 48,699 µm² | +3,203 µm² (+7.0 %) |
+| Flops | 3,606 | 3,872 | +266 |
 
-- 4 bộ đếm 64 bit là 256 flop, phần còn lại là `mcountinhibit`.
-- Số Nangate45 chỉ để xem xu hướng. Số GPDK45 phải lấy từ Genus ở trường.
+- The 4 counters of 64 bits are 256 flops, the rest is `mcountinhibit`.
+- The Nangate45 numbers are for trend only. GPDK45 numbers must come from Genus at the university.
 
-## 6. Kết luận và đề xuất
+## 6. Conclusion and recommendations
 
-- `ENABLE_HPM=1` chạy đúng: test riêng, regression đầy đủ và lint đều PASS. HPM4 khớp với monitor của testbench.
-- Ba bộ đếm giải thích hết chu kỳ dư của lõi 5 tầng. So với lõi 3 tầng, lõi 5 tầng mất thêm ở ba chỗ gần bằng nhau: redirect (3 chu kỳ thay vì 1), load-use và bộ nhớ.
-- **Giữ `ENABLE_HPM=0` khi sign-off.** HPM thêm khoảng 7 % diện tích lõi. Dùng HPM khi mô phỏng để đo. Nếu muốn giữ trên chip thì có thể thu bộ đếm còn 32 bit (chưa làm).
-- **Gửi người làm lõi (V2-17):**
-  - `MEM_OVERLAP=1` lấy lại 2 đến 7,6 % hiệu năng mà không thêm diện tích. Cần tổng hợp ở 4,5 ns để xem timing.
-  - Load-use (65 241 chu kỳ ở CoreMark) và phạt redirect 3 chu kỳ là hai phần còn lại. Hai phần này phụ thuộc cấu trúc pipeline, khó gỡ.
-- Mục 5 của `v2_cpi_estimate.md` ước lượng sai chủ yếu vì không tính stall bộ nhớ của `MEM_OVERLAP=0` và giả định mỗi redirect tốn 2 chu kỳ thay vì 3.
+- `ENABLE_HPM=1` works correctly: the dedicated test, the full regression and lint all PASS. HPM4 matches the testbench monitor.
+- The three counters explain all the extra cycles of the 5-stage core. Compared with the 3-stage core, the 5-stage core loses more in three roughly equal places: redirect (3 cycles instead of 1), load-use and memory.
+- **Keep `ENABLE_HPM=0` at sign-off.** HPM adds about 7 % core area. Use HPM in simulation for measurement. To keep it on the chip, the counters could be reduced to 32 bits (not done).
+- **For the core design:**
+  - `MEM_OVERLAP=1` recovers 2 to 7.6 % performance without extra area. It needs synthesis at 4.5 ns to check timing.
+  - Load-use (65,241 cycles in CoreMark) and the 3-cycle redirect penalty are the two remaining parts. Both depend on the pipeline structure and are hard to remove.
 
-## 7. Giới hạn
+## 7. Limits
 
-- Build `BENCH_HPM` làm `.text` dài thêm 152 B (Dhrystone) và 168 B (CoreMark). Dhrystone rv32im vì vậy có 17 010 redirect thay vì 16 013 (địa chỉ nhánh đổi, BTB đụng index khác), nên 0,725 DMIPS/MHz ở đây thấp hơn 0,731 ở `docs/design/branch_prediction.md`. Ba bài còn lại lệch không quá 3 chu kỳ. So `MEM_OVERLAP` chỉ trong cùng build `BENCH_HPM`.
-- Chưa đo timing của HPM và của `MEM_OVERLAP=1` ở 4,5 ns.
-- Conformal so `rv32_csr` khi `ENABLE_HPM=0` (`core5.md` mục 7) chưa chạy. Yosys đã chứng minh tương đương.
+- The `BENCH_HPM` build makes `.text` longer by 152 B (Dhrystone) and 168 B (CoreMark). Dhrystone rv32im therefore has 17,010 redirects instead of 16,013 (branch addresses change, the BTB hits different indexes), so 0.725 DMIPS/MHz here is lower than 0.731 in `docs/design/branch_prediction.md`. The other three benchmarks differ by no more than 3 cycles. Compare `MEM_OVERLAP` only within the same `BENCH_HPM` build.
+- Timing of HPM and of `MEM_OVERLAP=1` at 4.5 ns is not measured.
+- The Conformal comparison of `rv32_csr` with `ENABLE_HPM=0` (`core5.md` section 7) has not been run. Yosys already proved equivalence.

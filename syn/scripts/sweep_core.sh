@@ -57,7 +57,7 @@ for p in $PERIODS; do
 done
 
 {
-    head="| Chu kỳ (ns) | WNS (ns) | Chu kỳ nhỏ nhất (ns) | F_max ước lượng (MHz)"
+    head="| Period (ns) | WNS (ns) | Minimum period (ns) | Estimated F_max (MHz)"
     echo "$head | Cell area (µm²) |"
     echo "| --- | --- | --- | --- | --- |"
     for p in $PERIODS; do
