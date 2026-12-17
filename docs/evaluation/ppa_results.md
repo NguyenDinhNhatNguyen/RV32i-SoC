@@ -1,10 +1,25 @@
 # SoC PPA table
 
-Collects the official power, performance and area figures of `soc_top` and `rv32_core` in one place, converts area to GE and rechecks EPI. Figures come from the reports copied into `appendix/` and from the result documents, no tool was re-run. Dated 26 Nov.
+Collects the official power, performance and area figures of `soc_top` and `rv32_core` in one place, converts area to GE and rechecks EPI. Figures come from the reports copied into `appendix/` and from the result documents, no tool was re-run. 
+The submitted layout is `s63eco3` (section 0). Sections 1 to 9 describe the V1 baseline, and section 10 records the V2 survey that led to the final layout.
 
-Figures that changed with the final layout and the post-layout power are listed in section 7. They were updated on 26 Nov.
+## 0. Final submitted layout: `s63eco3` (17 Dec)
 
-## 1. Main PPA table
+Same frozen RTL `31de447`, 3-stage core, synthesized at 6.3 ns, then place and route and ECO.
+
+| Item | Result |
+| --- | --- |
+| Sign-off period | 6.667 ns (150 MHz), Tempus 4 views |
+| Setup / hold / recovery / removal (ns) | +0.022 / +0.019 / +4.776 / +0.032 |
+| Pegasus | DRC 0, antenna 0, LVS MATCH (SRAM macros as black boxes) |
+| Standard cells after layout, fillers excluded | 87,000.7 µm² (84.8 kGE) |
+| Die | 450 x 450.68 µm (0.2028 mm²) |
+| CoreMark power, SDF SAIF, 10 ns clock | 1.405 mW, 15.85 pJ/instruction |
+| CoreMark power measured at 150 MHz | 2.097 mW, 15.77 pJ/instruction |
+
+All numbers are collected in `docs/final_results/tables/official_numbers.xlsx`.
+
+## 1. Main PPA table (V1 baseline, 100 MHz)
 
 Final period 10 ns (100 MHz). Synthesis and PnR run at 9 ns so that the layout keeps some margin (`docs/implementation/timing_results.md` section 5).
 
@@ -136,23 +151,7 @@ All figures are at 0.9 V: the header of the Genus report records `PVT_0P9V_125C`
 
 Only the fast corner row runs at 1.1 V. The title of `appendix/power_soc_post_fast/summary.md` says "slow corner" because the script hard-codes it. The per-testcase reports record view `av_hold`, library `fast_vdd1v0`, rail 1.1 V. Fast corner power is about 1.5 times the slow corner, close to (1.1 / 0.9)² ≈ 1.49 (calculated).
 
-## 7. Updated on 26 Nov
-
-| Figure | Before update | After update (26 Nov) | Source |
-| --- | --- | --- | --- |
-| Standard cells after layout, GE, density | 71,800 µm², 69.98 kGE, 63.7% (`_p9`) | Unchanged on the final `route_trim` layout, because the design rule signoff only fixes `VSS` and the netlist is unchanged | `docs/implementation/place_and_route.md` section 8 |
-| 100 MHz signoff, post-layout F_max | +0.977 ns, about 110.8 MHz | Timing signoff on `route_trim`: setup +0.977, hold +0.020, recovery +7.434, removal +0.023 ns. F_max unchanged | `docs/implementation/timing_results.md` section 6, `appendix/sta_soc_p9_trim/` |
-| Power, EPI per testcase | 0.306 to 0.478 mW, 4.53 to 5.86 pJ (pre-layout) | Post-layout 0.580 to 0.965 mW, 8.69 to 11.59 pJ | Section 4, `docs/implementation/power_results.md` section 9 |
-| Static power (leakage) | 0.0173 to 0.0205 mW (pre-layout) | 0.0179 to 0.0211 mW (post-layout) | `appendix/power_soc_post/summary.md` |
-| IPC | Not recorded | IPC = 1/CPI, added to sections 1 and 4 | Sections 1 and 4 |
-| Clock tree power | Recorded as not separated | About 0.17 mW, 18 to 28% of the total, read from the `Group` table of the Innovus report | `docs/implementation/power_results.md` section 9.1 |
-
-Figures unchanged in this update (RTL frozen 15 Nov, netlist unchanged): area and GE after synthesis, F_max after synthesis, CPI, DMIPS/MHz, CoreMark/MHz, the `rv32_core` figures, the clock gating comparison.
-
-Remaining limits:
-- SRAM power may be lower than in reality. The dynamic part of all 8 macros is only 0.017 to 0.021 mW (about 0.2 pJ per cycle). This figure comes from the course-provided `sram_2k_macro.lib` and could not be verified (`docs/implementation/power_results.md` section 9.1).
-- The post-layout power run uses `route_eco`, not `route_trim`. The SPEF of the final layout changes the total capacitance on only 2 of 27,329 nets (at most 0.049%), so it was not rerun.
-- Power has a slow corner and a fast corner (RC typical). There is no typical corner because the PDK has no typical `.lib`.
+## 7. Requirement mapping (V1 baseline)
 
 ### Mapping to the PPA bonus items of the requirements
 
@@ -267,7 +266,7 @@ Reports are in `appendix/sta_soc_v2_12_p68/` (6.8 ns) and `appendix/sta_soc_v2_1
 
 ### V2-13 ECO max_tran (14 Dec)
 
-**Status: submission version since 14 Dec.** This ECO fixes the 5 `max_tran` nets of V2-13 by upgrading the driver from X1 to X2: two `AOI22` cells (ALU and multiplier), one `DFFRHQ` (DMA), one `NAND2BX1` and one `NAND3X1` (boot ROM). The logic and the floorplan are unchanged, and only the local wires are rerouted with `ecoRoute`.
+**Status: superseded by `s63eco3` (section 0).** This ECO fixes the 5 `max_tran` nets of V2-13 by upgrading the driver from X1 to X2: two `AOI22` cells (ALU and multiplier), one `DFFRHQ` (DMA), one `NAND2BX1` and one `NAND3X1` (boot ROM). The logic and the floorplan are unchanged, and only the local wires are rerouted with `ecoRoute`.
 
 | Item | V2-13 | V2-13 ECO |
 | --- | ---: | ---: |

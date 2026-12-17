@@ -14,40 +14,40 @@ Written on 16 Dec. This table converts the project results into four metrics: MI
 | MIPS/mW | 1000 / (pJ/instruction) | Equals instructions per nJ, almost independent of frequency |
 
 - **CoreMark CPI** = 1,040,707 cycles / 922,375 instructions = **1.128** (`docs/evaluation/ppa_results.md` section 4, GLS `soc_top`, rv32im). V1 and V2 use the same 3-stage core, so the CoreMark cycle counts are the same (`appendix/gls_soc_v2_12_sdf/bench/summary.txt`: 1,040,708 cycles).
-- **Power is measured at 100 MHz, not at the sign-off frequency.** pJ/instruction and MIPS/mW are computed at that same 100 MHz. At 147 MHz, dynamic power scales with f, so the energy per instruction stays almost the same. Leakage is only about 0.02 mW (under 2% of the total), so the deviation due to leakage is negligible.
+- **Power is measured at 100 MHz, not at the sign-off frequency.** pJ/instruction and MIPS/mW are computed at that same 100 MHz. At 150 MHz, dynamic power scales with f, so the energy per instruction stays almost the same. Leakage is only about 0.02 mW (under 2% of the total), so the deviation due to leakage is negligible.
 - **One core.** The submitted build does not enable the second core (`CORE1=0`).
 - **The die area includes 8 SRAM macros (32 KB) and the boot ROM.** Die = core 420.0 × 420.7 µm plus 15 µm per side for the power ring, which is 450.0 × 450.7 µm = 0.2028 mm². The 8 macros take 64,000 µm², about 32% of the die.
 
-## 2. Project table (V1 and V2)
+## 2. Project table (V1 and final layout)
 
-| Metric | V1 (`route_trim`) | V2 ECO [TBD: final version] |
+| Metric | V1 (`route_trim`) | Final (`s63eco3`) |
 | --- | ---: | ---: |
-| Sign-off frequency | 100 MHz (10 ns) | 147.1 MHz (6.8 ns) |
+| Sign-off frequency | 100 MHz (10 ns) | 150 MHz (6.667 ns) |
 | CoreMark CPI | 1.128 | 1.128 |
-| **MIPS** | **88.6** | **130.3** |
+| **MIPS** | **88.6** | **132.9** |
 | Die (mm²) | 0.2028 | 0.2028 |
 | Core (mm²) | 0.1767 | 0.1767 |
-| Standard cells after layout (mm²) | 0.0718 | 0.0829 |
-| **MIPS/mm², by die** | **437** | **643** |
-| MIPS/mm², by core | 502 | 738 |
-| MIPS/mm², standard cells only | 1,234 | 1,573 |
-| CoreMark power, zero-delay SAIF (mW) | 0.907 | 1.041 (`_v2_12`, before ECO) |
-| CoreMark power, SAIF with SDF (mW) | Not available | 1.333 |
-| **pJ/instruction**, zero delay | **10.23** | **11.74** |
-| pJ/instruction, with SDF | | **15.04** |
-| **MIPS/mW**, zero delay | **97.7** | **85.1** |
-| MIPS/mW, with SDF | | 66.5 |
+| Standard cells after layout (mm²) | 0.0718 | 0.0870 |
+| **MIPS/mm², by die** | **437** | **656** |
+| MIPS/mm², by core | 502 | 753 |
+| MIPS/mm², standard cells only | 1,234 | 1,529 |
+| CoreMark power, zero-delay SAIF (mW) | 0.907 | Not measured |
+| CoreMark power, SAIF with SDF (mW) | Not available | 1.405 |
+| **pJ/instruction**, zero delay | **10.23** | Not measured |
+| pJ/instruction, with SDF | | **15.85** |
+| **MIPS/mW**, zero delay | **97.7** | Not measured |
+| MIPS/mW, with SDF | | 63.1 |
 
 Sources:
 - Frequency: `docs/report/soc.md` sections Y.14.6 and Y.14.7.
 - Standard cell area: V1 `docs/implementation/place_and_route.md` section 6, V2 `docs/report/soc.md` section Y.14.6.
 - V1 power: `docs/implementation/power_results.md` section 9.
-- V2 power: `appendix/power_soc_v2_12/` (zero delay, with SDF) and `appendix/v2_13_eco/gls_power/`.
+- `s63eco3` power and area: `docs/final_results/tables/official_numbers.xlsx`.
 
 Notes:
 
-- V2 raises MIPS by 47% through frequency, with CPI unchanged. The die is unchanged, so MIPS/mm² by die also rises by 47%.
-- **Compare V1 with V2 only with the same kind of SAIF.** With the same zero-delay SAIF, V2 spends about 15% more energy per instruction than V1 (11.74 versus 10.23 pJ), because the standard cells are 15% larger (ECO, a stronger clock tree and drive cells to run at 147 MHz). The 15.04 pJ figure with SDF is higher mainly because of glitches (`docs/implementation/power_results.md` section 10.3), and should not be compared directly with the 10.23 pJ of V1.
+- `s63eco3` raises MIPS by 50% over V1 through frequency, with CPI unchanged. The die is unchanged, so MIPS/mm² by die also rises by 50%.
+- **The energy figures are not like for like.** V1 was measured with a zero-delay SAIF and `s63eco3` with an SDF-annotated SAIF, which includes glitches (`docs/implementation/power_results.md` section 10.3).
 - Power is measured at the slow corner (0.9 V, 125 °C), Innovus, SAIF from GLS. This is the most pessimistic corner for timing, not a typical corner for power.
 
 ## 3. Versus PicoRV32 and Ibex

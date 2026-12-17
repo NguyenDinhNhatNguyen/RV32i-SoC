@@ -227,7 +227,9 @@ Same netlist of 2 Dec, core 420 x 420.7 µm, `SKEW=0.050`, per `3978e11` (TOP_LA
 - Earlier numbers for the same rule: V1 32, old V2 50, `route_viaopt` 55.
 - Conclusion: the via options increase `VIAk` errors instead of reducing them. `_ctrl` is chosen as the V2 layout. The final PnR run after the RTL freeze runs without `VIA_EFFORT` and `VIA_RESERVE`. Both variables remain in `run_all.tcl`, off by default. About 40 `VIAk` errors remain, close to V1, to be noted in the report.
 
-## 10. Final V2 layout `_v2_12` (10 Dec)
+## 10. V2 layout `_v2_12` (10 Dec)
+
+> Superseded: the submitted layout is `s63eco3` at 150 MHz (`docs/evaluation/ppa_results.md` section 0). This section is kept as history.
 
 Frozen V2 netlist `31de447` (Genus 6.667 ns, one core, 8 macros), core 420.0 × 420.7 µm, `SKEW=0.050`, `VIA_EFFORT` and `VIA_RESERVE` not set, per `3978e11`. Database `pnr/run_soc_v2_12/DBS/route.enc.dat`. Reports are in `appendix/pnr_soc_v2_12/`, `appendix/pv_signoff_v2_12/`, `appendix/ir_drop_v2_12/`, `appendix/sta_soc_v2_12/`.
 

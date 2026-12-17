@@ -360,6 +360,8 @@ From `appendix/synth_soc_v2_core_compare/core5_p4/timing_paths.rpt` (slack -549 
 
 ## 10. V2 on the frozen commit `31de447` (09 Dec)
 
+> Superseded: the submitted layout is `s63eco3` at 150 MHz (`docs/evaluation/ppa_results.md` section 0). This section is kept as history.
+
 Run in a separate clone at commit `31de447` (RTL freeze, default configuration, extension blocks not enabled). Every Tempus run uses 4 views (`VIEWS=cross`) and `soc_6p667.sdc` (`soc.sdc` with `SOC_PERIOD 6.667`). Reports are in the `appendix/` directories named in each section.
 
 ### 10.1 Genus V2 freeze, 3-stage core, 6.667 ns
