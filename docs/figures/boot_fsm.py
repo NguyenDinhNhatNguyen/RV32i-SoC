@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate docs/figures/boot_fsm.svg (state diagram of the UART bootloader in fw/boot/boot.S).
 
-Same states as docs/boot.md section 4. Coordinates are hand-written, edit them here and rerun:
+Same states as docs/design/boot_rom_and_loader.md section 4. Coordinates are hand-written, edit them here and rerun:
     python3 docs/figures/boot_fsm.py
 Labels stay in Vietnamese because the figure goes into the report.
 """

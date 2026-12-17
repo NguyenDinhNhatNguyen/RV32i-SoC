@@ -9,7 +9,7 @@
 
 // IMEM (and the core RESET_PC) can change at compile time. riscv-arch-test puts it at
 // 0x8000_0000
-// to match the Spike load address (docs/riscof.md)
+// to match the Spike load address (docs/verification/riscof.md)
 `ifndef CORE_TB_IMEM_BASE
 `define CORE_TB_IMEM_BASE      32'h0000_0000
 `endif

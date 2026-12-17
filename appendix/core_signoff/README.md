@@ -1,6 +1,6 @@
 # Sign-off core `rv32_core`
 
-Report Genus, Conformal LEC và GLS Xcelium của core (`ENABLE_M=1`, BTB 8 entry, clock gating bật), copy từ server. Cách chạy và các sửa cho server ở `docs/genus_core.md` mục 6 và 7, D-042 trong `docs/core_decisions.md`.
+Report Genus, Conformal LEC và GLS Xcelium của core (`ENABLE_M=1`, BTB 8 entry, clock gating bật), copy từ server. Cách chạy và các sửa cho server ở `docs/implementation/core_synthesis.md` mục 6 và 7, D-042 trong `docs/design/core_decisions.md`.
 
 ## Kết quả chính
 

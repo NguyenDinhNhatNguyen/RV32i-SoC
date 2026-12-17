@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `default_nettype none
 // soc_top - RV32I SoC (RTL-09): reset synchronizer, core, bus, memories, peripherals, accelerator.
-// Spec: docs/spec/soc_spec.md. Bus and memories: docs/bus_mem.md. Wiring: docs/soc_top.md.
+// Spec: docs/spec/soc_spec.md. Bus and memories: docs/design/bus_and_memory.md. Wiring: docs/design/soc_top_integration.md.
 //
 //   rv32_core ── instruction port ───────► imem_port (IMEM + boot ROM)
 //       └─ data port ─► sys_bus ─┬─► imem_port (data port)

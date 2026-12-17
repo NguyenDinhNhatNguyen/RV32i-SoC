@@ -3,7 +3,7 @@
 # Run from the repo root on the server: make synth-block B=<block>, or make synth-blocks for all.
 # Environment: BLOCK = block name from the table below, CG=0 for the run without clock gating.
 #
-# Scan flops are forbidden (Sheet STA-02, lesson IMPSP-9099 in docs/flow_notes.md):
+# Scan flops are forbidden (Sheet STA-02, lesson IMPSP-9099 in docs/implementation/flow_guide.md):
 #   1. every SDFF* library cell gets dont_use, and Genus is told not to use scan flops for
 #      normal flops (use_scan_seqs_for_non_dft false)
 #   2. after synthesis the netlist is searched for SDFF* cells, and any hit is an ERROR.
@@ -12,7 +12,7 @@
 # port, Lab 01 uncertainty and IO delay ratios, false path from the block reset port (the
 # block reset goes straight to its flops, as in accel.sdc). The SoC SDC is soc.sdc (STA-03).
 # rv32_core is not in the table: it has its own flow (make synth-core, syn/scripts/synth_core.tcl,
-# docs/genus_core.md) with core.sdc and a period sweep, which also forbids SDFF*.
+# docs/implementation/core_synthesis.md) with core.sdc and a period sweep, which also forbids SDFF*.
 
 set REPO [file normalize [file dirname [info script]]/../..]
 source $REPO/pnr/scripts/config.tcl
@@ -21,7 +21,7 @@ source $REPO/pnr/scripts/config.tcl
 # Parameters are the block defaults (sys_bus with one master, 16 KB per memory). soc_top uses
 # sys_bus with two masters since 07/11, which is covered by make synth-soc.
 # sram_wrap1 is sram_wrap with one macro (BANK_W = 0), a small block to practice the macro flow
-# in Genus, Conformal and Innovus (docs/macro_notes.md section 5). It is not in make synth-blocks.
+# in Genus, Conformal and Innovus (docs/design/sram_macro_flow.md section 5). It is not in make synth-blocks.
 # picorv32, picorv32_I and picorv32_IM are the reference core (submodule ref/picorv32, not
 # changed) with the same three configurations as make synth-ref-yosys (docs/yosys_compare.md),
 # for the EVA-02 comparison with rv32_core under the same Genus flow. They are not in make

@@ -1,6 +1,6 @@
 # Đặc tả core RV32I (`rv32_core`)
 
-Chép từ đặc tả riêng của phần core (mục 4, 5.1 và 10), giữ nguyên số mục để `docs/core_decisions.md` và comment trong code trỏ tới được. Chỉ đổi đường dẫn theo cấu trúc repo này và cách viết câu.
+Chép từ đặc tả riêng của phần core (mục 4, 5.1 và 10), giữ nguyên số mục để `docs/design/core_decisions.md` và comment trong code trỏ tới được. Chỉ đổi đường dẫn theo cấu trúc repo này và cách viết câu.
 
 Trạng thái: P7 xong (pipeline 3 tầng, CSR, trap, ngắt, MRET, FENCE.I, WFI ngủ, RV32M khi `ENABLE_M=1`).
 
@@ -49,7 +49,7 @@ Hình sinh từ `docs/figures/core_microarch.py`. Muốn sửa thì đổi toạ
 1. Từ WB: trap, MRET, FENCE.I → huỷ lệnh ở EX (kể cả yêu cầu bus của nó trong cùng chu kỳ), PC ← đích.
 2. Từ EX: branch/JAL/JALR nhảy → huỷ lệnh đang lấy. Mặc định đoán không nhảy.
 
-Dự đoán nhánh (`ENABLE_BTB`, mặc định 1 là BTB 8 entry, đã chốt bật 07/11, chi tiết ở `docs/btb_eval.md`): `ENABLE_BTB=1` thêm BTB `rv32_btb` tra ở IF, `ENABLE_BTB=2` đoán tĩnh nhánh lùi nhảy. EX vẫn quyết định nhánh và chỉ chuyển hướng khi đoán sai (lại PC+4 hoặc tới đích), phạt 1 chu kỳ như cũ. Với `ENABLE_BTB=0` logic giống hệt bản trước (đã chứng minh bằng Yosys).
+Dự đoán nhánh (`ENABLE_BTB`, mặc định 1 là BTB 8 entry, đã chốt bật 07/11, chi tiết ở `docs/design/branch_prediction.md`): `ENABLE_BTB=1` thêm BTB `rv32_btb` tra ở IF, `ENABLE_BTB=2` đoán tĩnh nhánh lùi nhảy. EX vẫn quyết định nhánh và chỉ chuyển hướng khi đoán sai (lại PC+4 hoặc tới đích), phạt 1 chu kỳ như cũ. Với `ENABLE_BTB=0` logic giống hệt bản trước (đã chứng minh bằng Yosys).
 
 ### 4.5 Hazard và forwarding
 
@@ -169,7 +169,7 @@ Luật:
 - riscv-tests env `p` (submodule `fw/riscv-tests`, ghim commit) với `fw/common/link_isa.ld` riêng: mọi section ở IMEM vì `fence_i` chạy lệnh trong `.data`. Core chỉ M-mode, MPP cố định 11, CSR không hỗ trợ trap đúng chuẩn, nên env p chạy được.
 - Mục tiêu: 100% `rv32ui-p-*` (kể cả fence_i), 100% `rv32mi-p-*` áp dụng được cho core M-mode không có debug trigger, 100% `rv32um-p-*` khi ENABLE_M=1.
 - riscv-arch-test (qua RISCOF, so với Spike) làm bằng chứng tuân thủ chính thức trong báo cáo.
-- Kết quả từng test ghi vào `docs/riscv-tests-status.md`, test bị loại có lý do.
+- Kết quả từng test ghi vào `docs/verification/regression.md`, test bị loại có lý do.
 
 ### 10.4 Makefile
 
@@ -183,7 +183,7 @@ Target của core trong repo này có tiền tố riêng, chạy ở nhà:
 | `isa-core` | riscv-tests rv32ui, rv32mi (và rv32um khi ENABLE_M=1) với cấu hình M0W0 và M1W1, 4 chế độ. `T=rv32ui-p-add` để chạy một bài. Test bị loại nằm trong `CORE_ISA_SKIP` |
 | `clean-core` | Xoá `tb/core/out` và `tb/unit/out/core` |
 
-Thêm `BTB=1` (hoặc `BTB=2`, `BTB_N=16`) vào lệnh make để chạy mọi mô phỏng và lint với chế độ dự đoán nhánh đó (`docs/btb_eval.md` mục 6).
+Thêm `BTB=1` (hoặc `BTB=2`, `BTB_N=16`) vào lệnh make để chạy mọi mô phỏng và lint với chế độ dự đoán nhánh đó (`docs/design/branch_prediction.md` mục 6).
 
 `fw-core` và `isa-core` chạy song song `CORE_JOBS` tiến trình (mặc định bằng số nhân CPU) qua `scripts/core_run.sh`, tổng kết ghi ở `tb/core/out/<target>.summary`. Bảng kết quả riscv-tests: `python3 scripts/isa_status.py`.
 

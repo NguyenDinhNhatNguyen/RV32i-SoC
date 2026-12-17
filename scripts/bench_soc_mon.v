@@ -13,7 +13,7 @@
 //   - fetch stall: cycles with if_req = 1 and if_gnt = 0
 //   - APB: requests accepted by the APB bridge
 // and a second line with the branches and jumps that left EX and how many redirected IF
-// (1 bubble each, docs/btb_eval.md):
+// (1 bubble each, docs/design/branch_prediction.md):
 //   BENCH soc region <k> branch: branch B (taken T), jal J, jalr R, redirect M, predicted P%
 // Cycles count from the WB of the first read to the WB of the second, so they are a few cycles
 // more than the firmware mcycle difference. The lines are printed at the end so they do not

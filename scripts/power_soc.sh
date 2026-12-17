@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # power_soc.sh - pre-layout power of the soc_top netlist per testcase (PWR-01, server only).
-# Called by make power-soc after make gls-soc-saif. Docs: docs/power_soc.md.
+# Called by make power-soc after make gls-soc-saif. Docs: docs/implementation/power_results.md.
 #
 # Runs Genus (syn/scripts/power_soc.tcl) once per case:
 #   default     no activity file, Genus default toggle rate

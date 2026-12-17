@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// tb_rv32_btb - self-checking testbench for rv32_btb (docs/btb_eval.md).
+// tb_rv32_btb - self-checking testbench for rv32_btb (docs/design/branch_prediction.md).
 // Checks: no prediction after reset, random lookups and updates against an entry model
 // (allocation only on a taken miss, JAL counter 3, branch counter 2, saturating counters,
 // full tag so two PCs with the same index never share an entry), a loop branch trained to

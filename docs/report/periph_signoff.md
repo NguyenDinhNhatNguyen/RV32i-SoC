@@ -4,9 +4,9 @@
 
 Quy ước dẫn nguồn:
 
-- "periph mục x" là `docs/spec/periph.md`, "lec mục x" là `docs/lec_soc.md`.
-- "ir mục x" là `docs/ir_drop.md`, "pv mục x" là `docs/pv_signoff.md`.
-- "sta mục x" là `docs/sta_results.md`, "regress" là `docs/regression.md`.
+- "periph mục x" là `docs/spec/periph.md`, "lec mục x" là `docs/implementation/equivalence_checking.md`.
+- "ir mục x" là `docs/implementation/ir_drop.md`, "pv mục x" là `docs/implementation/physical_verification.md`.
+- "sta mục x" là `docs/implementation/timing_results.md`, "regress" là `docs/verification/regression.md`.
 
 V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (SYSCTRL, tổng hợp khối ngoại vi V2, LEC V2-12 và V2-13, IR động và EM, Pegasus V2-09 và V2-13) nằm ở mục Z.9.
 

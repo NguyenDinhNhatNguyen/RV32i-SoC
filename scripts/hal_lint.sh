@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # hal_lint.sh - Cadence HAL lint of the whole soc_top RTL with Xcelium (server only, VER-03).
-# Called by make lint-hal, steps in docs/lint_status.md.
+# Called by make lint-hal, steps in docs/verification/regression.md.
 #
 # Environment variables:
 #   XRUN   xrun binary (default xrun)
 #   TOP    Top module (default soc_top, default parameters)
 #   OUT    Run folder (default lint/run_hal)
 #   WAIVE  HAL rules with severity E that are recorded but do not fail the run
-#          (default CBPAHI, see docs/lint_status.md). WAIVE="" makes every *E fail.
+#          (default CBPAHI, see docs/verification/regression.md). WAIVE="" makes every *E fail.
 #
 # Runs xrun -hal on the same files as lint-soc, keeps xrun.log and hal.log in OUT, then writes
 # OUT/summary.txt with the number of messages per severity and per rule. Exits 1 only on

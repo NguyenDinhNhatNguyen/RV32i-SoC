@@ -4,8 +4,8 @@
 
 Quy ước dẫn nguồn:
 
-- "bus_mem mục x" là `docs/bus_mem.md`, "soc_top mục x" là `docs/soc_top.md`.
-- "sta mục x" là `docs/sta_results.md`, "macro mục x" là `docs/macro_notes.md`.
+- "bus_mem mục x" là `docs/design/bus_and_memory.md`, "soc_top mục x" là `docs/design/soc_top_integration.md`.
+- "sta mục x" là `docs/implementation/timing_results.md`, "macro mục x" là `docs/design/sram_macro_flow.md`.
 - Đặc tả SoC ở `docs/spec/soc_spec.md`, thanh ghi ngoại vi ở `docs/spec/periph.md`.
 
 V1 là RTL của tag `v1-signoff`, layout cuối `route_trim`, signoff 100 MHz (STA-06).
@@ -100,7 +100,7 @@ Nguồn: macro mục 1 và mục 6.
 - `sram_wrap` là slave của DMEM. Đọc và SW mất 1 chu kỳ. SB, SH phải đọc, sửa, ghi trong 2 chu kỳ vì macro không ghi theo byte.
 - Lệnh ghi trả `rsp_rdata = 0`. Sau chu kỳ ghi, `Q` của macro thật giữ giá trị cũ chứ không phải dữ liệu vừa ghi, nên wrapper không dùng `Q` lúc đó.
 - `imem_port` dùng chung 4 macro IMEM cho cổng lệnh và bus dữ liệu. Bus được ưu tiên, cổng lệnh dừng 1 chu kỳ. Lấy lệnh ở boot ROM không bị bus chặn.
-- Boot ROM 1 KB chứa bootloader UART. Chân `gpio_i[0] = 0` thì nhảy thẳng về IMEM, bằng 1 thì nạp chương trình qua UART (`docs/boot.md`).
+- Boot ROM 1 KB chứa bootloader UART. Chân `gpio_i[0] = 0` thì nhảy thẳng về IMEM, bằng 1 thì nạp chương trình qua UART (`docs/design/boot_rom_and_loader.md`).
 
 Mô hình macro ở nhà (`tb/models/sram_2k_macro.v`) có đúng tên và chân của macro thật. Nó cho `Q` thành X khi ghi, chặt hơn macro thật. Trên server GLS dùng model thật của PDK.
 
@@ -162,9 +162,9 @@ Khi lõi đọc `STATUS` liên tục, hai master tranh nhau một bus chỉ có 
 | `make fw-bus` | Lõi thật chạy trên bus và macro mô phỏng | 124/124 PASS |
 | `make fw-soc` | `soc.S`, `dma.S`, `spi_pwm.S`, `i2c.S`, `bus.S`, riscv-tests trên `soc_top` | 131/131 PASS |
 | `make sim-boot` | Nạp chương trình qua UART | PASS |
-| GLS trên server | Netlist chính thức, Xcelium | 71/71 PASS, cả SDF sau layout và hai góc max, min (`docs/gls_soc.md`) |
+| GLS trên server | Netlist chính thức, Xcelium | 71/71 PASS, cả SDF sau layout và hai góc max, min (`docs/implementation/gate_level_simulation.md`) |
 
-Nguồn: bus_mem mục 5, soc_top mục 5, `docs/regression.md`.
+Nguồn: bus_mem mục 5, soc_top mục 5, `docs/verification/regression.md`.
 
 Các testbench đơn vị dùng slave có wait state và trễ ngẫu nhiên, so dữ liệu và lỗi với mô hình tham chiếu. `tb_sys_bus` kiểm thứ tự round-robin: khi nhiều master cùng chờ, người thắng phải là master đang chờ đầu tiên sau master vừa được nhận. Bản trọng tài ưu tiên cố định thì FAIL. `tb_dma_apb` chạy 200 lần chép ngẫu nhiên có chồng vùng.
 
@@ -199,7 +199,7 @@ Toàn `soc_top`: Line 95,4% (354/371), toggle 80,4% (18 112/22 532).
 | `uart_apb` | 90,0% | 65,7% |
 | `spi_apb`, `pwm_apb`, `i2c_apb` | 87,5% / 90,0% / 82,4% | 59,5% / 34,1% / 61,2% |
 
-Toggle thấp ở một số khối chủ yếu do các bit cao của bộ đếm và thanh ghi rộng không lật trong các chương trình kiểm thử. Phân tích từng dòng chưa phủ ở `docs/regression.md`.
+Toggle thấp ở một số khối chủ yếu do các bit cao của bộ đếm và thanh ghi rộng không lật trong các chương trình kiểm thử. Phân tích từng dòng chưa phủ ở `docs/verification/regression.md`.
 
 ### Code coverage và SVA của bản V2
 
@@ -233,7 +233,7 @@ Còn 12 dòng chưa chạy tới. 7 dòng là `default` không tới được, 1
 
 Cấy 14 lỗi vào bản sao RTL, SVA bắt 12. Trong đó 2 lỗi chỉ SVA thấy, còn các test tự kiểm mức SoC vẫn PASS: lỗi bus trả `rdata` khác 0, và FIFO UART nhận khi đầy. Hai lỗi SVA không bắt được thì `tb_sys_bus` và `tb_apb_bridge` bắt được.
 
-Nguồn: `docs/regression.md`, `appendix/cov_soc_v2/`.
+Nguồn: `docs/verification/regression.md`, `appendix/cov_soc_v2/`.
 
 ## Y.9 Ràng buộc thời gian (`soc.sdc`)
 
@@ -357,7 +357,7 @@ Tempus đọc netlist và SPEF của Innovus, clock propagated. `VIEWS=cross` ki
 
 **F_max sau layout.** Tempus trên SPEF sau route ở 9, 8,5 và 8 ns cho setup -0,023, -0,523, -1,023 ns trên cùng một đường găng. Chu kỳ nhỏ nhất 9,023 ns, **F_max sau layout khoảng 110,8 MHz**. Signoff 100 MHz dư khoảng 10%.
 
-Không lấy 200 MHz và 110,8 MHz để tính mức suy giảm do layout. Hai số đo trên hai netlist khác nhau: số 200 MHz là netlist tổng hợp riêng ở 5 ns, số 110,8 MHz là netlist 9 ns đã đi qua layout (`docs/eva03_ppa.md` mục 3).
+Không lấy 200 MHz và 110,8 MHz để tính mức suy giảm do layout. Hai số đo trên hai netlist khác nhau: số 200 MHz là netlist tổng hợp riêng ở 5 ns, số 110,8 MHz là netlist 9 ns đã đi qua layout (`docs/evaluation/ppa_results.md` mục 3).
 
 Đường găng sau layout ở 10 ns: từ `Q` của macro IMEM bank 3 tới `u_muldiv.p_lo_q_reg[48]`. Removal xấu nhất ở chân `RN` của `u_muldiv.p_hi_q_reg[33]`.
 
@@ -404,14 +404,14 @@ Cột "Phương án đã loại" là nháp, nhóm chưa ghi các phương án n�
 
 ![Tần số, diện tích và năng lượng của các layout đã thử](../figures/layout_tradeoff.svg)
 
-*Hình Y.5. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số ước tính của bảy layout cùng RTL (khảo sát 13/12, `docs/eva03_ppa.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
+*Hình Y.5. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số ước tính của bảy layout cùng RTL (khảo sát 13/12, `docs/evaluation/ppa_results.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
 
 Các mục trên tả V1. Mục này tả phần hệ thống, tổng hợp và STA của V2. Phần lõi và hai lõi ở mục X.11, ngoại vi mới, LEC, IR và Pegasus ở mục Z.9, PnR ở chương W.
 
 V2 là RTL đóng băng ở commit `31de447`: một lõi 3 tầng, thư viện chuẩn, 8 macro. Quy ước dẫn nguồn thêm cho mục này:
 
-- "map mục x" là `docs/spec/v2_map.md`, "ppa mục x" là `docs/v2_ppa_survey.md`, "eva mục x" là `docs/eva03_ppa.md`.
-- "gls mục x" là `docs/gls_soc.md`, "power mục x" là `docs/power_soc.md`.
+- "map mục x" là `docs/spec/v2_map.md`, "ppa mục x" là `docs/evaluation/ppa_survey.md`, "eva mục x" là `docs/evaluation/ppa_results.md`.
+- "gls mục x" là `docs/implementation/gate_level_simulation.md`, "power mục x" là `docs/implementation/power_results.md`.
 - `base` là uncertainty của `soc.sdc` (setup 0,15 ns, hold 0,08 ns). `unc` là uncertainty chỉ còn jitter (0,05 và 0,03 ns).
 
 ### Y.14.1 Thay đổi ở bus, bộ nhớ và `soc_top`
@@ -531,7 +531,7 @@ Bản nộp là s63eco3: cùng RTL, tổng hợp lại ở 6,3 ns, rồi PnR và
 | IR VDD tĩnh / động (mV) | | 1,47 / 17,9 | 1,07 / 18,9 |
 | IR VSS tĩnh / động (mV) | | | 1,12 / 12,4 |
 
-Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số của s63eco3 ở `docs/ban_giao_s63eco3/bang_so_lieu/SO_LIEU_CHINH_THUC.xlsx`.
+Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số của s63eco3 ở `docs/final_results/tables/official_numbers.xlsx`.
 
 - Timing đạt ở cả 4 view. Biên setup 22 ps, hold 19 ps.
 - Pegasus sạch DRC và antenna, không dùng waiver. Innovus cũng 0 lỗi.
@@ -563,7 +563,7 @@ Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số c
 | V1 | 0,907 | Chưa đo | power mục 9 |
 | V2-13 (`_v2_12`) | 1,041 | 1,329 | power mục 10 |
 | V2-13 ECO | Chưa đo | 1,333 | `appendix/v2_13_eco/gls_power/` |
-| s63eco3 | Chưa đo | 1,405 (15,85 pJ/lệnh) | `docs/ban_giao_s63eco3/bang_so_lieu/` |
+| s63eco3 | Chưa đo | 1,405 (15,85 pJ/lệnh) | `docs/final_results/bang_so_lieu/` |
 
 Cùng SAIF zero delay, V2-13 tốn hơn V1 khoảng 15%. Phép so này còn lệch một chút: SAIF của V1 ghi trên netlist Genus và chỉ gán được 80,7% net, SAIF của V2 ghi trên netlist layout và gán được 99,5% (power mục 10.2). Không lấy 1,405 so thẳng với 0,907. Cùng SAIF có SDF, s63eco3 tốn hơn V2-13 ECO 5,4% năng lượng mỗi lệnh (15,85 so với 15,04 pJ).
 
@@ -617,15 +617,15 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | Yêu cầu | Kết quả | Đánh giá | Nguồn |
 | --- | --- | --- | --- |
 | Lõi RV32I, SRAM hard macro, accelerator, interconnect, Timer, UART, GPIO | Đủ, thêm RV32M, DMA, SPI, PWM, I2C, SYSCTRL, CRC32 | Đạt | `rtl/` |
-| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6,667 ns), setup +0,022 ns, hold +0,019 ns | Đạt | `docs/ban_giao_s63eco3/bang_so_lieu/SO_LIEU_CHINH_THUC.xlsx` |
+| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6,667 ns), setup +0,022 ns, hold +0,019 ns | Đạt | `docs/final_results/tables/official_numbers.xlsx` |
 | Gắn SRAM hard macro | 8 macro, 32 KB | Đạt | `appendix/pnr_soc_v2_12/pd_checks.rpt` |
-| Kiểm chứng RTL | riscv-tests 472/472, regression pass | Đạt | `docs/riscv-tests-status.md`, `docs/regression.md` |
+| Kiểm chứng RTL | riscv-tests 472/472, regression pass | Đạt | `docs/verification/regression.md`, `docs/verification/regression.md` |
 | Tổng hợp và báo cáo | Genus V2-12 ở 6,667 ns, WNS +0,1 ps. Netlist nộp tổng hợp ở 6,3 ns, report Genus riêng đang bổ sung | Đạt | `appendix/synth_soc_v2_12/` |
-| Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `docs/lec_soc.md`, mục Y.14 |
-| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc (10 ns), 85/85 ở 150 MHz góc max, góc min chờ | Đạt | `docs/eva03_ppa.md` mục 10 |
-| Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `docs/pv_signoff.md` mục 7 |
-| Luật thiết kế | Innovus 0 lỗi. Pegasus DRC 0 và antenna 0 | Đạt | `docs/ban_giao_s63eco3/bang_so_lieu/SO_LIEU_CHINH_THUC.xlsx` |
-| Lỗi điện | IR VDD tĩnh 1,07 mV, động 18,9 mV. IR VSS tĩnh 1,12 mV, động 12,4 mV. Ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `docs/ir_drop.md` mục 11 |
+| Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `docs/implementation/equivalence_checking.md`, mục Y.14 |
+| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc (10 ns), 85/85 ở 150 MHz góc max, góc min chờ | Đạt | `docs/evaluation/ppa_results.md` mục 10 |
+| Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `docs/implementation/physical_verification.md` mục 7 |
+| Luật thiết kế | Innovus 0 lỗi. Pegasus DRC 0 và antenna 0 | Đạt | `docs/final_results/tables/official_numbers.xlsx` |
+| Lỗi điện | IR VDD tĩnh 1,07 mV, động 18,9 mV. IR VSS tĩnh 1,12 mV, động 12,4 mV. Ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `docs/implementation/ir_drop.md` mục 11 |
 
 ### Hướng phát triển
 

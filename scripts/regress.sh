@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # regress.sh - full regression of the RTL at home in the team Docker image (VER-05).
-# Called by make regress, steps and results in docs/regression.md.
+# Called by make regress, steps and results in docs/verification/regression.md.
 #
 # Environment variables:
 #   LIST    Make targets to run, in order (default: every functional target below)

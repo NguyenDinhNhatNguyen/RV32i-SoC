@@ -23,7 +23,7 @@
 //   - TIMEOUT = 0: set TIMEOUT. irq = TIMEOUT & IRQ_EN (level)
 //   - TIMEOUT = 1 (not cleared since the first stage) and RST_EN = 1: watchdog reset
 //
-// Watchdog reset (docs/soc_top.md): wdt_rst_n goes low for RST_CYCLES cycles. soc_top ANDs it
+// Watchdog reset (docs/design/soc_top_integration.md): wdt_rst_n goes low for RST_CYCLES cycles. soc_top ANDs it
 // with the rst_n pin at the input of reset_sync, so every block still gets rst_n_sync (async
 // assert, sync deassert) as in V1. The flops that drive wdt_rst_n and RESET_CAUSE are reset
 // only by POR_RESETn (pin reset through its own reset_sync), so the watchdog reset does not

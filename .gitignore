@@ -118,3 +118,5 @@ Thumbs.db
 CLAUDE.md
 graphify-out/
 tb/regress_core5/
+.vscode/
+.claude/

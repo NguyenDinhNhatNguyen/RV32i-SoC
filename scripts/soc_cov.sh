@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # soc_cov.sh - code coverage of soc_top with Verilator (VER-05), called by make cov-soc.
-# Steps and results in docs/regression.md.
+# Steps and results in docs/verification/regression.md.
 #
 # Builds tb_soc with Verilator --coverage-line --coverage-toggle (ENABLE_M=1,
 # ENABLE_WFI_SLEEP=1, ENABLE_DMA=1, the M1W1 build of fw-soc), runs every program that

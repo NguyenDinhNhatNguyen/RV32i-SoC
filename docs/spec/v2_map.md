@@ -75,7 +75,7 @@ Ràng buộc đã biết: boot ROM ở `0x0001_0000`, IMEM tối đa 64 KB để
 2. **Bước 2, chỉ khi bước 1 đã qua kiểm giữa: crossbar** cho phép hai bank DMEM phục vụ hai master cùng lúc. Bước 1 vẫn là đường lui nếu crossbar không kịp.
 ### 7.1 Việc cụ thể của bước 1 (đọc code ngày 02/12)
 
-Mọi thay đổi đặt sau tham số `ENABLE_CORE1` (mặc định 0), nên V1 và bậc S1, S2 không đổi. Lõi 2 dùng cùng loại lõi với lõi 1: build mặc định thì cả hai là `rv32_core` (3 tầng), `CORE5=1` thì cả hai là `rv32_core5`. Hai lõi có cùng cổng và cùng tham số `RESET_PC`, nên chỉ cần đặt lõi 2 trong cùng khối `` `ifdef CORE5 `` với lõi 1 (sửa 03/12, vì nhóm nghiêng về giữ lõi 3 tầng, `sta_results.md` mục 8).
+Mọi thay đổi đặt sau tham số `ENABLE_CORE1` (mặc định 0), nên V1 và bậc S1, S2 không đổi. Lõi 2 dùng cùng loại lõi với lõi 1: build mặc định thì cả hai là `rv32_core` (3 tầng), `CORE5=1` thì cả hai là `rv32_core5`. Hai lõi có cùng cổng và cùng tham số `RESET_PC`, nên chỉ cần đặt lõi 2 trong cùng khối `` `ifdef CORE5 `` với lõi 1 (sửa 03/12, vì nhóm nghiêng về giữ lõi 3 tầng, `docs/implementation/timing_results.md` mục 8).
 
 | File | Thay đổi | Người |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ Mọi thay đổi đặt sau tham số `ENABLE_CORE1` (mặc định 0), nên V1
 | `rtl/core/rv32_csr.v`, `rtl/core5/rv32_core5.v` | Tham số `HART_ID` (mặc định 0) cho `mhartid`. Hiện `mhartid` luôn đọc 0 | Nhân (V2-27) |
 | `rtl/periph/timer_apb.v`, IRQC | `MTIMECMP1`, `MSIP1` ở `0x14` đến `0x1C`, ngắt riêng cho lõi 2. Phần Timer đã hoàn thành 04/12 (Phát làm thay): tham số `N_HART`, `soc_top` nối `irq_timer1`, `irq_software1` vào lõi 2. Phần ngắt ngoài theo lõi đã chốt 04/12 (mục 8) | Nhân (V2-28) |
 | `fw/common/link_core1.ld` | Chương trình lõi 2: `.text` ở IMEM1 `0x0000_8000`, dữ liệu và stack ở nửa trên DMEM. `link.ld` của lõi 1 giữ nguyên cho benchmark một lõi. Chương trình hai lõi dùng linker riêng cho lõi 1 với nửa dưới DMEM. Đã hoàn thành 02/12 | Phát |
-| `tb/soc/tb_soc.v` | Nạp ảnh IMEM1 (`+imem1=`) và đường dẫn macro thứ 9 cho GLS. Đã hoàn thành 04/12: `elf2hex.py --imem1`, `link_dual.ld` (section `.core1` ở IMEM1), `gls_paths.py` ghi `GLS_C1`. Test hai lõi ở `docs/v2_dual_test.md` | Hiếu (V2-29) |
+| `tb/soc/tb_soc.v` | Nạp ảnh IMEM1 (`+imem1=`) và đường dẫn macro thứ 9 cho GLS. Đã hoàn thành 04/12: `elf2hex.py --imem1`, `link_dual.ld` (section `.core1` ở IMEM1), `gls_paths.py` ghi `GLS_C1`. Test hai lõi ở `docs/verification/dual_core_tests.md` | Hiếu (V2-29) |
 
 Không cần đổi DMEM ở bước 1: `sys_bus` chỉ có 1 yêu cầu chờ phản hồi, nên chia bank chưa có tác dụng. Chia đôi theo `addr[13]` chỉ làm khi có crossbar.
 

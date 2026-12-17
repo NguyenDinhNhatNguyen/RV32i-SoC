@@ -18,7 +18,7 @@ Report đầy đủ của bốn điểm chạy, mỗi thư mục có `area.rpt`,
 | core5_p4 | 3 | 4 |
 | core5_lfwd0_p4 | 3 | 4 |
 
-Chu kỳ nhỏ nhất = chu kỳ + độ trượt (WNS âm). Phân tích ở `docs/sta_results.md` mục 8.
+Chu kỳ nhỏ nhất = chu kỳ + độ trượt (WNS âm). Phân tích ở `docs/implementation/timing_results.md` mục 8.
 
 `power.rpt` của Genus không nạp SAIF, chỉ dùng để so tương đối giữa các bản.
 

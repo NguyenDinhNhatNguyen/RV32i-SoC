@@ -1,6 +1,6 @@
 # Genus `soc_top` với HVT và LVT ở 6,667 ns (09/12, Phát, V2-20)
 
-Cùng RTL (`31de447`) và chu kỳ với `appendix/synth_soc_v2_12/` (thư viện chuẩn). Phân tích ở `docs/sta_results.md` mục 10.5.
+Cùng RTL (`31de447`) và chu kỳ với `appendix/synth_soc_v2_12/` (thư viện chuẩn). Phân tích ở `docs/implementation/timing_results.md` mục 10.5.
 
 | Thư mục | Thư viện thêm | `SYN_LEAKAGE` | Cell đổi loại | WNS (ps) | Gồm macro (µm²) | Leakage (mW) | Tổng Genus (mW) |
 | --- | --- | --- | --- | --- | --- | --- | --- |

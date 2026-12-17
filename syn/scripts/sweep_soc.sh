@@ -3,7 +3,7 @@
 # server only). Called by make synth-soc-sweep, same idea as sweep_core.sh for rv32_core.
 #
 #   PERIODS="6 5.5 5 4.5"      periods in ns (default), around the F_max found on 30-31/10
-#                              (5 ns met, 4 ns failed, docs/sta_results.md section 4)
+#                              (5 ns met, 4 ns failed, docs/implementation/timing_results.md section 4)
 #   CG                         passed to synth_soc.tcl as in make synth-soc
 #
 # Each run goes to syn/out_soc_sweep/p<period>/ (Genus log in syn/run_soc_sweep/p<period>/).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate docs/figures/bench_configs.svg (CPI and gain of the branch prediction options).
 
-Numbers are copied from docs/btb_eval.md section 3 (soc_top). Edit them here and rerun:
+Numbers are copied from docs/design/branch_prediction.md section 3 (soc_top). Edit them here and rerun:
     python3 docs/figures/bench_configs.py
 Labels stay in Vietnamese because the figure goes into the report.
 """

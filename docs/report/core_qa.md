@@ -1,12 +1,12 @@
 # Câu hỏi vấn đáp về core RV32I
 
 Dùng để ôn trước buổi bảo vệ. Mỗi câu trả lời ngắn, kèm quyết định hoặc tài liệu để đọc thêm.
-"Dx" là mục trong `docs/core_decisions.md`, "mục x.y" là mục trong `docs/spec/core.md`. Chương báo cáo đầy đủ ở `docs/report/core.md`. D-041 và `docs/btb_eval.md` đã merge vào main.
+"Dx" là mục trong `docs/design/core_decisions.md`, "mục x.y" là mục trong `docs/spec/core.md`. Chương báo cáo đầy đủ ở `docs/report/core.md`. D-041 và `docs/design/branch_prediction.md` đã merge vào main.
 
 ## Pipeline
 
 **1. Vì sao chọn 3 tầng mà không phải 5 tầng?**
-SRAM đọc đồng bộ đã chốt lệnh ở ngõ ra, nên ngõ ra IMEM đóng vai trò thanh ghi IF/EX. Gộp ID, EX, MEM vào một tầng cho phạt nhánh chỉ 1 chu kỳ và không cần stall load-use. Ở 50 MHz chu kỳ 20 ns đủ dài cho đường dài nhất. Ước lượng ở nhà cho khoảng 2,5 đến 2,9 ns với ENABLE_M=0 (`docs/timing_core.md`, `docs/btb_eval.md`). Xem D-014, mục 4.2, 4.3.
+SRAM đọc đồng bộ đã chốt lệnh ở ngõ ra, nên ngõ ra IMEM đóng vai trò thanh ghi IF/EX. Gộp ID, EX, MEM vào một tầng cho phạt nhánh chỉ 1 chu kỳ và không cần stall load-use. Ở 50 MHz chu kỳ 20 ns đủ dài cho đường dài nhất. Ước lượng ở nhà cho khoảng 2,5 đến 2,9 ns với ENABLE_M=0 (`docs/timing_core.md`, `docs/design/branch_prediction.md`). Xem D-014, mục 4.2, 4.3.
 
 **2. Vì sao không có stall load-use?**
 Dữ liệu load đi thẳng từ ngõ ra bus qua khối căn chỉnh rồi forward về EX trong cùng chu kỳ (mục 4.5). Đổi lại đường forward dài hơn, nhưng vẫn dư nhiều so với 20 ns. `+strict_timing` của tb_core chứng minh load liên tiếp và load-use đều 0 bubble (D-017).
@@ -24,7 +24,7 @@ RTL trên main mặc định dùng BTB 8 entry (`ENABLE_BTB=1`), với `ENABLE_B
 Không. Nếu phụ thuộc `pipe_stall` thì `d_req_ready_i` sẽ đi tổ hợp tới chân enable IMEM qua sys_bus và APB. `if_req_o` chỉ bằng 0 khi ngủ WFI, và lấy từ flop `sleep_q` (D-014, D-025).
 
 **7. Đường găng nằm ở đâu?**
-Theo flow nhà, ENABLE_M=0 có đường găng là so sánh nhánh → `ex_trap` → `d_req_valid_o` → `pipe_stall` → `ex_go` → enable thanh ghi pipeline. ENABLE_M=1 có đường găng ở bộ nhân. Đã thử rút ngắn đường ENABLE_M=0, nhanh hơn khoảng 5%, nhưng không giữ vì chỉ hơn mức nhiễu của abc một chút (D-036, `docs/timing_core.md`). Genus `soc_top` ngày 29/10 (GPDK45) cho đường găng 17,57 ns từ CLK của macro IMEM qua ALU tới `if_pc_q[31]`, slack +2,18 ns ở 20 ns, F_max khoảng 57 MHz (`docs/sta_results.md`). Đây là số khi Genus chỉ cần đạt 20 ns. Lần quét chu kỳ 30–31/10 (`docs/sta_results.md` mục 4) cho F_max sau tổng hợp khoảng 200 MHz: 5 ns đạt, 4 ns thiếu 0,69 ns. Đường găng vẫn từ macro qua so sánh nhánh tới `if_pc_q`, riêng ở 8 ns là bộ nhân `u_muldiv`. Đều là số sau tổng hợp, chưa có delay dây.
+Theo flow nhà, ENABLE_M=0 có đường găng là so sánh nhánh → `ex_trap` → `d_req_valid_o` → `pipe_stall` → `ex_go` → enable thanh ghi pipeline. ENABLE_M=1 có đường găng ở bộ nhân. Đã thử rút ngắn đường ENABLE_M=0, nhanh hơn khoảng 5%, nhưng không giữ vì chỉ hơn mức nhiễu của abc một chút (D-036, `docs/timing_core.md`). Genus `soc_top` ngày 29/10 (GPDK45) cho đường găng 17,57 ns từ CLK của macro IMEM qua ALU tới `if_pc_q[31]`, slack +2,18 ns ở 20 ns, F_max khoảng 57 MHz (`docs/implementation/timing_results.md`). Đây là số khi Genus chỉ cần đạt 20 ns. Lần quét chu kỳ 30–31/10 (`docs/implementation/timing_results.md` mục 4) cho F_max sau tổng hợp khoảng 200 MHz: 5 ns đạt, 4 ns thiếu 0,69 ns. Đường găng vẫn từ macro qua so sánh nhánh tới `if_pc_q`, riêng ở 8 ns là bộ nhân `u_muldiv`. Đều là số sau tổng hợp, chưa có delay dây.
 
 ## ALU, regfile, decoder
 
@@ -32,7 +32,7 @@ Theo flow nhà, ENABLE_M=0 có đường găng là so sánh nhánh → `ex_trap`
 Lệnh nhánh không cần ALU cho việc khác nên dùng chung bộ cộng, tiết kiệm một bộ cộng 32 bit. Bộ so sánh riêng chạy song song với bộ cộng đích, nếu dùng ALU SUB rồi zero-detect thì hai việc nối tiếp nhau (D-007).
 
 **9. Vì sao regfile làm bằng flop mà không dùng SRAM?**
-Cần 2 cổng đọc và 1 cổng ghi trong cùng chu kỳ, macro SRAM của môn chỉ có 1 cổng đọc/ghi (`docs/macro_notes.md`). Flop có reset xác định cho GLS và có enable riêng từng thanh ghi để Genus gate clock theo nhóm. Không làm bypass bên trong vì mạng forward WB → EX đã lo (D-011).
+Cần 2 cổng đọc và 1 cổng ghi trong cùng chu kỳ, macro SRAM của môn chỉ có 1 cổng đọc/ghi (`docs/design/sram_macro_flow.md`). Flop có reset xác định cho GLS và có enable riêng từng thanh ghi để Genus gate clock theo nhóm. Không làm bypass bên trong vì mạng forward WB → EX đã lo (D-011).
 
 **10. Decoder xử lý lệnh illegal thế nào?**
 Mọi cờ có tác dụng phụ bị ép về 0 khi `illegal_o=1`, nên core chỉ cần xét một tín hiệu. Decoder kiểm opcode, funct3, funct7, các mã SYSTEM, lệnh M khi ENABLE_M=0. Riêng CSR không tồn tại hoặc ghi vào CSR chỉ đọc do `rv32_csr` kiểm ở EX (D-008, D-009, D-021).
@@ -61,7 +61,7 @@ Không. Luật bus 1 bắt master giữ nguyên yêu cầu đã hiện ra, nên 
 Đọc CSR ở EX thì lệnh CSR đang ghi ở WB cùng chu kỳ cần bypass riêng, và bộ đếm đổi mỗi chu kỳ. Thực thi ở WB thì giá trị cũ đi vào `wb_rd_data` và được forward như kết quả ALU (mục 4.7, D-021).
 
 **18. mtval của EBREAK là gì, vì sao?**
-PC của lệnh EBREAK. Đặc tả cho cả 0 lẫn PC. Spike ghi PC, nên khi ghi 0 thì test `privilege/ebreak` của riscv-arch-test lệch signature (D-035, `docs/riscof.md`).
+PC của lệnh EBREAK. Đặc tả cho cả 0 lẫn PC. Spike ghi PC, nên khi ghi 0 thì test `privilege/ebreak` của riscv-arch-test lệch signature (D-035, `docs/verification/riscof.md`).
 
 **19. Bộ đếm `mcycle`, `minstret` làm thế nào, và có gì liên quan tới clock gating?**
 64 bit, ghi nửa nào thì thay cho lần tăng trong chu kỳ đó (D-026). Nửa cao có enable riêng, chỉ nạp khi bị ghi hoặc nửa thấp tràn. Nhờ vậy Genus gate được clock của 64 flop nửa cao gần như mọi chu kỳ (D-037).
@@ -75,7 +75,7 @@ WFI ở WB chuyển hướng tới PC+4 và đặt `sleep_q`. Khi ngủ `if_req_
 Thức khi `(mip & mie) != 0`, không xét mstatus.MIE, đúng đặc tả. MIE=1 thì lệnh PC+4 bị ngắt với mepc = PC(WFI)+4. MIE=0 thì chạy tiếp lệnh sau WFI (D-025). Nếu ngắt đã chờ sẵn lúc WFI tới WB thì core không ngủ chu kỳ nào (D-038).
 
 **22. Có số liệu nào cho thấy WFI có ích?**
-Test `wfi` ở chế độ nominal: với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 (chờ bằng vòng lặp) chạy 625 lệnh trong 954 chu kỳ (`docs/riscv-tests-status.md`). Công suất polling so với WFI: [CHỜ GENUS].
+Test `wfi` ở chế độ nominal: với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 (chờ bằng vòng lặp) chạy 625 lệnh trong 954 chu kỳ (`docs/verification/regression.md`). Công suất polling so với WFI: [CHỜ GENUS].
 
 ## RV32M
 
@@ -96,7 +96,7 @@ Lặp ra mọi làn (`{4{rs2[7:0]}}`, `{2{rs2[15:0]}}`) thay vì dịch. Làn đ
 ## Kiểm chứng
 
 **27. Kiểm chứng core gồm những gì?**
-Unit test 9/9, test assembly 112/112 (7 bài × 4 cấu hình × 4 chế độ), riscv-tests 472/472 lần chạy, riscv-arch-test so với Spike 55/55 và 63/63, cộng cấy lỗi để kiểm độ nhạy (D-033, `docs/riscv-tests-status.md`, `docs/riscof.md`).
+Unit test 9/9, test assembly 112/112 (7 bài × 4 cấu hình × 4 chế độ), riscv-tests 472/472 lần chạy, riscv-arch-test so với Spike 55/55 và 63/63, cộng cấy lỗi để kiểm độ nhạy (D-033, `docs/verification/regression.md`, `docs/verification/riscof.md`).
 
 **28. Chế độ stall ngẫu nhiên để làm gì?**
 Ba bộ tham số (stall1..3) cho bus từ chối lấy lệnh, `d_req_ready=0` và trễ phản hồi ngẫu nhiên. Lỗi thanh ghi giữ lệnh và chuyển hướng khi đang dừng chỉ lộ ở chế độ này, không lộ ở chế độ nominal (D-019, `Makefile` `CORE_PLUS_stall*`).
@@ -105,7 +105,7 @@ Ba bộ tham số (stall1..3) cho bus từ chối lấy lệnh, `d_req_ready=0` 
 Cấy lỗi vào bản sao RTL rồi chạy lại. Tổng 66 lỗi qua 4 giai đoạn, bắt được mọi lỗi không tương đương trừ 1. Lỗi đó (lệnh M bị ngắt vẫn giữ M-unit) chỉ làm ngắt chờ phép chia xong, kết quả vẫn đúng (D-012, D-019, D-030, D-033).
 
 **30. Vì sao loại 3 test của riscv-tests và 41 test `pmp32`?**
-`ma_data` cần load/store lệch chạy đúng, core chọn trap theo mục 4.1. `breakpoint` cần debug trigger, `pmpaddr` và `pmp32` cần PMP và S/U-mode, core chỉ có M-mode (`docs/riscv-tests-status.md`, `docs/riscof.md`).
+`ma_data` cần load/store lệch chạy đúng, core chọn trap theo mục 4.1. `breakpoint` cần debug trigger, `pmpaddr` và `pmp32` cần PMP và S/U-mode, core chỉ có M-mode (`docs/verification/regression.md`, `docs/verification/riscof.md`).
 
 ## Ngắt và WFI (bổ sung)
 
@@ -118,13 +118,13 @@ Bản đầu chặn ngắt khi WB đang ghi mstatus. Vòng chờ không race c�
 ## Dự đoán nhánh
 
 **33. Đã thử những phương án dự đoán nhánh nào?**
-Tham số `ENABLE_BTB`: 0 không đoán, 1 BTB 8 hoặc 16 entry với bộ đếm 2 bit tra ở IF, 2 đoán tĩnh nhánh lùi và JAL nhảy. Cả ba quyết định nhánh ở EX, đoán sai vẫn chỉ mất 1 chu kỳ (D-041, `docs/btb_eval.md`).
+Tham số `ENABLE_BTB`: 0 không đoán, 1 BTB 8 hoặc 16 entry với bộ đếm 2 bit tra ở IF, 2 đoán tĩnh nhánh lùi và JAL nhảy. Cả ba quyết định nhánh ở EX, đoán sai vẫn chỉ mất 1 chu kỳ (D-041, `docs/design/branch_prediction.md`).
 
 **34. Tại sao không chọn đoán tĩnh, dù nó nhanh nhất ở Dhrystone?**
 Lệnh chỉ biết được khi đã ở EX, đúng chu kỳ EX quyết định nhánh. Muốn có lợi thì đích phải đi tổ hợp từ ngõ ra IMEM qua giải mã, bộ cộng về `if_addr_o` (1,89 ns ở flow nhà). Đi qua flop thì kết quả giống hệt core gốc. Đường IMEM → IMEM phá quy tắc "`if_addr_o` ra từ flop" và gắn timing của macro SRAM với logic core (D-041).
 
 **35. BTB lợi bao nhiêu và tốn bao nhiêu?**
-BTB 8 entry: CoreMark/MHz rv32im 2,755 → 2,967 (+7,7%), DMIPS/MHz 0,800 → 0,856 (+7,0%) trên `soc_top`, đoán đúng 39,8% → 79,8% ở CoreMark rv32im. Diện tích thêm khoảng 4 400 µm² ở Nangate45 (+15% core có RV32M), khoảng 480 flop. Timing không đổi rõ (`docs/btb_eval.md` mục 3, 4).
+BTB 8 entry: CoreMark/MHz rv32im 2,755 → 2,967 (+7,7%), DMIPS/MHz 0,800 → 0,856 (+7,0%) trên `soc_top`, đoán đúng 39,8% → 79,8% ở CoreMark rv32im. Diện tích thêm khoảng 4 400 µm² ở Nangate45 (+15% core có RV32M), khoảng 480 flop. Timing không đổi rõ (`docs/design/branch_prediction.md` mục 3, 4).
 
 **36. Bản nộp có bật BTB không? Vì sao?**
 Có, bật BTB 8 entry. Nhóm chốt ngày 07/11, trước khi chạy Genus (STA-03 từ 9/11). Dự đoán nhánh là điểm cộng nhóm đã chọn, lợi 7 đến 10%, và lần chạy Genus `soc_top` đầu tiên (29/10) đã dùng BTB 8 entry và đạt 20 ns, nên chốt sớm thì không tốn thêm vòng flow. 16 entry tốn gấp đôi để lời thêm 1%, phương án tĩnh tạo đường IMEM → IMEM, nên không dùng (D-041).
@@ -135,16 +135,16 @@ BTB lưu tag đầy đủ, nên trúng nghĩa là đúng lệnh đó. Chỉ nhá
 ## Hiệu năng trên SoC và accelerator
 
 **38. Tại sao SB/SH thêm chu kỳ trên `soc_top`?**
-Macro SRAM của GPDK45 không có chân ghi theo byte. `sram_wrap` phải đọc word, sửa byte rồi ghi lại, mất thêm 1 chu kỳ (luật bus 6). Đây là wait state duy nhất của bộ nhớ. Đọc và ghi word không thêm chu kỳ (`docs/bench_soc.md`).
+Macro SRAM của GPDK45 không có chân ghi theo byte. `sram_wrap` phải đọc word, sửa byte rồi ghi lại, mất thêm 1 chu kỳ (luật bus 6). Đây là wait state duy nhất của bộ nhớ. Đọc và ghi word không thêm chu kỳ (`docs/evaluation/benchmarks.md`).
 
 **39. Vì sao Dhrystone chậm 4,9% trên `soc_top` mà CoreMark chỉ 0,1 đến 0,3%?**
-Dhrystone có 33 lệnh ghi byte mỗi lần chạy, 31 lệnh ở `strcpy` chép từng byte. 33 × 500 = 16 500 chu kỳ, đúng bằng phần chênh mà module theo dõi đếm được. CoreMark gần như chỉ ghi word. DMIPS/MHz giảm từ 0,839 xuống 0,800 (`docs/bench_soc.md`).
+Dhrystone có 33 lệnh ghi byte mỗi lần chạy, 31 lệnh ở `strcpy` chép từng byte. 33 × 500 = 16 500 chu kỳ, đúng bằng phần chênh mà module theo dõi đếm được. CoreMark gần như chỉ ghi word. DMIPS/MHz giảm từ 0,839 xuống 0,800 (`docs/evaluation/benchmarks.md`).
 
 **40. Tại sao speedup của accelerator với rv32im chỉ 1,7 lần mà rv32i tới 25 lần?**
-Bản rv32i nhân bằng hàm mềm, khoảng 140 chu kỳ mỗi phép nhân–cộng. Bản rv32im dùng MUL, chỉ còn khoảng 9,5 chu kỳ. Accelerator tốn khoảng 5,6 chu kỳ mỗi phép nhân–cộng, gần hết là phí APB, nên chỉ nhanh hơn 1,69 lần (`docs/bench_soc.md`).
+Bản rv32i nhân bằng hàm mềm, khoảng 140 chu kỳ mỗi phép nhân–cộng. Bản rv32im dùng MUL, chỉ còn khoảng 9,5 chu kỳ. Accelerator tốn khoảng 5,6 chu kỳ mỗi phép nhân–cộng, gần hết là phí APB, nên chỉ nhanh hơn 1,69 lần (`docs/evaluation/benchmarks.md`).
 
 **41. Phí APB lớn cỡ nào? Làm sao giảm?**
-Mỗi khối 4 × 4 mất 235 chu kỳ, accelerator chỉ tính 12. Khoảng 95% là chuyển dữ liệu qua APB, riêng đọc 16 word C chiếm 70%. Bỏ hết phí APB thì giới hạn trên khoảng 51 lần. Hướng giảm: đọc nhiều phần tử C mỗi lần đọc, hoặc DMA chép C về DMEM (`docs/bench_soc.md`).
+Mỗi khối 4 × 4 mất 235 chu kỳ, accelerator chỉ tính 12. Khoảng 95% là chuyển dữ liệu qua APB, riêng đọc 16 word C chiếm 70%. Bỏ hết phí APB thì giới hạn trên khoảng 51 lần. Hướng giảm: đọc nhiều phần tử C mỗi lần đọc, hoặc DMA chép C về DMEM (`docs/evaluation/benchmarks.md`).
 
 **42. Bản irq chậm hơn poll thì dùng irq làm gì?**
 Irq chậm hơn khoảng 37 chu kỳ mỗi khối (vào trap, handler, `mret`, thức sau WFI). Đổi lại core ngủ trong lúc accelerator tính, flop pipeline không nhận clock khi Genus gate clock, và core có thể làm việc khác. Phần lợi công suất: [CHỜ GENUS].
@@ -152,13 +152,13 @@ Irq chậm hơn khoảng 37 chu kỳ mỗi khối (vào trap, handler, `mret`, t
 ## Bootloader
 
 **43. Bootloader hoạt động thế nào và chọn chế độ ra sao?**
-ROM 1 KB ở reset vector. Chân strap `gpio_i[0]` = 0 thì nhảy ngay về IMEM, = 1 thì chờ MAGIC qua UART tối đa 1 s. Mỗi segment là một gói SYNC, addr, len, entry, data, CRC-32, gói cuối mang địa chỉ nhảy. ROM dùng 143 / 256 word (D-039, D-040, `docs/boot.md`).
+ROM 1 KB ở reset vector. Chân strap `gpio_i[0]` = 0 thì nhảy ngay về IMEM, = 1 thì chờ MAGIC qua UART tối đa 1 s. Mỗi segment là một gói SYNC, addr, len, entry, data, CRC-32, gói cuối mang địa chỉ nhảy. ROM dùng 143 / 256 word (D-039, D-040, `docs/design/boot_rom_and_loader.md`).
 
 **44. Bootloader xử lý lỗi thế nào?**
 Header sai (ngoài IMEM/DMEM, vượt cuối vùng, lệch, entry sai) thì NAK ngay, chưa ghi bộ nhớ. CRC sai thì NAK sau dữ liệu, gói lỗi không bao giờ được chạy, PC gửi lại từ SYNC. Byte rác trước MAGIC hoặc SYNC bị bỏ qua. Đọc GPIO lỗi bus thì trap về nhánh chạy IMEM (D-039, D-040).
 
 **45. Nạp chương trình mất bao lâu?**
-Ở 115200 baud mỗi byte 86,8 µs, mỗi gói thêm 17 byte. `hello` (24 word) mất 9,9 ms, chương trình C 4 segment mất 39 ms, đầy IMEM 16 KB mất 1,42 s. Bootloader xử lý mỗi byte khoảng 100 chu kỳ, nhanh hơn nhiều so với 4 320 chu kỳ của một byte trên dây (`docs/boot.md` mục 6).
+Ở 115200 baud mỗi byte 86,8 µs, mỗi gói thêm 17 byte. `hello` (24 word) mất 9,9 ms, chương trình C 4 segment mất 39 ms, đầy IMEM 16 KB mất 1,42 s. Bootloader xử lý mỗi byte khoảng 100 chu kỳ, nhanh hơn nhiều so với 4 320 chu kỳ của một byte trên dây (`docs/design/boot_rom_and_loader.md` mục 6).
 
 ## PPA
 
@@ -171,19 +171,19 @@ Dùng Nangate45 chứ không phải GPDK45, không đặt cell và đi dây, abc
 ## V2: hai lõi, RV32IM và khối mở rộng
 
 **48. Đã làm lõi 5 tầng, vì sao vẫn nộp lõi 3 tầng?**
-Lõi 5 tầng cần nhiều chu kỳ hơn: CoreMark rv32im 1 100 950 so với 934 641, gấp 1,178 lần (`docs/v2_cpi_estimate.md` mục 8). Tần số cao hơn không bù được, nên hiệu năng vẫn thua mà diện tích lớn hơn. Lõi 5 tầng giữ làm tuỳ chọn `CORE5=1` (`docs/sta_results.md` mục 8.4).
+Lõi 5 tầng cần nhiều chu kỳ hơn: CoreMark rv32im 1 100 950 so với 934 641, gấp 1,178 lần (`docs/v2_cpi_estimate.md` mục 8). Tần số cao hơn không bù được, nên hiệu năng vẫn thua mà diện tích lớn hơn. Lõi 5 tầng giữ làm tuỳ chọn `CORE5=1` (`docs/implementation/timing_results.md` mục 8.4).
 
 **49. Lõi 5 tầng mất chu kỳ ở đâu?**
-Ba chỗ: mỗi lần chuyển hướng tốn 3 chu kỳ thay vì 1, có stall load-use, và hai truy cập bộ nhớ liền nhau tốn thêm 1 chu kỳ khi `MEM_OVERLAP=0`. Đo bằng bộ đếm `mhpmcounter3` đến `mhpmcounter5`, chúng giải thích hết số chu kỳ dư (V2-05, `docs/v2_hpm.md` mục 3, 4).
+Ba chỗ: mỗi lần chuyển hướng tốn 3 chu kỳ thay vì 1, có stall load-use, và hai truy cập bộ nhớ liền nhau tốn thêm 1 chu kỳ khi `MEM_OVERLAP=0`. Đo bằng bộ đếm `mhpmcounter3` đến `mhpmcounter5`, chúng giải thích hết số chu kỳ dư (V2-05, `docs/design/performance_counters.md` mục 3, 4).
 
 **50. Lõi 2 boot thế nào?**
-Sau reset lõi 2 bị giữ reset. Lõi 1 boot từ ROM như thường, chép code của lõi 2 vào IMEM1 (`0x0000_8000`, 4 KB) qua bus dữ liệu, rồi ghi `CORE1_CTRL.RUN = 1` ở SYSCTRL. Lõi 2 bắt đầu ở `RESET_PC` = `0x0000_8000`. Bootloader UART không nạp thẳng vào IMEM1 (`docs/spec/v2_map.md` mục 6, 7.1, `docs/v2_dual_test.md` mục 2.3).
+Sau reset lõi 2 bị giữ reset. Lõi 1 boot từ ROM như thường, chép code của lõi 2 vào IMEM1 (`0x0000_8000`, 4 KB) qua bus dữ liệu, rồi ghi `CORE1_CTRL.RUN = 1` ở SYSCTRL. Lõi 2 bắt đầu ở `RESET_PC` = `0x0000_8000`. Bootloader UART không nạp thẳng vào IMEM1 (`docs/spec/v2_map.md` mục 6, 7.1, `docs/verification/dual_core_tests.md` mục 2.3).
 
 **51. Làm sao phần mềm biết mình đang ở lõi nào?**
 Theo địa chỉ code. `mhartid` của cả hai lõi đều đọc ra 0, vì thêm `HART_ID` phải sửa `rv32_core.v` mà quy tắc repo cấm (V2-27). Lõi 2 chỉ lấy lệnh từ IMEM1 nên chương trình của hai lõi tách hẳn nhau (`docs/spec/v2_map.md` mục 6, 8).
 
 **52. Không có phần mở rộng A thì spinlock nguyên tử bằng cách nào?**
-Phần cứng `smp_apb` làm thay. Một lệnh `lw` vào `LOCKn` vừa đọc giá trị cũ vừa chiếm khoá: đọc ra 0 là lấy được, ra 1 là đã có người giữ. `sys_bus` chỉ có 1 yêu cầu chờ phản hồi, nên lõi kia và DMA không chen vào giữa được. Ghi 0 để nhả. Cấy lỗi "đọc không chiếm khoá" thì `dual_core` và `dual_bus` đều FAIL (`docs/spec/periph.md` mục 13, `docs/v2_dual_test.md` mục 4).
+Phần cứng `smp_apb` làm thay. Một lệnh `lw` vào `LOCKn` vừa đọc giá trị cũ vừa chiếm khoá: đọc ra 0 là lấy được, ra 1 là đã có người giữ. `sys_bus` chỉ có 1 yêu cầu chờ phản hồi, nên lõi kia và DMA không chen vào giữa được. Ghi 0 để nhả. Cấy lỗi "đọc không chiếm khoá" thì `dual_core` và `dual_bus` đều FAIL (`docs/spec/periph.md` mục 13, `docs/verification/dual_core_tests.md` mục 4).
 
 **53. Mailbox và MSIP khác nhau thế nào?**
 Mailbox gửi kèm 1 word, còn MSIP chỉ báo hiệu. Ghi `MBOX0` thì cờ `FULL0` bật, gây ngắt ngoài (MEI) cho lõi 2 nếu đã cho phép, đọc ra thì cờ tắt. `MBOX1` đi chiều ngược lại, vào IRQC bit 6 của lõi 1. Ghi vào hộp đang đầy thì đè dữ liệu cũ, nên phải đọc `MBOX_STATUS` trước. MSIP là bit trong Timer, gây ngắt phần mềm (MSI), trình xử lý phải tự ghi 0 để xoá (`docs/spec/periph.md` mục 1, 13).
@@ -195,7 +195,7 @@ Chung một `mtime`, nhưng mỗi lõi có `mtimecmp` và `msip` riêng: `0x08` 
 Nhân 2 chu kỳ (EX dừng 1). Chia và lấy dư 34 chu kỳ (EX dừng 33): 1 chu kỳ nạp, 32 bước, 1 chu kỳ sửa dấu. Số chu kỳ cố định, không phụ thuộc toán hạng. Ngắt tới giữa phép chia thì bỏ phép đó và chạy lại sau MRET (D-031, D-032, D-033).
 
 **56. Vì sao có lúc báo CoreMark 3,210, có lúc 2,967?**
-Do phiên bản GCC, RTL và cờ dịch như nhau. GCC 16.1 trong Docker chạy 854 541 lệnh, 934 641 chu kỳ, ra 3,210 CoreMark/MHz. GCC 13.2 trên WSL chạy 939 989 lệnh, 1 011 045 chu kỳ, ra 2,967 (chạy lại tại `fbf81ab`, 08/12). Khi báo số phải kèm phiên bản GCC và cờ (báo cáo mục X.11, `docs/bench_soc.md`).
+Do phiên bản GCC, RTL và cờ dịch như nhau. GCC 16.1 trong Docker chạy 854 541 lệnh, 934 641 chu kỳ, ra 3,210 CoreMark/MHz. GCC 13.2 trên WSL chạy 939 989 lệnh, 1 011 045 chu kỳ, ra 2,967 (chạy lại tại `fbf81ab`, 08/12). Khi báo số phải kèm phiên bản GCC và cờ (báo cáo mục X.11, `docs/evaluation/benchmarks.md`).
 
 **57. Vì sao 3 khối mở rộng để mặc định tắt?**
 Để bản mặc định giữ nguyên boot ROM, số khe APB (12) và số nguồn ngắt (7), nên các kết quả đã kiểm không bị ảnh hưởng. Cần thì bật `EXTRA=1` hoặc từng `SOC_HAS_*`. Khi tắt, `make regress` đạt 17 target pass, 0 fail (chạy lại tại `133ae0b`, 10/12, cùng 7 test biên mới). `make regress` cũng đạt 17/17 với `CORE5=1` và với `EXTRA=1` (chạy lại tại `31de447` và `82371ba`, 09/12, báo cáo mục X.11). Khi bật, `make fw-soc EXTRA=1` đạt 146 pass (trước khi thêm 7 test biên), 0 fail và `make sim-boot EXTRA=1` đạt 9 pass, 0 fail, 1 skip (`dual_boot` cần `CORE1=1`), chạy lại tại `fbf81ab`, GCC 13.2.0, 08/12 (`docs/spec/v2_map.md` mục 9, báo cáo mục X.11).
@@ -204,7 +204,7 @@ Do phiên bản GCC, RTL và cờ dịch như nhau. GCC 16.1 trong Docker chạy
 Chọn số chu kỳ cho mỗi vòng SHA-256. Bằng 1 (mặc định) thì 64 chu kỳ mỗi block. Bằng 2 thì phép cộng `T1` được chốt qua flop `t1_q`, đường tổ hợp ngắn hơn nhưng mất 128 chu kỳ mỗi block. Firmware không phải đổi vì chỉ chờ cờ `DONE` (`docs/spec/periph.md` mục 15, `rtl/periph/sha256_apb.v`).
 
 **59. ROM `boot_sec.S` thêm gì so với `boot.S`, và giới hạn ở đâu?**
-Trước khi nhảy, ROM tìm magic `"SECB"` ở đầu ảnh. Có thì băm payload bằng `sha256_apb` và so đủ 8 word. Đúng thì bật `BOOT_LOCK` rồi nhảy tới địa chỉ ảnh + `0x28`. Sai thì NAK (UART) hoặc dừng ở WFI (boot từ IMEM). Giới hạn: ảnh không có `"SECB"` vẫn chạy như thường, và mã băm nằm ngay trong ảnh, không có khoá. Vì vậy ROM chỉ phát hiện ảnh bị hỏng hay bị sửa, chưa xác thực được người phát hành (`fw/boot/boot_sec.S`, `docs/boot.md` mục 9).
+Trước khi nhảy, ROM tìm magic `"SECB"` ở đầu ảnh. Có thì băm payload bằng `sha256_apb` và so đủ 8 word. Đúng thì bật `BOOT_LOCK` rồi nhảy tới địa chỉ ảnh + `0x28`. Sai thì NAK (UART) hoặc dừng ở WFI (boot từ IMEM). Giới hạn: ảnh không có `"SECB"` vẫn chạy như thường, và mã băm nằm ngay trong ảnh, không có khoá. Vì vậy ROM chỉ phát hiện ảnh bị hỏng hay bị sửa, chưa xác thực được người phát hành (`fw/boot/boot_sec.S`, `docs/design/boot_rom_and_loader.md` mục 9).
 
 ## Lưu ý cho phần mềm
 
@@ -220,13 +220,13 @@ Ra đúng giá trị đã ghi ở bit 31 và 5 bit thấp, bit 30 đến 5 đọ
 ## V2: GLS, công suất và khảo sát tần số
 
 **63. Vì sao GLS có SDF của V2-13 từng bị timeout?**
-Do model cell, không phải do netlist. Gọi thẳng `scripts/gls_soc.sh` thì mặc định nạp model PDK, model này không có khối `specify`, nên SDF chỉ gán được delay dây và CPU đứng ngay từ đầu. Log vẫn ghi 0 vi phạm vì model không có timing check nào. Ba bằng chứng: zero delay PASS, netlist Genus với SDF cũng timeout khi dùng model PDK, và layout `_ctrl` PASS khi nạp model Stratus. Chạy lại V2-13 với model Stratus: 82/82 PASS ở góc max và 82/82 PASS ở góc min, 0 vi phạm sau khi reset nhả, và lần này timing check có bật thật (`docs/gls_soc.md` mục 10).
+Do model cell, không phải do netlist. Gọi thẳng `scripts/gls_soc.sh` thì mặc định nạp model PDK, model này không có khối `specify`, nên SDF chỉ gán được delay dây và CPU đứng ngay từ đầu. Log vẫn ghi 0 vi phạm vì model không có timing check nào. Ba bằng chứng: zero delay PASS, netlist Genus với SDF cũng timeout khi dùng model PDK, và layout `_ctrl` PASS khi nạp model Stratus. Chạy lại V2-13 với model Stratus: 82/82 PASS ở góc max và 82/82 PASS ở góc min, 0 vi phạm sau khi reset nhả, và lần này timing check có bật thật (`docs/implementation/gate_level_simulation.md` mục 10).
 
 **64. Vì sao phải đo lại công suất (`MEAS_PERIOD`)?**
-Để kiểm một nghi ngờ, và kết quả cho thấy nghi ngờ đó sai. `restoreDesign` nạp lại SDC của PnR, nên nhóm ngại net không có trong SAIF bị tính ở 150 MHz thay vì 100 MHz, tức thừa 1,5 lần. Đặt lại clock đo về 10 ns thì CoreMark zero delay của V2-13 vẫn là 1,041 mW, vì SAIF đã gán 99,5% net. Phần chênh thật nằm ở loại SAIF: có SDF là 1,329 mW, cao hơn zero delay 27,7%, với internal +24%, switching +32%, leakage gần như không đổi. Đó chủ yếu là glitch, chỉ mô phỏng có delay mới thấy, nên số chính thức dùng SAIF có SDF (`docs/power_soc.md` mục 10).
+Để kiểm một nghi ngờ, và kết quả cho thấy nghi ngờ đó sai. `restoreDesign` nạp lại SDC của PnR, nên nhóm ngại net không có trong SAIF bị tính ở 150 MHz thay vì 100 MHz, tức thừa 1,5 lần. Đặt lại clock đo về 10 ns thì CoreMark zero delay của V2-13 vẫn là 1,041 mW, vì SAIF đã gán 99,5% net. Phần chênh thật nằm ở loại SAIF: có SDF là 1,329 mW, cao hơn zero delay 27,7%, với internal +24%, switching +32%, leakage gần như không đổi. Đó chủ yếu là glitch, chỉ mô phỏng có delay mới thấy, nên số chính thức dùng SAIF có SDF (`docs/implementation/power_results.md` mục 10).
 
 **65. V2-F là gì, chọn chu kỳ thế nào, và vì sao chỉ thay V2-13 khi đủ sign-off?**
-V2-F là đợt tìm tần số cao nhất trên cùng RTL đóng băng `31de447`, gồm sáu bản layout với chu kỳ Genus từ 4,6 đến 5,2 ns. Bản nhanh nhất là `p52`, ước tính 174 MHz, rồi `opt52`, 172 MHz, hơn V2-13 17 đến 19%. Nhóm không chọn vì hold âm ở cả sáu bản (Tempus từ −0,09 đến −0,53 ns), mà hold không phụ thuộc chu kỳ nên hạ tần số không sửa được. Hai bản đó còn tốn hơn: cell chuẩn lớn hơn 27 đến 28%, EPI cao hơn 25 đến 38%, EDP 123 và 134 so với 115 pJ·ns. V2-13 sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns, và đã có đủ GLS, Pegasus, LEC, IR trên cùng một layout (`docs/eva03_ppa.md` mục 10).
+V2-F là đợt tìm tần số cao nhất trên cùng RTL đóng băng `31de447`, gồm sáu bản layout với chu kỳ Genus từ 4,6 đến 5,2 ns. Bản nhanh nhất là `p52`, ước tính 174 MHz, rồi `opt52`, 172 MHz, hơn V2-13 17 đến 19%. Nhóm không chọn vì hold âm ở cả sáu bản (Tempus từ −0,09 đến −0,53 ns), mà hold không phụ thuộc chu kỳ nên hạ tần số không sửa được. Hai bản đó còn tốn hơn: cell chuẩn lớn hơn 27 đến 28%, EPI cao hơn 25 đến 38%, EDP 123 và 134 so với 115 pJ·ns. V2-13 sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns, và đã có đủ GLS, Pegasus, LEC, IR trên cùng một layout (`docs/evaluation/ppa_results.md` mục 10).
 
 **66. Đường găng của V2 nằm ở đâu, và vì sao không nới bằng SDC?**
 Từ ngõ ra macro IMEM, qua so sánh nhánh tới phần chọn PC (`if_pc_q`), và từ IMEM tới bộ nhân chia. Multicycle path chỉ đúng khi flop đích chờ thêm chu kỳ. Ở đây không có: `p_lo_q` và `p_hi_q` nạp tích riêng ngay trong chu kỳ `start`, chu kỳ đầu lệnh MUL ở EX (`rtl/core/rv32_muldiv.v:48`, `:88-90`), còn `if_pc_q` phải có PC đúng ngay ở cạnh clock kế tiếp. Khai multicycle thì Tempus hết báo lỗi nhưng chip vẫn chốt sai. Vì vậy nhóm nới chu kỳ: ở 6,667 ns setup thiếu 0,112 ns, ở 6,8 ns (147 MHz) dư 0,021 ns và hold vẫn +0,011 ns. Muốn nhanh hơn phải thêm tầng flop trong RTL, mà RTL đã đóng băng.

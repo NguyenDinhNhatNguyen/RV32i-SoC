@@ -192,7 +192,7 @@
 // Core defaults
 // ---------------------------------------------------------------------------
 `define RV_RESET_PC_DEFAULT        32'h0001_0000   // boot ROM
-// Branch prediction (docs/btb_eval.md, D-041). Defaults for rv32_core, so a simulation or
+// Branch prediction (docs/design/branch_prediction.md, D-041). Defaults for rv32_core, so a simulation or
 // synthesis of soc_top can change them with -D without a soc_top parameter. The default is
 // the 8-entry BTB, settled on 07/11 for the tape-out build.
 `ifndef RV_ENABLE_BTB_DEFAULT

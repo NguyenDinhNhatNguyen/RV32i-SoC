@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack a program (ELF or raw .bin) for the UART bootloader (docs/boot.md), or send it to a board.
+"""Pack a program (ELF or raw .bin) for the UART bootloader (docs/design/boot_rom_and_loader.md), or send it to a board.
 
 Stream: MAGIC, then one packet per segment:
   SYNC, addr (4 B LE), len (4 B LE), entry (4 B LE), data (len B), crc (4 B LE)

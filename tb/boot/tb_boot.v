@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// tb_boot - UART bootloader test on soc_top (docs/boot.md). The boot ROM is the real
+// tb_boot - UART bootloader test on soc_top (docs/design/boot_rom_and_loader.md). The boot ROM is the real
 // rtl/mem/boot_rom_init.vh, nothing inside the chip is forced.
 //
 // A host model plays the PC on the UART pins, at the baud the chip uses (16 x BAUDDIV cycles

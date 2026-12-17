@@ -6,7 +6,7 @@ Mục 7 ghi 5 điểm từng mâu thuẫn giữa Doc kế hoạch, spec lõi và
 
 ## 1. Clock và reset
 
-- Một miền clock `clk`, không có CDC. Đề yêu cầu tối thiểu 50 MHz (chu kỳ 20 ns). Nhóm chốt 100 MHz ngày 18/11: tổng hợp và PnR ở 9 ns, signoff ở 10 ns (`docs/sta_results.md` mục 5, 6).
+- Một miền clock `clk`, không có CDC. Đề yêu cầu tối thiểu 50 MHz (chu kỳ 20 ns). Nhóm chốt 100 MHz ngày 18/11: tổng hợp và PnR ở 9 ns, signoff ở 10 ns (`docs/implementation/timing_results.md` mục 5, 6).
 - **Chốt 18/11: giữ nguyên RTL và boot ROM ở 100 MHz.** Giá trị reset `BAUDDIV = 27` và tham số bootloader (`BOOT_CLK_HZ`, `BOOT_BAUD`, `BOOT_TIMEOUT`) vẫn tính cho 50 MHz. Ở 100 MHz, UART sau reset và bootloader chạy 230 400 baud, timeout của bootloader là 0,5 s. Chương trình cần 115200 baud thì tự ghi `BAUDDIV = 54`. Không sửa vì boot ROM là logic, đổi nội dung là đổi netlist, phải tổng hợp, PnR, LEC, GLS lại. Nếu thầy yêu cầu 115200 ngay sau reset thì sửa trong vòng ECO cuối (STA-06, PD-08, trước 03/12).
 - Reset `rst_n` tích cực mức thấp, bất đồng bộ khi assert, đồng bộ khi deassert.
 - Một bộ đồng bộ reset 2 flop ở `soc_top`. Mọi khối dùng chung ngõ ra của bộ đồng bộ này.
@@ -96,7 +96,7 @@ Kết quả HT-01 (21/10): trên server có macro `sram_2k_macro`.
 - Doc kế hoạch: 0x0000_0000 (đầu IMEM).
 - `rv32_core`: mặc định `RESET_PC = 0x0001_0000` (boot ROM).
 - **Chốt:** giữ 0x0001_0000 như lõi (`SOC_BOOT_BASE` trong `rtl/bus/soc_map.vh`). RTL-08 đã có boot ROM nhỏ để nạp IMEM. Trong mô phỏng, tham số `RESET_PC` đặt lại 0x0000_0000 để chạy thẳng chương trình nạp bằng `$readmemh`.
-- **Chân strap `gpio_i[0]`** (D-039, `docs/boot.md` mục 2): boot ROM đọc chân này ngay sau reset.
+- **Chân strap `gpio_i[0]`** (D-039, `docs/design/boot_rom_and_loader.md` mục 2): boot ROM đọc chân này ngay sau reset.
 
 | `gpio_i[0]` | Hành vi |
 | --- | --- |
@@ -117,7 +117,7 @@ Board cần jumper kéo `gpio_i[0]` lên 1 khi muốn nạp chương trình. Sau
 | B | 8 KB | 8 KB | 4 | 0,032 mm² | Dhrystone, có thể CoreMark bản thu gọn |
 | C | 16 KB | 16 KB | 8 | 0,064 mm² | CoreMark, khớp testbench hiện tại |
 
-- **Chốt:** C, 8 macro (`SOC_IMEM_BANK_W = SOC_DMEM_BANK_W = 2`). Khớp testbench và đủ cho CoreMark (điểm PPA). Đề bài chỉ yêu cầu SRAM hard macro, không giới hạn số macro. Die ước lượng ở `docs/pd02_floorplan.md`. Muốn đổi sang A hoặc B chỉ cần sửa `BANK_W` và `SIZE` trong `soc_map.vh`.
+- **Chốt:** C, 8 macro (`SOC_IMEM_BANK_W = SOC_DMEM_BANK_W = 2`). Khớp testbench và đủ cho CoreMark (điểm PPA). Đề bài chỉ yêu cầu SRAM hard macro, không giới hạn số macro. Die ước lượng ở `docs/design/floorplan.md`. Muốn đổi sang A hoặc B chỉ cần sửa `BANK_W` và `SIZE` trong `soc_map.vh`.
 
 ### 7.3 Ghi theo byte (SB, SH)
 

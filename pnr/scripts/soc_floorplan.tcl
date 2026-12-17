@@ -1,6 +1,6 @@
 # soc_floorplan.tcl - floorplan, SRAM macro placement, pin plan and power plan for soc_top (PD-02).
 # Called by run_all.tcl when TOP=soc_top (make pnr-soc), after init_design and globalNetConnect.
-# Numbers and reasoning: docs/pd02_floorplan.md.
+# Numbers and reasoning: docs/design/floorplan.md.
 #
 # Layout: 4 IMEM macros in one row at the top edge, 4 DMEM macros at the bottom edge,
 # logic in the middle band.
@@ -16,7 +16,7 @@
 # 195 and 726 um2, scaled up). The 29/10 run
 # used 524 x 523 um because the total area with macros was given as --std-area, which counted
 # the macros twice.
-# Another size for PD-07: make pnr-soc CORE_W=412.0 CORE_H=413.8 TAG=_u75 (docs/pd02_floorplan.md)
+# Another size for PD-07: make pnr-soc CORE_W=412.0 CORE_H=413.8 TAG=_u75 (docs/design/floorplan.md)
 set CORE_W     [expr {[info exists ::env(CORE_W)] ? $::env(CORE_W) : 405.0}]   ;# um
 set CORE_H     [expr {[info exists ::env(CORE_H)] ? $::env(CORE_H) : 405.3}]
 set IO_GAP     15.0       ;# Core to die edge, room for the power ring

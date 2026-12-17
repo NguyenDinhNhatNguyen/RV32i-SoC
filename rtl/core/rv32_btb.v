@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// rv32_btb - branch target buffer for rv32_core (ENABLE_BTB = 1, docs/btb_eval.md).
+// rv32_btb - branch target buffer for rv32_core (ENABLE_BTB = 1, docs/design/branch_prediction.md).
 // Direct mapped, ENTRIES entries indexed by pc[IDX_W+1:2]. Each entry holds a valid bit, the
 // full tag pc[31:IDX_W+2], the target [31:2] and a 2-bit saturating counter.
 //   - Lookup (IF): combinational from the fetch PC. Predict taken when the entry hits and

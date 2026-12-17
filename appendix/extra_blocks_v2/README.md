@@ -1,6 +1,6 @@
 # Đánh giá 3 khối mở rộng `EXTRA=1` (07/12 đến 10/12, server)
 
-Ba khối `ipc_fifo_apb`, `sha256_apb`, `pmu_apb`. Phân tích ở `docs/eva05_eval.md` mục 3.1.
+Ba khối `ipc_fifo_apb`, `sha256_apb`, `pmu_apb`. Phân tích ở `docs/evaluation/evaluation.md` mục 3.1.
 
 | File | Nội dung | File gốc trên server |
 | --- | --- | --- |

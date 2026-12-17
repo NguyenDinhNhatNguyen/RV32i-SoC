@@ -18,7 +18,7 @@
 #
 # Corners come from pnr/scripts/mmmc.view (same as Innovus): slow library for setup and
 # recovery, fast library for hold and removal. sram_2k_macro.lib has only a typical corner and
-# is used in both (docs/sta_results.md section 1). Before layout there is no SPEF, so wire
+# is used in both (docs/implementation/timing_results.md section 1). Before layout there is no SPEF, so wire
 # delay is not counted and the numbers are optimistic.
 
 set REPO [file normalize [file dirname [info script]]/../..]

@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `default_nettype none
 // sram_2k_macro - home model of the server SRAM hard macro, FOR SIMULATION ONLY.
-// Same name and pins as the real macro (docs/macro_notes.md section 1): 1024 words x 32 bits,
+// Same name and pins as the real macro (docs/design/sram_macro_flow.md section 1): 1024 words x 32 bits,
 // CEN and WEN active low, no byte write. On the server replace this file with
 // ~/PDK_GPDK45/lib/sram_2k_macro.v (never commit that file).
 //

@@ -13,7 +13,7 @@ set dofile abort off
 
 read library -both ~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v
 
-// SRAM macro (8 instances of sram_2k_macro), docs/macro_notes.md 3.3: the macro is a black box on
+// SRAM macro (8 instances of sram_2k_macro), docs/design/sram_macro_flow.md 3.3: the macro is a black box on
 // both sides. It must be declared BEFORE read design: the 13/11 check run on the server showed
 // read design failing with "Module 'sram_2k_macro' is referenced but not defined", and add black
 // box after read design then found no design ("Golden does not exist").
@@ -50,7 +50,7 @@ set flatten model -gated_clock
 // Optional (SEQ_FEEDBACK=1 and SEQ_EFFORT=high in run_lec_soc.sh): let Conformal treat a flop
 // that holds a constant through its own feedback mux as that constant, and search deeper for
 // flops that are constant in every reachable state. Genus ties D of such flops to 0 or 1, which
-// gave the 11 Non-equivalent points of the 13/11 and 14/11 runs (docs/lec_soc.md 4).
+// gave the 11 Non-equivalent points of the 13/11 and 14/11 runs (docs/implementation/equivalence_checking.md 4).
 // SEQ_FEEDBACK alone was tried 20/11 on LEC-02 and did not remove clk_cnt_reg[15]
 // @@SEQ_FEEDBACK@@
 set system mode lec

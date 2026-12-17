@@ -19,7 +19,7 @@
 #                             help on the server, effect and licence not tried). Not set by default
 #   SEQ_FEEDBACK=1            add "set flatten model -seq_constant_feedback" after the other
 #                             flatten options, for flops that only reload their reset constant
-#                             (the 11 Non-equivalent points of docs/lec_soc.md 4). Tried 20/11 on
+#                             (the 11 Non-equivalent points of docs/implementation/equivalence_checking.md 4). Tried 20/11 on
 #                             LEC-02 (syn/out_soc_lec4): same result as without it
 #   SEQ_EFFORT=high           add "set flatten model -seq_constant_effort high" (deeper search for
 #                             flops that are constant over all reachable states), tried for the

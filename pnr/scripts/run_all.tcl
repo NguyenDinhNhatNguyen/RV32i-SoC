@@ -159,7 +159,7 @@ try_cmd {report_ccopt_clock_trees -file $RPT/cts_clock_trees.rpt}   ; # skew <= 
 try_cmd {report_ccopt_skew_groups -file $RPT/cts_skew_groups.rpt}
 optDesign -postCTS
 # Fix hold with a small margin instead of exactly 0 ps. Removal on the reset tree had only 6 ps
-# left before layout (Tempus 31/10, docs/sta_results.md), and pre-CTS hold had 1081 violations.
+# left before layout (Tempus 31/10, docs/implementation/timing_results.md), and pre-CTS hold had 1081 violations.
 try_cmd {setOptMode -holdTargetSlack 0.020}
 optDesign -postCTS -hold
 try_cmd {timeDesign -postCTS       -outDir $RPT/postcts_setup}
@@ -202,7 +202,7 @@ try_mode {setNanoRouteMode -route_with_timing_driven true -route_with_si_driven 
 routeDesign
 try_cmd {setDelayCalMode -SIAware true}
 optDesign -postRoute -setup -hold
-# Quick checks before filler, written to reports/pd_checks.rpt (see docs/pnr_soc_status.md):
+# Quick checks before filler, written to reports/pd_checks.rpt (see docs/implementation/place_and_route.md):
 # banned cells must be 0, macros must sit where soc_floorplan.tcl put them, and the standard
 # cell density shows whether the core size is right.
 proc pd_checks {file banned} {
@@ -235,7 +235,7 @@ proc pd_checks {file banned} {
 try_cmd {pd_checks $RPT/pd_checks.rpt [concat $DONT_USE_CELLS $CTS_DONT_USE]}
 
 # Fix the DRC errors that verify_drc left. ecoRoute -fix_drc without an area missed them on
-# 13/11 (docs/flow_notes.md), so give it one box per error: the Bounds line of drc.rpt plus 1.5 um.
+# 13/11 (docs/implementation/flow_guide.md), so give it one box per error: the Bounds line of drc.rpt plus 1.5 um.
 # Returns the number of boxes, 0 when the report has no Bounds line.
 proc fix_drc_boxes {rpt_in rpt_out} {
     set fp [open $rpt_in r]

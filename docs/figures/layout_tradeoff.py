@@ -1,4 +1,4 @@
-"""Area and energy against estimated frequency. Data: docs/eva03_ppa.md section 10.2."""
+"""Area and energy against estimated frequency. Data: docs/evaluation/ppa_results.md section 10.2."""
 import os
 
 from figstyle import GRID, INK2, MUTED, S1, S2, plt, save

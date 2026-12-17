@@ -1,6 +1,6 @@
 # GLS zero delay trên netlist V2 (09/12, Phát)
 
-`bash scripts/gls_soc.sh` trên server (Xcelium), ảnh bộ nhớ build ở nhà trên commit `31de447`. Mỗi thư mục có `summary.txt` (dòng PASS của từng bài) và `gls_paths.log` (đường dẫn macro). Phân tích ở `docs/sta_results.md` mục 10.6.
+`bash scripts/gls_soc.sh` trên server (Xcelium), ảnh bộ nhớ build ở nhà trên commit `31de447`. Mỗi thư mục có `summary.txt` (dòng PASS của từng bài) và `gls_paths.log` (đường dẫn macro). Phân tích ở `docs/implementation/timing_results.md` mục 10.6.
 
 | Thư mục | Netlist | Kết quả |
 | --- | --- | --- |

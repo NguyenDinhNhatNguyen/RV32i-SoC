@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gls_soc.sh - gate-level simulation of the soc_top netlist with tb_soc -DGLS (VER-07).
 # Called by make gls-soc (server, Xcelium) and make gls-soc-home (Yosys netlist, Icarus).
-# Steps in docs/gls_soc.md.
+# Steps in docs/implementation/gate_level_simulation.md.
 #
 # Environment variables:
 #   SIM         xrun (default) or iverilog
@@ -127,7 +127,7 @@ for p in $progs; do [ -f "$p.tohost" ] || missing="$missing $p"; done
 if [ -n "$missing" ]; then
     echo "ERROR: missing memory images for:$(echo "$missing" | cut -c1-300)"
     echo "       At home: make fw-soc fw-soc-c bench-soc, then make gls-soc-pack and copy the tarball"
-    echo "       to the server (docs/gls_soc.md step 2)."
+    echo "       to the server (docs/implementation/gate_level_simulation.md step 2)."
     exit 1
 fi
 
@@ -157,7 +157,7 @@ if [ -z "${MACRO_MEM:-}" ]; then
            sed -E 's/.*\][[:space:]]*([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*\[[^]]*\]$/\1/' | sort -u)
     if [ "$(echo "$arrs" | grep -c .)" -ne 1 ]; then
         echo "ERROR: cannot tell the word array of $MACRO_V (found: $(echo $arrs))."
-        echo "       Set MACRO_MEM=<array name>, see docs/gls_soc.md."
+        echo "       Set MACRO_MEM=<array name>, see docs/implementation/gate_level_simulation.md."
         exit 1
     fi
     MACRO_MEM=$arrs
@@ -242,7 +242,7 @@ for p in $progs; do
         # Timing check messages of the cell models (setup, hold, recovery, removal, width).
         # Only the ones after the reset release count ("GLS: reset released at <t> PS" of
         # tb_soc). Before it, the netlist settles from X while reset is held, so a check
-        # there is not a real timing path (docs/gls_soc.md section 8).
+        # there is not a real timing path (docs/implementation/gate_level_simulation.md section 8).
         read -r ntv npre < <(LC_ALL=C awk '
             function ps(v, u) { u = toupper(u); return v * (u == "FS" ? 0.001 : u == "NS" ? 1000 : u == "US" ? 1e6 : 1) }
             /GLS: reset released at/ { rel = $5; seen = 1 }

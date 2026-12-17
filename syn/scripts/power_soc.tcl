@@ -1,5 +1,5 @@
 # power_soc.tcl - pre-layout power of the soc_top netlist in Genus (PWR-01).
-# Called once per case by scripts/power_soc.sh (make power-soc), server only. Docs: docs/power_soc.md.
+# Called once per case by scripts/power_soc.sh (make power-soc), server only. Docs: docs/implementation/power_results.md.
 #
 # Environment:
 #   PWR_NETLIST  Genus netlist of soc_top (STA-04)

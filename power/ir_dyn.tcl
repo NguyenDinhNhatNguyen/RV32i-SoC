@@ -8,7 +8,7 @@
 # The PDK has no power-grid (PGV) library of the cells, only celtic/*.cdb. ERA builds its technology data
 # from the QRC tech file and models every cell and the SRAM macro with the "Tech" power-grid view
 # (VDD.pgv_table.rpt), i.e. current sources at the power pins, no intrinsic cell decap. The dynamic drop
-# is therefore on the pessimistic side. First run on route_viaopt of V2-09, 04/12 (docs/ir_drop.md section 10).
+# is therefore on the pessimistic side. First run on route_viaopt of V2-09, 04/12 (docs/implementation/ir_drop.md section 10).
 # Every step is wrapped in catch and logged with "DYN:".
 # Env (set by run_ir_dyn.sh): IR_DB (routed .enc.dat, read only), IR_TECH (QRC tech file), IR_PADS (pad
 #      file of the static run, power/run_ir_act0.1/reports/VDD.pp), IR_PERIOD (ns), IR_ACT (input activity),

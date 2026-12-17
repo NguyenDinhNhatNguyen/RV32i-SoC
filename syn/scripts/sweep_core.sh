@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sweep_core.sh - runs synth_core.tcl at several clock periods to find F_max of rv32_core
-# (server only). Called by make synth-core-sweep, steps in docs/genus_core.md.
+# (server only). Called by make synth-core-sweep, steps in docs/implementation/core_synthesis.md.
 #
 #   PERIODS="20 10 8 6 5"   periods in ns (default)
 #   CG, ENABLE_BTB          passed to synth_core.tcl as in make synth-core

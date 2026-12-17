@@ -1,6 +1,6 @@
 # synth_core.tcl - Genus synthesis of rv32_core alone, same flow as synth_accel.tcl (Lab 01):
 # pre-synthesis checks -> syn_generic/map/opt -> post-synthesis checks -> write files.
-# Run from the repo root on the server: make synth-core (steps in docs/genus_core.md)
+# Run from the repo root on the server: make synth-core (steps in docs/implementation/core_synthesis.md)
 #
 # Environment variables:
 #   CG=0|1          Clock gating (default 1). CG=0 is the baseline for the power comparison
@@ -147,7 +147,7 @@ try_cmd {report_gates                 > $RPT/gates.rpt}
 try_cmd {report_power                 > $RPT/power.rpt}
 if {$CG} { try_cmd {report_clock_gating > $RPT/clock_gating.rpt} }
 
-# One line for sweep_core.sh and docs/genus_core.md
+# One line for sweep_core.sh and docs/implementation/core_synthesis.md
 set wns NA
 try_cmd {set wns [get_db [get_db designs] .slack]}
 set f [open $RPT/run_info.txt w]

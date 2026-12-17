@@ -1,5 +1,5 @@
 // soc_sva.sv - assertions on soc_top, attached with bind, so no RTL file changes.
-// Built into tb_soc by scripts/soc_cov.sh (make cov-soc). Docs: docs/regression.md.
+// Built into tb_soc by scripts/soc_cov.sh (make cov-soc). Docs: docs/verification/regression.md.
 //
 // Six checkers: sys_bus (protocol rules of docs/spec/core.md section 5.1), apb_bridge (APB3),
 // rv32_core, dma_apb, sysctrl_apb and uart_fifo. A violation prints a line "FAIL: SVA <name>",

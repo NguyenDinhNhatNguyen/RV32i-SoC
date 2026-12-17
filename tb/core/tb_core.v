@@ -40,7 +40,7 @@
 // -DGLS_SDF=<file> annotates the netlist with that SDF.
 //
 // At the end the tb prints one "BENCH branch" line: branches and jumps that left EX and how
-// many redirected IF (1 bubble each, a wrong or missing prediction, docs/btb_eval.md).
+// many redirected IF (1 bubble each, a wrong or missing prediction, docs/design/branch_prediction.md).
 // Counted between two "csrr minstret" in WB (the benchmark region of fw/bench), or over the
 // whole run when the program never reads minstret.
 `include "core_tb_map.vh"

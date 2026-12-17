@@ -1,7 +1,7 @@
 # ir_static.tcl - LEC-04/LEC-06: static IR drop of soc_top in Innovus, following Lab 06 section 3.2.
 # Run through power/run_ir.sh (innovus -batch). Reads the routed database, writes only to the run folder.
 # Commands follow the ones that ran on this server in Lab 06 (~/voltus_check.cmd, 20/11 check).
-# Ran on soc_top (pnr/run_soc_p9 route_eco) on 20/11, see docs/ir_drop.md. Every step is wrapped in catch and logged with "IR:".
+# Ran on soc_top (pnr/run_soc_p9 route_eco) on 20/11, see docs/implementation/ir_drop.md. Every step is wrapped in catch and logged with "IR:".
 #
 # Env (set by run_ir.sh): IR_DB (routed .enc.dat), IR_TOP, IR_ACT (activity, Lab scenario A = 0.1,
 # scenario B = 0.5), IR_OUT (report folder), IR_PADS (optional pad file: header "*vsrc_name x y layer_name", then "name x y metalN_conn" per line), IR_PADMODE (xy default, or auto),

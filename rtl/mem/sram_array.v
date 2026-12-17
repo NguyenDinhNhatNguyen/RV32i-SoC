@@ -4,7 +4,7 @@
 // Active-high interface, synchronous read: rdata arrives the cycle after en && !we.
 // The high address bits select a macro, and only the selected macro has CEN = 0. The Q
 // mux uses the select bits latched in the read cycle, because Q appears one cycle later
-// (docs/macro_notes.md section 3.1).
+// (docs/design/sram_macro_flow.md section 3.1).
 // rdata is valid only in the cycle right after a read, and users must account for that.
 
 module sram_array #(

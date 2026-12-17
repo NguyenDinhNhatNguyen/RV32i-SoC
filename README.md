@@ -15,9 +15,9 @@ A RISC-V SoC with a 3-stage RV32IM core, 32 KB of SRAM hard macros, a 4x4 systol
 | Area | Die 450 x 450.68 um (0.2028 mm2), standard cells 87,000.7 um2 (84.8 kGE), 8 SRAM macros 64,000 um2 |
 | Performance | CoreMark 3.210 per MHz, CPI 1.128, 132.9 MIPS, 656 MIPS/mm2 |
 | Energy per instruction | 15.85 pJ (CoreMark, 10 ns clock, SDF SAIF). Measured at 150 MHz: 2.097 mW, 15.77 pJ |
-| Verification | riscv-tests 472/472, UVM environment for the accelerator APB interface, `soc_top` code coverage in [docs/regression.md](docs/regression.md) |
+| Verification | riscv-tests 472/472, UVM environment for the accelerator APB interface, `soc_top` code coverage in [docs/verification/regression.md](docs/verification/regression.md) |
 
-Known limits: skew 175 ps at the slow corner, thin timing margin, SRAM timing only at the typical corner, two-core option not signed off. Details in [docs/eva05_eval.md](docs/eva05_eval.md) and [docs/ban_giao_s63eco3](docs/ban_giao_s63eco3).
+Known limits: skew 175 ps at the slow corner, thin timing margin, SRAM timing only at the typical corner, two-core option not signed off. Details in [docs/evaluation/evaluation.md](docs/evaluation/evaluation.md) and [docs/final_results](docs/final_results).
 
 ## Architecture
 
@@ -66,7 +66,7 @@ make regress                                 # full regression
 
 Wave viewing: `scripts/eda.sh wave` opens GTKWave on the VNC desktop. Stop the container with `scripts/eda.sh stop`. If the clone is missing submodules run `git submodule update --init --recursive`.
 
-The Cadence tools (Genus, Conformal, Innovus, Tempus, Voltus, Pegasus) are available only on the university server. Flow notes are in [docs/flow_notes.md](docs/flow_notes.md).
+The Cadence tools (Genus, Conformal, Innovus, Tempus, Voltus, Pegasus) are available only on the university server. Flow notes are in [docs/implementation/flow_guide.md](docs/implementation/flow_guide.md).
 
 ## Repository layout
 

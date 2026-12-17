@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate docs/figures/accel_breakdown.svg (cycles of one 4x4 block on the accelerator).
 
-Numbers are copied from docs/bench_soc.md (section Speedup accelerator). Edit them here and rerun:
+Numbers are copied from docs/evaluation/benchmarks.md (section Speedup accelerator). Edit them here and rerun:
     python3 docs/figures/accel_breakdown.py
 Labels stay in Vietnamese because the figure goes into the report.
 """

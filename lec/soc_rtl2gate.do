@@ -13,7 +13,7 @@ set dofile abort off
 
 read library -both ~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v
 
-// SRAM macro (8 instances of sram_2k_macro), docs/macro_notes.md 3.3: the macro is a black box on
+// SRAM macro (8 instances of sram_2k_macro), docs/design/sram_macro_flow.md 3.3: the macro is a black box on
 // both sides. It must be declared BEFORE read design: the 13/11 check run on the server showed
 // read design failing with "Module 'sram_2k_macro' is referenced but not defined", and add black
 // box after read design then found no design ("Golden does not exist").

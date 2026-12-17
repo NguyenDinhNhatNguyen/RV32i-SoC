@@ -1,6 +1,6 @@
 # Tempus trước layout của netlist V2 (09/12, Phát, V2-12)
 
-Tempus 4 view (`VIEWS=cross`), clock lý tưởng, SDC là `soc_run.sdc` của từng lần Genus (6,667 ns). Phân tích ở `docs/sta_results.md` mục 10.2.
+Tempus 4 view (`VIEWS=cross`), clock lý tưởng, SDC là `soc_run.sdc` của từng lần Genus (6,667 ns). Phân tích ở `docs/implementation/timing_results.md` mục 10.2.
 
 | Thư mục | Netlist | Setup | Hold | Recovery | Removal |
 | --- | --- | --- | --- | --- | --- |

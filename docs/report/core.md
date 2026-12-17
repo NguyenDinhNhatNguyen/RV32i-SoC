@@ -4,9 +4,9 @@
 
 Quy ước dẫn nguồn:
 
-- "Dx" là quyết định trong `docs/core_decisions.md`.
+- "Dx" là quyết định trong `docs/design/core_decisions.md`.
 - "mục x.y" là mục trong `docs/spec/core.md`.
-- D-041 và `docs/btb_eval.md` đã merge vào main, mặc định `ENABLE_BTB=1`, nhóm đã chốt bật ngày 07/11. Mục X.8 dẫn số từ đó.
+- D-041 và `docs/design/branch_prediction.md` đã merge vào main, mặc định `ENABLE_BTB=1`, nhóm đã chốt bật ngày 07/11. Mục X.8 dẫn số từ đó.
 
 ## X.1 Mục tiêu và ISA
 
@@ -53,7 +53,7 @@ Các điểm chính:
 
 ## X.3 Các quyết định chính
 
-Chọn 10 quyết định ảnh hưởng nhiều nhất tới CPI, timing và tính đúng. Danh sách đầy đủ ở `docs/core_decisions.md`.
+Chọn 10 quyết định ảnh hưởng nhiều nhất tới CPI, timing và tính đúng. Danh sách đầy đủ ở `docs/design/core_decisions.md`.
 
 | # | Quyết định | Lý do | Phương án đã loại |
 | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ Chọn 10 quyết định ảnh hưởng nhiều nhất tới CPI, timing và t�
 
 Hai quyết định nhỏ hơn nhưng đáng nêu trong báo cáo:
 
-- **D-035:** mtval của EBREAK = PC, để khớp Spike trong riscv-arch-test (`docs/riscof.md`).
+- **D-035:** mtval của EBREAK = PC, để khớp Spike trong riscv-arch-test (`docs/verification/riscof.md`).
 - **D-037:** nửa cao của `mcycle` và `minstret` có enable riêng, khoảng 58 flop ít nhận clock hơn mỗi chu kỳ (ước lượng tay, `docs/timing_core.md`).
 - **D-038:** forward MIE và mie cho kiểm tra ngắt, thay cho luật chặn ngắt của quyết định 8. Xem mục X.4.
 
@@ -118,11 +118,11 @@ Bài học: test đơn vị và test assembly chỉ kiểm điều người vi�
 - **Thức khi `(mip & mie) != 0`**, không xét mstatus.MIE, đúng đặc tả. MIE=1 thì ngắt được nhận ở lệnh kế với mepc = PC(WFI)+4. MIE=0 thì chạy tiếp lệnh sau WFI. Vòng chờ ở trên dùng đúng trường hợp MIE=0 này.
 - **Ngắt đã chờ sẵn thì không ngủ** (D-038). Nếu `(mip & mie) != 0` lúc WFI ở WB thì WFI chỉ chuyển hướng tới PC+4, 0 chu kỳ ngủ. Nếu MIE=1 và ngắt đã chờ khi WFI còn ở EX thì chính WFI bị ngắt, mepc = PC(WFI).
 - `ENABLE_WFI_SLEEP=0`: WFI là NOP. Cả hai cấu hình chạy cùng bộ test `wfi`, `wfi_pending`, `irq`.
-- Số liệu (test `wfi`, nominal): với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 cùng test chạy 625 lệnh trong 954 chu kỳ (`docs/riscv-tests-status.md`). Công suất polling so với WFI: [CHỜ GENUS].
+- Số liệu (test `wfi`, nominal): với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 cùng test chạy 625 lệnh trong 954 chu kỳ (`docs/verification/regression.md`). Công suất polling so với WFI: [CHỜ GENUS].
 
 ## X.5 Bootloader UART (D-039, D-040)
 
-Boot ROM 1 KB (256 word) ở 0x0001_0000 là reset vector của core. Bootloader trong ROM nhận chương trình qua UART, ghi từng segment vào IMEM hoặc DMEM qua cổng dữ liệu rồi nhảy tới entry. Không cần sửa `soc_top`, vì IMEM ghi được từ cổng dữ liệu (`docs/boot.md`).
+Boot ROM 1 KB (256 word) ở 0x0001_0000 là reset vector của core. Bootloader trong ROM nhận chương trình qua UART, ghi từng segment vào IMEM hoặc DMEM qua cổng dữ liệu rồi nhảy tới entry. Không cần sửa `soc_top`, vì IMEM ghi được từ cổng dữ liệu (`docs/design/boot_rom_and_loader.md`).
 
 ![Sơ đồ trạng thái bootloader](../figures/boot_fsm.svg)
 
@@ -169,7 +169,7 @@ Mọi số nhiều byte là little endian, UART 8N1.
 - ROM: **143 / 256 word** (572 byte, 56%). `scripts/gen_boot_rom.py` báo lỗi nếu vượt 256 word.
 - CRC-32 tính từng bit, chỉ tốn 9 lệnh. Mỗi byte xử lý trong khoảng 100 chu kỳ, nhỏ hơn nhiều so với 4 320 chu kỳ của một byte ở 115200 baud và 50 MHz.
 
-Ở 115200 baud mỗi byte mất 86,8 µs. Mỗi gói thêm 17 byte (SYNC, header, CRC), cả luồng thêm 1 byte MAGIC (`docs/boot.md` mục 6).
+Ở 115200 baud mỗi byte mất 86,8 µs. Mỗi gói thêm 17 byte (SYNC, header, CRC), cả luồng thêm 1 byte MAGIC (`docs/design/boot_rom_and_loader.md` mục 6).
 
 | Chương trình | Byte truyền | Thời gian |
 | --- | ---: | ---: |
@@ -200,7 +200,7 @@ Kiểm chứng theo 5 lớp, từ khối nhỏ tới bằng chứng tuân thủ 
 
 ### Test assembly trên `tb_core` (`make fw-core`)
 
-- 7 bài trong `fw/tests/asm/`: `smoke`, `hazard`, `trap`, `irq`, `wfi`, `muldiv` (`docs/riscv-tests-status.md`) và `wfi_pending` (D-038).
+- 7 bài trong `fw/tests/asm/`: `smoke`, `hazard`, `trap`, `irq`, `wfi`, `muldiv` (`docs/verification/regression.md`) và `wfi_pending` (D-038).
 - Chạy với 4 cấu hình `M<ENABLE_M>W<ENABLE_WFI_SLEEP>`, mỗi cấu hình 4 chế độ. Tổng 112/112 (96/96 trước D-038, D-033).
 - `tb_core` kiểm giao thức bus: yêu cầu giữ nguyên khi `ready=0`, không có yêu cầu thứ hai khi còn phản hồi chờ, không X trên valid, địa chỉ, dữ liệu ghi và rd (D-017).
 - Chế độ nominal bật `+strict_timing`: tb tự tính số bubble đúng (1 sau nhánh nhảy, 2 sau chuyển hướng WB, 1 sau truy cập dữ liệu vào IMEM, 1 cho MUL, 33 cho DIV) và báo lỗi nếu lệch. Đây là bằng chứng không có stall load-use và load liên tiếp mỗi chu kỳ (D-017, D-028, D-033).
@@ -220,12 +220,12 @@ Lỗi chỉ lộ khi bus chậm (thanh ghi giữ lệnh, chuyển hướng khi �
 ### riscv-tests (`make isa-core`)
 
 - Submodule `fw/riscv-tests` ghim commit `3df703cd52d5`, env `p`, không sửa file nào (D-029).
-- Đạt rv32ui-p 41/41, rv32mi-p 14/14, rv32um-p 8/8. Tổng 472/472 lần chạy (cấu hình M0W0 và M1W1, 4 chế độ) (`docs/riscv-tests-status.md`).
+- Đạt rv32ui-p 41/41, rv32mi-p 14/14, rv32um-p 8/8. Tổng 472/472 lần chạy (cấu hình M0W0 và M1W1, 4 chế độ) (`docs/verification/regression.md`).
 - Loại 3 test có lý do: `rv32ui-p-ma_data` (cần load/store lệch chạy đúng), `rv32mi-p-breakpoint` (cần debug trigger), `rv32mi-p-pmpaddr` (cần PMP).
 
 ### riscv-arch-test so với Spike (`make arch-core`)
 
-- riscv-arch-test 3.10.0 qua RISCOF 1.25.3, tham chiếu Spike 1.1.1-dev (`docs/riscof.md`).
+- riscv-arch-test 3.10.0 qua RISCOF 1.25.3, tham chiếu Spike 1.1.1-dev (`docs/verification/riscof.md`).
 
 | Cấu hình | Số test | Passed | Failed |
 | --- | ---: | ---: | ---: |
@@ -233,7 +233,7 @@ Lỗi chỉ lộ khi bus chậm (thanh ghi giữ lệnh, chuyển hướng khi �
 | M1W1 (ENABLE_M=1) | 63 | 63 | 0 |
 
 - Lần chạy đầu lệch 2 test. `privilege/ebreak` do mtval (sửa RTL, D-035). `privilege/misalign-jal-01` chỉ do khác địa chỉ nạp (dời IMEM của tb_core lên 0x8000_0000, không đụng RTL).
-- 41 test `pmp32` bị lọc vì cần S/U-mode và PMP, RISCOF không loại được bằng ISA yaml (`docs/riscof.md`).
+- 41 test `pmp32` bị lọc vì cần S/U-mode và PMP, RISCOF không loại được bằng ISA yaml (`docs/verification/riscof.md`).
 
 ### Cấy lỗi (kiểm độ nhạy của testbench)
 
@@ -254,7 +254,7 @@ Thay đổi bộ đếm của D-037 được chứng minh tương đương với
 
 ### Kiểm tra trên netlist ở trường (LEC, GLS, 30/10)
 
-Netlist Genus của `rv32_core` (`ENABLE_M=1`, BTB 8 entry) được kiểm bằng hai cách bổ sung cho nhau (`docs/genus_core.md` mục 6, D-042):
+Netlist Genus của `rv32_core` (`ENABLE_M=1`, BTB 8 entry) được kiểm bằng hai cách bổ sung cho nhau (`docs/implementation/core_synthesis.md` mục 6, D-042):
 
 - **LEC** (Conformal 24.1, không có license Ultra): 2199 Equivalent, 0 Non-equivalent, 68 Abort. Mapping đủ: 2163 DFF ở RTL bằng ở netlist, cộng 58 latch ICG unreachable. 68 điểm abort là DFF thuộc khối nhân và chia 32×32, không chứng minh được khi thiếu analyze datapath của Ultra. Để key point khớp 1:1, Genus được dặn giữ mọi flop (không gộp flop, không bỏ flop hằng).
 - **GLS** (Xcelium 24.03): `tb_core -DGLS` chạy 49/49 bài rv32ui và rv32um PASS trên netlist kèm SDF, clock 20 ns. Các bài rv32um kiểm chức năng của khối nhân và chia mà LEC để abort.
@@ -263,7 +263,7 @@ Netlist Genus của `rv32_core` (`ENABLE_M=1`, BTB 8 entry) được kiểm bằ
 
 ### Trên `tb_core` (không wait state)
 
-Đo trên `tb_core`, bộ nhớ không wait state, GCC 13.2 `-O2`, số chu kỳ và số lệnh lấy từ `mcycle` và `minstret` trong vùng đo (`docs/bench_core.md`, commit core 2193cd1).
+Đo trên `tb_core`, bộ nhớ không wait state, GCC 13.2 `-O2`, số chu kỳ và số lệnh lấy từ `mcycle` và `minstret` trong vùng đo (`docs/evaluation/benchmarks.md`, commit core 2193cd1).
 
 | Benchmark | Cấu hình | Chu kỳ | Lệnh | CPI | Hiệu năng |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -275,9 +275,9 @@ Netlist Genus của `rv32_core` (`ENABLE_M=1`, BTB 8 entry) được kiểm bằ
 Nhận xét:
 
 - CPI từ 1,155 tới 1,226. Phần trên 1 đến từ phạt nhánh 1 chu kỳ, chuyển hướng WB 2 chu kỳ và dừng chờ M-unit ở bản rv32im. Không có stall load-use.
-- RV32M làm CoreMark nhanh gấp khoảng 2,5 lần vì phần ma trận nhân nhiều (`docs/bench_core.md`).
-- Dhrystone ra cùng số chu kỳ ở hai cấu hình là trùng hợp. Bản rv32im ít lệnh hơn nhưng dừng chờ DIV 33 chu kỳ (`docs/bench_core.md`).
-- WFI (test `wfi`, nominal): với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 cùng test chạy 625 lệnh trong 954 chu kỳ (`docs/riscv-tests-status.md`).
+- RV32M làm CoreMark nhanh gấp khoảng 2,5 lần vì phần ma trận nhân nhiều (`docs/evaluation/benchmarks.md`).
+- Dhrystone ra cùng số chu kỳ ở hai cấu hình là trùng hợp. Bản rv32im ít lệnh hơn nhưng dừng chờ DIV 33 chu kỳ (`docs/evaluation/benchmarks.md`).
+- WFI (test `wfi`, nominal): với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 cùng test chạy 625 lệnh trong 954 chu kỳ (`docs/verification/regression.md`).
 
 So sánh sơ bộ với PicoRV32 cùng script Yosys (`docs/yosys_compare.md`):
 
@@ -291,7 +291,7 @@ Bảng này chưa công bằng: hai core khác tính năng CSR và giao diện b
 
 ### Trên `soc_top` (SRAM macro, bus, APB)
 
-Cùng mã nguồn và cờ dịch, chạy trên `tb/soc/tb_soc.v` bằng `make bench-soc`. Bản rv32i chạy trên ENABLE_M=0, bản rv32im trên ENABLE_M=1, cả hai có ENABLE_WFI_SLEEP=1. Module theo dõi `scripts/bench_soc_mon.v` đếm chu kỳ dừng bus, số lệnh SB/SH, số lần lấy lệnh bị chặn và số truy cập APB trong vùng đo (`docs/bench_soc.md`).
+Cùng mã nguồn và cờ dịch, chạy trên `tb/soc/tb_soc.v` bằng `make bench-soc`. Bản rv32i chạy trên ENABLE_M=0, bản rv32im trên ENABLE_M=1, cả hai có ENABLE_WFI_SLEEP=1. Module theo dõi `scripts/bench_soc_mon.v` đếm chu kỳ dừng bus, số lệnh SB/SH, số lần lấy lệnh bị chặn và số truy cập APB trong vùng đo (`docs/evaluation/benchmarks.md`).
 
 | Benchmark | Cấu hình | Chu kỳ `tb_core` | Chu kỳ `soc_top` | Lệnh | CPI `tb_core` | CPI `soc_top` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -322,7 +322,7 @@ Hai bản tự kiểm kết quả đúng (CRC của CoreMark, giá trị cuối 
 
 ### Speedup accelerator
 
-Bài toán `fw/bench/accel_bench.c`: C = A × B với A, B là ma trận 16 × 16 int8 có dấu, C int32. Bản `sw` là 3 vòng `for` bằng C. Bản `poll` và `irq` chia thành khối 4 × 4, mỗi khối C cộng dồn 4 phép nhân khối trên accelerator, tổng 64 phép nhân khối. Bản `irq` chờ bằng WFI, ngắt đi qua IRQC. Hai bản accelerator cho kết quả giống hệt bản phần mềm (so cả 256 phần tử), bản `irq` nhận đúng 64 ngắt (`docs/bench_soc.md`).
+Bài toán `fw/bench/accel_bench.c`: C = A × B với A, B là ma trận 16 × 16 int8 có dấu, C int32. Bản `sw` là 3 vòng `for` bằng C. Bản `poll` và `irq` chia thành khối 4 × 4, mỗi khối C cộng dồn 4 phép nhân khối trên accelerator, tổng 64 phép nhân khối. Bản `irq` chờ bằng WFI, ngắt đi qua IRQC. Hai bản accelerator cho kết quả giống hệt bản phần mềm (so cả 256 phần tử), bản `irq` nhận đúng 64 ngắt (`docs/evaluation/benchmarks.md`).
 
 | Cấu hình | sw (chu kỳ) | poll | irq | Speedup poll | Speedup irq |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -361,7 +361,7 @@ Giới hạn đo: mô phỏng RTL bằng Icarus, chưa tính trễ thật của 
 
 ## X.8 Khám phá dự đoán nhánh (D-041)
 
-Dự đoán nhánh là một điểm cộng nhóm chọn trong `docs/spec/requirements.md`. Core gốc đoán luôn không nhảy, mỗi lệnh nhảy mất 1 chu kỳ, và đây là phần lớn số bubble ở Dhrystone và CoreMark. Hai phương án được thử qua tham số `ENABLE_BTB` của `rv32_core` (số liệu ở `docs/btb_eval.md`):
+Dự đoán nhánh là một điểm cộng nhóm chọn trong `docs/spec/requirements.md`. Core gốc đoán luôn không nhảy, mỗi lệnh nhảy mất 1 chu kỳ, và đây là phần lớn số bubble ở Dhrystone và CoreMark. Hai phương án được thử qua tham số `ENABLE_BTB` của `rv32_core` (số liệu ở `docs/design/branch_prediction.md`):
 
 | `ENABLE_BTB` | Phương án | Cách làm |
 | --- | --- | --- |
@@ -472,7 +472,7 @@ Lịch sử số liệu (cùng flow, khác phiên bản, không so trực tiếp
 
 Điền bằng `scripts/ppa_table.py` từ report trong `appendix/` (STA-04). Mọi ô [CHỜ GENUS] là số chưa có.
 
-Đã có từ lần Genus `soc_top` của Phát ngày 29/10: đường găng dài 17,57 ns, từ CLK của macro IMEM qua ALU tới `if_pc_q[31]`, slack +2,18 ns ở chu kỳ 20 ns, F_max khoảng 57 MHz (`docs/sta_results.md`). Đây là đường so sánh nhánh rồi chuyển hướng PC. Đây là số khi Genus chỉ cần đạt 20 ns. Lần quét chu kỳ 30–31/10 (`docs/sta_results.md` mục 4) cho F_max sau tổng hợp khoảng 200 MHz: 5 ns đạt, 4 ns thiếu 0,69 ns. Đường găng vẫn từ macro qua so sánh nhánh tới `if_pc_q`, riêng ở 8 ns là bộ nhân `u_muldiv`. Đều là số sau tổng hợp, chưa có delay dây. Số này là của cả SoC sau tổng hợp, chưa phải số của lõi đứng riêng hay sau route, nên chưa điền vào bảng.
+Đã có từ lần Genus `soc_top` của Phát ngày 29/10: đường găng dài 17,57 ns, từ CLK của macro IMEM qua ALU tới `if_pc_q[31]`, slack +2,18 ns ở chu kỳ 20 ns, F_max khoảng 57 MHz (`docs/implementation/timing_results.md`). Đây là đường so sánh nhánh rồi chuyển hướng PC. Đây là số khi Genus chỉ cần đạt 20 ns. Lần quét chu kỳ 30–31/10 (`docs/implementation/timing_results.md` mục 4) cho F_max sau tổng hợp khoảng 200 MHz: 5 ns đạt, 4 ns thiếu 0,69 ns. Đường găng vẫn từ macro qua so sánh nhánh tới `if_pc_q`, riêng ở 8 ns là bộ nhân `u_muldiv`. Đều là số sau tổng hợp, chưa có delay dây. Số này là của cả SoC sau tổng hợp, chưa phải số của lõi đứng riêng hay sau route, nên chưa điền vào bảng.
 
 | Chỉ số | ENABLE_M=0 | ENABLE_M=1 |
 | --- | --- | --- |
@@ -500,14 +500,14 @@ BTB đã chốt bật (mục X.8), nên bảng này lấy số của cấu hình
 
 ## X.10 Giới hạn đã biết
 
-- **Không hỗ trợ truy cập lệch bằng phần cứng.** Load, store lệch gây trap (mục 4.1). Vì vậy `rv32ui-p-ma_data` bị loại (`docs/riscv-tests-status.md`).
-- **Chỉ M-mode.** Không có S/U-mode, PMP, debug trigger. Loại `rv32mi-p-breakpoint`, `rv32mi-p-pmpaddr` và 41 test `pmp32` (`docs/riscof.md`).
+- **Không hỗ trợ truy cập lệch bằng phần cứng.** Load, store lệch gây trap (mục 4.1). Vì vậy `rv32ui-p-ma_data` bị loại (`docs/verification/regression.md`).
+- **Chỉ M-mode.** Không có S/U-mode, PMP, debug trigger. Loại `rv32mi-p-breakpoint`, `rv32mi-p-pmpaddr` và 41 test `pmp32` (`docs/verification/riscof.md`).
 - **CSR ngoài bảng mục 4.7 là illegal** (mstatush, mcounteren, mcountinhibit...) (D-022).
 - **Ngắt lặp quá nhanh làm phép chia không bao giờ xong.** Ngắt được nhận giữa phép chia và phép chạy lại sau MRET. Nếu ngắt tới nhanh hơn khoảng 34 chu kỳ cộng thời gian trình xử lý thì phép chia không kết thúc. Ngắt của Timer, UART, GPIO chậm hơn nhiều nên chấp nhận (D-032).
 - **Nhảy tới đúng PC+4 vẫn mất 1 chu kỳ**, vì không so sánh đích để giữ đường găng ngắn (D-014).
 - **Khi WB chờ mà EX trống, IF vẫn dừng**, mất tối đa 1 chu kỳ (D-014).
 - **SB/SH tốn thêm 1 chu kỳ trên `soc_top`** vì macro SRAM không có chân ghi byte (mục 5.1 luật 6). Dhrystone chậm 4,9%, CoreMark 0,1 đến 0,3% (mục X.7). Đọc dữ liệu vào IMEM còn chiếm cổng lấy lệnh, benchmark hiện tại không gặp vì `.rodata` ở DMEM.
-- **CoreMark bản rv32i chỉ dư khoảng 1,4 KB IMEM** ở cấu hình 16 KB của tb_core (`docs/bench_core.md`).
+- **CoreMark bản rv32i chỉ dư khoảng 1,4 KB IMEM** ở cấu hình 16 KB của tb_core (`docs/evaluation/benchmarks.md`).
 - **mcause giữ nguyên giá trị đã ghi.** Lệnh CSR ghi mcause thì phần cứng giữ bit 31 và 5 bit thấp đúng như đã ghi, kể cả mã không hỗ trợ như 31. Bit 30 đến 5 luôn đọc 0 (`rtl/core/rv32_csr.v:256-257`, đọc ở dòng 139). Trường này là WLRL, đặc tả cấm phần mềm ghi mã không hợp lệ và cho phần cứng đọc ra giá trị bất kỳ, nên cách làm này đúng chuẩn. Comment ở `rv32_csr.v:68` ghi "keeps only legal codes (0..11)" là sai, nhưng không sửa vì RTL đã freeze. Test `csr_edge` kiểm hành vi này (mục X.11).
 - **Tràn nửa thấp của `minstret`** chỉ được kiểm bằng chứng minh hình thức, không có test mô phỏng (cần 2^32 lệnh). Tràn của `mcycle` có test (`trap.S` test 83, 84) (`docs/timing_core.md`).
 - **`wb_instr_q` (32 bit) nạp mỗi lệnh** dù chỉ cần cho lệnh CSR và mtval của illegal. Chưa chặn vì `tb_core` dùng nó để in vết (`docs/timing_core.md`, D-037).
@@ -523,29 +523,29 @@ Các mục trên tả lõi của V1. Mục này tả phần lõi và phần hai 
 Quy ước dẫn nguồn thêm cho mục này:
 
 - "map mục x" là `docs/spec/v2_map.md`, "periph mục x" là `docs/spec/periph.md`, "core5 mục x" là `docs/spec/core5.md`.
-- "dual mục x" là `docs/v2_dual_test.md`, "flags mục x" là `docs/v2_bench_flags.md`, "bench" là `docs/bench_soc.md`.
+- "dual mục x" là `docs/verification/dual_core_tests.md`, "flags mục x" là `docs/evaluation/benchmark_flags.md`, "bench" là `docs/evaluation/benchmarks.md`.
 - "Chạy lại" là lần chạy tại `fbf81ab`, GCC 13.2.0, Icarus Verilog 12.0, Verilator 5.020, ngày 08/12.
 
 Lõi 1 là lõi chính (hart 0), lõi 2 là lõi thêm vào (hart 1).
 
 ### Cấu hình lõi
 
-Lõi nộp là lõi 3 tầng `rv32_core`, RV32IM + Zicsr, BTB 8 entry (D-041, `docs/sta_results.md` mục 8.4). Lõi 5 tầng `rv32_core5` là phần mở rộng, chỉ build khi `CORE5=1` (`docs/sta_results.md` mục 8.4).
+Lõi nộp là lõi 3 tầng `rv32_core`, RV32IM + Zicsr, BTB 8 entry (D-041, `docs/implementation/timing_results.md` mục 8.4). Lõi 5 tầng `rv32_core5` là phần mở rộng, chỉ build khi `CORE5=1` (`docs/implementation/timing_results.md` mục 8.4).
 
 | Tham số | Bản nộp | Giá trị khác | Nguồn |
 | --- | --- | --- | --- |
 | `CORE5` | 0, lõi 3 tầng | 1, lõi 5 tầng `rv32_core5` | `Makefile`, `rtl/bus/soc_top.v` |
 | `ENABLE_M` | 1, có RV32M | 0, chỉ RV32I | `rtl/bus/soc_top.v`, D-031 |
 | `ENABLE_WFI_SLEEP` | 1 | 0, WFI là NOP | `rtl/bus/soc_top.v`, D-025 |
-| `ENABLE_BTB`, `BTB_ENTRIES` | 1 và 8 | Mục X.8 | D-041, V2-21 (`docs/v2_btb_eval.md` mục 4) |
+| `ENABLE_BTB`, `BTB_ENTRIES` | 1 và 8 | Mục X.8 | D-041, V2-21 (`docs/design/branch_prediction.md` mục 4) |
 | `RESET_PC` của lõi 1 | `0x0001_0000`, boot ROM | | Mục X.1 |
 | `CORE1` | Mặc định 0 | 1, thêm lõi 2 (V2-26) | map mục 7.1 |
 | `EXTRA` | 0 | 1, bật cả 3 khối mở rộng | map mục 9 |
 
 - Layout cuối dùng 1 lõi (chốt 12/12). RTL hai lõi giữ làm phần mở rộng, layout hai lõi V2-30 đã huỷ.
 - Lõi 5 tầng mặc định có BTB 16 entry, RAS 4 entry, `LOAD_FWD=1`, `MEM_OVERLAP=0`, `ENABLE_HPM=0` (core5 mục 4 và 8).
-- Lý do giữ lõi 3 tầng: với CoreMark rv32im, lõi 5 tầng chạy 1 100 950 chu kỳ so với 934 641, gấp 1,178 lần (`docs/v2_cpi_estimate.md` mục 8). Tần số tăng thêm không bù được phần này (`docs/sta_results.md` mục 8.4).
-- Lõi 5 tầng mất thêm chu kỳ ở ba chỗ: chuyển hướng tốn 3 chu kỳ thay vì 1, load-use, và truy cập bộ nhớ liền nhau khi `MEM_OVERLAP=0` (V2-05, `docs/v2_hpm.md` mục 3 và 4).
+- Lý do giữ lõi 3 tầng: với CoreMark rv32im, lõi 5 tầng chạy 1 100 950 chu kỳ so với 934 641, gấp 1,178 lần (`docs/v2_cpi_estimate.md` mục 8). Tần số tăng thêm không bù được phần này (`docs/implementation/timing_results.md` mục 8.4).
+- Lõi 5 tầng mất thêm chu kỳ ở ba chỗ: chuyển hướng tốn 3 chu kỳ thay vì 1, load-use, và truy cập bộ nhớ liền nhau khi `MEM_OVERLAP=0` (V2-05, `docs/design/performance_counters.md` mục 3 và 4).
 
 ### Hai lõi (`CORE1=1`, V2-26, V2-28)
 
@@ -590,11 +590,11 @@ Lõi 2 cùng loại với lõi 1. Với `CORE1=0`, khe APB 11 trả lỗi bus v�
 | `make regress` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `133ae0b`, 10/12 (e) |
 | `make regress CORE5=1` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `31de447`, 09/12 (d) |
 | `make regress EXTRA=1` | 17 target pass, 0 fail, 0 skip | Chạy lại tại `82371ba`, 09/12 (d) |
-| `make trace-core` (lõi 3 tầng so với lõi 5 tầng) | 1 140 PASS, 0 FAIL | V2-11, `docs/v2_trace_cmp.md` mục 3 |
+| `make trace-core` (lõi 3 tầng so với lõi 5 tầng) | 1 140 PASS, 0 FAIL | V2-11, `docs/verification/trace_comparison.md` mục 3 |
 
 Các bài skip không được chọn khi build, không phải chạy rồi bỏ qua (`Makefile`):
 
-- (a) `rv32ui-p-ma_data`, `rv32mi-p-breakpoint`, `rv32mi-p-pmpaddr`, lý do ở `docs/riscv-tests-status.md`.
+- (a) `rv32ui-p-ma_data`, `rv32mi-p-breakpoint`, `rv32mi-p-pmpaddr`, lý do ở `docs/verification/regression.md`.
 - (b) 8 bài `dual_*` ở 2 cấu hình (16 lượt) cần `CORE1=1`. `dma` và `dma_edge` không chạy ở M0W0 (2 lượt) vì cấu hình này không có DMA.
 - (c) `dual_boot` cần `CORE1=1`. `secboot_ok` và `secboot_bad` cần khối SHA-256 (`EXTRA=1`).
 - (d) Cùng GCC 13.2.0, Icarus Verilog 12.0, Verilator 5.020. `82371ba` chỉ khác `31de447` ở `docs/`, `appendix/` và `README.md`, không đổi RTL, test hay firmware. Lần chạy là ở `3121d21`, commit này đổi hash thành `82371ba` khi rebase lên `origin/main`. Với `EXTRA=1`, `sim-boot` có chạy `secboot_ok` và `secboot_bad`.
@@ -659,7 +659,7 @@ Ba khối này **mặc định tắt**. Bật cả ba bằng `EXTRA=1`, hoặc b
 | Khối | Địa chỉ | Khe APB | Bit IRQC | Define bật | Việc | Chi tiết |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | `ipc_fifo_apb` | `0x2000_A000` | 12 | 7 | `SOC_HAS_IPC_FIFO` | Hàng đợi 4 word giữa hai lõi, có ngắt ngưỡng | periph mục 14 |
-| `sha256_apb` | `0x2000_B000` | 13 | 8 | `SOC_HAS_SHA256` | Băm SHA-256, dùng cho secure boot | periph mục 15, `docs/boot.md` mục 9 |
+| `sha256_apb` | `0x2000_B000` | 13 | 8 | `SOC_HAS_SHA256` | Băm SHA-256, dùng cho secure boot | periph mục 15, `docs/design/boot_rom_and_loader.md` mục 9 |
 | `pmu_apb` | `0x2000_C000` | 14 | Không có | `SOC_HAS_PMU` | Tắt hai khối trên bằng enable, đếm chu kỳ ngủ WFI của lõi 1 | periph mục 16 |
 
 - Mặc định `SOC_APB_N = 12`, `SOC_IRQ_N = 7`. Khi `EXTRA=1` là 15 và 9 (`rtl/bus/soc_map.vh`).

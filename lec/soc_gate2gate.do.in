@@ -6,7 +6,7 @@
 set dofile abort off
 
 read library -both ~/PDK_GPDK45/lib/slow_vdd1v0_basiccells.v
-// sram_2k_macro is a black box on both sides (same as LEC-01/02, docs/lec_soc.md section 1).
+// sram_2k_macro is a black box on both sides (same as LEC-01/02, docs/implementation/equivalence_checking.md section 1).
 // The undef mode black-boxes ANY undefined module, so report black box below must list
 // sram_2k_macro and nothing else (a filler or other physical cell would show up here).
 set undefined cell black_box -noascend -both

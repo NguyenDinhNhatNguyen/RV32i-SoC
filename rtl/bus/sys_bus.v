@@ -2,7 +2,7 @@
 `default_nettype none
 // sys_bus - SoC valid/ready interconnect (RTL-03).
 // Protocol: docs/spec/core.md section 5.1. Address map: rtl/bus/soc_map.vh.
-// Timing diagrams: docs/timing_bus.md. Design notes: docs/bus_mem.md.
+// Timing diagrams: docs/timing_bus.md. Design notes: docs/design/bus_and_memory.md.
 //
 // Masters: N_MASTER ports (1 is the core data port, 2 with DMA), round-robin
 // arbitration. Slaves: the IMEM data port (imem_port), DMEM (sram_wrap), the APB

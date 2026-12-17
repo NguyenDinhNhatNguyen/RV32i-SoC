@@ -141,7 +141,7 @@ clean:
 	rm -rf tb/unit/out syn/run* pnr/run*
 
 # ---------------------------------------------------------------------------
-# RV32I core (Nhan). Spec: docs/spec/core.md, decisions: docs/core_decisions.md
+# RV32I core (Nhan). Spec: docs/spec/core.md, decisions: docs/design/core_decisions.md
 # Runs at home (Icarus, Verilator, riscv gcc). Results in tb/unit/out/core and tb/core/out (ignored).
 #   make lint-core                 Verilator -Wall on each module in rtl/core, 0 warnings
 #   make unit-core                 every tb/unit/tb_rv32_*.v (TB=tb_rv32_alu runs one)
@@ -156,7 +156,7 @@ PLUSARGS  ?=
 TB        ?=
 T         ?=
 
-# Branch prediction (docs/btb_eval.md). The RTL default is BTB=1 (8-entry BTB). BTB=0 (none) or
+# Branch prediction (docs/design/branch_prediction.md). The RTL default is BTB=1 (8-entry BTB). BTB=0 (none) or
 # BTB=2 (static backward taken) changes the default ENABLE_BTB / BTB_ENTRIES of rv32_core with -D,
 # for every Icarus and Verilator build of this Makefile (tb_core, tb_soc, tb_boot, lint-soc).
 # The .vvp files do not record the mode, so when BTB/BTB_N differ from the last run (kept in
@@ -339,7 +339,7 @@ fw-core: $(foreach c,$(CORE_FW_CFGS),$(CORE_OUT)/tb_core_$(c).vvp) $(foreach t,$
 
 # ---------------------------------------------------------------------------
 # riscv-tests (submodule fw/riscv-tests, env p) on tb_core, docs/spec/core.md section 10.3.
-# Excluded tests and the reasons are in docs/riscv-tests-status.md.
+# Excluded tests and the reasons are in docs/verification/regression.md.
 #   make isa-core                  every test with ENABLE_M=0 and 1
 #   make isa-core T=rv32ui-p-add   runs one test
 # ---------------------------------------------------------------------------
@@ -392,7 +392,7 @@ clean-core:
 # Benchmarks on tb_core: Dhrystone (riscv-tests) and CoreMark (submodule fw/coremark).
 # The rv32i build runs with ENABLE_M=0, the rv32im build with ENABLE_M=1. No injected stalls,
 # with +strict_timing. CPI is measured over the benchmark region (mcycle/minstret), the
-# "BENCH ..." line in the log. Results: docs/bench_core.md.
+# "BENCH ..." line in the log. Results: docs/evaluation/benchmarks.md.
 #   make bench-core                         all 4 runs
 #   make bench-core T=coremark              one benchmark
 #   make bench-core CM_ITER=10              CoreMark iterations (default 3)
@@ -479,7 +479,7 @@ bench-core: $(CORE_OUT)/tb_core_M0W1.vvp $(CORE_OUT)/tb_core_M1W1.vvp \
 	done; [ $$fail = 0 ]
 
 # ---------------------------------------------------------------------------
-# Trace comparison of the two cores (Hieu, V2-11). Docs: docs/v2_trace_cmp.md.
+# Trace comparison of the two cores (Hieu, V2-11). Docs: docs/verification/trace_comparison.md.
 # Every fw-core, isa-core and bench-core program runs on the 3-stage core and on the 5-stage
 # core with +trace, scripts/trace_cmp.py compares the retired instructions and their results.
 # The 3-stage core runs in the nominal mode, the 5-stage core in the 4 modes of fw-core (the
@@ -536,7 +536,7 @@ trace-core: $(foreach c,$(CORE_FW_CFGS),\
 # Benchmarks on soc_top (EVA-01): Dhrystone, CoreMark and the accelerator speedup
 # (fw/bench/accel_bench.c) on tb_soc, built with -DBENCH_SOC (UART output, BAUDDIV = 1).
 # Same sources and flags as bench-core, the rv32i build runs with ENABLE_M=0, the rv32im
-# build with ENABLE_M=1, both with ENABLE_WFI_SLEEP=1. Results: docs/bench_soc.md.
+# build with ENABLE_M=1, both with ENABLE_WFI_SLEEP=1. Results: docs/evaluation/benchmarks.md.
 #   make bench-soc                          all 6 runs
 #   make bench-soc T=accel_bench            one program
 # tb_soc is compiled here with scripts/bench_soc_mon.v as a second root, which prints the
@@ -572,7 +572,7 @@ $(SOC_BENCH_OUT)/accel_bench_%.elf: $(BENCH_COMMON) fw/bench/accel_bench.c fw/ac
 	  $(BENCH_LDFLAGS) -o $@ $(BENCH_COMMON) fw/bench/accel_bench.c -lgcc
 
 # One version of accel_bench per image, rv32im, for the gate-level power of each version
-# (V2-04, V2-19, docs/v2_accel_power.md): accel_mode<k>_rv32im with k = 0 fill only, 1 sw,
+# (V2-04, V2-19, docs/evaluation/accelerator_energy.md): accel_mode<k>_rv32im with k = 0 fill only, 1 sw,
 # 2 poll, 3 irq, 4 acc (ACCEL_MODE in fw/bench/accel_bench.c).
 #   make bench-soc-accel-modes     builds the 5 images and runs them on tb_soc (RTL)
 ACCEL_MODES := 0 1 2 3 4
@@ -626,7 +626,7 @@ bench-soc: $(SOC_BENCH_OUT)/tb_soc_M0W1.vvp $(SOC_BENCH_OUT)/tb_soc_M1W1.vvp \
 	done; echo "bench-soc: $$fail failed"; [ $$fail = 0 ]
 
 # ---------------------------------------------------------------------------
-# UART bootloader (P8): fw/boot/boot.S in the boot ROM at 0x0001_0000. Docs: docs/boot.md.
+# UART bootloader (P8): fw/boot/boot.S in the boot ROM at 0x0001_0000. Docs: docs/design/boot_rom_and_loader.md.
 #   make boot-gen                           assemble boot.S, regenerate rtl/mem/boot_rom_init.vh
 #   make sim-boot                           tb/boot/tb_boot.v on soc_top, 7 tests (CORE1=1: 8)
 #   make sim-boot T=timeout                 one test
@@ -775,7 +775,7 @@ sim-boot: $(BOOT_OUT)/tb_boot_rtl.vvp $(BOOT_OUT)/tb_boot_sim.vvp $(BOOT_OUT)/he
 
 # ---------------------------------------------------------------------------
 # riscv-arch-test (submodule fw/riscv-arch-test, tag 3.10.0) through RISCOF, with Spike
-# as the reference model. Guide and install commands: docs/riscof.md.
+# as the reference model. Guide and install commands: docs/verification/riscof.md.
 #   make arch-core          RISCOF compares core signatures with Spike (needs riscof, spike)
 #   make arch-core-dut      core side only: compile, run, write signatures, no compare
 #                           (use when RISCOF/Spike are not installed, T=add-01 runs one)
@@ -789,7 +789,7 @@ ARCH_OUT       := tb/riscof/out
 ARCH_CFGS      := M0W1 M1W1
 # Test suites RISCOF picks for the core (RV32I/IM, Zicsr, Zifencei, no C, no
 # misaligned access support): I, M, Zifencei, privilege (ecall, ebreak, 13 misalign tests).
-# pmp32 is excluded because the core has only M-mode and no PMP (see docs/riscof.md).
+# pmp32 is excluded because the core has only M-mode and no PMP (see docs/verification/riscof.md).
 ARCH_BASE      := $(wildcard $(ARCH_SUITE)/rv32i_m/I/src/*.S) $(wildcard $(ARCH_SUITE)/rv32i_m/Zifencei/src/*.S)
 ARCH_PRIV      := $(wildcard $(ARCH_SUITE)/rv32i_m/privilege/src/*.S)
 ARCH_M         := $(wildcard $(ARCH_SUITE)/rv32i_m/M/src/*.S)
@@ -830,8 +830,8 @@ arch-core-dut: $(foreach c,$(ARCH_CFGS),$(CORE_OUT)/tb_core_arch_$(c).vvp)
 # recreates work-dir, and run --testfile reuses
 # that work-dir (it needs the checked ISA files there). HTML report in tb/riscof/out/<config>/report.html.
 arch-core: $(foreach c,$(ARCH_CFGS),$(CORE_OUT)/tb_core_arch_$(c).vvp)
-	@command -v riscof > /dev/null || { echo "ERROR: riscof not found, see the install commands in docs/riscof.md"; exit 1; }
-	@command -v spike > /dev/null || { echo "ERROR: spike not found, see the install commands in docs/riscof.md"; exit 1; }
+	@command -v riscof > /dev/null || { echo "ERROR: riscof not found, see the install commands in docs/verification/riscof.md"; exit 1; }
+	@command -v spike > /dev/null || { echo "ERROR: spike not found, see the install commands in docs/verification/riscof.md"; exit 1; }
 	@for c in $(ARCH_CFGS); do \
 	  echo "== RISCOF $$c =="; \
 	  (cd tb/riscof && riscof testlist --config config_$$c.ini --suite $(CURDIR)/$(ARCH_SUITE) \
@@ -871,7 +871,7 @@ synth-core-yosys:
 	$(call yosys_run,rv32_core_M1,rv32_core,$(CORE_RTL),rtl/core,ENABLE_M=1)
 
 # PicoRV32 (submodule ref/picorv32, unmodified) through the same flow for a first comparison
-# with rv32_core. Result table: docs/genus_core.md.
+# with rv32_core. Result table: docs/implementation/core_synthesis.md.
 #   make synth-ref-yosys           3 PicoRV32 configurations
 #   make synth-compare-yosys       rv32_core and PicoRV32
 PICO_SRC := ref/picorv32/picorv32.v
@@ -891,7 +891,7 @@ synth-compare-yosys: synth-core-yosys synth-ref-yosys
 # the critical path (ns) and F_max. Trends only, not GPDK45 numbers.
 # Results are for trend only.
 #   make sta-core-nangate          rv32_core with ENABLE_M=0 and 1, then the branch prediction
-#                                  variants (docs/btb_eval.md): BTB 8 and 16 entries, static
+#                                  variants (docs/design/branch_prediction.md): BTB 8 and 16 entries, static
 # Results: syn/run_yosys/<label>_ng/{stat.txt,sta.txt,path_reg2reg.txt,...}
 STA ?= sta
 NG_LIB := syn/run_yosys/lib/NangateOpenCellLibrary_typical.lib
@@ -929,7 +929,7 @@ sta-core-nangate:
 	$(call nangate_run,rv32_core_M1_static,rv32_core,$(CORE_RTL),rtl/core,ENABLE_M=1 ENABLE_BTB=2)
 
 # ---------------------------------------------------------------------------
-# rv32_core with Cadence (Nhan), server only. Steps and criteria: docs/genus_core.md
+# rv32_core with Cadence (Nhan), server only. Steps and criteria: docs/implementation/core_synthesis.md
 # The netlist top is the wrapper rv32_core_syn (ENABLE_M=1, ENABLE_BTB, RESET_PC=0).
 #   make synth-core                Genus, CG=1, PERIOD=20 ns, ENABLE_BTB=1 -> syn/out_core/
 #   make synth-core CG=0           baseline without clock gating (rename syn/out_core first)
@@ -966,7 +966,7 @@ gls-core:
 	@bash scripts/gls_core.sh
 
 # ---------------------------------------------------------------------------
-# Bus and memories (Phat): RTL-03 rtl/bus, RTL-08 rtl/mem. Docs: docs/bus_mem.md
+# Bus and memories (Phat): RTL-03 rtl/bus, RTL-08 rtl/mem. Docs: docs/design/bus_and_memory.md
 # Runs at home (Icarus, Verilator). Results in tb/unit/out/bus and tb/soc/out (ignored).
 #   make lint-bus                  Verilator -Wall on each module in rtl/bus, rtl/mem, 0 warnings
 #   make unit-bus                  tb_sys_bus, tb_apb_bridge, tb_sram_wrap, tb_imem_port (TB=tb_sys_bus runs one)
@@ -1148,7 +1148,7 @@ clean-periph:
 
 # ---------------------------------------------------------------------------
 # SoC (Phat): RTL-09 rtl/bus/soc_top.v, rtl/bus/reset_sync.v, RTL-15 rtl/bus/dma_apb.v.
-# Docs: docs/soc_top.md. Runs at home (Icarus, Verilator). Results in tb/soc/out/soc (ignored).
+# Docs: docs/design/soc_top_integration.md. Runs at home (Icarus, Verilator). Results in tb/soc/out/soc (ignored).
 #   make lint-soc                  Verilator -Wall on soc_top (ENABLE_M x ENABLE_WFI_SLEEP x ENABLE_DMA,
 #                                  plus one build with SPI, PWM, I2C and DMA off), 0 warnings
 #   make fw-soc                    soc_top runs smoke, hazard, soc.S, spi_pwm.S, i2c.S, bus.S, dma.S
@@ -1263,7 +1263,7 @@ fw-soc: $(foreach c,$(SOC_FW_CFGS),$(SOC_OUT)/tb_soc_$(c).vvp) \
 # C firmware on soc_top (Hieu, VER-04): fw/tests/soc_c/soc_fw.c with fw/bench/common/crt0.S
 # (-DBENCH_SOC) and fw/common/link.ld. UART, GPIO, timer and software interrupts, the
 # accelerator against a C golden model (polling and IRQC), the UART interrupt, and the M
-# extension (rv32im) or the illegal MUL trap (rv32i). Docs: docs/fw_soc_c.md.
+# extension (rv32im) or the illegal MUL trap (rv32i). Docs: docs/design/firmware_tests.md.
 #   make fw-soc-c                  rv32i build on tb_soc M0W0, rv32im build on M1W1
 SOC_C_OUT  := $(SOC_OUT)/fw_c
 SOC_C_SRC  := fw/tests/soc_c/soc_fw.c
@@ -1303,7 +1303,7 @@ clean-soc:
 
 # ---------------------------------------------------------------------------
 # Lint of the whole RTL (Hieu, VER-03). Run in the team Docker image after every merge
-# into main and log the result in docs/lint_status.md.
+# into main and log the result in docs/verification/regression.md.
 #   make lint-all                  lint-accel, lint-core, lint-bus, lint-periph, lint-soc,
 #                                  keeps going after a failure and prints one line per target
 #   make lint-hal                  Cadence HAL (xrun -hal) on soc_top, SCHOOL SERVER only.
@@ -1317,7 +1317,7 @@ lint-hal:
 	@bash scripts/hal_lint.sh
 
 # ---------------------------------------------------------------------------
-# Full regression (Hieu, VER-05), at home in the team Docker image. Docs: docs/regression.md.
+# Full regression (Hieu, VER-05), at home in the team Docker image. Docs: docs/verification/regression.md.
 #   make regress                   every functional target, one log each in tb/regress
 #   make regress QUICK=1           skip arch-core-dut, bench-core and bench-soc
 #   make regress CLEAN=1           delete simulation outputs first, rebuild everything
@@ -1334,7 +1334,7 @@ cov-soc:
 
 # ---------------------------------------------------------------------------
 # Gate-level simulation of soc_top (Hieu, VER-07): tb_soc -DGLS on the Genus netlist of
-# make synth-soc, the fw-soc M1W1 programs. Docs: docs/gls_soc.md.
+# make synth-soc, the fw-soc M1W1 programs. Docs: docs/implementation/gate_level_simulation.md.
 #   make gls-soc                   server, Xcelium, zero delay (SDF=<file> for VER-08)
 #   make gls-soc T="soc dma"       some tests
 #   make gls-soc-pack              at home after make fw-soc fw-soc-c bench-soc: images in
@@ -1366,7 +1366,7 @@ gls-soc-home: $(GLS_HOME_NET)
 	  OUT=$(GLS_HOME_OUT)/run T="$${T:-soc rv32ui-p-add}" bash scripts/gls_soc.sh
 
 # ---------------------------------------------------------------------------
-# Pre-layout power per testcase (Hieu, PWR-01), server only. Docs: docs/power_soc.md.
+# Pre-layout power per testcase (Hieu, PWR-01), server only. Docs: docs/implementation/power_results.md.
 #   make gls-soc-saif    GLS of the PWR_TESTS with SAIF of dut (syn/out_soc/gls_pwr/saif/)
 #   make power-soc       Genus power for each SAIF and for the default toggle rate,
 #                        table in syn/out_soc/power/summary.md
@@ -1383,7 +1383,7 @@ power-soc:
 	@bash scripts/power_soc.sh
 
 # ---------------------------------------------------------------------------
-# GLS with SDF (Hieu, VER-08), server only. Docs: docs/gls_soc.md section 8.
+# GLS with SDF (Hieu, VER-08), server only. Docs: docs/implementation/gate_level_simulation.md section 8.
 #   make gls-soc-sdf     the post-layout netlist and SDF of GLS_PNR (after ECO), timing checks
 #                        on, clock 10 ns, results in syn/out_soc/gls_sdf/
 #   NETLIST=... SDF=...  other files, for example the PnR outputs in another clone
@@ -1400,7 +1400,7 @@ gls-soc-sdf:
 	  OUT=$${OUT:-syn/out_soc/gls_sdf} bash scripts/gls_soc.sh
 
 # ---------------------------------------------------------------------------
-# GLS with SDF at both corners (Hieu, VER-09), server only. Docs: docs/gls_soc.md section 9.
+# GLS with SDF at both corners (Hieu, VER-09), server only. Docs: docs/implementation/gate_level_simulation.md section 9.
 #   make sdf-soc-hold        Tempus writes the SDF of av_hold (fast library) from the netlist
 #                            and SPEF of GLS_PNR into GLS_SDF_DIR (Innovus writes only av_setup)
 #   make gls-soc-sdf-minmax  max run: slow model, SDF of av_setup, MAXIMUM, in gls_sdf_max/
@@ -1455,13 +1455,13 @@ lint-all:
 # Genus trial synthesis of each SoC block (Phat, STA-02). Runs ON THE SCHOOL SERVER only.
 # Scan flops are forbidden: SDFF* gets dont_use and the netlist is checked for SDFF* cells.
 # Results in syn/out_blocks/<block>/ (netlist, block SDC, reports/, summary.txt), logs in
-# syn/run_blocks/<block>/genus.log. Both folders are ignored. Docs: docs/sta_results.md.
+# syn/run_blocks/<block>/genus.log. Both folders are ignored. Docs: docs/implementation/timing_results.md.
 #   make synth-block B=sys_bus     one block (CG=0 for the run without clock gating)
 #   make synth-blocks              every block in SYN_BLOCKS, then prints syn/out_blocks/summary.txt
 #   make synth-block B=sram_wrap1  sram_wrap with 1 macro, to practice the macro flow
 # ---------------------------------------------------------------------------
 # Must match the block table in syn/scripts/synth_block.tcl (the table also has sram_wrap1)
-# rv32_core is synthesized by make synth-core (Nhan, docs/genus_core.md), not here
+# rv32_core is synthesized by make synth-core (Nhan, docs/implementation/core_synthesis.md), not here
 SYN_BLOCKS := sys_bus apb_bridge dma_apb imem_port sram_wrap \
               timer_apb uart_apb gpio_apb irqc_apb spi_apb pwm_apb i2c_apb accel_apb sysctrl_apb \
               crc32_apb

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gls_core.sh - gate-level simulation of the rv32_core netlist (make synth-core) with Xcelium,
 # on tb_core built with -DGLS, running riscv-tests rv32ui and rv32um (server only).
-# Called by make gls-core, steps in docs/genus_core.md.
+# Called by make gls-core, steps in docs/implementation/core_synthesis.md.
 #
 # Environment variables:
 #   NETLIST   Netlist (default syn/out_core/rv32_core_syn_netlist.v)
@@ -27,7 +27,7 @@ SDF_FILE=$(dirname "$NETLIST")/rv32_core_syn.sdf
 HEX_DIR=${HEX_DIR:-tb/core/out/isa}
 OUT=${OUT:-syn/out_core/gls}
 XRUN=${XRUN:-xrun}
-# Same exclusion as CORE_ISA_SKIP in the Makefile (docs/riscv-tests-status.md)
+# Same exclusion as CORE_ISA_SKIP in the Makefile (docs/verification/regression.md)
 SKIP="rv32ui-p-ma_data"
 
 if ! command -v "$XRUN" > /dev/null; then
@@ -63,7 +63,7 @@ if [ -n "$missing" ]; then
     else
         echo "ERROR: missing memory images in $HEX_DIR and no riscv gcc on this machine."
         echo "       At home: make isa-core, then copy tb/core/out/isa/*.{imem.hex,dmem.hex,tohost}"
-        echo "       to $HEX_DIR on the server (docs/genus_core.md step 4)."
+        echo "       to $HEX_DIR on the server (docs/implementation/core_synthesis.md step 4)."
         exit 1
     fi
 fi

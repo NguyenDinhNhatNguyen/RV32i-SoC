@@ -7,7 +7,7 @@
 # (V2-20, Genus trial only: mmmc.view and Tempus do not read them yet). Use SYN_OUT outside
 # syn/out_soc for such a run. SYN_LEAKAGE=1 also asks Genus to cut leakage power, so that it
 # trades positive slack for HVT cells (V2-20). summary.txt then counts the LVT and HVT cells.
-# The netlist and SDC are the input of soc_floorplan.tcl (PD-02, PD-03, docs/pd02_floorplan.md).
+# The netlist and SDC are the input of soc_floorplan.tcl (PD-02, PD-03, docs/design/floorplan.md).
 #
 # Parameters are the soc_top defaults: ENABLE_M=1, ENABLE_WFI_SLEEP=1, ENABLE_DMA=1, and the
 # core picks ENABLE_BTB=1 and RESET_PC = boot ROM. 8 sram_2k_macro (4 IMEM, 4 DMEM) stay as
@@ -200,7 +200,7 @@ try_cmd {report_area                  > $RPT/area.rpt}
 try_cmd {report_gates                 > $RPT/gates.rpt}
 try_cmd {report_power                 > $RPT/power.rpt}
 # Max transition, fanout and cap violations. Check that the reset net from reset_sync (fanout
-# about 2900, docs/soc_top.md section 4.7) is buffered
+# about 2900, docs/design/soc_top_integration.md section 4.7) is buffered
 try_cmd {report_design_rules          > $RPT/design_rules.rpt}
 if {$CG} { try_cmd {report_clock_gating > $RPT/clock_gating.rpt} }
 

@@ -105,7 +105,7 @@ Khe APB 6 đã bật trong `soc_top`. Thêm nguồn mới thì nối vào bit t�
 - 1 KB (256 word), làm bằng logic tổng hợp, không dùng macro.
 - Là reset vector của lõi (`RESET_PC = 0x0001_0000`). Chỉ cổng nạp lệnh đọc được, cổng dữ liệu không thấy.
 - Đọc đồng bộ như SRAM: dữ liệu có ở chu kỳ sau.
-- Nội dung ở `rtl/mem/boot_rom_init.vh`: bootloader UART của Nhân (`fw/boot/boot.S`), sinh bằng `scripts/gen_boot_rom.py` (`make boot-gen`). Chân `gpio_i[0] = 0` thì nhảy thẳng về đầu IMEM, bằng 1 thì nạp chương trình qua UART. Giao thức ở `docs/boot.md`.
+- Nội dung ở `rtl/mem/boot_rom_init.vh`: bootloader UART của Nhân (`fw/boot/boot.S`), sinh bằng `scripts/gen_boot_rom.py` (`make boot-gen`). Chân `gpio_i[0] = 0` thì nhảy thẳng về đầu IMEM, bằng 1 thì nạp chương trình qua UART. Giao thức ở `docs/design/boot_rom_and_loader.md`.
 
 ## 6. Chân ngoài của `soc_top`
 
@@ -225,7 +225,7 @@ Watchdog hai giai đoạn. Mỗi lần `WDT_COUNT` về 0 thì nạp lại từ 
 - `TIMEOUT = 0`: bật `TIMEOUT`. Ngõ `irq = TIMEOUT & IRQ_EN` (mức). Ngõ này nối vào IRQC bit 5 từ 04/12 (`SOC_IRQ_WDT`, test `fw/tests/soc/wdt_irq.S`). Handler xoá ngắt bằng cách ghi 1 vào `WDT_STATUS` bit 0, hoặc tắt `IRQ_EN`.
 - `TIMEOUT = 1` (chưa xoá từ lần trước) và `RST_EN = 1`: reset do watchdog.
 
-Mạch reset (`docs/soc_top.md`):
+Mạch reset (`docs/design/soc_top_integration.md`):
 
 - `wdt_rst_n` lấy từ flop, xuống 0 trong `RST_CYCLES` (8) chu kỳ. `soc_top` AND nó với chân `rst_n` ở đầu vào `u_rst`, nên mọi khối vẫn dùng `rst_n_sync` (assert bất đồng bộ, deassert đồng bộ) như V1. STA kiểm đường từ flop này tới hai flop của `u_rst` như đường recovery/removal thường.
 - Flop tạo xung reset và `RESET_CAUSE` dùng reset riêng `POR_RESETn`, lấy từ chân `rst_n` qua bộ đồng bộ thứ hai `u_rst_por`. Vì vậy reset do watchdog không xoá chúng, xung không tự ngắt sớm. Các flop còn lại (`BOOT_LOCK`, watchdog, `CORE1_CTRL`) dùng `rst_n_sync`, nên sau reset do watchdog thì watchdog tắt và khoá IMEM mở.

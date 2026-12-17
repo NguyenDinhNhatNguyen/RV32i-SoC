@@ -4,9 +4,9 @@
 
 Quy ước dẫn nguồn:
 
-- "accel mục x" là `docs/spec/accel.md`, "bench" là `docs/bench_soc.md`, "flow" là `docs/flow_notes.md`.
-- "pnr mục x" là `docs/pnr_soc_status.md`, "pd02 mục x" là `docs/pd02_floorplan.md`, "macro mục x" là `docs/macro_notes.md`.
-- "sta mục x" là `docs/sta_results.md`.
+- "accel mục x" là `docs/spec/accel.md`, "bench" là `docs/evaluation/benchmarks.md`, "flow" là `docs/implementation/flow_guide.md`.
+- "pnr mục x" là `docs/implementation/place_and_route.md`, "pd02 mục x" là `docs/design/floorplan.md`, "macro mục x" là `docs/design/sram_macro_flow.md`.
+- "sta mục x" là `docs/implementation/timing_results.md`.
 
 V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (accelerator tự cộng dồn `ACC_KEEP`, floorplan 9 macro của V2-30) không nằm trong chương này. Layout 150 MHz của V2-09 ở mục W.5.
 
@@ -145,7 +145,7 @@ Nhận xét:
 - Với rv32im, lệnh MUL đưa phần mềm xuống khoảng 9,5 chu kỳ mỗi phép nhân và cộng, nên accelerator chỉ nhanh hơn 1,69 lần. Bỏ hết phí APB thì giới hạn trên khoảng 51 lần.
 - Bản irq chậm hơn poll khoảng 37 chu kỳ mỗi khối (vào trap, handler, `mret`, thức dậy sau WFI), đổi lại lõi ngủ trong lúc chờ.
 
-Phí APB này là lý do V2 thêm chế độ tự cộng dồn `ACC_KEEP` (accel mục 3, `docs/v2_accel_power.md`), không thuộc chương này.
+Phí APB này là lý do V2 thêm chế độ tự cộng dồn `ACC_KEEP` (accel mục 3, `docs/evaluation/accelerator_energy.md`), không thuộc chương này.
 
 ## W.3 Floorplan (PD-02)
 
@@ -291,7 +291,7 @@ Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050
 - Phúc: LEC g2g PASS (4078 Equivalent, 0 Non-eq), IR tĩnh 1,30 và 3,41 mV, IR động 11,0 và 14,8 mV, 0 vi phạm.
 - Netlist của `_ctrl` là bản 02/12, chưa phải netlist RTL freeze (`31de447`).
 - Layout V2 cuối `_v2_12` (V2-13, 10/12, netlist V2-12 đóng băng `31de447`, cùng cấu hình `_ctrl`): cell chuẩn 82 852 µm², Tempus theo `soc.sdc` setup -0,112 ns ở 6,667 ns (ước tính 147,5 MHz), chỉ jitter -0,012 ns, sign-off ở 6,8 ns (147 MHz) với setup +0,021 và hold +0,011 ns, Pegasus DRC 57 lỗi VIAk và antenna 27, LVS MATCH, LEC g2g PASS, IR tĩnh 1,47 và 3,01 mV, IR động 17,9 và 20,4 mV, skew 100 ps, `max_tran` 5 net (pnr mục 10).
-- ECO 14/12 (`v212eco`) sửa 5 net `max_tran` bằng cách nâng driver từ X1 lên X2, đưa `max_tran` về 0. DRC `VIAk` 57 và antenna 27 của Pegasus không đổi (`docs/eva03_ppa.md` mục 10).
+- ECO 14/12 (`v212eco`) sửa 5 net `max_tran` bằng cách nâng driver từ X1 lên X2, đưa `max_tran` về 0. DRC `VIAk` 57 và antenna 27 của Pegasus không đổi (`docs/evaluation/ppa_results.md` mục 10).
 - Layout nộp cuối `s63eco3` (17/12): tổng hợp lại ở 6,3 ns rồi PnR và ECO. Sign-off 150 MHz (6,667 ns), setup +0,022 và hold +0,019 ns, cell chuẩn 87 000,7 µm², Pegasus DRC 0 và antenna 0, LVS MATCH, GLS 150 MHz góc max 85/85. Số chi tiết ở mục Y.14.6 của chương SoC.
 
 ## W.6 Các quyết định chính
@@ -316,4 +316,4 @@ Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050
 - 134 net vượt `set_max_fanout 32` ở `_p9` (giữ ràng buộc để Genus buffer mạng reset). V2-09 đã đưa số này về 0.
 - Còn 40 lỗi Pegasus luật `VIAk.X.3_VIAk.X.4` ở layout V2-09 `_ctrl` (V1 có 32). Hai option via đã thử đều làm xấu thêm.
 - GDS không có hình học bên trong macro, theo xác nhận của thầy ngày 22/10.
-- Công suất Innovus 3,235 mW dùng activity mặc định. Công suất theo testcase ở `docs/power_soc.md`.
+- Công suất Innovus 3,235 mW dùng activity mặc định. Công suất theo testcase ở `docs/implementation/power_results.md`.
