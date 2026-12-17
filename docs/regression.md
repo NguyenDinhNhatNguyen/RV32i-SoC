@@ -147,6 +147,72 @@ RTL của V2 ở bản mặc định (lõi 3 tầng, có CRC32, ngắt GPIO và 
 - 18 điểm chưa phủ trên 16 dòng: 7 dòng `default` không tới được, hàm `is_hpm` (chỉ dùng khi `ENABLE_HPM = 1`), và 8 dòng là tình huống thật chưa có test mức SoC: DMA gặp lỗi khi đọc (`dma_apb.v:151`, đã có ở `tb_dma_apb`), lỗi lấy lệnh `ex_ferr` (`rv32_core.v:322`), lệnh SYSTEM không hợp lệ (`rv32_decoder.v:180`), ghi `mcycle` và `mcycleh` (`rv32_csr.v:276`, `285`), I2C START kèm READ trong một lệnh (`i2c_apb.v:143`), UART tắt cả TX và RX (`uart_apb.v:101`), UART chờ đường dây lên 1 sau khung lỗi (`uart_apb.v:236`).
 - Toggle thấp nhất: `pwm_apb` 34,1%, `rv32_btb` 43,1%, `rv32_csr` 54,5%, `i2c_apb` 61,2%, `dma_apb` 64,1%. Phần lớn do thanh ghi 32 bit chỉ được ghi giá trị nhỏ trong test.
 
+### Đo lại 17/12/2026 trên RTL V2, có SVA (`8e493c4`)
+
+RTL không đổi. Cấu hình mặc định (lõi 3 tầng, một lõi, không có khối EXTRA). Chạy ở nhà bằng Verilator 5.055 và GCC 10.2.
+
+| Bộ test | PASS | Line | Toggle |
+| --- | --- | ---: | ---: |
+| 82 chương trình của GLS có SDF (`appendix/gls_soc_v2_12_sdf/`) | 82/82 | 772/809 (95,4%) | 19 281/24 130 (79,9%) |
+| Thêm 5 test biên ngày 10/12 | 87/87 | 780/809 (96,4%) | 19 452/24 130 (80,6%) |
+| Thêm `cov_gaps.S` | **88/88** | 784/809 (**96,9%**) | 19 539/24 130 (**81,0%**) |
+
+Verilator 5.055 chia điểm line khác bản dùng ngày 17/11 và 04/12 (809 điểm, trước là 371 và 390). Vì vậy không so trực tiếp phần trăm line với hai lần đo đó, chỉ so danh sách dòng chưa phủ.
+
+`fw/tests/soc/cov_gaps.S` tạo các tình huống mà lần đo 04/12 còn thiếu: DMA gặp lỗi khi đọc, lỗi lấy lệnh, lệnh SYSTEM không hợp lệ, UART tắt cả TX và RX. Test này còn cho DMA chép 128 word trong lúc lõi ghi `sb` và `sh`. Hai dòng ghi `mcycle` và `mcycleh` đã được `csr_edge.S` phủ.
+
+Còn 12 dòng chưa chạy tới:
+
+- 7 dòng là `default` không tới được, như các lần trước.
+- `is_hpm` (`rv32_csr.v:76`) chỉ dùng khi `ENABLE_HPM = 1`.
+- `uart_apb.v:236` và `237`: chờ đường dây lên 1 sau khung lỗi. `tb_soc` nối vòng TX về RX nên không tạo được khung lỗi.
+- `i2c_apb.v:124` và `143`: lệnh STOP đứng riêng, và START kèm READ trong một lệnh.
+
+#### SVA
+
+`tb/sva/soc_sva.sv` gắn 6 bộ kiểm vào RTL bằng `bind`, không sửa file RTL. `make cov-soc` bật `--assert`. Vi phạm in dòng `FAIL: SVA ...` và làm chương trình đó FAIL.
+
+| Khối | Assertion kiểm gì |
+| --- | --- |
+| `sys_bus` | Yêu cầu giữ nguyên khi chờ (phía master và phía slave), chỉ một master và một slave được chọn, phản hồi về đúng master, tối đa 1 yêu cầu đang chờ, `err` đi kèm `rdata = 0`, phản hồi tới trong 200 chu kỳ |
+| `apb_bridge` | APB3: `PSEL` tối đa 1 bit và chỉ ở khe đang bật, SETUP 1 chu kỳ rồi ACCESS, tín hiệu giữ nguyên, kết thúc khi `PREADY` |
+| `rv32_core` | Địa chỉ lấy lệnh căn 4 byte, `be` khớp địa chỉ, không ghi `x0`, PC sau trap hoặc MRET đúng đích |
+| `dma_apb` | Lỗi bus thì dừng và bật `DONE`, `ERR`. Cấu hình không đổi khi đang chạy. Kết thúc luôn có `DONE` |
+| `sysctrl_apb` | `BOOT_LOCK` không tự xoá. Watchdog chỉ reset ở lần hết hạn thứ hai khi có `RST_EN` |
+| `uart_fifo` | Cờ `full`, `empty` khớp số byte, không tràn, không đọc khi rỗng |
+
+88 chương trình không có vi phạm nào. Mỗi assertion có một `cover` đếm số lần tình huống cần kiểm thật sự xảy ra. Hai `cover` bằng 0:
+
+- `wait_stable` của APB: ở cấu hình mặc định mọi slave đều có `PREADY = 1`, không có wait state.
+- `no_underflow` của FIFO: `uart_apb` không bao giờ lấy khi FIFO rỗng.
+
+#### Cấy lỗi
+
+Cấy 14 lỗi vào bản sao RTL, mỗi lỗi chạy 85 chương trình (không có 3 benchmark):
+
+| Lỗi | Test tự kiểm FAIL | SVA FAIL | Assertion bắt được |
+| --- | ---: | ---: | --- |
+| Phản hồi luôn về master 0 | 4 | 4 | `rsp_owner` |
+| Lỗi bus trả `rdata` khác 0 | 0 | 3 | `err_rdata` |
+| `PENABLE` không hạ | 8 | 85 | `psel_legal`, `access_end` |
+| `PADDR` đổi giữa SETUP và ACCESS | 15 | 85 | `setup_access` |
+| `be` sai khi `sh` ở nửa cao | 6 | 11 | `data_be` |
+| Cho ghi `x0` | 26 | 85 | `no_write_x0` |
+| PC sau trap lệch 4 | 81 | 83 | `redirect_pc` |
+| Ghi được `SRC` khi DMA đang chạy | 1 | 1 | `cfg_locked` |
+| DMA đọc lỗi không bật `ERR` | 1 | 1 | `err_stops` |
+| Watchdog reset ngay lần đầu | 1 | 2 | `fire_cause` |
+| Xoá được `BOOT_LOCK` | 1 | 1 | `lock_sticky` |
+| FIFO UART nhận khi đầy | 0 | 2 | `level`, `no_overflow` |
+| Bỏ giữ grant của `sys_bus` | 0 | 0 | Không có, `tb_sys_bus` bắt |
+| Bỏ qua `APB_EN` | 0 | 0 | Không có, `tb_apb_bridge` bắt |
+
+- SVA bắt 12/14 lỗi. Hai lỗi (`rdata` khi lỗi bus, FIFO tràn) chỉ SVA thấy, các test tự kiểm mức SoC đều PASS.
+- Lỗi bỏ giữ grant cần hai lõi mới xảy ra: với một lõi và DMA, không master nào phát yêu cầu mới giữa lúc master kia đang chờ. Không có chương trình nào trong bộ này truy cập khe bị tắt (`SMP`).
+- `none` (bản sao không cấy lỗi) không có FAIL nào.
+
+Bảng gốc ở `appendix/cov_soc_v2/`.
+
 ## Xác nhận RTL freeze
 
 Ngày 17/11/2026, trên commit `3289802` của `main` (sau PR #12 bỏ bit hằng):

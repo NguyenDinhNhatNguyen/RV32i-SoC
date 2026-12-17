@@ -1,0 +1,15 @@
+none | tests 85 | self-check FAIL 0 | SVA FAIL 0 | only SVA 0 | 
+bus_no_hold | tests 85 | self-check FAIL 0 | SVA FAIL 0 | only SVA 0 | 
+bus_rsp_master | tests 85 | self-check FAIL 4 | SVA FAIL 4 | only SVA 0 | a_rsp_owner 
+bus_err_data | tests 85 | self-check FAIL 0 | SVA FAIL 3 | only SVA 3 | a_err_rdata 
+apb_penable_stuck | tests 85 | self-check FAIL 8 | SVA FAIL 85 | only SVA 77 | a_psel_legal a_access_end 
+apb_addr_moves | tests 85 | self-check FAIL 15 | SVA FAIL 85 | only SVA 70 | a_setup_access 
+core_be | tests 85 | self-check FAIL 6 | SVA FAIL 11 | only SVA 5 | a_data_be 
+core_x0 | tests 85 | self-check FAIL 26 | SVA FAIL 85 | only SVA 59 | a_no_write_x0 
+core_redirect | tests 85 | self-check FAIL 81 | SVA FAIL 83 | only SVA 2 | a_redirect_pc 
+wdt_first | tests 85 | self-check FAIL 1 | SVA FAIL 2 | only SVA 1 | a_fire_cause 
+dma_cfg_open | tests 85 | self-check FAIL 1 | SVA FAIL 1 | only SVA 0 | a_cfg_locked 
+dma_rderr | tests 85 | self-check FAIL 1 | SVA FAIL 1 | only SVA 0 | a_err_stops 
+apb_en_ignored | tests 85 | self-check FAIL 0 | SVA FAIL 0 | only SVA 0 | 
+fifo_overflow | tests 85 | self-check FAIL 0 | SVA FAIL 2 | only SVA 2 | a_level a_no_overflow 
+lock_clear | tests 85 | self-check FAIL 1 | SVA FAIL 1 | only SVA 0 | a_lock_sticky 

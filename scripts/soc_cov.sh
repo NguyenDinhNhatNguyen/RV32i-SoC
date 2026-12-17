@@ -7,6 +7,8 @@
 # make fw-soc, fw-soc-c and bench-soc run on that build, then merges the coverage files and
 # writes OUT/summary.txt with line and toggle coverage per module.
 # Each program must also PASS on Verilator. This is a second simulator next to Icarus.
+# The build also holds the assertions of tb/sva/soc_sva.sv (bind, no RTL change). A violation
+# prints "FAIL: SVA ...", so it fails the run. The summary lists how often each one triggered.
 #
 # Environment variables:
 #   OUT     Output folder (default tb/cov)
@@ -25,7 +27,10 @@ SKIP="rv32ui-p-ma_data rv32mi-p-breakpoint rv32mi-p-pmpaddr"   # CORE_ISA_SKIP i
 
 # Programs of the M1W1 build: <dir>/<name>. Same lists as the Makefile.
 progs=""
-for f in fw/tests/soc/*.S;  do progs="$progs tb/soc/out/soc/fw/$(basename "$f" .S)"; done
+# dual_* need the second core (CORE1=1), this build has one core
+for f in fw/tests/soc/*.S; do
+    case $f in */dual_*) ;; *) progs="$progs tb/soc/out/soc/fw/$(basename "$f" .S)" ;; esac
+done
 for f in fw/tests/bus/*.S;  do progs="$progs tb/soc/out/fw/$(basename "$f" .S)"; done
 progs="$progs tb/core/out/fw/smoke tb/core/out/fw/hazard tb/soc/out/soc/fw_c/soc_fw_rv32im"
 for g in rv32ui rv32mi rv32um; do
@@ -52,11 +57,12 @@ mkdir -p "$OUT/dat" "$OUT/log"
 rtl=$(ls rtl/core/*.v rtl/bus/*.v rtl/mem/*.v rtl/periph/*.v rtl/accel/*.v)
 echo "cov-soc: building tb_soc with Verilator coverage"
 # shellcheck disable=SC2086 # One argument per file
-if ! verilator --binary --timing --coverage-line --coverage-toggle -Wno-fatal -Wno-lint -Wno-style \
+if ! verilator --binary --timing --assert --coverage-line --coverage-toggle \
+        --coverage-user -Wno-fatal -Wno-lint -Wno-style \
         -Irtl/bus -Irtl/mem -Irtl/core --top-module tb_soc \
         -GENABLE_M=1 -GENABLE_WFI_SLEEP=1 -GENABLE_DMA=1 --Mdir "$OBJ" -o Vtb_soc -j "$JOBS" \
-        $rtl tb/models/sram_2k_macro.v tb/models/i2c_slave_model.v tb/soc/tb_soc.v \
-        > "$OUT/build.log" 2>&1; then
+        $rtl tb/models/sram_2k_macro.v tb/models/i2c_slave_model.v tb/sva/soc_sva.sv \
+        tb/soc/tb_soc.v > "$OUT/build.log" 2>&1; then
     echo "ERROR: Verilator build failed, see $OUT/build.log"
     tail -n 20 "$OUT/build.log"
     exit 1
@@ -98,6 +104,7 @@ import re, sys, collections
 path, npass, nprog = sys.argv[1], sys.argv[2], sys.argv[3]
 cnt = collections.defaultdict(lambda: [0, 0])
 lines = collections.OrderedDict()             # (file, line) -> hits, line points only
+sva = collections.OrderedDict()               # cover name -> hits (c_* in tb/sva/soc_sva.sv)
 for line in open(path, errors="replace"):
     if not line.startswith("C "):
         continue
@@ -106,6 +113,11 @@ for line in open(path, errors="replace"):
     f = dict(p.split("\x02", 1) for p in key.split("\x01") if "\x02" in p)
     kind = f.get("page", "").split("/")[0].replace("v_", "")
     fn = f.get("f", "")
+    if kind == "user" and "tb/sva/" in fn:
+        mod = f.get("page", "").split("/")[-1].split("__")[0]
+        k = (mod, f.get("o", "").split(".")[-1])
+        sva[k] = sva.get(k, 0) + int(val)
+        continue
     # Only RTL modules. Not the testbench, the macro model or boot_rom_init.vh (a ROM table
     # whose 143 case lines would inflate the total).
     if not fn.startswith("rtl/") or not fn.endswith(".v"):
@@ -135,6 +147,11 @@ for m in mods:
 print()
 for k, (h, t) in tot.items():
     print(f"RTL total {k}: {100.0 * h / t:.1f}% ({h}/{t})")
+print()
+print("Assertions (tb/sva/soc_sva.sv), 0 violations in a passing run. Times the checked")
+print("situation happened, summed over all programs and instances:")
+for (mod, name), hits in sorted(sva.items()):
+    print(f"  {mod + '.' + name:<30} {hits}" + ("   NEVER TRIGGERED" if hits == 0 else ""))
 print()
 print("Lines never reached:")
 for (fn, ln), hits in lines.items():

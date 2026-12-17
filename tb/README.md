@@ -3,6 +3,7 @@
 | Thư mục | Nội dung | Lệnh |
 | --- | --- | --- |
 | `unit/` | Testbench từng khối, tự so với mô hình vàng | `make unit-core`, `make unit-bus`, `make unit-periph`, `make check` |
+| `sva/` | Assertion cho `soc_top`, gắn bằng `bind` | `make cov-soc` |
 | `core/` | `tb_core`: lõi với bộ nhớ lý tưởng, chạy firmware và riscv-tests | `make fw-core`, `make isa-core`, `make bench-core` |
 | `soc/` | `tb_core_bus` (lõi và bus), `tb_soc` (toàn SoC) | `make fw-bus`, `make fw-soc` |
 | `boot/` | `tb_boot`: bootloader UART trên `soc_top` | `make sim-boot` |

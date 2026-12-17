@@ -44,6 +44,7 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | `layout_trim_stats/` | 27/11: số liệu bổ sung trên layout cuối `route_trim` (Innovus chỉ đọc): dây và via, slack 6000 endpoint, diện tích, số cell theo khối |
 | `lint_hal/` | HAL lint của `soc_top` trên main `7008da2` (VER-03, 13/11): `summary.txt` và `xrun.log` |
 | `ver05_regress/` | `make regress` và `make cov-soc` ngày 17/11 trên `3289802` (VER-05): bảng regression, coverage theo module, 74 lần chạy Verilator |
+| `cov_soc_v2/` | `make cov-soc` ngày 17/12 trên RTL V2 (`8e493c4`): coverage theo module, 88 lần chạy Verilator, số lần kích hoạt SVA, 14 lỗi cấy. `docs/regression.md` |
 | `gls_soc/` | `make gls-soc` ngày 19/11 trên server (VER-07): netlist Genus STA-04, Xcelium, zero delay, 71/71 PASS, đường dẫn 8 macro |
 | `gls_soc_sdf/` | `make gls-soc-sdf` ngày 26/11 trên server (VER-08): netlist và SDF sau ECO của `_p9`, 10 ns, 71/71 PASS, tóm tắt cảnh báo SDF khi elaborate |
 | `gls_soc_sdf_minmax/` | `make gls-soc-sdf-minmax` ngày 26/11 trên server (VER-09): góc `max/` và `min/`, mỗi góc 71/71 PASS, `tempus_sdf.txt` là log ghi SDF hold |

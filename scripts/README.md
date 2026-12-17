@@ -24,5 +24,5 @@
 | `gls_soc.sh` | GLS netlist `soc_top` với `tb_soc -DGLS` (`make gls-soc`, VER-07), có SAIF (`make gls-soc-saif`, PWR-01), có SDF (`make gls-soc-sdf`, VER-08, và `make gls-soc-sdf-minmax`, VER-09) | Server (xrun), container (Icarus) |
 | `gls_paths.py` | Tìm 8 macro SRAM trong netlist, ghi `gls_paths.vh` cho `tb_soc` | Cả hai |
 | `power_soc.sh` | Genus tính công suất cho từng SAIF và toggle rate mặc định, bảng `summary.md` (`make power-soc`, PWR-01) | Server |
-| `soc_cov.sh` | Coverage line và toggle của `soc_top` bằng Verilator (`make cov-soc`, VER-05) | Container |
+| `soc_cov.sh` | Coverage line, toggle và SVA của `soc_top` bằng Verilator (`make cov-soc`, VER-05) | Container |
 | `hal_lint.sh` | Lint HAL cho `soc_top`, đếm thông báo theo mức và rule (`make lint-hal`, VER-03) | Server trường |

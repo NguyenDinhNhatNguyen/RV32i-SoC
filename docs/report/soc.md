@@ -179,9 +179,9 @@ Các testbench đơn vị dùng slave có wait state và trễ ngẫu nhiên, so
 
 Lỗi không bắt được là "chốt bit chọn macro cả khi ghi". Lỗi này tương đương về logic, vì sau chu kỳ ghi wrapper không dùng `Q`.
 
-### Code coverage của `soc_top`
+### Code coverage của `soc_top` (V1)
 
-Coverage được đo bằng Verilator trên `tb_soc` với 74 chương trình (`make cov-soc`), RTL V1 ngày 17/11. SYSCTRL và CRC32 được thêm ở V2 nên chưa có trong lần đo này. Accelerator được kiểm thêm bằng UVM và functional coverage, xem mục W.2.
+Coverage được đo bằng Verilator trên `tb_soc` với 74 chương trình (`make cov-soc`), RTL V1 ngày 17/11. SYSCTRL và CRC32 được thêm ở V2 nên chưa có trong lần đo này, số của V2 ở mục kế tiếp. Accelerator được kiểm thêm bằng UVM và functional coverage, xem mục W.2.
 
 Toàn `soc_top`: Line 95,4% (354/371), toggle 80,4% (18 112/22 532).
 
@@ -200,6 +200,40 @@ Toàn `soc_top`: Line 95,4% (354/371), toggle 80,4% (18 112/22 532).
 | `spi_apb`, `pwm_apb`, `i2c_apb` | 87,5% / 90,0% / 82,4% | 59,5% / 34,1% / 61,2% |
 
 Toggle thấp ở một số khối chủ yếu do các bit cao của bộ đếm và thanh ghi rộng không lật trong các chương trình kiểm thử. Phân tích từng dòng chưa phủ ở `docs/regression.md`.
+
+### Code coverage và SVA của bản V2
+
+Đo ngày 17/12 trên RTL V2 nộp (một lõi 3 tầng, không có khối EXTRA), cũng bằng `make cov-soc`. 88/88 chương trình PASS: 82 chương trình đã chạy GLS có SDF, 5 test biên thêm ngày 10/12, và `cov_gaps.S` viết riêng cho các tình huống còn thiếu (DMA đọc gặp lỗi, lỗi lấy lệnh, lệnh SYSTEM không hợp lệ, UART tắt cả hai chiều, DMA tranh bus với `sb` và `sh`).
+
+| Bộ test | Line | Toggle |
+| --- | ---: | ---: |
+| 82 chương trình của GLS | 95,4% (772/809) | 79,9% (19 281/24 130) |
+| Đủ 88 chương trình | **96,9%** (784/809) | **81,0%** (19 539/24 130) |
+
+Bản Verilator của lần đo này (5.055) chia điểm line khác lần đo V1, nên không so trực tiếp phần trăm line giữa hai bảng.
+
+| Khối | Line | Toggle |
+| --- | ---: | ---: |
+| `rv32_core` | 98,6% | 82,7% |
+| `rv32_alu`, `rv32_lsu_align`, `rv32_muldiv` | 100% / 100% / 93,8% | 100% |
+| `rv32_decoder` | 97,0% | 99,5% |
+| `rv32_csr` | 96,4% | 58,4% |
+| `rv32_btb` | 100% | 43,9% |
+| `sys_bus`, `apb_bridge`, `sram_wrap` | 100% / 95,7% / 100% | 86,4% / 95,1% / 99,5% |
+| `dma_apb` | 100% | 66,2% |
+| `accel_wrapper`, `accelerator_top`, `pe` | 98,1% / 92,9% / 100% | 98,7% / 100% / 100% |
+| `timer_apb`, `gpio_apb`, `irqc_apb` | 97,1% / 100% / 100% | 57,3% / 86,1% / 72,1% |
+| `sysctrl_apb`, `crc32_apb` | 100% | 97,4% / 94,6% |
+| `uart_apb` | 91,5% | 68,1% |
+| `spi_apb`, `pwm_apb`, `i2c_apb` | 97,4% / 92,9% / 94,3% | 69,8% / 36,4% / 63,8% |
+
+Còn 12 dòng chưa chạy tới. 7 dòng là `default` không tới được, 1 dòng chỉ dùng khi `ENABLE_HPM = 1`. 4 dòng còn lại là tình huống thật của UART (chờ đường dây sau khung lỗi) và I2C (STOP đứng riêng, START kèm READ).
+
+**SVA.** `tb/sva/soc_sva.sv` gắn assertion vào `sys_bus`, `apb_bridge`, `rv32_core`, `dma_apb`, `sysctrl_apb` và `uart_fifo` bằng `bind`, không sửa RTL. Các assertion kiểm luật valid/ready của bus, giao thức APB3, lệnh ghi `x0`, PC sau trap, xử lý lỗi của DMA, khoá boot, watchdog và FIFO. Cả 88 chương trình không có vi phạm nào. Hai tình huống chưa từng xảy ra trong lần chạy này: APB có wait state (mọi slave đều có `PREADY = 1`) và lấy dữ liệu khi FIFO rỗng.
+
+Cấy 14 lỗi vào bản sao RTL, SVA bắt 12. Trong đó 2 lỗi chỉ SVA thấy, còn các test tự kiểm mức SoC vẫn PASS: lỗi bus trả `rdata` khác 0, và FIFO UART nhận khi đầy. Hai lỗi SVA không bắt được thì `tb_sys_bus` và `tb_apb_bridge` bắt được.
+
+Nguồn: `docs/regression.md`, `appendix/cov_soc_v2/`.
 
 ## Y.9 Ràng buộc thời gian (`soc.sdc`)
 
