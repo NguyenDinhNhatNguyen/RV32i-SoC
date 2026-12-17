@@ -4,7 +4,7 @@ The MIT licence in `LICENSE` covers the group's own code and documents. These gi
 
 | Component | Path | Licence file |
 | --- | --- | --- |
-| PicoRV32 | `ref/picorv32` | ISC, see the upstream repository |
+| PicoRV32 | `ref/picorv32` | `COPYING` (ISC) |
 | CoreMark | `fw/coremark` | `LICENSE.md` (Acceptable Use Agreement and Apache 2.0) |
 | riscv-tests | `fw/riscv-tests` | `LICENSE` (BSD style) |
 | riscv-arch-test | `fw/riscv-arch-test` | `COPYING.APACHE`, `COPYING.BSD`, `COPYING.CC` |
