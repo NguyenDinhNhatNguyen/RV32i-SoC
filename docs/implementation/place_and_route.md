@@ -254,3 +254,43 @@ Frozen V2 netlist `31de447` (Genus 6.667 ns, one core, 8 macros), core 420.0 × 
 - The V2 netlist adds SYSCTRL, CRC32, interrupts, spinlock and mailbox, so standard cells grow 5.0% over V1 and setup is 59 ps worse than `_ctrl` per `soc.sdc`.
 - Per `soc.sdc`, `_v2_12` signs off at 6.8 ns (147 MHz) with setup +0.021 and hold +0.011 ns (Tempus 4 views, 14 Dec, `appendix/sta_soc_v2_12_p68/`). At exactly 6.667 ns (150 MHz) it is not clean. The 6.78 ns (147.5 MHz) figure is an estimate from the WNS at 6.667 ns.
 - The `_v2_12` version still had 5 `max_tran` nets. The ECO of 14 Dec (`v212eco`) brought them to 0 (`docs/evaluation/ppa_results.md` section 10). Still open: skew 100 ps (target 50 ps), VIAk 57, antenna 27. There are also 19 special-route warnings on the VSS Metal7 grid (0 signal nets).
+
+## 11. Final layout `s63eco3` (17 Dec)
+
+Sign-off numbers are in `docs/evaluation/ppa_results.md` section 0.
+
+![Floorplan: die 450 x 450.68 µm, 8 SRAM macros](../figures/s63eco3_floorplan_drawn.png)
+
+*Floorplan: die 450 x 450.68 µm, 8 SRAM macros.*
+
+![Floorplan in Innovus](../figures/s63eco3_floorplan.png)
+
+*Floorplan in Innovus.*
+
+![Routed layout](../figures/s63eco3_layout.png)
+
+*Routed layout.*
+
+![Cells coloured by block](../figures/s63eco3_blocks_drawn.png)
+
+*Cells coloured by block.*
+
+![Cells coloured by block, Innovus view](../figures/s63eco3_blocks.png)
+
+*Cells coloured by block, Innovus view.*
+
+![Innovus view with the block legend](../figures/s63eco3_blocks_legend.png)
+
+*Innovus view with the block legend.*
+
+![Clock tree](../figures/s63eco3_clock_tree.png)
+
+*Clock tree.*
+
+![Clock tree levels](../figures/s63eco3_clock_tree_drawn.png)
+
+*Clock tree levels.*
+
+![Clock tree with legend](../figures/s63eco3_clock_tree_legend.png)
+
+*Clock tree with legend.*
