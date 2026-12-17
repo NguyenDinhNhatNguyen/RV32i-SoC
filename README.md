@@ -1,6 +1,20 @@
 # RV32IM SoC on Cadence GPDK 45 nm
 
-A RISC-V SoC with a 3-stage RV32IM core, 32 KB of SRAM hard macros, a 4x4 systolic matrix accelerator and a set of APB peripherals. The design goes from RTL to signed-off layout with Cadence Genus, Conformal, Innovus, Tempus, Voltus and Pegasus. Course project CE434.
+**Final Project of CE434 - Chuyên đề thiết kế hệ vi mạch 1.**
+
+A RISC-V SoC with a 3-stage RV32IM core, 32 KB of SRAM hard macros, a 4x4 systolic matrix accelerator and a set of APB peripherals. The design goes from RTL to signed-off layout with Cadence Genus, Conformal, Innovus, Tempus, Voltus and Pegasus.
+
+## Team
+
+University of Information Technology (Trường Đại học Công nghệ Thông tin), VNU-HCM, Faculty of Computer Engineering. Class CE434.R11, group 36. Instructor: ThS. Tạ Trí Đức.
+
+| Name | Student ID | Role |
+| --- | --- | --- |
+| Nguyễn Đình Nhật Nguyên | 23521043 | Team lead |
+| Hồ Thiện Nhân | 23521073 | Member |
+| Lê Hưng Phát | 23521139 | Member |
+| Nguyễn Thanh Hiếu | 23520486 | Member |
+| Nguyễn Thiên Phúc | 23521212 | Member |
 
 ## Final result (layout `s63eco3`)
 
@@ -15,9 +29,9 @@ A RISC-V SoC with a 3-stage RV32IM core, 32 KB of SRAM hard macros, a 4x4 systol
 | Area | Die 450 x 450.68 um (0.2028 mm2), standard cells 87,000.7 um2 (84.8 kGE), 8 SRAM macros 64,000 um2 |
 | Performance | CoreMark 3.210 per MHz, CPI 1.128, 132.9 MIPS, 656 MIPS/mm2 |
 | Energy per instruction | 15.85 pJ (CoreMark, 10 ns clock, SDF SAIF). Measured at 150 MHz: 2.097 mW, 15.77 pJ |
-| Verification | riscv-tests 472/472, UVM environment for the accelerator APB interface, `soc_top` code coverage in [docs/verification/regression.md](docs/verification/regression.md) |
+| Verification | riscv-tests 944 runs passed, UVM environment for the accelerator APB interface, `soc_top` line coverage 95.4% ([docs/verification/regression.md](docs/verification/regression.md)) |
 
-Known limits: skew 175 ps at the slow corner, thin timing margin, SRAM timing only at the typical corner, two-core option not signed off. Details in [docs/evaluation/evaluation.md](docs/evaluation/evaluation.md) and [docs/final_results](docs/final_results).
+Known limits: skew 175 ps at the slow corner, thin timing margin, SRAM timing only at the typical corner, two-core option not signed off. Details in [docs/evaluation/ppa_results.md](docs/evaluation/ppa_results.md) section 0 and [docs/final_results](docs/final_results).
 
 ## Architecture
 
@@ -28,7 +42,7 @@ rv32_core --instruction fetch--> IMEM (4 macros) + boot ROM
                            +--> APB bridge --+-- Timer, UART, GPIO, IRQC
                                              +-- SPI, PWM, I2C, CRC32, SYSCTRL
                                              +-- 4x4 matrix accelerator
-                                             +-- DMA (second master of sys_bus)
+                                             +-- DMA registers (the DMA is also the second master of sys_bus)
 ```
 
 Specifications: [SoC](docs/spec/soc_spec.md), [peripherals](docs/spec/periph.md), [accelerator](docs/spec/accel.md), [core](docs/spec/core.md). Full index in [docs/README.md](docs/README.md).
@@ -79,7 +93,7 @@ The Cadence tools (Genus, Conformal, Innovus, Tempus, Voltus, Pegasus) are avail
 | [`scripts`](scripts) | Helper scripts: container control, test runners, report tables |
 | [`docs`](docs) | Specifications, design notes, evaluation results |
 | [`ref`](ref) | Reference design (PicoRV32) |
-| [`appendix`](appendix) | Official logs and reports |
+| [`appendix`](appendix) | Logs and reports of earlier runs. The `s63eco3` tool reports are not in the repository yet |
 
 ## Conventions
 
@@ -87,3 +101,7 @@ The Cadence tools (Genus, Conformal, Innovus, Tempus, Voltus, Pegasus) are avail
 - Every optional feature has an enable parameter (`ENABLE_M`, `ENABLE_DMA`, `ENABLE_SPI`, ...).
 - Do not commit GPDK45 libraries, SRAM macro LIB, LEF or GDS files, or any Cadence files. Scripts only point to paths on the server (see [`pnr/scripts/config.tcl`](pnr/scripts/config.tcl)).
 - Official logs and reports go to `appendix/<step>/`. Tool run directories (`syn/run*`, `pnr/run*`) are git-ignored.
+
+## Third-party components
+
+PicoRV32 (`ref/picorv32`), CoreMark (`fw/coremark`), riscv-tests (`fw/riscv-tests`) and riscv-arch-test (`fw/riscv-arch-test`) are git submodules under their own licences.
