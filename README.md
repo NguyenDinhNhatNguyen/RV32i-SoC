@@ -102,6 +102,6 @@ The Cadence tools (Genus, Conformal, Innovus, Tempus, Voltus, Pegasus) are avail
 - Do not commit GPDK45 libraries, SRAM macro LIB, LEF or GDS files, or any Cadence files. Scripts only point to paths on the server (see [`pnr/scripts/config.tcl`](pnr/scripts/config.tcl)).
 - Official logs and reports go to `appendix/<step>/`. Tool run directories (`syn/run*`, `pnr/run*`) are git-ignored.
 
-## Third-party components
+## Licence
 
-PicoRV32 (`ref/picorv32`), CoreMark (`fw/coremark`), riscv-tests (`fw/riscv-tests`) and riscv-arch-test (`fw/riscv-arch-test`) are git submodules under their own licences.
+MIT licence, see [LICENSE](LICENSE). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
