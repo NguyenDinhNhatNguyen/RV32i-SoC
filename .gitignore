@@ -114,3 +114,7 @@ Thumbs.db
 *_pnr_pg.v
 *.enc
 *.enc.dat/
+
+CLAUDE.md
+graphify-out/
+tb/regress_core5/
