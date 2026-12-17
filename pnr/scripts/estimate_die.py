@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Estimate the die size for the floorplan (PD-02).
+"""Estimate the die size for the floorplan.
 
-Inputs: standard cell area from the Genus report_area, the SRAM macro size from its LEF
+Inputs: standard cell area from the Genus report_area, the SRAM macro size from its LEF,
+and the target utilization.
 
 Example:
   python3 pnr/scripts/estimate_die.py --std-area 45000 --macro 80x100 --macro 80x100 --util 0.70
