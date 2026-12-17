@@ -503,61 +503,71 @@ Tempus 4 view, uncertainty `base`, đơn vị ns:
 - **Trước layout:** hold và removal âm vì clock còn lý tưởng. Innovus sửa sau CTS.
 - **Sau layout:** setup xấu đi 76 ps so với trước layout ở cùng chu kỳ.
 - **Ở 6,667 ns** còn 64 endpoint vi phạm setup: 30 ở `if_pc_q`, 14 ở chân `E` của ICG, 8 ở BTB, 7 ở bộ nhân, 5 ở chân vào của macro. Đường xấu nhất từ macro IMEM bank 0 tới `if_pc_q_reg[29]`.
-- **Chọn sign-off 6,8 ns (147 MHz)** thay vì sửa tiếp để đạt đúng 150 MHz. Hold không phụ thuộc chu kỳ, nên đổi từ 6,667 sang 6,8 ns chỉ giúp setup và recovery.
+- V2-13 sign-off ở 6,8 ns (147 MHz). Hold không phụ thuộc chu kỳ, nên đổi từ 6,667 sang 6,8 ns chỉ giúp setup và recovery. Bản nộp s63eco3 (mục Y.14.6) sign-off ở 6,667 ns.
 
 **Hai mức uncertainty.** Sau CTS, Tempus đã tính skew thật của cây clock, nên phần dành cho skew trong uncertainty của `soc.sdc` bị tính hai lần. Với `unc`, setup và recovery tăng 0,10 ns, hold và removal tăng 0,05 ns. Nhóm chốt ngày 05/12: sign-off theo `base`, số `unc` chỉ để tham khảo.
 
 **Vì sao không nới đường găng bằng multicycle.** `if_pc_q` phải có PC đúng ngay ở cạnh clock kế tiếp, và bộ nhân chốt tích riêng ngay trong chu kỳ đầu. Khai multicycle thì Tempus hết báo lỗi nhưng chip chốt sai (`docs/report/core_qa.md` câu 66).
 
-### Y.14.6 Bản nộp: V2-13 ECO
+### Y.14.6 Bản nộp: s63eco3 (150 MHz)
 
-**[CHỜ BẢN CUỐI] Số trong mục này là của V2-13 ECO (14/12).** Nhóm đang sửa tiếp các lỗi Pegasus còn lại và chốt layout nộp ngày 16 hoặc 17/12. Nếu đổi layout thì thay số của mục này và cột V2 ở mục Y.14.7.
+Bản nộp là s63eco3: cùng RTL, tổng hợp lại ở 6,3 ns, rồi PnR và ECO sửa antenna, `max_tran` và hold. Hai bản V2-13 ở trên giữ lại để đối chiếu. Tempus 4 view, uncertainty `base`.
 
-Layout `_v2_12` còn 5 net vi phạm `max_tran`: 2 ở boot ROM, 1 ở DMA, 1 ở bộ nhân, 1 ở ALU. ECO đổi 5 cell lái từ cỡ X1 lên X2 rồi đi lại dây cục bộ bằng `ecoRoute`. Logic không đổi (eva mục 10).
+| Kiểm tra | V2-13 (`_v2_12`) | V2-13 ECO | s63eco3 (bản nộp) |
+| --- | --- | --- | --- |
+| Chu kỳ sign-off | 6,8 ns (147 MHz) | 6,8 ns (147 MHz) | **6,667 ns (150 MHz)** |
+| Setup / hold (ns) | +0,021 / +0,011 | +0,022 / +0,012 | **+0,022 / +0,019** |
+| Recovery / removal (ns) | +4,099 / +0,027 | +4,089 / +0,027 | +4,776 / +0,032 |
+| `max_tran` (Innovus, Tempus) | 5 net | 0 | 0, 0 |
+| Clock gating | | | 142/142 đạt |
+| Cell chuẩn, không tính filler (µm²) | 82 852 | 82 859 | 87 000,7 |
+| GLS có SDF, 10 ns, góc max / min | 82/82, 82/82 | 82/82, 82/82 | 82/82, 82/82 |
+| GLS có SDF, 6,666 ns, góc max | | | 85/85 (82 test, 3 benchmark) |
+| LEC netlist Genus với layout | 4285 Equivalent, 0 Non-eq | 4285 Equivalent, 0 Non-eq | PASS |
+| LEC RTL với layout | | | 0 Non-eq, 115 Abort |
+| LVS (Pegasus, macro là hộp đen) | MATCH | MATCH | MATCH |
+| DRC Pegasus | 57 lỗi `VIAk` | 57 lỗi `VIAk` | **0** |
+| Antenna Pegasus | 27 | 27 | **0** |
+| IR VDD tĩnh / động (mV) | | 1,47 / 17,9 | 1,07 / 18,9 |
+| IR VSS tĩnh / động (mV) | | | 1,12 / 12,4 |
 
-| Kiểm tra | V2-13 (`_v2_12`) | V2-13 ECO |
-| --- | --- | --- |
-| `max_tran` (Innovus) | 5 net, xấu nhất -0,109 ns | 0 |
-| Tempus 6,8 ns `base`, setup / hold (ns) | +0,021 / +0,011 | **+0,022 / +0,012** |
-| Tempus 6,8 ns `base`, recovery / removal (ns) | +4,099 / +0,027 | +4,089 / +0,027 |
-| Tempus 6,8 ns `unc`, setup / hold (ns) | +0,121 / +0,061 | +0,122 / +0,062 |
-| Cell chuẩn (µm²) | 82 852 | 82 859 |
-| GLS có SDF, 10 ns, góc max / min | 82/82, 82/82 | 82/82, 82/82 |
-| LEC netlist Genus với netlist layout | 4285 Equivalent, 0 Non-equivalent | 4285 Equivalent, 0 Non-equivalent |
-| LVS (Pegasus, macro là hộp đen) | MATCH | MATCH |
-| DRC Pegasus | 57 lỗi `VIAk` | 57 lỗi `VIAk` |
-| Antenna Pegasus | 27 | 27 |
+Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số của s63eco3 ở `docs/ban_giao_s63eco3/bang_so_lieu/SO_LIEU_CHINH_THUC.xlsx`.
 
-Report ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`.
-
-- Timing đạt ở cả 4 view, nhưng biên mỏng: setup dư 22 ps, hold dư 12 ps.
-- **Layout này chưa sạch DRC và antenna của Pegasus.** Innovus báo 0 DRC và 0 antenna, còn Pegasus dùng bộ luật đầy đủ nên bắt thêm. Chi tiết ở mục Z.9.
-- GLS chạy ở 10 ns, không phải 6,8 ns. GLS kiểm chức năng với delay thật, còn tần số sign-off dựa vào STA.
+- Timing đạt ở cả 4 view. Biên setup 22 ps, hold 19 ps.
+- Pegasus sạch DRC và antenna, không dùng waiver. Innovus cũng 0 lỗi.
+- GLS 150 MHz góc max không vi phạm timing sau khi nhả reset. GLS 150 MHz góc min đang chờ xác nhận.
+- LEC RTL với layout: cả 115 điểm Abort nằm ở bộ nhân chia `u_muldiv` (69) và `u_apb` (46), giống V1 (112 điểm). Nguyên nhân là thiếu license Conformal Ultra. Lần chạy lại có `analyze abort` đang chờ kết quả.
+- IR theo ngưỡng 45 mV (5% của 0,9 V). Skew góc slow 175 ps, hold góc fast 58 ps.
 - GLS có SDF phải dùng model cell của Stratus. Model của PDK không có khối `specify`, nên SDF không gán được delay cell (gls mục 10).
 
-### Y.14.7 So sánh V1 và V2 sau layout
+### Y.14.7 So sánh V1 và s63eco3 sau layout
 
-| Chỉ số | V1 | V2-13 ECO [CHỜ BẢN CUỐI] | Thay đổi |
+| Chỉ số | V1 | s63eco3 | Thay đổi |
 | --- | ---: | ---: | ---: |
-| Tần số sign-off (MHz) | 100 | 147 | +47% |
-| Setup / hold ở sign-off (ns) | +0,977 / +0,020 | +0,022 / +0,012 | |
-| Cell chuẩn sau layout (µm²) | 71 800 | 82 859 | +15,4% |
-| Cell chuẩn sau layout (kGE) | 70,0 | 80,8 | +15,4% |
+| Tần số sign-off (MHz) | 100 | 150 | +50% |
+| Setup / hold ở sign-off (ns) | +0,977 / +0,020 | +0,022 / +0,019 | |
+| Cell chuẩn sau layout (µm²) | 71 800 | 87 001 | +21,2% |
+| Cell chuẩn sau layout (kGE) | 70,0 | 84,8 | +21,2% |
 | CoreMark/MHz (`soc_top`, rv32im) | 3,210 | 3,210 | 0 |
-| CoreMark ở tần số sign-off | 321 | 472 | +47% |
+| CoreMark ở tần số sign-off | 321 | 481,5 | +50% |
+| MIPS (CPI toàn chương trình 1,128) | 88,6 | 132,9 | +50% |
+| MIPS/mm² (die 0,2028 mm²) | 437 | 656 | +50% |
 
-- V1 sign-off ở 100 MHz với biên gần 1 ns, F_max sau layout là 110,8 MHz (mục Y.11). So với F_max này thì V2 nhanh hơn khoảng 33%.
+- V1 sign-off ở 100 MHz với biên gần 1 ns, F_max sau layout là 110,8 MHz (mục Y.11). So với F_max này thì bản nộp nhanh hơn khoảng 35%.
 - kGE lấy diện tích chia 1,026 µm² (NAND2X1, eva mục 2). CoreMark chỉ chạy 3 vòng nên chưa phải điểm chính thức.
 
-**Công suất chỉ so được khi cùng loại SAIF.** Số chính thức của V1 dùng SAIF zero delay, số chính thức của V2 dùng SAIF có SDF nên có thêm glitch. CoreMark sau layout, góc slow, clock 10 ns:
+**Công suất chỉ so được khi cùng loại SAIF.** Số chính thức của V1 dùng SAIF zero delay, số của V2 dùng SAIF có SDF nên có thêm glitch. CoreMark sau layout, góc slow, clock 10 ns:
 
 | Layout | SAIF zero delay (mW) | SAIF có SDF (mW) | Nguồn |
 | --- | ---: | ---: | --- |
 | V1 | 0,907 | Chưa đo | power mục 9 |
 | V2-13 (`_v2_12`) | 1,041 | 1,329 | power mục 10 |
-| V2-13 ECO [CHỜ BẢN CUỐI] | Chưa đo | 1,333 | `appendix/v2_13_eco/gls_power/` |
+| V2-13 ECO | Chưa đo | 1,333 | `appendix/v2_13_eco/gls_power/` |
+| s63eco3 | Chưa đo | 1,405 (15,85 pJ/lệnh) | `docs/ban_giao_s63eco3/bang_so_lieu/` |
 
-Cùng SAIF zero delay, V2-13 tốn hơn V1 khoảng 15%. Phép so này còn lệch một chút: SAIF của V1 ghi trên netlist Genus và chỉ gán được 80,7% net, SAIF của V2 ghi trên netlist layout và gán được 99,5% (power mục 10.2). Không lấy 1,333 so thẳng với 0,907.
+Cùng SAIF zero delay, V2-13 tốn hơn V1 khoảng 15%. Phép so này còn lệch một chút: SAIF của V1 ghi trên netlist Genus và chỉ gán được 80,7% net, SAIF của V2 ghi trên netlist layout và gán được 99,5% (power mục 10.2). Không lấy 1,405 so thẳng với 0,907. Cùng SAIF có SDF, s63eco3 tốn hơn V2-13 ECO 5,4% năng lượng mỗi lệnh (15,85 so với 15,04 pJ).
+
+**Công suất đo thật ở 150 MHz** (GLS có SDF, clock 6,666 ns, góc max): CoreMark 2,097 mW (15,77 pJ/lệnh), Dhrystone 1,855 mW (15,34 pJ/lệnh), accelerator 2,038 mW. Các số công suất ở 100 MHz ở trên dùng clock 10 ns.
 
 ### Y.14.8 Khảo sát tần số cao hơn (V2-F)
 
@@ -585,20 +595,20 @@ Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 45
 | 3 | Nộp một lõi | Layout hai lõi còn setup -0,372 và hold -0,084 ns ở 6,667 ns (sta mục 10.4) | Layout hai lõi |
 | 4 | Giữ thư viện chuẩn | Không phải sửa flow PnR, STA, LVS | HVT, LVT (ghi ở phần khảo sát) |
 | 5 | Sign-off theo uncertainty của `soc.sdc` | Cùng chuẩn với V1, thiên về an toàn | Chỉ tính jitter (chỉ để tham khảo) |
-| 6 | Sign-off ở 6,8 ns | Mọi view dương mà không phải PnR lại | Ép đúng 6,667 ns (còn 64 endpoint âm) |
-| 7 | Giữ V2-13, không thay bằng V2-F | Hold sạch, EDP tốt nhất | 6 bản V2-F (hold âm, cell chuẩn lớn hơn 27 đến 37%) |
+| 6 | Sign-off ở 6,667 ns (150 MHz) bằng s63eco3 | Tổng hợp lại ở 6,3 ns cho đủ setup sau layout | V2-13 ở 6,8 ns (147 MHz, còn 57 lỗi Pegasus) |
+| 7 | Nộp s63eco3, không dùng V2-F | Sạch Pegasus, hold dương, cell chuẩn chỉ +5,0% so với V2-13 | 6 bản V2-F (hold âm, cell chuẩn lớn hơn 27 đến 37%) |
 
 ### Y.14.10 Giới hạn của V2
 
-- **[CHỜ BẢN CUỐI]** Pegasus còn 57 lỗi `VIAk` và 27 lỗi antenna.
+- LEC RTL với layout còn 115 điểm Abort ở `u_muldiv` và `u_apb` do thiếu license Conformal Ultra. GLS 150 MHz góc min chờ xác nhận.
 - Biên sign-off mỏng hơn V1 nhiều: setup 22 ps so với 977 ps.
 - Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của V2 bắt đầu từ macro IMEM, nên số ở góc slow còn lạc quan.
-- Skew góc slow là 100 ps (layout `_v2_12`), chưa đạt mục tiêu 50 ps.
+- Skew góc slow là 175 ps, chưa đạt mục tiêu nội bộ 50 ps.
 - Hai lõi mới kiểm ở RTL và GLS trên netlist Genus, chưa có layout sạch. Chưa đo mức tăng tốc khi chạy hai lõi.
 
 ## Y.15 Tổng kết, hướng phát triển và giới hạn
 
-Số trong mục này theo layout V2-13 sau ECO (14/12). Nếu layout nộp đổi ngày 17/12 thì thay số cùng lúc với mục Y.14.
+Số trong mục này theo layout nộp s63eco3 (17/12).
 
 ### Yêu cầu đề bài và kết quả đạt được
 
@@ -607,15 +617,15 @@ Số trong mục này theo layout V2-13 sau ECO (14/12). Nếu layout nộp đ�
 | Yêu cầu | Kết quả | Đánh giá | Nguồn |
 | --- | --- | --- | --- |
 | Lõi RV32I, SRAM hard macro, accelerator, interconnect, Timer, UART, GPIO | Đủ, thêm RV32M, DMA, SPI, PWM, I2C, SYSCTRL, CRC32 | Đạt | `rtl/` |
-| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 147 MHz (6,8 ns), setup +0,022 ns, hold +0,012 ns | Đạt | `appendix/v2_13_eco/sta_p6p8/base/summary.txt` |
+| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6,667 ns), setup +0,022 ns, hold +0,019 ns | Đạt | `docs/ban_giao_s63eco3/bang_so_lieu/SO_LIEU_CHINH_THUC.xlsx` |
 | Gắn SRAM hard macro | 8 macro, 32 KB | Đạt | `appendix/pnr_soc_v2_12/pd_checks.rpt` |
 | Kiểm chứng RTL | riscv-tests 472/472, regression pass | Đạt | `docs/riscv-tests-status.md`, `docs/regression.md` |
-| Tổng hợp và báo cáo | Genus 6,667 ns, WNS +0,1 ps | Đạt | `appendix/synth_soc_v2_12/` |
-| Trùng khớp (LEC) | 0 Non-equivalent, RTL với netlist và netlist với layout | Đạt, còn 115 điểm Abort ở RTL với netlist | `docs/lec_soc.md`, mục Y.14 |
-| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc | Đạt | `docs/eva03_ppa.md` mục 10 |
+| Tổng hợp và báo cáo | Genus V2-12 ở 6,667 ns, WNS +0,1 ps. Netlist nộp tổng hợp ở 6,3 ns, report Genus riêng đang bổ sung | Đạt | `appendix/synth_soc_v2_12/` |
+| Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `docs/lec_soc.md`, mục Y.14 |
+| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc (10 ns), 85/85 ở 150 MHz góc max, góc min chờ | Đạt | `docs/eva03_ppa.md` mục 10 |
 | Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `docs/pv_signoff.md` mục 7 |
-| Luật thiết kế | Innovus 0 lỗi. Pegasus còn 57 lỗi `VIAk` và 27 lỗi antenna | Đạt một phần, chờ layout nộp | `docs/pv_signoff.md` mục 7 |
-| Lỗi điện | IR tĩnh tối đa 3,01 mV và IR động 20,4 mV (đo trên layout trước ECO), ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `docs/ir_drop.md` mục 11 |
+| Luật thiết kế | Innovus 0 lỗi. Pegasus DRC 0 và antenna 0 | Đạt | `docs/ban_giao_s63eco3/bang_so_lieu/SO_LIEU_CHINH_THUC.xlsx` |
+| Lỗi điện | IR VDD tĩnh 1,07 mV, động 18,9 mV. IR VSS tĩnh 1,12 mV, động 12,4 mV. Ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `docs/ir_drop.md` mục 11 |
 
 ### Hướng phát triển
 
@@ -623,7 +633,6 @@ Số trong mục này theo layout V2-13 sau ECO (14/12). Nếu layout nộp đ�
 
 | Hướng | Hiện trạng | Việc cần làm | Lợi ích | Đánh đổi |
 | --- | --- | --- | --- | --- |
-| Tăng 1 lõi lên 150 MHz | Đã sign-off timing 147 MHz, thiếu khoảng 2% | Tổng hợp lại ở khoảng 6,3 ns, PnR và sign-off lại | Đạt mốc 150 MHz | Diện tích và năng lượng tăng, chưa đo |
 | Tăng 1 lõi lên khoảng 170 MHz | Layout khảo sát đủ setup cho khoảng 172 MHz, hold -0,175 ns | Sửa hold, `max_tran`, DRC, antenna rồi sign-off lại | Nhanh hơn khoảng 17% | Diện tích cell +26%, năng lượng mỗi lệnh +25% |
 | Chạy 2 lõi ở 140 MHz | GLS 85/85 trên netlist, layout còn hold -0,084 ns | Sửa constraint và hold trên layout | Chạy song song hai chương trình | Diện tích lớn hơn, chưa đo mức tăng tốc |
 | Sửa `PSLVERR` của accelerator | UVM phát hiện 168 offset không định nghĩa chưa trả `PSLVERR`. RTL đã đóng băng | Sửa giải mã địa chỉ trong `accel_apb`, tổng hợp, PnR và sign-off lại | RTL khớp đặc tả, phần mềm truy cập sai bị báo lỗi ngay | Phải chạy lại toàn bộ flow sau RTL |
@@ -639,9 +648,10 @@ Số trong mục này theo layout V2-13 sau ECO (14/12). Nếu layout nộp đ�
 | Rủi ro, giới hạn | Mức | Hướng xử lý |
 | --- | --- | --- |
 | Sửa lỗi vật lý này có thể sinh lỗi khác (sửa antenna làm dây dài, tín hiệu chuyển mức chậm) | Cao | Chạy lại DRC, antenna, LVS và timing sau mỗi lần sửa |
-| Biên timing mỏng (setup +0,022 ns, hold +0,012 ns ở 147 MHz) | Trung bình | Không công bố tần số cao hơn mức đã sign-off |
+| Biên timing mỏng (setup +0,022 ns, hold +0,019 ns ở 150 MHz) | Trung bình | Không công bố tần số cao hơn mức đã sign-off |
 | File timing của SRAM chỉ có góc typical | Trung bình | Timing qua SRAM ở góc slow có thể lạc quan. Cần thư viện đủ góc trước khi chế tạo |
-| Công suất đo ở clock 100 MHz, không phải 147 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số công suất |
+| Các số công suất so giữa các bản đo ở clock 100 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số. Số đo thật ở 150 MHz ghi riêng |
+| LEC RTL với layout còn 115 điểm Abort (thiếu license Conformal Ultra) | Thấp | Cả 115 điểm ở `u_muldiv` và `u_apb`, giống V1. Netlist Genus với layout PASS, GLS 85/85 |
 | `accel_apb` không trả `PSLVERR` ở `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` (phát hiện bằng UVM, mục W.2) | Thấp | Không ảnh hưởng kết quả tính và firmware của nhóm. Sửa ở phiên bản sau |
-| Skew clock 100 ps, mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
+| Skew clock 175 ps (góc slow), mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
 | Không kiểm được electromigration và bên trong SRAM | Thấp | Cần bộ luật EM, GDS và CDL của SRAM |
