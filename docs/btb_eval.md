@@ -108,7 +108,7 @@ Nhận xét:
 
 ## 4. Diện tích và timing
 
-`make sta-core-nangate` (Yosys + OpenSTA, Nangate45, flow nhà, chỉ để xem xu hướng, xem `docs/timing_core.md`). Diện tích ở mục tiêu abc `-D 2000`. Chu kỳ nhỏ nhất của đường flop tới flop lấy khoảng min đến max khi quét `-D` = 1500, 2000, 2500, 3000 ps, vì abc dao động khoảng ±0,3 ns.
+`make sta-core-nangate` (Yosys + OpenSTA, Nangate45, flow nhà, chỉ để xem xu hướng). Diện tích ở mục tiêu abc `-D 2000`. Chu kỳ nhỏ nhất của đường flop tới flop lấy khoảng min đến max khi quét `-D` = 1500, 2000, 2500, 3000 ps, vì abc dao động khoảng ±0,3 ns.
 
 | Cấu hình | Diện tích (µm²) | Thêm | Flop tới flop (ns) | `if_rdata_i` → `if_addr_o` (ns) | flop → `if_addr_o` (ns) |
 | --- | ---: | ---: | --- | ---: | ---: |

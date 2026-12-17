@@ -43,7 +43,7 @@ need_running() {
 
 case "${1:-}" in
     start)
-        [ -x "$IIC_DIR/start_vnc.sh" ] || { echo "Cannot find $IIC_DIR/start_vnc.sh (see docs/setup_home.md section 3)" >&2; exit 1; }
+        [ -x "$IIC_DIR/start_vnc.sh" ] || { echo "Cannot find $IIC_DIR/start_vnc.sh (see the Getting started section of README.md)" >&2; exit 1; }
         (cd "$IIC_DIR" && ./start_vnc.sh)
         echo "Open a browser at: http://localhost:$WEBSERVER_PORT  (password abc123)"
         ;;

@@ -4,7 +4,6 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `server_check/` | Kết quả kiểm tra server (HT-01) |
 | `synth_accel/` | Genus cho accelerator, `cg0` không clock gating và `cg1` có clock gating, kèm LEC và GLS |
 | `synth_accel_v2/` | Genus, LEC và GLS của accelerator tự cộng dồn (V2-04, 03/12), sau khi tắt gộp flop |
 | `power_accel_v2/` | Genus power trước layout của 5 ảnh `accel_mode<k>_rv32im` (V2-04, V2-19, 03/12), `docs/v2_accel_power.md` |
@@ -50,7 +49,6 @@ Report và log chính thức copy từ server để đưa vào report. Mỗi bư
 | `gls_soc_sdf_minmax/` | `make gls-soc-sdf-minmax` ngày 26/11 trên server (VER-09): góc `max/` và `min/`, mỗi góc 71/71 PASS, `tempus_sdf.txt` là log ghi SDF hold |
 | `power_soc_pre/` | Công suất Genus trước layout (PWR-01, 26/11): mỗi testcase một thư mục (`power.rpt`, `power_hier.rpt`, `activity.txt`), trường hợp `default` là toggle mặc định, bảng ở `summary.md` |
 | `ver06_bench/` | Output `make bench-core` và `make bench-soc` ngày 12/11 (VER-06), chạy ở nhà trong Docker |
-| `signoff_v1/` | 8 report checklist trên layout V1 cuối `route_trim` (V2-14, Nguyên, 02/12), `docs/server_0212.md` |
 | `synth_soc_v2_sweep/` | Genus quét 6,667, 5,5 và 5 ns trên tag `v1-signoff` (V2-08, 02/12), `docs/sta_results.md` mục 7 |
 | `synth_soc_v2_core_compare/` | Genus so sánh lõi 3 tầng và lõi 5 tầng ở `soc_top` (V2-12, 03/12), `docs/sta_results.md` mục 8 |
 | `pnr_soc_v2_p6p667/` | Report Innovus của layout lõi cũ 150 MHz (V2-09, Nguyên, 02/12), `docs/pnr_soc_status.md` mục 9 |

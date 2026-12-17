@@ -875,7 +875,7 @@ synth-core-yosys:
 	$(call yosys_run,rv32_core_M1,rv32_core,$(CORE_RTL),rtl/core,ENABLE_M=1)
 
 # PicoRV32 (submodule ref/picorv32, unmodified) through the same flow for a first comparison
-# with rv32_core. Result table: docs/yosys_compare.md.
+# with rv32_core. Result table: docs/genus_core.md.
 #   make synth-ref-yosys           3 PicoRV32 configurations
 #   make synth-compare-yosys       rv32_core and PicoRV32
 PICO_SRC := ref/picorv32/picorv32.v
@@ -893,7 +893,7 @@ synth-compare-yosys: synth-core-yosys synth-ref-yosys
 
 # Home timing estimate: Yosys maps to the open Nangate45 library and OpenSTA computes
 # the critical path (ns) and F_max. Trends only, not GPDK45 numbers.
-# Result table: docs/timing_core.md.
+# Results are for trend only.
 #   make sta-core-nangate          rv32_core with ENABLE_M=0 and 1, then the branch prediction
 #                                  variants (docs/btb_eval.md): BTB 8 and 16 entries, static
 # Results: syn/run_yosys/<label>_ng/{stat.txt,sta.txt,path_reg2reg.txt,...}
@@ -922,7 +922,7 @@ NG_BTB16 := ENABLE_M=1 ENABLE_BTB=1 BTB_ENTRIES=16
 
 .PHONY: sta-core-nangate
 sta-core-nangate:
-	@command -v $(STA) > /dev/null || { echo "ERROR: OpenSTA ($(STA)) not found, see docs/timing_core.md"; exit 1; }
+	@command -v $(STA) > /dev/null || { echo "ERROR: OpenSTA ($(STA)) not found"; exit 1; }
 	@bash scripts/get_nangate45.sh > /dev/null
 	$(call nangate_run,rv32_core_M0,rv32_core,$(CORE_RTL),rtl/core,ENABLE_M=0 ENABLE_BTB=0)
 	$(call nangate_run,rv32_core_M1,rv32_core,$(CORE_RTL),rtl/core,ENABLE_M=1 ENABLE_BTB=0)
