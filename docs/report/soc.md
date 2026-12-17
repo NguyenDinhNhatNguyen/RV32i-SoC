@@ -12,9 +12,9 @@ V1 là RTL của tag `v1-signoff`, layout cuối `route_trim`, signoff 100 MHz (
 
 ## Y.1 Tổng quan
 
-![Các khối trên layout](../figures/soc_top_modules.png)
+![Các khối trên layout](../figures/s63eco3_blocks_drawn.png)
 
-*Hình Y.1. Cell chuẩn tô màu theo khối trên layout cuối. Đỏ là lõi, xanh lam là accelerator, cam là DMA, xanh lá là ngoại vi, tím là bus và APB, vàng là boot ROM, xám là buffer.*
+*Hình Y.1. Cell chuẩn tô màu theo khối trên layout cuối `s63eco3`. Đỏ là lõi, lục lam là accelerator, cam là DMA, các màu xanh lá, hồng, vàng nhạt và trắng là ngoại vi, hồng tím là bus và APB, vàng là boot ROM, xám là buffer. Các ô lớn là 8 macro SRAM.*
 
 Sơ đồ nối (soc_top mục 3):
 

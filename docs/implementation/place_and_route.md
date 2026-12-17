@@ -142,15 +142,6 @@ The fix commands run only on net `VSS` (recorded in `pnr/scripts/pd08_vss_fix.tc
 
 The skew of the final layout exceeds the CTS target by 0.051 ns. Setup +0.977 ns and hold +0.020 ns at Tempus 10 ns are still met (re-measured on the final layout), so the clock tree is left unchanged.
 
-Final layout images (captured on 26 Nov from `route_trim.enc`):
-
-| Image | Content |
-| --- | --- |
-| `figures/soc_top_layout.png` | Whole chip |
-| `figures/soc_top_floorplan.png` | Floorplan: 8 SRAM macros, cell area and power grid |
-| `figures/soc_top_zoom.png` | Zoom: standard cells, signal wires, `VDD`/`VSS` stripes |
-| `figures/soc_top_cts.png` | Clock tree, `dc_slow` corner, skew 0.131 ns |
-
 ## 9. 3-stage core at 150 MHz (2 Dec)
 
 Genus netlist at 6.667 ns of tag `v1-signoff` (`docs/implementation/timing_results.md` section 7), `make pnr-soc TAG=_v2_p6p667 CORE_W=420.0 CORE_H=420.7 SKEW=0.050`. Uses `run_all.tcl` of `main`, which has `FIX_FANOUT` (default on) and `SKEW`. Reports are in `appendix/pnr_soc_v2_p6p667/`, Tempus in `appendix/sta_soc_v2_p6p667/`.

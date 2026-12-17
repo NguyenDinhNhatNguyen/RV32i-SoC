@@ -245,11 +245,6 @@ Total 25,616 cells (`gates.rpt`). Counted by instance name prefix because the ne
 
 The unassigned part is cells whose names carry no block prefix (calculated = 25,616 − 17,478).
 
-### 9.4. Figures
-
-- `docs/figures/soc_top_modules.png`: cells colored by block, wires hidden. Red is the core, blue is the accelerator, orange is the DMA, green is the peripherals, purple is the bus/APB, yellow is the boot ROM, gray is buffers and other cells.
-- `docs/figures/soc_top_modules_buf.png`: as above, with the `FE_*` and `CTS_*` buffers colored blue. Size 2000 × 1800 px.
-
 ## 10. V2-F frequency survey (13 Dec)
 
 Same frozen RTL `31de447`, 3-stage core, standard library. The goal is to find the shortest period at which the layout can still be signed off. Conclusion (14 Dec): keep V2-13 and do not replace it with any of the six V2-F variants (section 10.2). The submission version since 14 Dec is V2-13 ECO, that is V2-13 with `max_tran` fixed.

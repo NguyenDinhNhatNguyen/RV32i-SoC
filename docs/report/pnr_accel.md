@@ -267,8 +267,6 @@ Setup Innovus âm ở 9 ns, nhưng chu kỳ sign-off là 10 ns: Tempus 4 view tr
 - GDS xuất trước 26/11 thiếu Metal7 trở lên vì dùng `streamOut.map` của thư mục Lab. `config.tcl` đã trỏ sang map của PDK GPDK045 v6.0.
 - Skew vượt mục tiêu 51 ps, nhưng setup và hold vẫn đạt ở 10 ns, nên nhóm giữ nguyên cây clock.
 
-Hình cho report: `docs/figures/soc_top_layout.png` (toàn chip), `soc_top_floorplan.png` (8 macro và lưới nguồn), `soc_top_zoom.png` (cell và dây), `soc_top_cts.png` (cây clock, skew 0,131 ns).
-
 ### Layout 150 MHz của V2-09 (02 đến 05/12, pnr mục 9)
 
 Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050`, theo commit `3978e11` (TOP_LAYER 9, cell TIE).
