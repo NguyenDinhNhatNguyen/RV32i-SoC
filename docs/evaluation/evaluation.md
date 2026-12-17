@@ -1,5 +1,7 @@
 # Results evaluation and future directions
 
+> This evaluation describes the V1 baseline layout (100 MHz). The submitted layout is `s63eco3` at 150 MHz with Pegasus DRC 0, antenna 0 and LVS MATCH (`docs/evaluation/ppa_results.md` section 0).
+
 Evaluation of the final `soc_top` results against the course requirements, comparison with similar designs, and future directions. Figures are taken from the existing result documents, no tool was re-run. Each figure names its source file and section. Dated 26 Nov.
 
 ## 1. Summary

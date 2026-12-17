@@ -404,7 +404,7 @@ Cột "Phương án đã loại" là nháp, nhóm chưa ghi các phương án n�
 
 ![Tần số, diện tích và năng lượng của các layout đã thử](../figures/layout_tradeoff.svg)
 
-*Hình Y.5. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số ước tính của bảy layout cùng RTL (khảo sát 13/12, `docs/evaluation/ppa_results.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
+*Hình Y.5. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số của bản nộp s63eco3 và bảy layout cùng RTL (khảo sát 13/12, `docs/evaluation/ppa_results.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
 
 Các mục trên tả V1. Mục này tả phần hệ thống, tổng hợp và STA của V2. Phần lõi và hai lõi ở mục X.11, ngoại vi mới, LEC, IR và Pegasus ở mục Z.9, PnR ở chương W.
 
