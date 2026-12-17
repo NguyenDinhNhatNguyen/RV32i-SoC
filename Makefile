@@ -5,14 +5,13 @@ VVP      ?= vvp
 ACCEL_RTL = rtl/accel/pe.v rtl/accel/accelerator_top.v rtl/accel/accel_wrapper.v
 ACCEL_TB  = tb/unit/tb_accel_wrapper.v
 
-.PHONY: help sim-accel sim-accel-apb wave-accel lint-accel synth-accel lec-accel gls-accel pnr-accel pnr-soc save-pnr-accel save-pnr-soc check-server clean
+.PHONY: help sim-accel sim-accel-apb wave-accel lint-accel synth-accel lec-accel gls-accel pnr-accel pnr-soc save-pnr-accel save-pnr-soc clean
 
 help:
 	@echo "make sim-accel     - simulate the accelerator wrapper (Icarus, at home)"
 	@echo "make sim-accel-apb - simulate the accelerator through APB3"
 	@echo "make wave-accel    - simulate and dump tb/unit/out/accel.vcd (view in GTKWave)"
 	@echo "make lint-accel    - lint the wrapper with Verilator"
-	@echo "make check-server  - check libraries and tools on the school server"
 	@echo "make synth-accel   - Genus synthesis of the accelerator (server), CG=0 for the baseline"
 	@echo "make lec-accel     - Conformal compares RTL with the netlist after make synth-accel (server)"
 	@echo "make gls-accel     - Xcelium gate-level sim of the netlist with the 40-multiply testbench (server)"
@@ -85,9 +84,6 @@ wave-accel:
 
 lint-accel:
 	verilator --lint-only -Wall $(ACCEL_RTL) rtl/accel/accel_apb.v --top-module accel_apb
-
-check-server:
-	bash scripts/check_server.sh
 
 synth-accel:
 	rm -f syn/out_accel/accel_wrapper_netlist.v
