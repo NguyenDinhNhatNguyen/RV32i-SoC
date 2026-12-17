@@ -23,8 +23,8 @@ source $REPO/pnr/scripts/config.tcl
 # sram_wrap1 is sram_wrap with one macro (BANK_W = 0), a small block to practice the macro flow
 # in Genus, Conformal and Innovus (docs/design/sram_macro_flow.md section 5). It is not in make synth-blocks.
 # picorv32, picorv32_I and picorv32_IM are the reference core (submodule ref/picorv32, not
-# changed) with the same three configurations as make synth-ref-yosys (docs/yosys_compare.md),
-# for the EVA-02 comparison with rv32_core under the same Genus flow. They are not in make
+# changed) with the same three configurations as make synth-ref-yosys,
+# for the comparison with rv32_core under the same Genus flow. They are not in make
 # synth-blocks either. Run git submodule update --init ref/picorv32 first if the file is missing.
 # gpio_apb_irq and spi_apb_irq are gpio_apb and spi_apb with ENABLE_IRQ = 1, as soc_top builds them
 # with ENABLE_IO_IRQ = 1 (V2-22). The plain entries keep the module default ENABLE_IRQ = 0, the

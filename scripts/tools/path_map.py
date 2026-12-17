@@ -203,7 +203,7 @@ def check():
     bad = 0
     old = list(DOCS_MAP) + [s for s, _, _ in MERGE]
     for f in tracked():
-        if f.startswith(SKIP_PREFIX) or not is_text(f):
+        if f.startswith(SKIP_PREFIX) or not is_text(f) or f == "scripts/tools/path_map.py":
             continue
         if f.startswith("appendix/") and posixpath.basename(f) != "README.md":
             continue
