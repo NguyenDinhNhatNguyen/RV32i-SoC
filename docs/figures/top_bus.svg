@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1102.5pt" height="559.26432pt" viewBox="0 0 1102.5 559.26432" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 559.26432 
+L 1102.5 559.26432 
+L 1102.5 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 22.4334 193.14576 
+L 148.653 193.14576 
+Q 155.1816 193.14576 155.1816 186.65928 
+L 155.1816 130.44312 
+Q 155.1816 123.95664 148.653 123.95664 
+L 22.4334 123.95664 
+Q 15.9048 123.95664 15.9048 130.44312 
+L 15.9048 186.65928 
+Q 15.9048 193.14576 22.4334 193.14576 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #fbdcda; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 22.4334 361.79424 
+L 148.653 361.79424 
+Q 155.1816 361.79424 155.1816 355.30776 
+L 155.1816 299.0916 
+Q 155.1816 292.60512 148.653 292.60512 
+L 22.4334 292.60512 
+Q 15.9048 292.60512 15.9048 299.0916 
+L 15.9048 355.30776 
+Q 15.9048 361.79424 22.4334 361.79424 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #fce3d3; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 242.2296 508.82112 
+L 503.3736 508.82112 
+Q 512.0784 508.82112 512.0784 500.17248 
+L 512.0784 67.74048 
+Q 512.0784 59.09184 503.3736 59.09184 
+L 242.2296 59.09184 
+Q 233.5248 59.09184 233.5248 67.74048 
+L 233.5248 500.17248 
+Q 233.5248 508.82112 242.2296 508.82112 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #e8dff5; stroke: #52514e; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 253.1106 197.47008 
+L 492.4926 197.47008 
+Q 499.0212 197.47008 499.0212 190.9836 
+L 499.0212 100.17288 
+Q 499.0212 93.6864 492.4926 93.6864 
+L 253.1106 93.6864 
+Q 246.582 93.6864 246.582 100.17288 
+L 246.582 190.9836 
+Q 246.582 197.47008 253.1106 197.47008 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #ffffff; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 253.1106 318.55104 
+L 492.4926 318.55104 
+Q 499.0212 318.55104 499.0212 312.06456 
+L 499.0212 225.57816 
+Q 499.0212 219.09168 492.4926 219.09168 
+L 253.1106 219.09168 
+Q 246.582 219.09168 246.582 225.57816 
+L 246.582 312.06456 
+Q 246.582 318.55104 253.1106 318.55104 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #ffffff; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 253.1106 409.36176 
+L 492.4926 409.36176 
+Q 499.0212 409.36176 499.0212 402.87528 
+L 499.0212 346.65912 
+Q 499.0212 340.17264 492.4926 340.17264 
+L 253.1106 340.17264 
+Q 246.582 340.17264 246.582 346.65912 
+L 246.582 402.87528 
+Q 246.582 409.36176 253.1106 409.36176 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #ffffff; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 253.1106 495.84816 
+L 492.4926 495.84816 
+Q 499.0212 495.84816 499.0212 489.36168 
+L 499.0212 437.46984 
+Q 499.0212 430.98336 492.4926 430.98336 
+L 253.1106 430.98336 
+Q 246.582 430.98336 246.582 437.46984 
+L 246.582 489.36168 
+Q 246.582 495.84816 253.1106 495.84816 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #ffffff; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 579.5406 162.87552 
+L 749.2842 162.87552 
+Q 755.8128 162.87552 755.8128 156.38904 
+L 755.8128 91.52424 
+Q 755.8128 85.03776 749.2842 85.03776 
+L 579.5406 85.03776 
+Q 573.012 85.03776 573.012 91.52424 
+L 573.012 156.38904 
+Q 573.012 162.87552 579.5406 162.87552 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #fbf0c4; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 579.5406 270.98352 
+L 749.2842 270.98352 
+Q 755.8128 270.98352 755.8128 264.49704 
+L 755.8128 199.63224 
+Q 755.8128 193.14576 749.2842 193.14576 
+L 579.5406 193.14576 
+Q 573.012 193.14576 573.012 199.63224 
+L 573.012 264.49704 
+Q 573.012 270.98352 579.5406 270.98352 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #ecebe7; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 581.7168 508.82112 
+L 808.0416 508.82112 
+Q 816.7464 508.82112 816.7464 500.17248 
+L 816.7464 301.25376 
+Q 816.7464 292.60512 808.0416 292.60512 
+L 581.7168 292.60512 
+Q 573.012 292.60512 573.012 301.25376 
+L 573.012 500.17248 
+Q 573.012 508.82112 581.7168 508.82112 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #e8dff5; stroke: #52514e; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 592.5978 400.71312 
+L 797.1606 400.71312 
+Q 803.6892 400.71312 803.6892 394.22664 
+L 803.6892 329.36184 
+Q 803.6892 322.87536 797.1606 322.87536 
+L 592.5978 322.87536 
+Q 586.0692 322.87536 586.0692 329.36184 
+L 586.0692 394.22664 
+Q 586.0692 400.71312 592.5978 400.71312 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #ffffff; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 592.5978 495.84816 
+L 797.1606 495.84816 
+Q 803.6892 495.84816 803.6892 489.36168 
+L 803.6892 424.49688 
+Q 803.6892 418.0104 797.1606 418.0104 
+L 592.5978 418.0104 
+Q 586.0692 418.0104 586.0692 424.49688 
+L 586.0692 489.36168 
+Q 586.0692 495.84816 592.5978 495.84816 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #ffffff; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 919.0278 116.172864 
+L 1062.657 116.172864 
+Q 1069.1856 116.172864 1069.1856 109.686384 
+L 1069.1856 91.52424 
+Q 1069.1856 85.03776 1062.657 85.03776 
+L 919.0278 85.03776 
+Q 912.4992 85.03776 912.4992 91.52424 
+L 912.4992 109.686384 
+Q 912.4992 116.172864 919.0278 116.172864 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 919.0278 152.497152 
+L 1062.657 152.497152 
+Q 1069.1856 152.497152 1069.1856 146.010672 
+L 1069.1856 127.848528 
+Q 1069.1856 121.362048 1062.657 121.362048 
+L 919.0278 121.362048 
+Q 912.4992 121.362048 912.4992 127.848528 
+L 912.4992 146.010672 
+Q 912.4992 152.497152 919.0278 152.497152 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 919.0278 188.82144 
+L 1062.657 188.82144 
+Q 1069.1856 188.82144 1069.1856 182.33496 
+L 1069.1856 164.172816 
+Q 1069.1856 157.686336 1062.657 157.686336 
+L 919.0278 157.686336 
+Q 912.4992 157.686336 912.4992 164.172816 
+L 912.4992 182.33496 
+Q 912.4992 188.82144 919.0278 188.82144 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 919.0278 225.145728 
+L 1062.657 225.145728 
+Q 1069.1856 225.145728 1069.1856 218.659248 
+L 1069.1856 200.497104 
+Q 1069.1856 194.010624 1062.657 194.010624 
+L 919.0278 194.010624 
+Q 912.4992 194.010624 912.4992 200.497104 
+L 912.4992 218.659248 
+Q 912.4992 225.145728 919.0278 225.145728 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 919.0278 261.470016 
+L 1062.657 261.470016 
+Q 1069.1856 261.470016 1069.1856 254.983536 
+L 1069.1856 236.821392 
+Q 1069.1856 230.334912 1062.657 230.334912 
+L 919.0278 230.334912 
+Q 912.4992 230.334912 912.4992 236.821392 
+L 912.4992 254.983536 
+Q 912.4992 261.470016 919.0278 261.470016 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 919.0278 297.794304 
+L 1062.657 297.794304 
+Q 1069.1856 297.794304 1069.1856 291.307824 
+L 1069.1856 273.14568 
+Q 1069.1856 266.6592 1062.657 266.6592 
+L 919.0278 266.6592 
+Q 912.4992 266.6592 912.4992 273.14568 
+L 912.4992 291.307824 
+Q 912.4992 297.794304 919.0278 297.794304 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 919.0278 334.118592 
+L 1062.657 334.118592 
+Q 1069.1856 334.118592 1069.1856 327.632112 
+L 1069.1856 309.469968 
+Q 1069.1856 302.983488 1062.657 302.983488 
+L 919.0278 302.983488 
+Q 912.4992 302.983488 912.4992 309.469968 
+L 912.4992 327.632112 
+Q 912.4992 334.118592 919.0278 334.118592 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 919.0278 370.44288 
+L 1062.657 370.44288 
+Q 1069.1856 370.44288 1069.1856 363.9564 
+L 1069.1856 345.794256 
+Q 1069.1856 339.307776 1062.657 339.307776 
+L 919.0278 339.307776 
+Q 912.4992 339.307776 912.4992 345.794256 
+L 912.4992 363.9564 
+Q 912.4992 370.44288 919.0278 370.44288 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d8e8fa; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 919.0278 406.767168 
+L 1062.657 406.767168 
+Q 1069.1856 406.767168 1069.1856 400.280688 
+L 1069.1856 382.118544 
+Q 1069.1856 375.632064 1062.657 375.632064 
+L 919.0278 375.632064 
+Q 912.4992 375.632064 912.4992 382.118544 
+L 912.4992 400.280688 
+Q 912.4992 406.767168 919.0278 406.767168 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #fce3d3; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 919.0278 443.091456 
+L 1062.657 443.091456 
+Q 1069.1856 443.091456 1069.1856 436.604976 
+L 1069.1856 418.442832 
+Q 1069.1856 411.956352 1062.657 411.956352 
+L 919.0278 411.956352 
+Q 912.4992 411.956352 912.4992 418.442832 
+L 912.4992 436.604976 
+Q 912.4992 443.091456 919.0278 443.091456 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 919.0278 479.415744 
+L 1062.657 479.415744 
+Q 1069.1856 479.415744 1069.1856 472.929264 
+L 1069.1856 454.76712 
+Q 1069.1856 448.28064 1062.657 448.28064 
+L 919.0278 448.28064 
+Q 912.4992 448.28064 912.4992 454.76712 
+L 912.4992 472.929264 
+Q 912.4992 479.415744 919.0278 479.415744 
+z
+" clip-path="url(#pb619e84a62)" style="fill: #d9f0e5; stroke: #52514e; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 886.3848 100.605312 
+L 886.3848 463.848192 
+" clip-path="url(#pb619e84a62)" style="fill: none; stroke: #52514e; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="15.9048" y="28.493374" transform="rotate(-0 15.9048 28.493374)">Mục 3.5: bus hệ thống (sys_bus, apb_bridge)</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="85.5432" y="139.33503" transform="rotate(-0 85.5432 139.33503)">rv32_core</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(60.372403 168.058001)">cổng dữ liệu</text>
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(77.655184 178.174815)">LSU</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="85.5432" y="308.067377" transform="rotate(-0 85.5432 308.067377)">dma_apb</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(59.818263 336.234276)">cổng master</text>
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(62.180888 347.2955)">truyền khối</text>
+   </g>
+   <g id="patch_25">
+    <path d="M 156.299634 158.5512 
+Q 194.3532 158.5512 232.406766 158.5512 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 160.699634 160.7512 
+L 156.299634 158.5512 
+L 160.699634 156.3512 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 228.006766 156.3512 
+L 232.406766 158.5512 
+L 228.006766 160.7512 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="159.534" y="141.29926" transform="rotate(-0 159.534 141.29926)">master 0</text>
+   </g>
+   <g id="patch_26">
+    <path d="M 156.299634 327.19968 
+Q 194.3532 327.19968 232.406766 327.19968 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 160.699634 329.39968 
+L 156.299634 327.19968 
+L 160.699634 324.99968 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 228.006766 324.99968 
+L 232.406766 327.19968 
+L 228.006766 329.39968 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="159.534" y="309.94774" transform="rotate(-0 159.534 309.94774)">master 1</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(15.9048 403.24305)">Mỗi master: m_req_valid, m_req_ready,</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(15.9048 412.786959)">m_addr, m_we, m_be, m_wdata,</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(15.9048 422.330869)">m_rsp_valid, m_rsp_err.</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(15.9048 432.280378)">m_rsp_rdata dùng chung.</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="242.2296" y="75.680992" transform="rotate(-0 242.2296 75.680992)">sys_bus (N_MASTER = 2)</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="372.8016" y="109.375251" transform="rotate(-0 372.8016 109.375251)">Trọng tài round-robin</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(327.797225 149.875839)">chọn 1 master mỗi lần</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(329.2791 159.929839)">giữ lựa chọn khi slave</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(327.54785 170.231901)">chưa nhận (ready = 0)</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="372.8016" y="234.982515" transform="rotate(-0 372.8016 234.982515)">Giải mã vùng địa chỉ</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(303.239725 272.408584)">addr[31:28]: 0x0 IMEM, 0x1 DMEM</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(336.18035 282.278646)">0x2, 0x3, 0x4 APB</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(310.928475 293.432896)">còn lại, quá cỡ, boot ROM → lỗi</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="372.8016" y="356.248022" transform="rotate(-0 372.8016 356.248022)">Theo dõi phản hồi</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(323.2716 383.700861)">pend_q: tối đa 1 yêu cầu</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(335.5866 394.714799)">đang chờ phản hồi</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="372.8016" y="446.522539" transform="rotate(-0 372.8016 446.522539)">Error slave</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(327.47285 472.628859)">nhận ngay, chu kỳ sau</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(328.848475 482.498921)">rsp_err = 1, rdata = 0</text>
+   </g>
+   <g id="patch_27">
+    <path d="M 372.8016 197.47008 
+Q 372.8016 208.28088 372.8016 217.973646 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 375.0016 213.573646 
+L 372.8016 217.973646 
+L 370.6016 213.573646 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 372.8016 318.55104 
+Q 372.8016 329.36184 372.8016 339.054606 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 375.0016 334.654606 
+L 372.8016 339.054606 
+L 370.6016 334.654606 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="664.4124" y="100.447611" transform="rotate(-0 664.4124 100.447611)">imem_port</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(622.86865 132.39827)">0x0000_0000, 16 KB</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(619.5174 143.57252)">cổng dữ liệu của IMEM</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 9.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="664.4124" y="208.426283" transform="rotate(-0 664.4124 208.426283)">sram_wrap</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(622.86865 241.047114)">0x1000_0000, 16 KB</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(651.9024 251.139676)">DMEM</text>
+   </g>
+   <g id="patch_29">
+    <path d="M 513.196434 123.95664 
+Q 542.5452 123.95664 571.893966 123.95664 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 517.596434 126.15664 
+L 513.196434 123.95664 
+L 517.596434 121.75664 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 567.493966 121.75664 
+L 571.893966 123.95664 
+L 567.493966 126.15664 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 513.196434 232.06464 
+Q 542.5452 232.06464 571.893966 232.06464 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 517.596434 234.26464 
+L 513.196434 232.06464 
+L 517.596434 229.86464 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 567.493966 229.86464 
+L 571.893966 232.06464 
+L 567.493966 234.26464 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 513.196434 370.44288 
+Q 542.5452 370.44288 571.893966 370.44288 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 517.596434 372.64288 
+L 513.196434 370.44288 
+L 517.596434 368.24288 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 567.493966 368.24288 
+L 571.893966 370.44288 
+L 567.493966 372.64288 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="516.4308" y="106.488638" transform="rotate(-0 516.4308 106.488638)">imem_req_*</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="516.4308" y="214.596638" transform="rotate(-0 516.4308 214.596638)">dmem_req_*</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="516.4308" y="352.974877" transform="rotate(-0 516.4308 352.974877)">apb_req_*</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(516.4308 65.114164)">s_addr, s_we, s_be, s_wdata</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(516.4308 74.808558)">dùng chung cho mọi slave</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="581.7168" y="309.404272" transform="rotate(-0 581.7168 309.404272)">apb_bridge (vùng 0x2, 0x3, 0x4)</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 9.1px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="694.8792" y="338.359351" transform="rotate(-0 694.8792 338.359351)">FSM IDLE → SETUP → ACCESS</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(650.290013 371.125496)">nhận ở t, SETUP ở t+1,</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(641.293809 380.748807)">ACCESS tới khi PREADY = 1</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 9.1px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="694.8792" y="433.494391" transform="rotate(-0 694.8792 433.494391)">Giải mã khe</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(632.949638 460.51352)">khe 4 KB, PADDR = offset[11:0]</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(647.703216 471.388914)">lỗi ngay: khe trống hoặc</text>
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(626.963747 481.433425)">be ≠ 1111 (APB3 không có PSTRB)</text>
+   </g>
+   <g id="patch_32">
+    <path d="M 694.8792 400.71312 
+Q 694.8792 409.36176 694.8792 416.892366 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 697.0792 412.492366 
+L 694.8792 416.892366 
+L 692.6792 412.492366 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 817.864434 370.44288 
+Q 851.5656 370.44288 885.266766 370.44288 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 822.264434 372.64288 
+L 817.864434 370.44288 
+L 822.264434 368.24288 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 880.866766 368.24288 
+L 885.266766 370.44288 
+L 880.866766 372.64288 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="821.0988" y="353.080565" transform="rotate(-0 821.0988 353.080565)">APB3</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="821.0988" y="395.677132" transform="rotate(-0 821.0988 395.677132)">psel[11:0]</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="102.806375" transform="rotate(-0 990.8424 102.806375)">khe 0  timer_apb</text>
+   </g>
+   <g id="patch_34">
+    <path d="M 886.3848 100.605312 
+Q 899.442 100.605312 911.381166 100.605312 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 98.405312 
+L 911.381166 100.605312 
+L 906.981166 102.805312 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="139.130662" transform="rotate(-0 990.8424 139.130662)">khe 1  uart_apb</text>
+   </g>
+   <g id="patch_35">
+    <path d="M 886.3848 136.9296 
+Q 899.442 136.9296 911.381166 136.9296 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 134.7296 
+L 911.381166 136.9296 
+L 906.981166 139.1296 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="175.45495" transform="rotate(-0 990.8424 175.45495)">khe 2  gpio_apb</text>
+   </g>
+   <g id="patch_36">
+    <path d="M 886.3848 173.253888 
+Q 899.442 173.253888 911.381166 173.253888 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 171.053888 
+L 911.381166 173.253888 
+L 906.981166 175.453888 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="211.779238" transform="rotate(-0 990.8424 211.779238)">khe 3  spi_apb</text>
+   </g>
+   <g id="patch_37">
+    <path d="M 886.3848 209.578176 
+Q 899.442 209.578176 911.381166 209.578176 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 207.378176 
+L 911.381166 209.578176 
+L 906.981166 211.778176 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="248.103526" transform="rotate(-0 990.8424 248.103526)">khe 4  i2c_apb</text>
+   </g>
+   <g id="patch_38">
+    <path d="M 886.3848 245.902464 
+Q 899.442 245.902464 911.381166 245.902464 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 243.702464 
+L 911.381166 245.902464 
+L 906.981166 248.102464 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="284.427814" transform="rotate(-0 990.8424 284.427814)">khe 5  pwm_apb</text>
+   </g>
+   <g id="patch_39">
+    <path d="M 886.3848 282.226752 
+Q 899.442 282.226752 911.381166 282.226752 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 280.026752 
+L 911.381166 282.226752 
+L 906.981166 284.426752 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="320.752102" transform="rotate(-0 990.8424 320.752102)">khe 6  irqc_apb</text>
+   </g>
+   <g id="patch_40">
+    <path d="M 886.3848 318.55104 
+Q 899.442 318.55104 911.381166 318.55104 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 316.35104 
+L 911.381166 318.55104 
+L 906.981166 320.75104 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="357.07639" transform="rotate(-0 990.8424 357.07639)">khe 7  accel_apb</text>
+   </g>
+   <g id="patch_41">
+    <path d="M 886.3848 354.875328 
+Q 899.442 354.875328 911.381166 354.875328 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 352.675328 
+L 911.381166 354.875328 
+L 906.981166 357.075328 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="393.400678" transform="rotate(-0 990.8424 393.400678)">khe 8  dma_apb</text>
+   </g>
+   <g id="patch_42">
+    <path d="M 886.3848 391.199616 
+Q 899.442 391.199616 911.381166 391.199616 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 388.999616 
+L 911.381166 391.199616 
+L 906.981166 393.399616 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="429.724966" transform="rotate(-0 990.8424 429.724966)">khe 9  sysctrl_apb</text>
+   </g>
+   <g id="patch_43">
+    <path d="M 886.3848 427.523904 
+Q 899.442 427.523904 911.381166 427.523904 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 425.323904 
+L 911.381166 427.523904 
+L 906.981166 429.723904 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="990.8424" y="466.049254" transform="rotate(-0 990.8424 466.049254)">khe 10  crc32_apb</text>
+   </g>
+   <g id="patch_44">
+    <path d="M 886.3848 463.848192 
+Q 899.442 463.848192 911.381166 463.848192 
+" style="fill: none; stroke: #52514e; stroke-linecap: round"/>
+    <path d="M 906.981166 461.648192 
+L 911.381166 463.848192 
+L 906.981166 466.048192 
+z
+" style="fill: #52514e; stroke: #52514e; stroke-linecap: round"/>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(912.4992 495.085248)">khe 11 (smp_apb) chỉ có</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(912.4992 504.534185)">khi bật lõi thứ hai</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="573.012" y="532.950298" transform="rotate(-0 573.012 532.950298)">Mỗi truy cập APB không có trạng thái chờ mất 3 chu kỳ. PSLVERR của slave thành rsp_err.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb619e84a62">
+   <rect x="7.2" y="7.2" width="1088.1" height="544.86432"/>
+  </clipPath>
+ </defs>
+</svg>
