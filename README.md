@@ -29,7 +29,7 @@ University of Information Technology (Trường Đại học Công nghệ Thông
 | Area | Die 450 x 450.68 um (0.2028 mm2), standard cells 87,000.7 um2 (84.8 kGE), 8 SRAM macros 64,000 um2 |
 | Performance | CoreMark 3.210 per MHz, CPI 1.128, 132.9 MIPS, 656 MIPS/mm2 |
 | Energy per instruction | 15.85 pJ (CoreMark, 10 ns clock, SDF SAIF). Measured at 150 MHz: 2.097 mW, 15.77 pJ |
-| Verification | riscv-tests 944 runs passed, UVM environment for the accelerator APB interface, `soc_top` line coverage 95.4% ([docs/verification/regression.md](docs/verification/regression.md)) |
+| Verification | riscv-tests 944 runs passed, UVM environment for the accelerator APB interface, `soc_top` line coverage 96.9% ([docs/verification/regression.md](docs/verification/regression.md)) |
 
 Known limits: skew 175 ps at the slow corner, thin timing margin, SRAM timing only at the typical corner, `accel_apb` returns no `PSLVERR` for some undefined offsets, two-core option not signed off. Details in [docs/evaluation/ppa_results.md](docs/evaluation/ppa_results.md) section 0 and [docs/final_results](docs/final_results).
 
