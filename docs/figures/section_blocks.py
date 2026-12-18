@@ -19,11 +19,11 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 WHITE = "#ffffff"
 
 
-def group(f, x, y, w, h, title, fc):
+def group(f, x, y, w, h, title, fc, size=10.5):
     """Module outline with its name at the top left, children are drawn inside it."""
     f.ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.2",
                                   fc=fc, ec=INK2, lw=1.1))
-    f.text(x + 0.2, y + h - 0.32, title, size=10.5, color=INK, bold=True)
+    f.text(x + 0.2, y + h - 0.32, title, size=size, color=INK, bold=True)
 
 
 def finish(f, name):
@@ -37,119 +37,94 @@ def finish(f, name):
 
 # --------------------------------------------------------------------------------------------
 def bus():
-    f = Fig(25.0, 12.6)
-    f.text(0.2, 12.2, "Mục 3.5: bus hệ thống (sys_bus, apb_bridge)", size=12.5, color=INK,
-           bold=True)
-    # Masters
-    f.box(0.2, 8.3, 3.2, 1.6, "cổng dữ liệu\nLSU", RED, title="rv32_core", size=9)
-    f.box(0.2, 4.4, 3.2, 1.6, "cổng master\ntruyền khối", ORANGE, title="dma_apb", size=9)
-    f.arrow([(3.4, 9.1), (5.2, 9.1)], both=True)
-    f.text(3.5, 9.55, "master 0", size=8)
-    f.arrow([(3.4, 5.2), (5.2, 5.2)], both=True)
-    f.text(3.5, 5.65, "master 1", size=8)
-    f.text(0.2, 3.6, "Mỗi master: m_req_valid, m_req_ready,\nm_addr, m_we, m_be, m_wdata,\n"
-           "m_rsp_valid, m_rsp_err.\nm_rsp_rdata dùng chung.", size=7.8, va="top")
+    # Narrow canvas: the figure is printed at page width, so 11 pt here is about 7.5 pt on paper
+    f = Fig(12.0, 12.0)
+    f.box(0.1, 10.7, 2.9, 1.2, "cổng dữ liệu LSU", RED, title="rv32_core", size=12)
+    f.box(3.6, 10.7, 2.9, 1.2, "cổng truyền khối", ORANGE, title="dma_apb", size=12)
+    f.arrow([(1.5, 10.7), (1.5, 9.9)], both=True)
+    f.text(1.65, 10.3, "master 0", size=11)
+    f.arrow([(5.0, 10.7), (5.0, 9.9)], both=True)
+    f.text(5.15, 10.3, "master 1", size=11)
+    f.text(6.9, 11.3, "Mỗi master: m_req_valid, m_req_ready,\nm_addr, m_we, m_be, m_wdata,\n"
+           "m_rsp_valid, m_rsp_err.\nm_rsp_rdata dùng chung.", size=11)
 
-    # sys_bus
-    group(f, 5.2, 1.0, 6.4, 10.4, "sys_bus (N_MASTER = 2)", PURPLE)
-    f.box(5.5, 8.2, 5.8, 2.4, "chọn 1 master mỗi lần\ngiữ lựa chọn khi slave\nchưa nhận (ready = 0)",
-          WHITE, title="Trọng tài round-robin", size=8.8)
-    f.box(5.5, 5.4, 5.8, 2.3, "addr[31:28]: 0x0 IMEM, 0x1 DMEM\n0x2, 0x3, 0x4 APB\n"
-          "còn lại, quá cỡ, boot ROM → lỗi", WHITE, title="Giải mã vùng địa chỉ", size=8.8)
-    f.box(5.5, 3.3, 5.8, 1.6, "pend_q: tối đa 1 yêu cầu\nđang chờ phản hồi", WHITE,
-          title="Theo dõi phản hồi", size=8.8)
-    f.box(5.5, 1.3, 5.8, 1.5, "nhận ngay, chu kỳ sau\nrsp_err = 1, rdata = 0", WHITE,
-          title="Error slave", size=8.8)
-    f.arrow([(8.4, 8.2), (8.4, 7.7)])
-    f.arrow([(8.4, 5.4), (8.4, 4.9)])
+    group(f, 0.1, 5.5, 11.8, 4.4, "sys_bus (N_MASTER = 2)", PURPLE, size=13)
+    f.box(0.35, 7.7, 5.3, 1.6, "chọn 1 master mỗi lần\ngiữ lựa chọn khi slave\n"
+          "chưa nhận (ready = 0)", WHITE, title="Trọng tài round-robin", size=12)
+    f.box(6.35, 7.7, 5.3, 1.6, "addr[31:28]: 0x0 IMEM, 0x1 DMEM\n0x2, 0x3, 0x4 APB\n"
+          "còn lại, quá cỡ, boot ROM → lỗi", WHITE, title="Giải mã vùng địa chỉ", size=12)
+    f.box(0.35, 5.75, 5.3, 1.35, "nhận ngay, chu kỳ sau\nrsp_err = 1, rdata = 0", WHITE,
+          title="Error slave", size=12)
+    f.box(6.35, 5.75, 5.3, 1.35, "pend_q: tối đa 1 yêu cầu\nđang chờ phản hồi", WHITE,
+          title="Theo dõi phản hồi", size=12)
+    f.arrow([(5.65, 8.5), (6.35, 8.5)])
+    f.arrow([(9.0, 7.7), (9.0, 7.1)])
 
-    # Slaves
-    f.box(13.0, 9.0, 4.2, 1.8, "0x0000_0000, 16 KB\ncổng dữ liệu của IMEM", YELLOW,
-          title="imem_port", size=8.8)
-    f.box(13.0, 6.5, 4.2, 1.8, "0x1000_0000, 16 KB\nDMEM", GRAY, title="sram_wrap", size=8.8)
-    f.arrow([(11.6, 9.9), (13.0, 9.9)], both=True)
-    f.arrow([(11.6, 7.4), (13.0, 7.4)], both=True)
-    f.arrow([(11.6, 4.2), (13.0, 4.2)], both=True)
-    f.text(11.7, 10.35, "imem_req_*", size=7.6)
-    f.text(11.7, 7.85, "dmem_req_*", size=7.6)
-    f.text(11.7, 4.65, "apb_req_*", size=7.6)
-    f.text(11.7, 11.0, "s_addr, s_we, s_be, s_wdata\ndùng chung cho mọi slave", size=7.6,
-           va="bottom")
+    f.box(0.1, 3.45, 2.95, 1.3, "0x0000_0000, 16 KB\ncổng dữ liệu IMEM", YELLOW,
+          title="imem_port", size=12)
+    f.box(3.3, 3.45, 2.7, 1.3, "0x1000_0000\n16 KB, DMEM", GRAY, title="sram_wrap", size=12)
+    f.arrow([(0.5, 5.5), (0.5, 4.75)], both=True)
+    f.text(0.65, 5.12, "imem_req_*", size=11)
+    f.arrow([(3.7, 5.5), (3.7, 4.75)], both=True)
+    f.text(3.85, 5.12, "dmem_req_*", size=11)
+    f.arrow([(6.9, 5.5), (6.9, 4.75)], both=True)
+    f.text(7.05, 5.12, "apb_req_*", size=11)
 
-    group(f, 13.0, 1.0, 5.6, 5.0, "apb_bridge (vùng 0x2, 0x3, 0x4)", PURPLE)
-    f.box(13.3, 3.5, 5.0, 1.8, "nhận ở t, SETUP ở t+1,\nACCESS tới khi PREADY = 1",
-          WHITE, title="FSM IDLE → SETUP → ACCESS", size=8.6)
-    f.box(13.3, 1.3, 5.0, 1.8, "khe 4 KB, PADDR = offset[11:0]\nlỗi ngay: khe trống hoặc\n"
-          "be ≠ 1111 (APB3 không có PSTRB)", WHITE, title="Giải mã khe", size=8.6)
-    f.arrow([(15.8, 3.5), (15.8, 3.1)])
+    group(f, 6.5, 0.9, 5.4, 3.85, "apb_bridge (vùng 0x2, 0x3, 0x4)", PURPLE, size=11.8)
+    f.box(6.7, 2.85, 5.0, 1.3, "nhận ở t, SETUP ở t+1\nACCESS tới khi PREADY = 1", WHITE,
+          title="FSM IDLE → SETUP → ACCESS", size=12)
+    f.box(6.7, 1.05, 5.0, 1.55, "khe 4 KB, PADDR = offset[11:0]\nlỗi ngay: khe trống hoặc\n"
+          "be ≠ 1111 (APB3 không có PSTRB)", WHITE, title="Giải mã khe", size=12)
+    f.arrow([(9.2, 2.85), (9.2, 2.6)])
 
-    # APB slots
-    x0 = 20.2
-    f.arrow([(18.6, 4.2), (x0, 4.2)], both=True)
-    f.text(18.7, 4.65, "APB3", size=7.6)
-    f.text(18.7, 3.75, "psel[11:0]", size=7.6, va="top")
-    slots = [("0", "timer_apb"), ("1", "uart_apb"), ("2", "gpio_apb"), ("3", "spi_apb"),
-             ("4", "i2c_apb"), ("5", "pwm_apb"), ("6", "irqc_apb"), ("7", "accel_apb"),
-             ("8", "dma_apb"), ("9", "sysctrl_apb"), ("10", "crc32_apb")]
-    h, gap, top = 0.72, 0.12, 10.8
-    f.line([(x0, top - h / 2), (x0, top - 10 * (h + gap) - h / 2)], lw=2.0)
-    for i, (n, name) in enumerate(slots):
-        y = top - i * (h + gap) - h
-        fc = BLUE if name == "accel_apb" else ORANGE if name == "dma_apb" else GREEN
-        f.box(x0 + 0.6, y, 3.6, h, "khe %s  %s" % (n, name), fc, size=8.4)
-        f.arrow([(x0, y + h / 2), (x0 + 0.6, y + h / 2)])
-    f.text(x0 + 0.6, top - 11 * (h + gap) - 0.1, "khe 11 (smp_apb) chỉ có\nkhi bật lõi thứ hai",
-           size=7.6, va="top")
-    f.text(13.0, 0.5, "Mỗi truy cập APB không có trạng thái chờ mất 3 chu kỳ. "
-           "PSLVERR của slave thành rsp_err.", size=7.8)
+    group(f, 0.1, 0.9, 5.9, 2.4, "Khe APB3, chọn bằng psel[11:0]", WHITE, size=12)
+    f.arrow([(6.5, 1.8), (6.0, 1.8)], both=True)
+    slots = ["0 timer_apb", "1 uart_apb", "2 gpio_apb", "3 spi_apb", "4 i2c_apb", "5 pwm_apb",
+             "6 irqc_apb", "7 accel_apb", "8 dma_apb", "9 sysctrl_apb", "10 crc32_apb"]
+    for i, name in enumerate(slots):
+        fc = BLUE if "accel" in name else ORANGE if "dma" in name else GREEN
+        f.box(0.2 + (i // 4) * 1.92, 2.28 - (i % 4) * 0.43, 1.86, 0.37, name, fc, size=11)
+    f.text(0.1, 0.65, "Khe 11 (smp_apb) chỉ có khi bật lõi thứ hai. PSLVERR của slave thành rsp_err.\n"
+           "Mỗi truy cập APB không có trạng thái chờ mất 3 chu kỳ.\n"
+           "s_addr, s_we, s_be, s_wdata dùng chung cho mọi slave.", size=10.8, va="top")
     finish(f, "bus")
 
 
-def macros(f, x, y, label):
-    """sram_wrap > sram_array > 4 macros, drawn at (x, y), 6.6 wide and 5.2 high."""
-    group(f, x, y, 6.6, 5.2, label, GRAY)
-    f.text(x + 0.2, y + 4.4, "valid/ready slave. Đọc, ghi word: 1 chu kỳ.\n"
-           "Ghi byte, half: đọc, trộn theo be, ghi (2 chu kỳ).", size=7.8, va="top")
-    group(f, x + 0.3, y + 0.3, 6.0, 3.0, "sram_array (BANK_W = 2)", WHITE)
-    for i in range(4):
-        f.box(x + 0.5 + i * 1.45, y + 0.55, 1.3, 1.5, "sram_2k\nmacro\n4 KB", YELLOW, size=7.8)
-    f.text(x + 0.5, y + 2.55, "bit địa chỉ cao chọn macro (chỉ 1 CEN = 0)", size=7.4)
-
-
 def mem():
-    f = Fig(22.0, 11.6)
-    f.text(0.2, 11.2, "Mục 3.6: bộ nhớ (imem_port, sram_wrap, sram_array, boot_rom)", size=12.5,
-           color=INK, bold=True)
-    # imem_port
-    group(f, 3.6, 0.6, 9.4, 10.0, "imem_port (IMEM 16 KB và boot ROM)", YELLOW)
-    f.box(3.9, 7.3, 8.8, 2.5, "IMEM 0x0000_0000: dùng chung với bus, bus được ưu tiên\n"
+    f = Fig(12.0, 10.6)
+    group(f, 2.9, 2.5, 9.0, 8.0, "imem_port (IMEM 16 KB và boot ROM)", YELLOW, size=13)
+    f.box(3.1, 7.8, 8.6, 2.1, "IMEM 0x0000_0000: dùng chung với bus, bus được ưu tiên\n"
           "(if_gnt = 0 khi bus dùng IMEM)\nBoot ROM 0x0001_0000: luôn if_gnt = 1\n"
-          "địa chỉ khác: if_err = 1 ở chu kỳ sau", WHITE, title="Giải mã và chia cổng lấy lệnh",
-          size=8.6)
-    macros(f, 3.9, 1.0, "sram_wrap u_sram")
-    f.box(10.8, 1.0, 1.9, 5.2, "1 KB\n256 word\n\nlogic tổng\nhợp, chỉ\ncổng lấy\nlệnh đọc",
-          WHITE, title="boot_rom", size=8.6)
-    f.arrow([(7.2, 7.3), (7.2, 6.2)], both=True)
-    f.text(7.3, 6.75, "cổng f_* (ưu tiên thấp)", size=7.6)
-    f.arrow([(11.75, 7.3), (11.75, 6.2)])
+          "địa chỉ khác: if_err = 1 ở chu kỳ sau", WHITE,
+          title="Giải mã và chia cổng lấy lệnh", size=12)
 
-    # Ports of imem_port
-    f.arrow([(0.2, 9.1), (3.6, 9.1)], both=True)
-    f.text(0.2, 9.55, "rv32_core (IF)", size=8.5, color=INK)
-    f.text(0.2, 8.65, "if_req, if_addr\nif_gnt, if_rdata, if_err", size=7.6, va="top")
-    f.arrow([(0.2, 4.0), (3.9, 4.0)], both=True)
-    f.text(0.2, 4.45, "sys_bus (imem_req_*)", size=8.5, color=INK)
-    f.text(0.2, 3.55, "ghi chương trình, FENCE.I\nBOOT_LOCK = 1 chặn ghi", size=7.6,
-           va="top")
+    # sram_wrap > sram_array > 4 macros
+    group(f, 3.1, 2.7, 6.55, 4.5, "sram_wrap u_sram", GRAY, size=12.5)
+    f.text(3.3, 6.3, "Đọc, ghi word: 1 chu kỳ.\n"
+           "Ghi byte, half: đọc, trộn theo be, ghi (2 chu kỳ).", size=11)
+    group(f, 3.3, 2.9, 6.15, 2.95, "sram_array (BANK_W = 2)", WHITE, size=12)
+    f.text(3.5, 5.0, "bit địa chỉ cao chọn macro (chỉ 1 CEN = 0)", size=11)
+    for i in range(4):
+        f.box(3.5 + i * 1.46, 3.1, 1.36, 1.55, "sram_2k\nmacro\n4 KB", YELLOW, size=11.5)
+    f.box(9.85, 2.7, 1.85, 4.5, "1 KB\n256 word\n\nlogic\ntổng hợp\n\nchỉ cổng\nlấy lệnh\n"
+          "đọc được", WHITE, title="boot_rom", size=12)
+    f.arrow([(6.2, 7.8), (6.2, 7.2)], both=True)
+    f.text(6.35, 7.5, "cổng f_* (ưu tiên thấp)", size=11)
+    f.arrow([(10.8, 7.8), (10.8, 7.2)])
 
-    # DMEM
-    group(f, 14.4, 0.6, 7.2, 6.3, "DMEM 16 KB (0x1000_0000)", GRAY)
-    macros(f, 14.7, 0.9, "sram_wrap u_dmem")
-    f.text(14.6, 7.3, "f_req = 0, Genus bỏ phần cổng f_*", size=7.8)
-    f.arrow([(18.0, 9.1), (18.0, 6.9)], both=True)
-    f.text(18.1, 9.3, "sys_bus (dmem_req_*)", size=8.5, color=INK)
-    f.text(0.2, 0.25, "Mọi lần đọc đồng bộ: dữ liệu ra ở chu kỳ sau. Bộ chọn Q dùng bit "
-           "chọn macro đã chốt ở chu kỳ đọc.", size=7.8)
+    f.arrow([(0.1, 8.9), (2.9, 8.9)], both=True)
+    f.text(0.1, 9.2, "rv32_core (IF)", size=12, color=INK)
+    f.text(0.1, 8.7, "if_req, if_addr\nif_gnt, if_rdata\nif_err", size=11, va="top")
+    f.arrow([(0.1, 4.9), (3.1, 4.9)], both=True)
+    f.text(0.1, 5.4, "sys_bus\n(imem_req_*)", size=12, color=INK)
+    f.text(0.1, 4.7, "ghi chương trình,\nFENCE.I\nBOOT_LOCK = 1\nchặn ghi", size=11, va="top")
+
+    f.box(2.9, 0.75, 9.0, 1.45, "sram_wrap u_dmem: cùng cấu trúc với u_sram, 4 macro 4 KB\n"
+          "f_req = 0, Genus bỏ phần cổng f_*", GRAY, title="DMEM 16 KB (0x1000_0000)", size=12)
+    f.arrow([(0.1, 1.3), (2.9, 1.3)], both=True)
+    f.text(0.1, 1.8, "sys_bus\n(dmem_req_*)", size=12, color=INK)
+    f.text(0.1, 0.3, "Mọi lần đọc đồng bộ: dữ liệu ra ở chu kỳ sau.\n"
+           "Bộ chọn Q dùng bit chọn macro đã chốt ở chu kỳ đọc.", size=10.8)
     finish(f, "mem")
 
 

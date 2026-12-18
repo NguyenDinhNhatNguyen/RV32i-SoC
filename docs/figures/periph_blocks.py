@@ -141,38 +141,59 @@ def decode(rows, extra=""):
 
 # --------------------------------------------------------------------------------------------
 def dma():
-    f = Fig(22.1, 10.2)
+    # Narrow canvas: the figure is printed at page width, so 11 pt here is about 7.5 pt on paper
+    f = Fig(12.0, 11.2)
     regs = [("0x00", "SRC", "RW", "địa chỉ nguồn, bit 1:0 đọc 0"),
             ("0x04", "DST", "RW", "địa chỉ đích, bit 1:0 đọc 0"),
             ("0x08", "LEN", "RW", "số word [15:0]"),
             ("0x0C", "CTRL", "W / R", "W: bit0 START, bit1 IRQ_EN"),
             ("0x10", "STATUS", "R / W1C", "bit0 BUSY, bit1 DONE, bit2 ERR")]
-    f.frame("dma_apb: khe APB 8 và master 1 của sys_bus", regs, 1.7, 8.6, decode(5),
-            note="Ghi SRC, DST, LEN, CTRL khi BUSY = 1 bị bỏ qua.\n"
-                 "START xoá DONE và ERR. LEN = 0 đặt DONE ngay.")
-    lw = 4.0
-    f.box(LOG_X, 6.5, lw, 2.1, "IDLE → RD → RD_W → WR → WR_W\nWR_W → RD_W (word tiếp)\n"
-          "hoặc IDLE (hết LEN, lỗi bus)", ORANGE, title="FSM truyền")
-    f.box(LOG_X, 3.9, lw, 2.0, "cur_src, cur_dst: +4 sau mỗi word\ncnt: −1 sau mỗi word",
-          ORANGE, title="Địa chỉ và bộ đếm")
-    f.box(LOG_X, 2.5, lw, 0.9, "buf_q[31:0]: word vừa đọc", ORANGE, size=8.8)
-    f.box(LOG_X, 0.5, lw, 1.0, "irq = DONE & IRQ_EN\n(1 flop)", ORANGE, size=8.8)
-    f.link(7.6, "START\nBUSY, DONE, ERR")
-    f.link(4.9, "SRC, DST, LEN", both=False)
-    f.link(1.0, "IRQ_EN, DONE", both=False)
-    f.arrow([(LOG_X + 2.0, 6.5), (LOG_X + 2.0, 5.9)], both=True)
-    f.arrow([(LOG_X + 2.0, 3.9), (LOG_X + 2.0, 3.4)], both=True)
+    f.box(0.1, 7.3, 2.6, 3.2, APB_PINS, PURPLE, title="Cổng APB3", size=12, align="left")
+    f.arrow([(2.7, 8.9), (3.3, 8.9)], both=True)
+    f.box(3.3, 6.8, 2.3, 4.2, decode(5), PURPLE, size=11)
+    for i, (off, name, acc, sub) in enumerate(regs):
+        y = 11.0 - (i + 1) * 0.84 + 0.1
+        f.box(6.1, y, 5.8, 0.74, "", YELLOW)
+        f.text(6.25, y + 0.52, off, size=11)
+        f.text(7.1, y + 0.52, name, size=12, color=INK, bold=True)
+        f.text(11.75, y + 0.52, acc, size=11, ha="right")
+        f.text(7.1, y + 0.2, sub, size=11)
+        f.line([(5.6, y + 0.37), (6.1, y + 0.37)])
 
-    mx = LOG_X + lw + 0.7
-    f.box(mx, 2.5, 2.7, 6.1, "m_req_valid\nm_req_ready\nm_addr[31:0]\nm_we\nm_be = 1111\n"
-          "m_wdata[31:0]\n\nm_rsp_valid\nm_rsp_rdata[31:0]\nm_rsp_err\n\n"
-          "1 yêu cầu mỗi lần\nmỗi word: đọc rồi ghi", PURPLE, title="Cổng master", align="left")
-    f.arrow([(LOG_X + lw, 7.6), (mx, 7.6)], both=True)
-    f.arrow([(LOG_X + lw, 4.9), (mx, 4.9)])
-    f.arrow([(LOG_X + lw, 2.95), (mx, 2.95)], both=True)
-    f.pin(mx + 2.7, 5.55, "sys_bus\nmaster 1", length=0.8, both=True)
-    f.pin(LOG_X + lw, 1.0, "irq → IRQC bit 4", length=3.4)
-    f.save("dma")
+    # Internal bus between the registers and the logic
+    f.line([(0.9, 6.3), (10.2, 6.3)], lw=2.2)
+    f.line([(9.0, 6.9), (9.0, 6.3)])
+    f.arrow([(0.9, 6.3), (0.9, 5.2)], both=True)
+    f.text(1.05, 5.75, "START, BUSY,\nDONE, ERR", size=11)
+    f.arrow([(5.2, 6.3), (5.2, 5.2)])
+    f.text(5.35, 5.75, "SRC, DST, LEN", size=11)
+    f.arrow([(10.2, 6.3), (10.2, 5.2)])
+    f.text(10.35, 5.75, "IRQ_EN,\nDONE", size=11)
+
+    f.box(0.1, 3.0, 4.1, 2.2, "IDLE → RD → RD_W →\nWR → WR_W\nWR_W → RD_W (word tiếp)\n"
+          "hoặc IDLE (hết LEN, lỗi bus)", ORANGE, title="FSM truyền", size=11.6)
+    f.box(4.7, 3.4, 3.7, 1.8, "cur_src, cur_dst:\n+4 sau mỗi word\ncnt: −1 sau mỗi word",
+          ORANGE, title="Địa chỉ và bộ đếm", size=12)
+    f.box(8.9, 4.1, 3.0, 1.1, "irq = DONE & IRQ_EN\n(1 flop)", ORANGE, size=11)
+    f.arrow([(10.2, 4.1), (10.2, 3.6)])
+    f.text(10.2, 3.4, "irq → IRQC bit 4", size=11.5, color=INK, ha="center")
+    f.arrow([(4.2, 4.3), (4.7, 4.3)], both=True)
+    f.box(8.9, 2.2, 3.0, 0.9, "buf_q[31:0]\nword vừa đọc", ORANGE, size=11)
+
+    f.arrow([(2.1, 3.0), (2.1, 1.7)], both=True)
+    f.arrow([(6.5, 3.4), (6.5, 1.7)])
+    f.arrow([(10.2, 2.2), (10.2, 1.7)], both=True)
+    f.box(0.1, 0.3, 11.8, 1.4, "m_req_valid, m_req_ready, m_addr[31:0], m_we, m_be = 1111, "
+          "m_wdata[31:0]\nm_rsp_valid, m_rsp_rdata[31:0], m_rsp_err. "
+          "1 yêu cầu mỗi lần, mỗi word đọc rồi ghi", PURPLE,
+          title="Cổng master, nối sys_bus master 1", size=11.6)
+    f.text(0.1, 0.1, "Ghi SRC, DST, LEN, CTRL khi BUSY = 1 bị bỏ qua.\n"
+           "START xoá DONE và ERR. LEN = 0 đặt DONE ngay.", size=10.8, va="top")
+    path = os.path.join(OUT, "periph_dma")
+    save(f.fig, path + ".svg")
+    f.fig.savefig(path + ".png", format="png", dpi=200, bbox_inches="tight",
+                  metadata={"Software": None})
+    plt.close(f.fig)
 
 
 def timer():

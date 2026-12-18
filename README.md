@@ -1,6 +1,6 @@
 # RV32IM SoC on Cadence GPDK 45 nm
 
-**Final Project of CE434 - Chuyên đề thiết kế hệ vi mạch 1.**
+**Final Project of CE434 - Chuyên đề thiết kế vi mạch 1.**
 
 A RISC-V SoC with a 3-stage RV32IM core, 32 KB of SRAM hard macros, a 4x4 systolic matrix accelerator and a set of APB peripherals. The design goes from RTL to signed-off layout with Cadence Genus, Conformal, Innovus, Tempus, Voltus and Pegasus.
 
