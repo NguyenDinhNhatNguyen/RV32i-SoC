@@ -220,7 +220,7 @@ Lỗi chỉ lộ khi bus chậm (thanh ghi giữ lệnh, chuyển hướng khi �
 ### riscv-tests (`make isa-core`)
 
 - Submodule `fw/riscv-tests` ghim commit `3df703cd52d5`, env `p`, không sửa file nào (D-029).
-- Đạt rv32ui-p 41/41, rv32mi-p 14/14, rv32um-p 8/8. Tổng 472/472 lần chạy (cấu hình M0W0 và M1W1, 4 chế độ) (`docs/verification/regression.md`).
+- Đạt rv32ui-p 41/41, rv32mi-p 14/14, rv32um-p 8/8. Tổng 944/944 lần chạy ở V2 (4 cấu hình × 4 chế độ) (`docs/verification/regression.md`).
 - Loại 3 test có lý do: `rv32ui-p-ma_data` (cần load/store lệch chạy đúng), `rv32mi-p-breakpoint` (cần debug trigger), `rv32mi-p-pmpaddr` (cần PMP).
 
 ### riscv-arch-test so với Spike (`make arch-core`)
