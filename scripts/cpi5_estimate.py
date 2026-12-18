@@ -18,7 +18,7 @@ import sys
 
 TRACE = re.compile(r'core   0: 3 0x([0-9a-f]{8}) \(0x([0-9a-f]{8})\)')
 F_SIGNOFF = 100.0   # MHz, V1 sign-off clock
-F_MAX = 110.8       # MHz, V1 F_max (docs/eva03_ppa.md)
+F_MAX = 110.8       # MHz, V1 F_max (docs/evaluation/ppa_results.md)
 
 
 def srcs(ins):
