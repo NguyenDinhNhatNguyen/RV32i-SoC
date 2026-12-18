@@ -50,3 +50,5 @@ bash appendix/experiments/accel_pslverr/uvm_edge/run_edge.sh base      # or vari
 ```
 
 `uvm_edge/results/` holds the logs, the VCD files and two waveforms drawn from them with `wave_fig.py`: `accel_run.png` (one run with interrupt and a write while BUSY, submitted RTL) and `accel_pslverr.png` (`PSLVERR` before and after the patch).
+
+The same time windows as screenshots of the QuestaSim 10.2c Wave window, from a rerun of `accel_wave_test` with the same seed: `accel_run_questa.png`, `accel_pslverr_questa_base.png` (submitted RTL) and `accel_pslverr_questa_variant.png` (patched RTL).
