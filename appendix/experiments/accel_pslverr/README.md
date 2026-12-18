@@ -23,3 +23,5 @@ Logs in `results/`, 18 Dec, Verilator, run by Hồ Thiện Nhân:
 | Original decoder, 2048 transfers | 168 read and 120 write mismatches (FAIL, expected) |
 | Patched decoder, 2048 transfers | 0 mismatches |
 | Stress test on the patched block, 3 seeds | PASS |
+
+UVM on the patched copy, QuestaSim 10.2c, 18 Dec: `accel_random_test`, `accel_corner_test`, `accel_acc_irq_test` and `accel_error_test` PASS (`results/questa.log`), 0 `UVM_ERROR`, 0 `UVM_FATAL`.

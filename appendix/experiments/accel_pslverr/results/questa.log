@@ -1,0 +1,20 @@
+PASS  accel_random_test
+      SB: STARTs: 2000, result words checked: 32000, PSLVERR responses: 0
+      COV: operand 100.00%, start options 66.67%, access 76.67%
+      COV:     1
+      SB:     1
+PASS  accel_corner_test
+      SB: STARTs: 26, result words checked: 416, PSLVERR responses: 0
+      COV: operand 85.71%, start options 41.67%, access 76.67%
+      COV:     1
+      SB:     1
+PASS  accel_acc_irq_test
+      SB: STARTs: 795, result words checked: 12720, PSLVERR responses: 0
+      COV: operand 100.00%, start options 100.00%, access 83.33%
+      COV:     1
+      SB:     1
+PASS  accel_error_test
+      SB: STARTs: 0, result words checked: 16, PSLVERR responses: 1013
+      COV: operand 0.00%, start options 0.00%, access 86.67%
+      COV:     1
+      SB:     1
