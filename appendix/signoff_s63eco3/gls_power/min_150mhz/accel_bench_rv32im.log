@@ -1,0 +1,29 @@
+xrun(64): 24.03-s013: (c) Copyright 1995-2025 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	24.03-s013: Started on Dec 18, 2026 at 11:41:12 +07
+xrun
+	-64bit
+	-R
+	-snapshot gls_soc
+	+imem=<WORK_DIR>/tb/core/out/bench_soc/accel_bench_rv32im.imem.hex
+	+dmem=<WORK_DIR>/tb/core/out/bench_soc/accel_bench_rv32im.dmem.hex
+	+tohost=10000380
+	+test=accel_bench_rv32im/gls
+	+timeout=2000000
+	-l <WORK_DIR>/syn/v214_s63eco3/gls_150_min_85/accel_bench_rv32im.log
+
+   User defined plus("+") options:
+	+imem=<WORK_DIR>/tb/core/out/bench_soc/accel_bench_rv32im.imem.hex
+	+dmem=<WORK_DIR>/tb/core/out/bench_soc/accel_bench_rv32im.dmem.hex
+	+tohost=10000380
+	+test=accel_bench_rv32im/gls
+	+timeout=2000000
+
+Loading snapshot worklib.gls_soc:v .................... Done
+xcelium> source <EDA_DIR>/XCELIUM2403/tools/xcelium/files/xmsimrc
+xcelium> run
+GLS: reset released at 50995 PS
+PASS: accel_bench_rv32im/gls (gate level, cycles 186673)
+Simulation complete via $finish(1) at time 1244412213 PS + 0
+<WORK_DIR>/tb/soc/tb_soc.v:271                 $finish;
+xcelium> exit
+TOOL:	xrun(64)	24.03-s013: Exiting on Dec 18, 2026 at 11:43:07 +07  (total: 00:01:55)

@@ -1,0 +1,1895 @@
+xrun(64): 24.03-s013: (c) Copyright 1995-2025 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	24.03-s013: Started on Dec 18, 2026 at 11:26:41 +07
+xrun
+	-64bit
+	-R
+	-snapshot gls_soc
+	+imem=<WORK_DIR>/tb/core/out/bench_soc/coremark_rv32im.imem.hex
+	+dmem=<WORK_DIR>/tb/core/out/bench_soc/coremark_rv32im.dmem.hex
+	+tohost=10000a00
+	+test=coremark_rv32im/gls
+	+timeout=2000000
+	-l <WORK_DIR>/syn/v214_s63eco3/gls_150_min_85/coremark_rv32im.log
+
+   User defined plus("+") options:
+	+imem=<WORK_DIR>/tb/core/out/bench_soc/coremark_rv32im.imem.hex
+	+dmem=<WORK_DIR>/tb/core/out/bench_soc/coremark_rv32im.dmem.hex
+	+tohost=10000a00
+	+test=coremark_rv32im/gls
+	+timeout=2000000
+
+Loading snapshot worklib.gls_soc:v .................... Done
+xcelium> source <EDA_DIR>/XCELIUM2403/tools/xcelium/files/xmsimrc
+xcelium> run
+GLS: reset released at 50995 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 23301884 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 23301879 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 23795168 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 23795163 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 24261788 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 24261783 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 24728408 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 24728403 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 25195028 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 25195023 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 25681646 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 25681641 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 26148266 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 26148261 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 26614886 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 26614881 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 27081506 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 27081501 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 27561458 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 27561453 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 28028078 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 28028073 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 28494698 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 28494693 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 28961318 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 28961313 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 29441270 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 29441265 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 29907890 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 29907885 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 30427838 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 30427833 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 31247756 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 31247751 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 32121002 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 32120997 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 32994248 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 32994243 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 34060808 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 34060803 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 34934054 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 34934049 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 36000614 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 36000609 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 36873860 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 36873855 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 37247156 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 37247151 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 38833664 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 38833659 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 40660148 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 40660143 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 42486632 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 42486627 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 44039810 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 44039805 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 48512696 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 48512691 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 52585622 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 52585617 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 75556658 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 75556653 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 79129634 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 79129629 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 82689278 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 82689273 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 86248922 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 86248917 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 89808566 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 89808561 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 93368210 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 93368205 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 96927854 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 96927849 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 100487498 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 100487493 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 104047142 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 104047137 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 107606786 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 107606781 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 111166430 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 111166425 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 331171094 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 331171089 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 334144130 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 334144125 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 337090502 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 337090497 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 340023542 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 340023537 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 342976580 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 342976575 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 345909620 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 345909615 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 348842660 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 348842655 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 691141760 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 691141755 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1038000404 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1038000399 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1387985402 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1387985397 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1390931774 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1390931769 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1393884812 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1393884807 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1395644636 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1395644631 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1568267372 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1568267367 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1744029794 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1744029789 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1745869610 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1745869605 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1746916172 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1746916167 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1748222708 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1748222703 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1749575906 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1749575901 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1750582472 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1750582467 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1751935670 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1751935665 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1753255538 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1753255533 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1754608736 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1754608731 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1754975366 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1754975361 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1757555108 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1757555103 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1760128184 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1760128179 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1762934570 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1762934565 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1765121018 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1765121013 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1770660464 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1770660459 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1775846612 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1775846607 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1814749388 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1814749383 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1815236006 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1815236001 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1815695960 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1815695955 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1816149248 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1816149243 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1816629200 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1816629195 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1817089154 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1817089149 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1817575772 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1817575767 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1818035726 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1818035721 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1818495680 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1818495675 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1818955634 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1818955629 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1819442252 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1819442247 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1819902206 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1819902201 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1820388824 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1820388819 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1820848778 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1820848773 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1821335396 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1821335391 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1821862010 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1821862005 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1822888574 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1822888569 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1823961800 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1823961795 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1824841712 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1824841707 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1825908272 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1825908267 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1826981498 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1826981493 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1828048058 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1828048053 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1829114618 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1829114613 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1829487914 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1829487909 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1831454384 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1831454379 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1833467516 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1833467511 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1835707292 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1835707287 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1837473782 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1837473777 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1841186744 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1841186739 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 1845066356 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 1845066351 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2123358524 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2123358519 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2123851808 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2123851803 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2124311762 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2124311757 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2124791714 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2124791709 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2125258334 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2125258329 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2125744952 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2125744947 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2126211572 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2126211567 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2126678192 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2126678187 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2127144812 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2127144807 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2127611432 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2127611427 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2128078052 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2128078047 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2128544672 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2128544667 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2129011292 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2129011287 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2129477912 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2129477907 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2129944532 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2129944527 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2130477812 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2130477807 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2131311062 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2131311057 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2132377622 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2132377617 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2133250868 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2133250863 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2134124114 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2134124109 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2134997360 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2134997355 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2135870606 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2135870601 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2136743852 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2136743847 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2137117148 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2137117143 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2139323594 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2139323589 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2140956764 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2140956759 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2142583268 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2142583263 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2143696490 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2143696485 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2147549438 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2147549433 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2151022424 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2151022419 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2407816742 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2407816737 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2410783112 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2410783107 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2413729484 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2413729479 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2416662524 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2416662519 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2419615562 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2419615557 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2422548602 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2422548597 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2425481642 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2425481637 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 2767787408 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 2767787403 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3114639386 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3114639381 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3464604386 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3464604381 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3467550758 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3467550753 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3470510462 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3470510457 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3472270286 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3472270281 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3644893022 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3644893017 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3820655444 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3820655439 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3822495260 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3822495255 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3823541822 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3823541817 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3824848358 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3824848353 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3826201556 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3826201551 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3827568086 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3827568081 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3828914618 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3828914613 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3830241152 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3830241147 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3831554354 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3831554349 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3831920984 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3831920979 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3834494060 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3834494055 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3837067136 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3837067131 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3839873522 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3839873517 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3841773332 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3841773327 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3847606082 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3847606077 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3852785564 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3852785559 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3891968312 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3891968307 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3892454930 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3892454925 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3892914884 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3892914879 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3893368172 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3893368167 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3893821460 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3893821455 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3894274748 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3894274743 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3894754700 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3894754695 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3895214654 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3895214649 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3895674608 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3895674603 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3896161226 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3896161221 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3896634512 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3896634507 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3897101132 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3897101127 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3897587750 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3897587745 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3898054370 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3898054365 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3898540988 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3898540983 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3899060936 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3899060931 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3900087500 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3900087495 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3901160726 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3901160721 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3902040638 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3902040633 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3903113864 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3903113859 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3904180424 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3904180419 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3905060336 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3905060331 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3906133562 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3906133557 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3906506858 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3906506853 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3908473328 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3908473323 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3910719770 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3910719765 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3912952880 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3912952875 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3914712704 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3914712699 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3918425666 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3918425661 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 3922105298 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 3922105293 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4200404132 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4200404127 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4200897416 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4200897411 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4201357370 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4201357365 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4201837322 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4201837317 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4202303942 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4202303937 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4202790560 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4202790555 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4203257180 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4203257175 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4203723800 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4203723795 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4204190420 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4204190415 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4204657040 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4204657035 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4205123660 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4205123655 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4205590280 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4205590275 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4206056900 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4206056895 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4206523520 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4206523515 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4206990140 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4206990135 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4207523420 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4207523415 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4208356670 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4208356665 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4209423230 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4209423225 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4210296476 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4210296471 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4211169722 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4211169717 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4212042968 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4212042963 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4212916214 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4212916209 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4213789460 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4213789455 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4214162756 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4214162751 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4216369202 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4216369197 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4218002372 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4218002367 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4219628876 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4219628871 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4220742098 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4220742093 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4224595046 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4224595041 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4228068032 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4228068027 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4484855684 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4484855679 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4487822054 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4487822049 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4490768426 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4490768421 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4493701466 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4493701461 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4496654504 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4496654499 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4499587544 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4499587539 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4502520584 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4502520579 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 4844826350 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 4844826345 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5191698326 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5191698321 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5541683324 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5541683319 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5544629696 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5544629691 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5547582734 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5547582729 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5549342558 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5549342553 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5721985292 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5721985287 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5897747714 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5897747709 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5899587530 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5899587525 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5900634092 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5900634087 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5901940628 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5901940623 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5903293826 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5903293821 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5904367052 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5904367047 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5905433612 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5905433607 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5906760146 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5906760141 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5907760046 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5907760041 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5908126676 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5908126671 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5910699752 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5910699747 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5913259496 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5913259491 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5916085880 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5916085875 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5918272328 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5918272323 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5924118410 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5924118405 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5929297892 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5929297887 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5968460642 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5968460637 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5968947260 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5968947255 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5969407214 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5969407209 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5969860502 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5969860497 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5970340454 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5970340449 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5970813740 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5970813735 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5971280360 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5971280355 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5971766978 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5971766973 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5972233598 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5972233593 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5972693552 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5972693547 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5973180170 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5973180165 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5973640124 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5973640119 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5974126742 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5974126737 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5974600028 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5974600023 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5975066648 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5975066643 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5975606594 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5975606589 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5976633158 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5976633153 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5977713050 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5977713045 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5978559632 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5978559627 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5979399548 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5979399543 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5980466108 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5980466103 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5981306024 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5981306019 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5982379250 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5982379245 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5982745880 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5982745875 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5984719016 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5984719011 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5986558832 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5986558827 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5988798608 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5988798603 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5990558432 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5990558427 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5994658022 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5994658017 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 5998537634 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 5998537629 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6276836468 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6276836463 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6277329752 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6277329747 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6277789706 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6277789701 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6278269658 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6278269653 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6278736278 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6278736273 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6279222896 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6279222891 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6279689516 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6279689511 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6280156136 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6280156131 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6280622756 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6280622751 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6281089376 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6281089371 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6281555996 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6281555991 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6282022616 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6282022611 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6282489236 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6282489231 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6282955856 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6282955851 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6283422476 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6283422471 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6283955756 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6283955751 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6284789006 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6284789001 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6285855566 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6285855561 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6286728812 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6286728807 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6287602058 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6287602053 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6288475304 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6288475299 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6289348550 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6289348545 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6290221796 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6290221791 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6290595092 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6290595087 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6292801538 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6292801533 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6294434708 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6294434703 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6296061212 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6296061207 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6297174434 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6297174429 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6301027382 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6301027377 PS
+
+Warning!  Glitch suppression
+           Scheduled event for delayed signal of net "delayed_D" at time 6304500368 PS was canceled!
+            File: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v, line = 3272
+           Scope: tb_soc.dut.u_dmem_rd_q_reg
+            Time: 6304500363 PS
+PASS: coremark_rv32im/gls (gate level, cycles 1040708)
+Simulation complete via $finish(1) at time 6937409523 PS + 0
+<WORK_DIR>/tb/soc/tb_soc.v:271                 $finish;
+xcelium> exit
+TOOL:	xrun(64)	24.03-s013: Exiting on Dec 18, 2026 at 11:37:40 +07  (total: 00:10:59)

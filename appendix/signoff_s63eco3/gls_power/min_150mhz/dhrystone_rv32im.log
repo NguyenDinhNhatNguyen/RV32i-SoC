@@ -1,0 +1,29 @@
+xrun(64): 24.03-s013: (c) Copyright 1995-2025 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	24.03-s013: Started on Dec 18, 2026 at 11:37:41 +07
+xrun
+	-64bit
+	-R
+	-snapshot gls_soc
+	+imem=<WORK_DIR>/tb/core/out/bench_soc/dhrystone_rv32im.imem.hex
+	+dmem=<WORK_DIR>/tb/core/out/bench_soc/dhrystone_rv32im.dmem.hex
+	+tohost=10000880
+	+test=dhrystone_rv32im/gls
+	+timeout=2000000
+	-l <WORK_DIR>/syn/v214_s63eco3/gls_150_min_85/dhrystone_rv32im.log
+
+   User defined plus("+") options:
+	+imem=<WORK_DIR>/tb/core/out/bench_soc/dhrystone_rv32im.imem.hex
+	+dmem=<WORK_DIR>/tb/core/out/bench_soc/dhrystone_rv32im.dmem.hex
+	+tohost=10000880
+	+test=dhrystone_rv32im/gls
+	+timeout=2000000
+
+Loading snapshot worklib.gls_soc:v .................... Done
+xcelium> source <EDA_DIR>/XCELIUM2403/tools/xcelium/files/xmsimrc
+xcelium> run
+GLS: reset released at 50995 PS
+PASS: dhrystone_rv32im/gls (gate level, cycles 378276)
+Simulation complete via $finish(1) at time 2521637811 PS + 0
+<WORK_DIR>/tb/soc/tb_soc.v:271                 $finish;
+xcelium> exit
+TOOL:	xrun(64)	24.03-s013: Exiting on Dec 18, 2026 at 11:41:11 +07  (total: 00:03:30)

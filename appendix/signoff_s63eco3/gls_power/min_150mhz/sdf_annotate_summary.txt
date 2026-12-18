@@ -1,0 +1,55 @@
+# Extracted from elab.log (s63eco3 150 MHz MIN-corner SDF GLS elaboration)
+# Verbatim configuration and elaboration summary with server paths redacted.
+
+=== ELABORATION COMMAND & DEFINES ===
+xrun(64): 24.03-s013: (c) Copyright 1995-2025 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	24.03-s013: Started on Dec 18, 2026 at 11:20:54 +07
+xrun
+	-elaborate
+	-64bit
+	-timescale 1ns/1ps
+	-define GLS
+	-define GLS_HALF=3.333
+	-define GLS_MEM=mem
+	-define GLS_SDF="<WORK_DIR>/syn/v214_s63eco3/gls_150_min_85/soc_top_hold.sdf"
+	-define GLS_SDF_MTM="MINIMUM"
+	-incdir <WORK_DIR>/syn/v214_s63eco3/gls_150_min_85
+	-top tb_soc
+	-snapshot gls_soc
+	<EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v
+	<WORK_DIR>/pnr/out_soc_v214_s63eco3/soc_top_pnr.v
+	<PDK_DIR>/lib/sram_2k_macro.v
+	<WORK_DIR>/tb/models/i2c_slave_model.v
+	<WORK_DIR>/tb/soc/tb_soc.v
+	-l elab.log
+file: <EDA_DIR>/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/fast_vdd1v0_basicCells.v
+
+=== SDF ANNOTATION SUMMARY ===
+SDF annotation errors (*E,SDF*): 0
+SDF annotation warnings (*W,SDF*, e.g. SDFNDP negative delay clamped): 1268
+	Reading SDF file from location "<WORK_DIR>/syn/v214_s63eco3/gls_150_min_85/soc_top_hold.sdf"
+	Annotating SDF timing data:
+		Compiled SDF file:     soc_top_hold.sdf.X
+
+=== DESIGN HIERARCHY & TIMING CHECKS SUMMARY ===
+	Design hierarchy summary:
+		                      Instances  Unique
+		Modules:                 30,691     386
+		UDPs:                     8,554       7
+		Primitives:              70,741       5
+		Timing outputs:          31,824      13
+		Registers:                4,422      80
+		Scalar wires:            36,184       -
+		Expanded wires:             288       9
+		Vectored wires:               2       -
+		Always blocks:               17      10
+		Initial blocks:              49      42
+		Cont. assignments:            7       8
+		Pseudo assignments:           1       -
+		Timing checks:           38,842   4,034
+		Interconnect:            74,132   2,368
+		Delayed tcheck signals:   8,838   3,220
+		Process Clocks:              12      12
+		Simulation timescale:       1ps
+	Writing initial simulation snapshot: worklib.gls_soc:v
+TOOL:	xrun(64)	24.03-s013: Exiting on Dec 18, 2026 at 11:21:01 +07  (total: 00:00:07)
