@@ -1,0 +1,6 @@
+RESULT transfers=2048 read_mismatch=0 write_mismatch=0 wrapper_valid_mismatch=0
+PASS: APB decode
+- tb_accel_decode.sv:58: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 61us; walltime 0.005 s; speed 11.900 ms/s
+- Verilator: cpu 0.005 s on 1 threads; allocated 2 MB

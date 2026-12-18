@@ -1,0 +1,10 @@
+rtl/accel/pe.v: OK
+rtl/accel/accelerator_top.v: OK
+rtl/accel/accel_wrapper.v: OK
+rtl/accel/accel_apb.v: OK
+tb/unit/tb_accel_apb.v: OK
+tb/unit/tb_accel_wrapper.v: OK
+tb/uvm_accel/apb_if.sv: OK
+tb/uvm_accel/accel_uvm_pkg.sv: OK
+tb/uvm_accel/run.sh: OK
+tb/uvm_accel/tb_top.sv: OK

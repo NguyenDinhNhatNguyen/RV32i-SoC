@@ -1,0 +1,24 @@
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_apb.v:47:56: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's RAND generates 32 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_apb.v:47:78: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's RAND generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_apb.v:53:32: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h100' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_apb.v:53:17: Operator TASKREF 'apb' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_apb.v:54:32: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h200' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_apb.v:54:17: Operator TASKREF 'apb' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_apb.v:61:32: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h300' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_apb.v:61:17: Operator TASKREF 'apb' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_wrapper.v:64:31: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h100' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:64:13: Operator TASKREF 'bus_write' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_wrapper.v:65:31: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h200' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:65:13: Operator TASKREF 'bus_write' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:98:33: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's RAND generates 32 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:98:55: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's RAND generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_wrapper.v:109:35: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h100' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:109:17: Operator TASKREF 'bus_write' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_wrapper.v:110:35: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h200' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:110:17: Operator TASKREF 'bus_write' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_wrapper.v:133:34: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h300' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:133:17: Operator TASKREF 'bus_read' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:158:37: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's RAND generates 32 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:158:59: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's RAND generates 32 bits.
+%Warning-WIDTHEXPAND: variant/tb/unit/tb_accel_wrapper.v:167:34: Operator ADD expects 32 bits on the LHS, but LHS's CONST '12'h300' generates 12 bits.
+%Warning-WIDTHTRUNC: variant/tb/unit/tb_accel_wrapper.v:167:17: Operator TASKREF 'bus_read' expects 12 bits on the Function Argument, but Function Argument's ADD generates 32 bits.

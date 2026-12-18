@@ -1,0 +1,26 @@
+--- a/rtl/accel/accel_apb.v
++++ b/rtl/accel/accel_apb.v
+@@ -3,9 +3,8 @@
+ // Bridge from an APB3 slave to the valid/ready interface of accel_wrapper.
+ // Used when SoC peripherals sit behind an APB3 bridge.
+ // APB3 is word access only, so every write uses all 4 bytes.
+-// PSLVERR = 1 for an undefined address inside the accelerator's 4 KB (offset >= 0x400,
+-// registers 0x00C-0x0FC) or a write to C_BUF, so the core traps with an access fault
+-// instead of reading 0.
++// Undefined words and writes to C_BUF return PSLVERR during ACCESS.
++// Defined registers keep their existing write behavior (INFO writes are ignored).
+ 
+ module accel_apb #(
+     parameter N      = 4,
+@@ -30,7 +29,10 @@
+     wire [5:0] widx   = paddr[7:2];
+     wire       bad    = (region > 4'h3) ||
+                         (region == 4'h0 && widx > 6'd2) ||
+-                        (region == 4'h3 && pwrite);
++                        // The wrapper implements fixed 4x4 int8 matrices.
++                        // A and B each contain four packed words, C has sixteen.
++                        ((region == 4'h1 || region == 4'h2) && |widx[5:2]) ||
++                        (region == 4'h3 && (pwrite || |widx[5:4]));
+ 
+     // Pass only valid transfers in the access phase down to the wrapper
+     wire access = psel & penable;
