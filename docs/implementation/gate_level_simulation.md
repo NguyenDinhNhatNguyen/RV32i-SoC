@@ -2,7 +2,7 @@
 
 Gate-level simulation of the Genus `soc_top` netlist using `tb_soc` and the programs of `make fw-soc` (M1W1 configuration). The goal is to check that the netlist works functionally like the RTL, before running with SDF (section 8).
 
-**Status (19 Nov):** PASS. The official Genus netlist ran on the server with Xcelium, 71/71 tests PASS, zero delay (section 5). GLS with post-layout SDF finished on 26 Nov, 71/71 PASS (section 8). GLS at the max and min corners finished on 26 Nov, 71/71 PASS at each corner (section 9). Submitted V2 layout `s63eco3` (17 Dec): 82/82 PASS at both corners with a 10 ns clock, and 82/82 plus 3/3 benchmarks at the max corner at 150 MHz (section 10.3).
+**Status (19 Nov):** PASS. The official Genus netlist ran on the server with Xcelium, 71/71 tests PASS, zero delay (section 5). GLS with post-layout SDF finished on 26 Nov, 71/71 PASS (section 8). GLS at the max and min corners finished on 26 Nov, 71/71 PASS at each corner (section 9). Submitted V2 layout `s63eco3` (17 Dec): 82/82 PASS at both corners, with a 10 ns clock and at 150 MHz (section 10.3).
 
 ## 1. How tb_soc runs at gate level
 
@@ -342,7 +342,7 @@ CoreMark runs 1,040,708 cycles, Dhrystone 378,276, `accel_bench` 186,673, equal 
 - `p48`, `opt48`, `opt50` ran only the benchmark at the max corner, 3/3 PASS. `opt46` timed out in CoreMark and Dhrystone, had timing violations, and was cut at the 8-hour limit before finishing `accel_bench` (`docs/evaluation/ppa_results.md` section 10.2).
 - Summaries are in `appendix/v2f_survey/<build>/gls/`.
 
-### 10.3 Results for the submitted layout `s63eco3` (17 Dec)
+### 10.3 Results for the submitted layout `s63eco3` (17 and 18 Dec)
 
 Netlist and SDF of the submitted layout `s63eco3`, Stratus model, timing checks enabled. All runs PASS with 0 timing violations after reset release.
 
@@ -350,10 +350,10 @@ Netlist and SDF of the submitted layout `s63eco3`, Stratus model, timing checks 
 |-----|------------|-------|--------|------------------------:|
 | max | slow, `MAXIMUM` | 10 ns | **82/82 PASS** | 1 per test |
 | min | fast, `MINIMUM` | 10 ns | **82/82 PASS** | 0 |
-| max at the signoff frequency | slow, `MAXIMUM` | 6.666 ns (150 MHz) | **82/82 PASS** plus CoreMark, Dhrystone, `accel_bench` 3/3 PASS | |
-| min at the signoff frequency | fast, `MINIMUM` | 6.666 ns | Not run yet | |
+| max at the signoff frequency | slow, `MAXIMUM` | 6.666 ns (150 MHz) | **82/82 PASS** | |
+| min at the signoff frequency | fast, `MINIMUM` | 6.666 ns (150 MHz) | **82/82 PASS** (18 Dec) | 0 |
 
-- CoreMark runs 1,040,708 cycles, Dhrystone 378,276, `accel_bench` 186,673, the same as the RTL and the `_v2_12` layout.
+- The 82 tests include the 3 benchmarks. CoreMark runs 1,040,708 cycles, Dhrystone 378,276, `accel_bench` 186,673, the same as the RTL and the `_v2_12` layout.
 - The 150 MHz run uses `HALF=3.333`. The server copy of the GLS script was patched to print a non-integer clock period in the log line. The simulation itself is unchanged.
 - The 150 MHz benchmark run also records SAIF for the power measured at 150 MHz (`docs/evaluation/ppa_results.md` section 0).
-- Summaries are in `appendix/signoff_s63eco3/gls_power/` (`max/`, `min/`, `gls_150mhz_queue.log`).
+- Summaries are in `appendix/signoff_s63eco3/gls_power/` (`max/`, `min/`, `gls_150mhz_queue.log` for the max corner at 150 MHz, `min_150mhz/`).

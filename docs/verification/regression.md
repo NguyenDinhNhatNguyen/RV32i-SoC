@@ -14,8 +14,8 @@ scripts/eda.sh run "make regress CLEAN=1"
 scripts/eda.sh run "make cov-soc"
 ```
 
-- `make regress` runs 15 targets in order, each with its own log in `tb/regress/`. The result table is `tb/regress/summary.txt`. It passes when the last line is `REGRESS PASS`.
-- `CLEAN=1` deletes all old simulation results before running, so everything is rebuilt from source. It takes about 12 minutes.
+- `make regress` runs 17 targets in order (15 before `b3f4b25`), each with its own log in `tb/regress/`. The result table is `tb/regress/summary.txt`. It passes when the last line is `REGRESS PASS`.
+- `CLEAN=1` deletes all old simulation results before running, so everything is rebuilt from source. The 15-target run of 17 Nov took 834 s.
 - `QUICK=1` skips the 3 slow targets (`arch-core-dut`, `bench-core`, `bench-soc`) and takes about 4 minutes. Use it after every merge.
 - `LIST="fw-soc sim-boot"` runs only the selected targets.
 - If one target fails, the following targets still run. A target passes when `make` returns 0 and the log has no line starting with `FAIL`.
@@ -28,7 +28,7 @@ scripts/eda.sh run "make cov-soc"
 | `lint-all` | Verilator `-Wall` for accel, core, bus, periph, `soc_top` (9 configurations) | Verilator |
 | `unit-core` | ALU, regfile, decoder, imm_gen, lsu_align, CSR, muldiv, BTB | Icarus |
 | `unit-bus` | `sys_bus`, `apb_bridge`, `sram_wrap`, `imem_port`, `dma_apb` | Icarus |
-| `unit-periph` | Timer, GPIO, UART, IRQC, SPI, PWM, I2C | Icarus |
+| `unit-periph` | Timer, GPIO, UART, IRQC, SPI, PWM, I2C, and since V2 CRC32, SYSCTRL, the second hart of the Timer, SMP, IPC FIFO, SHA-256, PMU | Icarus |
 | `sim-accel`, `sim-accel-apb` | Accelerator against the golden model, through the wrapper and through APB | Icarus |
 | `fw-core` | Core assembly tests on `tb_core` (hazard, trap, interrupt, WFI, multiply/divide) | Icarus |
 | `isa-core` | riscv-tests rv32ui, rv32mi, rv32um on `tb_core`, 4 bus modes | Icarus |
@@ -38,6 +38,7 @@ scripts/eda.sh run "make cov-soc"
 | `sim-boot` | UART bootloader: load, C ELF, bad CRC, bad address, timeout, strap | Icarus |
 | `arch-core-dut` | riscv-arch-test 3.10.0, core side, runs and writes the signature | Icarus |
 | `bench-core`, `bench-soc` | Dhrystone, CoreMark with CRC self-check, accelerator against software | Icarus |
+| `fw-soc-core1`, `sim-boot-core1` | `fw-soc` and `sim-boot` built with `CORE1=1` (two cores) | Icarus |
 
 `arch-core-dut` does not compare signatures with Spike because `riscof` is not installed in the Docker image. The latest comparison against Spike is in `docs/verification/riscof.md` (`make arch-core`).
 

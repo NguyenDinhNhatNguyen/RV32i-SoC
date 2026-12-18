@@ -97,6 +97,8 @@ Coverage gộp của bốn test: functional coverage 98,8%, cả hai assertion �
 
 `accel_error_test` phát hiện một điểm lệch giữa đặc tả và RTL. Đặc tả yêu cầu mọi offset không định nghĩa trả `PSLVERR`, nhưng `accel_apb` chỉ chặn `0x00C-0x0FC` và các offset từ `0x400`. Ba khoảng `0x110-0x1FC`, `0x210-0x2FC` và `0x340-0x3FC` (168 word) không báo lỗi. Điểm lệch không ảnh hưởng tới kết quả tính và firmware của nhóm không truy cập các offset này. Do RTL đã đóng băng và layout đã thực hiện trên RTL này, nhóm ghi nhận là giới hạn đã biết và sẽ sửa ở phiên bản sau.
 
+Ngày 18/12 nhóm chạy thêm 5 test biên trên cùng RTL (`appendix/experiments/accel_pslverr/uvm_edge/`): 4 test PASS, riêng test truy cập địa chỉ không định nghĩa FAIL ở đúng 168 lệnh đọc trên và 120 lệnh ghi (`0x110-0x1FC` và `0x210-0x2FC`, vì `0x340-0x3FC` đã báo lỗi khi ghi).
+
 ### Flow Cadence riêng cho accelerator (flow mục 2 đến 5)
 
 `make synth-accel`, `lec-accel`, `gls-accel`, `pnr-accel` chạy đủ flow trên `accel_wrapper` để thử flow trước khi làm `soc_top`. Lần 21/10 dùng lõi accelerator cũ, lần 29/10 chạy lại với lõi Lab 2.
@@ -306,7 +308,7 @@ Netlist lõi 3 tầng ở 6,667 ns (150 MHz), lõi 420 × 420,7 µm, `SKEW=0,050
 
 ## W.7 Giới hạn đã biết
 
-- `accel_apb` không trả `PSLVERR` ở `0x110-0x1FC`, `0x210-0x2FC` và `0x340-0x3FC`, lệch với đặc tả. Phát hiện bằng UVM (mục W.2).
+- `accel_apb` không trả `PSLVERR` khi đọc `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` (168 word) và khi ghi `0x110-0x1FC`, `0x210-0x2FC` (120 word), lệch với đặc tả. Phát hiện bằng UVM (mục W.2).
 - Report flow accelerator lần 29/10 (lõi Lab 2) chưa chép vào `appendix/`, LEC và GLS của lần này không còn file kết quả. Skew cây clock của khối 0,101 ns, vượt mục tiêu 0,080 ns.
 - Accelerator tốn 95% thời gian cho chuyển dữ liệu qua APB, nên speedup với rv32im chỉ 1,69 lần.
 - Skew cây clock ở layout cuối 0,131 ns, vượt mục tiêu 0,080 ns.

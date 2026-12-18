@@ -1,0 +1,63 @@
+Reading D:/questasim64_10.2c/tcl/vsim/pref.tcl 
+
+# 10.2c
+
+# vsim +UVM_TESTNAME=accel_reset_test +UVM_NO_RELNOTES +UVM_MAX_QUIT_COUNT=0 -assertdebug -coverage -do {coverage save -onexit accel_reset_test.ucdb; run -all; quit -f} -c -sv_seed 1 tb_edge_top 
+# //  Questa Sim-64
+# //  Version 10.2c Unknown Platform Jul 19 2013
+# //
+# //  Copyright 1991-2013 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  THIS WORK CONTAINS TRADE SECRET AND PROPRIETARY INFORMATION
+# //  WHICH IS THE PROPERTY OF MENTOR GRAPHICS CORPORATION OR ITS
+# //  LICENSORS AND IS SUBJECT TO LICENSE TERMS.
+# //
+# Loading sv_std.std
+# Loading mtiUvm.uvm_pkg
+# Loading work.accel_uvm_pkg(fast)
+# Loading work.accel_edge_pkg(fast)
+# Loading work.tb_edge_top(fast)
+# Loading work.rst_if(fast)
+# Loading work.apb_if(fast)
+# Loading work.accel_apb(fast)
+# Loading work.accel_wrapper(fast)
+# Loading work.accel_wrapper_sva(fast)
+# Loading work.accel_apb_sva(fast)
+# Loading mtiUvm.questa_uvm_pkg(fast)
+# Loading D:/questasim64_10.2c/uvm-1.1d\win64\uvm_dpi.dll
+# coverage save -onexit accel_reset_test.ucdb 
+#  run -all 
+# ----------------------------------------------------------------
+# UVM-1.1d
+# (C) 2007-2013 Mentor Graphics Corporation
+# (C) 2007-2013 Cadence Design Systems, Inc.
+# (C) 2006-2013 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# ----------------------------------------------------------------
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(215) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.2
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(217) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test accel_reset_test...
+# UVM_INFO @ 0: reporter [MAXQUITSET] '+UVM_MAX_QUIT_COUNT=0' provided on the command line is being applied.
+# UVM_INFO verilog_src/uvm-1.1d/src/base/uvm_objection.svh(1268) @ 45095000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+# UVM_INFO accel_uvm_pkg.sv(219) @ 45095000: uvm_test_top.env.sb [SB] STARTs: 30, result words checked: 720, PSLVERR responses: 0
+# UVM_INFO accel_uvm_pkg.sv(222) @ 45095000: uvm_test_top.env.sb [COV] operand 85.71%, start options 66.67%, access 83.33%
+# UVM_INFO accel_edge_pkg.sv(123) @ 45095000: uvm_test_top.env.sb [SB] BUSY writes: 0, undefined writes: 0, 20-bit wraps: 0, resets: 15
+# UVM_INFO accel_edge_pkg.sv(126) @ 45095000: uvm_test_top.env.sb [COV] busy write 0.00%, accumulation 31.25%, undefined 0.00%
+# 
+# --- UVM Report Summary ---
+# 
+# ** Report counts by severity
+# UVM_INFO :    9
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# ** Report counts by id
+# [COV]     2
+# [MAXQUITSET]     1
+# [Questa UVM]     2
+# [RNTST]     1
+# [SB]     2
+# [TEST_DONE]     1
+# ** Note: $finish    : D:/questasim64_10.2c/win64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh(430)
+#    Time: 45095 ns  Iteration: 54  Instance: /tb_edge_top

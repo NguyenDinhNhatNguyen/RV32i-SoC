@@ -1,0 +1,192 @@
+COVERGROUP COVERAGE:
+----------------------------------------------------------------------------------------------------
+Covergroup                                             Metric      Goal/ Status                    
+                                                                At Least                           
+----------------------------------------------------------------------------------------------------
+ TYPE /accel_uvm_pkg/accel_scoreboard/cg_operand       100.0%        100 Covered                   
+    Coverpoint cg_operand::cp_val                      100.0%        100 Covered                   
+        covered/total bins:                                 7          7                           
+        missing/total bins:                                 0          7                           
+        bin min_neg                                       627          1 Covered                   
+        bin neg                                          3215          1 Covered                   
+        bin minus1                                         28          1 Covered                   
+        bin zero                                           29          1 Covered                   
+        bin plus1                                          28          1 Covered                   
+        bin pos                                          3266          1 Covered                   
+        bin max_pos                                       135          1 Covered                   
+ CLASS accel_scoreboard
+ TYPE /accel_uvm_pkg/accel_scoreboard/cg_start         100.0%        100 Covered                   
+    Coverpoint cg_start::cp_keep                       100.0%        100 Covered                   
+        covered/total bins:                                 2          2                           
+        missing/total bins:                                 0          2                           
+        bin auto[0]                                       194          1 Covered                   
+        bin auto[1]                                        35          1 Covered                   
+    Coverpoint cg_start::cp_irq                        100.0%        100 Covered                   
+        covered/total bins:                                 2          2                           
+        missing/total bins:                                 0          2                           
+        bin auto[0]                                        69          1 Covered                   
+        bin auto[1]                                       160          1 Covered                   
+    Cross cg_start::x_keep_irq                         100.0%        100 Covered                   
+        covered/total bins:                                 4          4                           
+        missing/total bins:                                 0          4                           
+        bin <auto[0],auto[0]>                              55          1 Covered                   
+        bin <auto[1],auto[0]>                              14          1 Covered                   
+        bin <auto[1],auto[1]>                              21          1 Covered                   
+        bin <auto[0],auto[1]>                             139          1 Covered                   
+ CLASS accel_scoreboard
+ TYPE /accel_uvm_pkg/accel_scoreboard/cg_access        100.0%        100 Covered                   
+    Coverpoint cg_access::cp_region                    100.0%        100 Covered                   
+        covered/total bins:                                 5          5                           
+        missing/total bins:                                 0          5                           
+        bin ctrl_regs                                    1598          1 Covered                   
+        bin a_buf                                        1396          1 Covered                   
+        bin b_buf                                        1396          1 Covered                   
+        bin c_buf                                        3185          1 Covered                   
+        bin outside                                      1537          1 Covered                   
+    Coverpoint cg_access::cp_write                     100.0%        100 Covered                   
+        covered/total bins:                                 2          2                           
+        missing/total bins:                                 0          2                           
+        bin auto[0]                                      6256          1 Covered                   
+        bin auto[1]                                      2856          1 Covered                   
+    Cross cg_access::x_region_rw                       100.0%        100 Covered                   
+        covered/total bins:                                10         10                           
+        missing/total bins:                                 0         10                           
+        bin <ctrl_regs,auto[0]>                          1015          1 Covered                   
+        bin <ctrl_regs,auto[1]>                           583          1 Covered                   
+        bin <a_buf,auto[0]>                               676          1 Covered                   
+        bin <a_buf,auto[1]>                               720          1 Covered                   
+        bin <b_buf,auto[0]>                               676          1 Covered                   
+        bin <b_buf,auto[1]>                               720          1 Covered                   
+        bin <c_buf,auto[0]>                              3120          1 Covered                   
+        bin <c_buf,auto[1]>                                65          1 Covered                   
+        bin <outside,auto[0]>                             769          1 Covered                   
+        bin <outside,auto[1]>                             768          1 Covered                   
+ CLASS accel_scoreboard
+ TYPE /accel_edge_pkg/edge_scoreboard/cg_busy_write 
+                                                       100.0%        100 Covered                   
+    Coverpoint cg_busy_write::cp_target                100.0%        100 Covered                   
+        covered/total bins:                                 4          4                           
+        missing/total bins:                                 0          4                           
+        bin ctrl                                           10          1 Covered                   
+        bin status                                         10          1 Covered                   
+        bin a_buf                                          40          1 Covered                   
+        bin b_buf                                          40          1 Covered                   
+    Coverpoint cg_busy_write::cp_phase                 100.0%        100 Covered                   
+        covered/total bins:                                 3          3                           
+        missing/total bins:                                 0          3                           
+        bin busy_early                                     80          1 Covered                   
+        bin busy_last                                      10          1 Covered                   
+        bin idle_first                                     10          1 Covered                   
+    Cross cg_busy_write::x_target_phase                100.0%        100 Covered                   
+        covered/total bins:                                12         12                           
+        missing/total bins:                                 0         12                           
+        bin <ctrl,busy_early>                               8          1 Covered                   
+        bin <status,busy_early>                             8          1 Covered                   
+        bin <a_buf,busy_early>                             32          1 Covered                   
+        bin <b_buf,busy_early>                             32          1 Covered                   
+        bin <ctrl,busy_last>                                1          1 Covered                   
+        bin <status,busy_last>                              1          1 Covered                   
+        bin <a_buf,busy_last>                               4          1 Covered                   
+        bin <b_buf,busy_last>                               4          1 Covered                   
+        bin <ctrl,idle_first>                               1          1 Covered                   
+        bin <status,idle_first>                             1          1 Covered                   
+        bin <a_buf,idle_first>                              4          1 Covered                   
+        bin <b_buf,idle_first>                              4          1 Covered                   
+ CLASS edge_scoreboard
+ TYPE /accel_edge_pkg/edge_scoreboard/cg_accum         100.0%        100 Covered                   
+    Coverpoint cg_accum::cp_depth                      100.0%        100 Covered                   
+        covered/total bins:                                 8          8                           
+        missing/total bins:                                 0          8                           
+        bin run[1]                                        209          1 Covered                   
+        bin run[2]                                          4          1 Covered                   
+        bin run[3]                                          3          1 Covered                   
+        bin run[4]                                          3          1 Covered                   
+        bin run[5]                                          3          1 Covered                   
+        bin run[6]                                          3          1 Covered                   
+        bin run[7]                                          3          1 Covered                   
+        bin run[8]                                          1          1 Covered                   
+    Coverpoint cg_accum::cp_wrap                       100.0%        100 Covered                   
+        covered/total bins:                                 2          2                           
+        missing/total bins:                                 0          2                           
+        bin auto[0]                                       228          1 Covered                   
+        bin auto[1]                                         1          1 Covered                   
+ CLASS edge_scoreboard
+ TYPE /accel_edge_pkg/edge_scoreboard/cg_undef         100.0%        100 Covered                   
+    Coverpoint cg_undef::cp_rgn                        100.0%        100 Covered                   
+        covered/total bins:                                 5          5                           
+        missing/total bins:                                 0          5                           
+        bin regs                                          123          1 Covered                   
+        bin a_buf                                         120          1 Covered                   
+        bin b_buf                                         120          1 Covered                   
+        bin c_buf                                          96          1 Covered                   
+        bin outside                                      1537          1 Covered                   
+    Coverpoint cg_undef::cp_wr                         100.0%        100 Covered                   
+        covered/total bins:                                 2          2                           
+        missing/total bins:                                 0          2                           
+        bin auto[0]                                       998          1 Covered                   
+        bin auto[1]                                       998          1 Covered                   
+    Coverpoint cg_undef::cp_busy                       100.0%        100 Covered                   
+        covered/total bins:                                 2          2                           
+        missing/total bins:                                 0          2                           
+        bin auto[0]                                      1994          1 Covered                   
+        bin auto[1]                                         2          1 Covered                   
+    Cross cg_undef::x_rgn_wr                           100.0%        100 Covered                   
+        covered/total bins:                                10         10                           
+        missing/total bins:                                 0         10                           
+        bin <regs,auto[0]>                                 61          1 Covered                   
+        bin <regs,auto[1]>                                 62          1 Covered                   
+        bin <a_buf,auto[0]>                                60          1 Covered                   
+        bin <a_buf,auto[1]>                                60          1 Covered                   
+        bin <b_buf,auto[0]>                                60          1 Covered                   
+        bin <b_buf,auto[1]>                                60          1 Covered                   
+        bin <c_buf,auto[0]>                                48          1 Covered                   
+        bin <c_buf,auto[1]>                                48          1 Covered                   
+        bin <outside,auto[0]>                             769          1 Covered                   
+        bin <outside,auto[1]>                             768          1 Covered                   
+ CLASS edge_scoreboard
+
+TOTAL COVERGROUP COVERAGE: 100.0%  COVERGROUP TYPES: 6
+
+DIRECTIVE COVERAGE:
+---------------------------------------------------------------------------------------------
+Name                                     Design Design   Lang File(Line)      Count Status    
+                                         Unit   UnitType                                      
+---------------------------------------------------------------------------------------------
+/tb_edge_top/dut/u_wrap/u_sva/c_irq      accel_wrapper_sva Verilog  SVA  accel_edge_sva.sv(22)
+                                                                                168 Covered   
+/tb_edge_top/dut/u_wrap/u_sva/c_keep_run accel_wrapper_sva Verilog  SVA  accel_edge_sva.sv(23)
+                                                                                385 Covered   
+/tb_edge_top/dut/u_sva/c_err_busy        accel_apb_sva Verilog  SVA  accel_edge_sva.sv(39)
+                                                                                  3 Covered   
+
+TOTAL DIRECTIVE COVERAGE: 100.0%  COVERS: 3
+
+ASSERTION RESULTS:
+-------------------------------------------------------
+Name                 File(Line)           Failure Pass 
+                                          Count   Count 
+-------------------------------------------------------
+/tb_edge_top/dut/u_wrap/u_sva/a_busy_length
+                     accel_edge_sva.sv(13)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_busy_by_start
+                     accel_edge_sva.sv(14)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_core_busy
+                     accel_edge_sva.sv(15)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_irq_value
+                     accel_edge_sva.sv(16)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_no_irq_busy
+                     accel_edge_sva.sv(17)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_buf_locked
+                     accel_edge_sva.sv(18)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_ctrl_locked
+                     accel_edge_sva.sv(19)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_done_set
+                     accel_edge_sva.sv(20)       0     -
+/tb_edge_top/dut/u_wrap/u_sva/a_done_clear
+                     accel_edge_sva.sv(21)       0     -
+/tb_edge_top/dut/u_sva/a_err_blocked
+                     accel_edge_sva.sv(35)       0     -
+/tb_edge_top/dut/u_sva/a_err_no_effect
+                     accel_edge_sva.sv(37)       0     -
+/tb_edge_top/dut/u_sva/a_no_wait
+                     accel_edge_sva.sv(38)       0     -

@@ -179,7 +179,7 @@ Based on the Pegasus results on the 6.667 ns fallback layout. The next PnR run u
 
 | Problem | Fix | Check |
 | --- | --- | --- |
-| GDS lacks wires on Metal10 and Metal11, LVS reports 3 opens | `TOP_LAYER` default 9 (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). `TOP_LAYER=11` keeps the old behaviour | The `NR-eGR` log must show `layer range [2, 9]`. Not run yet |
+| GDS lacks wires on Metal10 and Metal11, LVS reports 3 opens | `TOP_LAYER` default 9 (`setNanoRouteMode -routeTopRoutingLayer`, `setRouteMode -earlyGlobalMaxRouteLayer`). `TOP_LAYER=11` keeps the old behaviour | The `NR-eGR` log must show `layer range [2, 9]`. Run on 4 Dec in `_ctrl`: LVS MATCH (table below) |
 | 137 pins tied directly to the VSS grid, the Pegasus deck reports 396 antenna errors (about 274 on VSS) | `setTieHiLoMode` and `addTieHiLo` after `timeDesign -preCTS` | Tried on `DBS/placement.enc` of `_v2_p6p667`: 1 TIEHI and 137 TIELO inserted, 0 errors |
 
 Innovus reports 0 antenna violations on both layouts, so the two tools differ on the antenna rules.
@@ -235,14 +235,14 @@ Frozen V2 netlist `31de447` (Genus 6.667 ns, one core, 8 macros), core 420.0 × 
 | Pegasus antenna | 27 | 49 | 23 |
 | LVS | MATCH | MATCH | MATCH |
 | LEC g2g | PASS, 0 Non-eq | PASS, 0 Non-eq | |
-| Static IR A / B (mV) | 1.47 / 3.01 | 1.30 / 3.41 | 1.69 (A) |
+| Static IR A / B (mV) | 1.47 / 3.01 | 1.30 / 3.41 | 0.693 / 1.69 |
 | Dynamic IR A / B (mV) | 17.9 / 20.4 | 11.0 / 14.8 | |
 | Skew slow corner (ps) | 100 | 122 | 131 |
 | `max_tran` after route | 5 nets, -0.109 ns | 7 nets, -0.103 ns | 0 |
 
 - The `_v2_12` numbers were cross-checked against the files committed in `appendix/` on 12 Dec. Only LEC g2g was not re-checked against the original report.
 - All 57 VIAk errors are in the standard cell area, 0 at macros. The 27 antenna errors are 6 near macros and 21 in the standard cell area.
-- The V2 netlist adds SYSCTRL, CRC32, interrupts, spinlock and mailbox, so standard cells grow 5.0% over V1 and setup is 59 ps worse than `_ctrl` per `soc.sdc`.
+- The V2 netlist adds SYSCTRL, CRC32 and interrupts (no spinlock and mailbox, they need `CORE1=1`), so standard cells after synthesis grow 5.0% over V1 and setup is 59 ps worse than `_ctrl` per `soc.sdc`.
 - Per `soc.sdc`, `_v2_12` signs off at 6.8 ns (147 MHz) with setup +0.021 and hold +0.011 ns (Tempus 4 views, 14 Dec, `appendix/sta_soc_v2_12_p68/`). At exactly 6.667 ns (150 MHz) it is not clean. The 6.78 ns (147.5 MHz) figure is an estimate from the WNS at 6.667 ns.
 - The `_v2_12` version still had 5 `max_tran` nets. The ECO of 14 Dec (`v212eco`) brought them to 0 (`docs/evaluation/ppa_results.md` section 10). Still open: skew 100 ps (target 50 ps), VIAk 57, antenna 27. There are also 19 special-route warnings on the VSS Metal7 grid (0 signal nets).
 

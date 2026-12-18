@@ -209,7 +209,7 @@ Results on 10 Nov (DMA and I2C enabled by default). `fw-soc` builds M0W0 with `E
 - UART: `CTRL`, `BAUDDIV` after reset, sends "soc ok" through TX and receives it fully at RX, with no OVR, FE, TXOVF flags. The log prints "soc ok".
 - GPIO: `DIR`, `DATA_OUT`, `DATA_IN` read back through the tb pad, writing `DATA_IN` gives a store access fault.
 - Accelerator: 4x4 matrix multiplication gives the precomputed result.
-- IRQC: reset values, `ENABLE` keeps only 6 bits (5 bits before 04 Dec), `PENDING` shows the accelerator source even when `ENABLE` is off and there is no interrupt, turning `ENABLE` on gives an external interrupt (`mcause = 0x8000000B`). External interrupt from the UART on byte reception (`RXIE`), the handler reads `DATA` to clear it. The handler is entered exactly once each time.
+- IRQC: reset values, `ENABLE` keeps only `SOC_IRQ_N` = 7 bits by default (6 bits before the mailbox source, 5 bits before 04 Dec), `PENDING` shows the accelerator source even when `ENABLE` is off and there is no interrupt, turning `ENABLE` on gives an external interrupt (`mcause = 0x8000000B`). External interrupt from the UART on byte reception (`RXIE`), the handler reads `DATA` to clear it. The handler is entered exactly once each time.
 - `sb` to the UART, writing `PENDING` of IRQC, unknown offsets of Timer, UART, IRQC give an access fault.
 
 `dma.S` checks: reset values, `LEN = 0`, DMEM to DMEM copy compared with the CPU loop (cycle counts printed to the UART), DMEM to the accelerator A/B buffers and then the C_BUF result back to DMEM, DMA writing to IMEM, CPU reading and writing DMEM while the DMA runs, writing `SRC` while busy is ignored, DMA interrupt through IRQC, bus error and unknown offsets.

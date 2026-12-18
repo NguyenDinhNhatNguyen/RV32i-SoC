@@ -1,0 +1,29 @@
+FAIL  accel_undef_access_test  (288 UVM errors, 0 assertion errors)
+      SB: STARTs: 2, result words checked: 48, PSLVERR responses: 1725
+      COV: operand 28.57%, start options 66.67%, access 100.00%
+      SB: BUSY writes: 0, undefined writes: 998, 20-bit wraps: 0, resets: 0
+      COV: busy write 0.00%, accumulation 31.25%, undefined 100.00%
+PASS  accel_accum_limit_test
+      SB: STARTs: 23, result words checked: 384, PSLVERR responses: 0
+      COV: operand 71.43%, start options 91.67%, access 83.33%
+      SB: BUSY writes: 0, undefined writes: 0, 20-bit wraps: 1, resets: 0
+      COV: busy write 0.00%, accumulation 100.00%, undefined 0.00%
+PASS  accel_busy_write_test
+      SB: STARTs: 101, result words checked: 1600, PSLVERR responses: 0
+      COV: operand 100.00%, start options 91.67%, access 83.33%
+      SB: BUSY writes: 90, undefined writes: 0, 20-bit wraps: 0, resets: 0
+      COV: busy write 100.00%, accumulation 37.50%, undefined 0.00%
+PASS  accel_irq_test
+      SB: STARTs: 73, result words checked: 320, PSLVERR responses: 0
+      COV: operand 100.00%, start options 41.67%, access 83.33%
+      SB: BUSY writes: 0, undefined writes: 0, 20-bit wraps: 0, resets: 0
+      COV: busy write 0.00%, accumulation 31.25%, undefined 0.00%
+PASS  accel_reset_test
+      SB: STARTs: 30, result words checked: 720, PSLVERR responses: 0
+      COV: operand 85.71%, start options 66.67%, access 83.33%
+      SB: BUSY writes: 0, undefined writes: 0, 20-bit wraps: 0, resets: 15
+      COV: busy write 0.00%, accumulation 31.25%, undefined 0.00%
+TOTAL COVERGROUP COVERAGE: 100.0%  COVERGROUP TYPES: 6
+TOTAL DIRECTIVE COVERAGE: 100.0%  COVERS: 3
+TOTAL ASSERTION COVERAGE: 100.0%  ASSERTIONS: 12
+Total Coverage By File (code coverage only, filtered view): 94.8%

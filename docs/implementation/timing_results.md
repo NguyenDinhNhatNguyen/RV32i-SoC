@@ -240,7 +240,7 @@ All three: 8 macros, 0 scan flops, 0 latches, 4068 flops, 136 ICGs.
 - The 5 ns number matches the 14 Nov sweep (65,708 µm², section 4).
 - All three critical paths **start at the `CLK` pin of the IMEM macro**, pass through the macro `CLK→Q` of 1.20 ns (`docs/design/sram_macro_flow.md` section 6), and then enter the multiplier or the branch comparator.
 - This is a synthesis result, without wires, skew or hold fixing. V1 lost 23 ps at layout (section 6).
-- Layout of V2 at 5.5 ns, 420 µm core: did not converge. Density reached 91% and WNS stayed around -0.5 ns over eight optimisation rounds, so the run was stopped. The 450 µm core at 5.5 ns and the 420 µm core at 6.667 ns were still running, and their results will be recorded when they finish.
+- Layout of V2 at 5.5 ns, 420 µm core: did not converge. Density reached 91% and WNS stayed around -0.5 ns over eight optimisation rounds, so the run was stopped. The 450 µm core at 5.5 ns did not converge either (`docs/implementation/place_and_route.md`, "182 MHz trial"). The 420 µm core at 6.667 ns finished, its Tempus results are in section 9.1.
 
 ## 8. Comparison of the 3-stage and 5-stage cores in `soc_top` (03 Dec)
 
@@ -378,7 +378,7 @@ Run in a separate clone at commit `31de447` (RTL freeze, default configuration, 
 | Standard cells (µm²) | 64,419 | 61,363 |
 | Genus total power (mW) | 1.092 | 1.066 |
 
-- Standard-cell area is 5.0% larger than V1, due to the added SYSCTRL, CRC32, GPIO and SPI interrupts, spinlock and mailbox, and the timer for core 2.
+- Standard-cell area is 5.0% larger than V1, due to the added SYSCTRL, CRC32, and GPIO and SPI interrupts. The spinlock and mailbox block and the timer of core 2 exist only with `CORE1=1`, so they are not in this netlist.
 - The critical path is still from CLK of the IMEM macro to `u_core.if_pc_q_reg`, the same as V1 (section 1).
 - This netlist was released to PnR.
 
@@ -471,7 +471,7 @@ Layout run on 10 Dec (`out_soc_v2_12`). The V2 freeze netlist of section 10.1, w
 - The `base` run has 64 endpoints that violate setup: 50 in the `clk` group and 14 at the `E` pin of ICGs (worst -0.089). By destination: 30 at `if_pc_q_reg`, 14 at ICGs, 8 at the BTB, 7 at the multiplier, 5 at macro input pins. The worst path is from IMEM macro bank 0 to `u_core.if_pc_q_reg[29]`, the same as `_ctrl` and V1.
 - By `soc.sdc`, this layout signs off at **6.8 ns (147 MHz)** with positive slack: setup +0.021, hold +0.011 ns (Tempus, 14 Dec). At 6.667 ns it is not clean. The figure 6.78 ns (147.5 MHz) is an estimate from the WNS at 6.667 ns. With uncertainty reduced to jitter only, exactly 1 endpoint remains at -0.012 ns (about 149.7 MHz).
 - Hold, recovery and removal are positive in both runs. The views `av_setup_fast`, `av_hold` and `av_hold_slow` have no setup violations.
-- Compared with `_ctrl` (section 10.3): setup is 59 ps worse, hold 2 ps worse, removal 72 ps worse. The netlists differ: `_ctrl` uses the V1 netlist (02 Dec), and `_v2_12` uses the V2 netlist with added SYSCTRL, CRC32, spinlock and mailbox, so the standard-cell area grows by about 5% (section 10.1).
+- Compared with `_ctrl` (section 10.3): setup is 59 ps worse, hold 2 ps worse, removal 72 ps worse. The netlists differ: `_ctrl` uses the V1 netlist (02 Dec), and `_v2_12` uses the V2 netlist with added SYSCTRL, CRC32 and interrupts, so the standard-cell area grows by about 5% (section 10.1).
 - Innovus after route reports setup -0.143 ns (82 paths, 66 reg2reg, 16 reg2cgate), hold +0.007. Tempus 4 views is 31 ps better than Innovus.
 - Innovus: 0 DRC, 0 antenna, max_cap 0, max_fanout 0, max_tran 5 nets (17 pins, worst -0.109 ns at the boot ROM; 2 nets at the boot ROM, 1 at the DMA, 1 at the multiplier, 1 at the ALU). Standard cells 82,852 µm², density outside the macros 73.5%.
 - The two-corner SDF of this layout (`soc_top_setup.sdf` and `soc_top_hold.sdf`) is kept on the server and is not put into git. The SDF does not depend on the SDC period, so GLS can use it directly.
@@ -541,4 +541,5 @@ Same RTL `31de447`. The netlist was synthesised again at 6.3 ns, then placed and
 - The setup margin is the same as section 10.8 (22 ps), and hold improves from 12 to 19 ps.
 - Innovus reports setup -0.045 ns after route at the same period. Signoff uses Tempus on the extracted SPEF, which gives +0.022 ns. The Innovus number is the PnR estimate and is not used for signoff.
 - LEC RTL against the layout netlist: 4170 Equivalent, 0 Non-equivalent, 115 Abort. The abort points are 69 in `u_muldiv` and 46 in `u_apb` (`psel` 11, `rsp_rdata` 32, `st`, `rsp_err`, `rsp_valid` 1 each).
-- Still missing: the Genus report of the 6.3 ns netlist and the Tempus run with the `unc` uncertainty for this layout.
+- Genus at 6.3 ns (netlist of this layout): WNS +0.5 ps, 4276 flops, 142 ICGs, 0 latches, 0 scan flops, 64,784 µm² of standard cells (128,784 µm² with the 8 macros), 1.122 mW with default activity. The critical path runs from the IMEM macro to `if_pc_q_reg[8]` (`appendix/signoff_s63eco3/genus_6p3/`).
+- Still missing: the Tempus run with the `unc` uncertainty for this layout.

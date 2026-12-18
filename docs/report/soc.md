@@ -471,6 +471,7 @@ Chu kỳ 6,667 ns (150 MHz), so với RTL của V1 tổng hợp ở cùng chu k�
 | Công suất Genus, activity mặc định (mW) | 1,066 | 1,092 |
 
 - Cell chuẩn tăng do khối mới và ngắt thêm vào ở mục Y.14.1.
+- Netlist của bản nộp `s63eco3` tổng hợp lại cùng RTL ở 6,3 ns: WNS +0,5 ps, vẫn 4276 flop và 142 ICG, 0 scan flop, 0 latch, cell chuẩn 64 784 µm² (+0,6% so với V2-12), công suất Genus 1,122 mW với activity mặc định (`appendix/signoff_s63eco3/genus_6p3/`).
 - Đường găng vẫn từ macro IMEM tới `if_pc_q`, giống V1.
 - LEC RTL với netlist: 4170 Equivalent, 0 Non-equivalent, 115 Abort. Các điểm Abort chỉ nằm ở bộ nhân chia và `u_apb` (sta mục 10.6).
 
@@ -601,7 +602,7 @@ Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 45
 
 - LEC RTL với layout còn 115 điểm Abort ở `u_muldiv` và `u_apb` do thiếu license Conformal Ultra.
 - Biên sign-off mỏng hơn V1 nhiều: setup 22 ps so với 977 ps.
-- Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của V2 bắt đầu từ macro IMEM, nên số ở góc slow còn lạc quan.
+- Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của s63eco3 nằm trong accelerator, từ `state_reg[1]` của wrapper tới thanh ghi cộng dồn của một PE (+0,022 ns). Đường xấu thứ hai đi từ macro IMEM tới bộ nhân (+0,044 ns), nên số của đường này ở góc slow còn lạc quan.
 - Skew góc slow là 175 ps, chưa đạt mục tiêu nội bộ 50 ps.
 - Hai lõi mới kiểm ở RTL và GLS trên netlist Genus, chưa có layout sạch. Chưa đo mức tăng tốc khi chạy hai lõi.
 
@@ -619,7 +620,7 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6,667 ns), setup +0,022 ns, hold +0,019 ns | Đạt | `appendix/signoff_s63eco3/sta_p6p667/base/` |
 | Gắn SRAM hard macro | 8 macro, 32 KB | Đạt | `appendix/signoff_s63eco3/pnr/pd_checks.rpt` |
 | Kiểm chứng RTL | riscv-tests 944/944 (4 cấu hình lõi), `make regress` 17 target pass | Đạt | `docs/report/core.md` mục X.11, `docs/verification/regression.md` |
-| Tổng hợp và báo cáo | Genus V2-12 ở 6,667 ns, WNS +0,1 ps. Netlist nộp tổng hợp ở 6,3 ns, report Genus riêng đang bổ sung | Đạt | `appendix/synth_soc_v2_12/` |
+| Tổng hợp và báo cáo | Genus V2-12 ở 6,667 ns, WNS +0,1 ps. Netlist nộp tổng hợp ở 6,3 ns, WNS +0,5 ps | Đạt | `appendix/synth_soc_v2_12/`, `appendix/signoff_s63eco3/genus_6p3/` |
 | Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `appendix/signoff_s63eco3/lec_g2g/`, `appendix/signoff_s63eco3/lec_rtl/`, mục Y.14.6 |
 | Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc, ở 10 ns và ở 150 MHz | Đạt | `appendix/signoff_s63eco3/gls_power/` |
 | Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `appendix/signoff_s63eco3/pegasus/lvs/` |
@@ -634,7 +635,7 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | --- | --- | --- | --- | --- |
 | Tăng 1 lõi lên khoảng 170 MHz | Layout khảo sát đủ setup cho khoảng 172 MHz, hold -0,175 ns | Sửa hold, `max_tran`, DRC, antenna rồi sign-off lại | Nhanh hơn khoảng 17% | Diện tích cell +26%, năng lượng mỗi lệnh +25% |
 | Chạy 2 lõi ở 140 MHz | GLS 85/85 trên netlist, layout còn hold -0,084 ns | Sửa constraint và hold trên layout | Chạy song song hai chương trình | Diện tích lớn hơn, chưa đo mức tăng tốc |
-| Sửa `PSLVERR` của accelerator | UVM phát hiện 168 offset không định nghĩa chưa trả `PSLVERR`. RTL đã đóng băng | Sửa giải mã địa chỉ trong `accel_apb`, tổng hợp, PnR và sign-off lại | RTL khớp đặc tả, phần mềm truy cập sai bị báo lỗi ngay | Phải chạy lại toàn bộ flow sau RTL |
+| Sửa `PSLVERR` của accelerator | UVM phát hiện 168 offset không định nghĩa chưa trả `PSLVERR` khi đọc, 120 offset khi ghi. RTL đã đóng băng | Sửa giải mã địa chỉ trong `accel_apb`, tổng hợp, PnR và sign-off lại | RTL khớp đặc tả, phần mềm truy cập sai bị báo lỗi ngay | Phải chạy lại toàn bộ flow sau RTL |
 | Thay bus bằng crossbar | Chưa thực hiện | Thiết kế RTL mới | Hai lõi và DMA không phải chờ nhau | Phải kiểm chứng lại toàn bộ SoC |
 | Tăng tốc nhân ma trận | 95% thời gian dành cho chuyển dữ liệu qua APB | Cho accelerator đọc SRAM qua đường dữ liệu rộng hơn | Giảm nút thắt chính của accelerator | Sửa bus và accelerator |
 | Lõi 5 tầng | Có RTL, pass kiểm thử | PnR và sign-off | Tần số clock cao hơn | Số chu kỳ tăng 18-21%, chưa chắc nhanh hơn tổng thể |
@@ -651,6 +652,6 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | File timing của SRAM chỉ có góc typical | Trung bình | Timing qua SRAM ở góc slow có thể lạc quan. Cần thư viện đủ góc trước khi chế tạo |
 | Các số công suất so giữa các bản đo ở clock 100 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số. Số đo thật ở 150 MHz ghi riêng |
 | LEC RTL với layout còn 115 điểm Abort (thiếu license Conformal Ultra) | Thấp | Cả 115 điểm ở `u_muldiv` và `u_apb`, giống V1. Netlist Genus với layout PASS, GLS có SDF 82/82 ở cả hai góc |
-| `accel_apb` không trả `PSLVERR` ở `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` (phát hiện bằng UVM, mục W.2) | Thấp | Không ảnh hưởng kết quả tính và firmware của nhóm. Sửa ở phiên bản sau |
+| `accel_apb` không trả `PSLVERR` khi đọc `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` và khi ghi hai khoảng đầu (phát hiện bằng UVM, mục W.2) | Thấp | Không ảnh hưởng kết quả tính và firmware của nhóm. Sửa ở phiên bản sau |
 | Skew clock 175 ps (góc slow), mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
 | Không kiểm được electromigration và bên trong SRAM | Thấp | Cần bộ luật EM, GDS và CDL của SRAM |

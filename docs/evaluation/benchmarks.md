@@ -163,7 +163,7 @@ Directions to raise the speedup: a C buffer that can be read several elements at
 
 ## Self-accumulating accelerator (V2, 28 Nov)
 
-RTL simulation with Icarus, rv32im, `make bench-soc T=accel_bench`. The V2 RTL is not synthesized.
+RTL simulation with Icarus, rv32im, `make bench-soc T=accel_bench`. This mode is in the frozen RTL `31de447` of the submitted layout `s63eco3`. The cycle counts below come from RTL simulation.
 
 | Version | Cycles | Speedup over software |
 | --- | ---: | ---: |
