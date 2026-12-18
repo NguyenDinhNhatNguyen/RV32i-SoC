@@ -211,9 +211,9 @@ Databases in `rv32i-v2b/pnr/run_soc_<tag>/DBS/route.enc.dat` (routed below Metal
 - The voltage drops of the three layouts are of the same order because the power grid is built with the same commands. The largest is dynamic IR B of `_ctrl`, 14.8 mV (1.6% of VDD), below the 45 mV threshold.
 - The dynamic power of `_via_high` is about 20% lower than the other two layouts. The cause is not found, possibly a different clock tree and buffer count between PnR runs.
 
-## 11. Static and dynamic IR on the final V2 layout `_v2_12` (10 Dec)
+## 11. Static and dynamic IR on the V2-13 layout `_v2_12` (10 Dec)
 
-Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (final V2 layout on the frozen V2 netlist `31de447`, 6.667 ns, 1 core, 8 macros, core 420 × 420.7 µm, `SKEW=0.050`, `VIA_EFFORT` and `VIA_RESERVE` not set, `TOP_LAYER=9`), read only. Run with the same two scripts `power/run_ir.sh` and `power/run_ir_dyn.sh` (`IR_PERIOD=6.667`, 12 sources on the VDD ring, view `av_setup`, VDD 0.9 V, threshold 45 mV or 0.855 V).
+Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (V2-13 layout on the frozen V2 netlist `31de447`, 6.667 ns, 1 core, 8 macros, core 420 × 420.7 µm, `SKEW=0.050`, `VIA_EFFORT` and `VIA_RESERVE` not set, `TOP_LAYER=9`), read only. Run with the same two scripts `power/run_ir.sh` and `power/run_ir_dyn.sh` (`IR_PERIOD=6.667`, 12 sources on the VDD ring, view `av_setup`, VDD 0.9 V, threshold 45 mV or 0.855 V).
 
 Note on the rail directory when re-running in the same clone: `power/run_ir*.sh` do not delete the old `reports/rail/` directory, so Voltus creates directories with suffix `_2` (`VDD_25C_avg_2` and `VDD_25C_dynamic_2`, 10 Dec) next to the `_1` directory of the `_ctrl` run (5 Dec). The numbers in the table below are read from the `_2` directories of 10 Dec.
 
@@ -233,7 +233,7 @@ Note on the rail directory when re-running in the same clone: `power/run_ir*.sh`
 - The worst time window in both dynamic IR scenarios is step 133 (6.650 ns), right before the next clock edge. The largest dynamic drop in B is 20.4 mV (2.27% of VDD), still far from the 45 mV threshold (5% of VDD), and uses 45% of the threshold with the pessimistic `Tech` view model.
 - Reports and drop distribution maps are stored in `appendix/ir_drop_v2_12/` (`act0.1/`, `act0.5/`, `dyn_act0.1/`, `dyn_act0.5/`).
 
-Conclusion: static and vectorless dynamic IR on the final V2 layout `_v2_12` are both met with 0 violations.
+Conclusion: static and vectorless dynamic IR on the V2-13 layout `_v2_12` are both met with 0 violations.
 
 ## 12. Static and dynamic IR on the submitted layout `s63eco3` (17 Dec)
 

@@ -1,6 +1,6 @@
 # Chương Z. Ngoại vi APB, LEC, IR drop và sign-off vật lý
 
-**Bản nháp V1 và V2 (V2-18), Phúc.** Chương này tả các ngoại vi APB của V1 và V2, kiểm tra tương đương logic (LEC) bằng Conformal, phân tích IR drop tĩnh và động bằng Voltus, và sign-off vật lý bằng Pegasus (DRC, antenna, LVS) trên layout V1 cuối và các layout V2. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Conformal 24.1, Innovus và Voltus 21.19, Pegasus 24.10).
+**Phần V1 và V2 (V2-18), Phúc.** Chương này tả các ngoại vi APB của V1 và V2, kiểm tra tương đương logic (LEC) bằng Conformal, phân tích IR drop tĩnh và động bằng Voltus, và sign-off vật lý bằng Pegasus (DRC, antenna, LVS) trên layout V1 cuối và các layout V2. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Conformal 24.1, Innovus và Voltus 21.19, Pegasus 24.10).
 
 Quy ước dẫn nguồn:
 
@@ -8,7 +8,7 @@ Quy ước dẫn nguồn:
 - "ir mục x" là `docs/implementation/ir_drop.md`, "pv mục x" là `docs/implementation/physical_verification.md`.
 - "sta mục x" là `docs/implementation/timing_results.md`, "regress" là `docs/verification/regression.md`.
 
-V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (SYSCTRL, tổng hợp khối ngoại vi V2, LEC V2-12 và V2-13, IR động và EM, Pegasus V2-09 và V2-13) nằm ở mục Z.9.
+V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (SYSCTRL, tổng hợp khối ngoại vi V2, LEC V2-12, V2-13 và bản nộp `s63eco3`, IR động và EM, Pegasus V2-09, V2-13 và bản nộp `s63eco3`) nằm ở mục Z.9. Bản nộp là layout `s63eco3` (một lõi, 150 MHz, RTL `31de447`).
 
 ## Z.1 Tổng quan
 
@@ -28,12 +28,12 @@ SPI, PWM và I2C bật bằng `ENABLE_SPI`, `ENABLE_PWM`, `ENABLE_I2C` (mặc đ
 
 Bốn bước kiểm tra sau tổng hợp và layout trong chương này:
 
-| Bước | Công cụ | Câu hỏi trả lời | Kết quả V1 |
-| --- | --- | --- | --- |
-| LEC-02 | Conformal | Netlist Genus có cùng chức năng với RTL không | 0 Non-eq thật, 1 điểm đã chứng minh, 112 Abort (Z.4) |
-| LEC-05 | Conformal | Layout cuối có cùng logic với netlist tổng hợp không | PASS, 4078 Equivalent (Z.4) |
-| LEC-06 | Voltus | Lưới nguồn VDD có đủ không | Sụt lớn nhất 1,69 mV, ngưỡng 45 mV (Z.5) |
-| V2-31 | Pegasus | GDS có đúng luật PDK và khớp netlist không | DRC 32, antenna 23, LVS MATCH (Z.6) |
+| Bước | Công cụ | Câu hỏi trả lời | Kết quả V1 (100 MHz) | Kết quả bản nộp `s63eco3` (150 MHz) |
+| --- | --- | --- | --- | --- |
+| LEC-02 | Conformal | Netlist có cùng chức năng với RTL không | 0 Non-eq thật, 1 điểm đã chứng minh, 112 Abort (Z.4) | RTL ↔ layout: 0 Non-eq, 115 Abort ở `u_muldiv` và `u_apb` (Z.9.2) |
+| LEC-05 | Conformal | Layout cuối có cùng logic với netlist tổng hợp không | PASS, 4078 Equivalent (Z.4) | PASS, 4285 Equivalent (Z.9.2) |
+| LEC-06 | Voltus | Lưới nguồn có đủ không | VDD sụt lớn nhất 1,69 mV, ngưỡng 45 mV (Z.5) | VDD tĩnh 1,07 / 3,27 mV, động 18,9 / 21,3 mV, VSS 1,12 / 12,4 mV, 0 vi phạm (Z.9.3) |
+| V2-31 | Pegasus | GDS có đúng luật PDK và khớp netlist không | DRC 32, antenna 23, LVS MATCH (Z.6) | DRC 0, antenna 0, LVS MATCH (Z.9.4) |
 
 ## Z.2 Ngoại vi APB
 
@@ -265,8 +265,6 @@ Chân duy nhất không nối vào cell nào là `i2c_scl_i`, đúng thiết k�
 | 10 | PnR cuối V2 không bật `VIA_EFFORT` và `VIA_RESERVE` (V2-31) | Cả hai tùy chọn đều làm tăng lỗi `VIAk.X.3_VIAk.X.4` (40 lên 108 và 130) | Bật `VIA_EFFORT=high` hoặc `VIA_RESERVE=1` |
 | 11 | Dùng view `Tech` cho IR động không vector (V2-10) | PDK không có thư viện PGV cell, view `Tech` thiên về bi quan nên an toàn | Tự sinh PGV từ SPICE cell (không kịp tiến độ) |
 
-Cột "Phương án đã loại" của mục 1 đến 3 cần xác nhận với nhóm trước khi chốt bản nộp.
-
 ## Z.8 Giới hạn đã biết
 
 - **Ngoại vi:** I2C không có clock stretching và không có ngắt. UART không có kiểm tra chẵn lẻ, chỉ 8N1. Ở V1, GPIO và SPI chưa có ngắt (V2 đã bổ sung qua `ENABLE_IO_IRQ = 1`).
@@ -307,7 +305,7 @@ Diện tích tổng hợp từng khối ngoại vi mới ở V2 (Genus 20 ns, cl
 
 Điểm Non-equivalent duy nhất của V1 (`u_spi/clk_cnt_reg[15]`) đã hết hoàn toàn ở V2-12 nhờ V2-07 thu `clk_cnt` về 8 bit.
 
-### Z.9.3 IR drop tĩnh, IR động và EM ở V2 (V2-10, ir mục 9, 10)
+### Z.9.3 IR drop tĩnh, IR động và EM ở V2 (V2-10, ir mục 9, 10, 12)
 
 Flow IR ở V2 bổ sung phân tích **IR động không vector** (`power/run_ir_dyn.sh`, `power/ir_dyn.tcl`): công suất dùng `-method dynamic_vectorless` với bước thời gian 50 ps trong chu kỳ 6,667 ns, rail dùng `-method era_dynamic`, dùng lại file 12 nguồn `VDD.pp` của bước IR tĩnh. Vì PDK không có thư viện lưới nguồn PGV cho cell, ERA gán view `Tech` cho mọi cell và macro (không có tụ nội cell, kết quả thiên về bi quan).
 
@@ -317,13 +315,13 @@ Với **EM (`IR_EM=1`)**, đã thử cả ba cách nạp giới hạn trong `pow
 | --- | ---: | ---: | ---: | ---: | ---: |
 | V2-09 `_ctrl` (netlist 02/12, 05/12) | 1,30 / 3,41 mV | 11,0 / 14,8 mV | 0,889 / 0,885 V | 1,733 / 3,865 mW | **0** |
 | V2-13 `_v2_12` (netlist V2-12 `31de447`, 10/12) | 1,47 / 3,01 mV | 17,9 / 20,4 mV | 0,882 / 0,880 V | 1,825 / 4,15 mW | **0** |
-| Bản nộp `s63eco3` (netlist 6,3 ns, 17/12) | 1,07 / 3,27 mV | 18,9 / 21,3 mV | 0,881 / 0,879 V | Chưa ghi | **0** |
+| Bản nộp `s63eco3` (netlist 6,3 ns, 17/12) | 1,07 / 3,27 mV | 18,9 / 21,3 mV | 0,881 / 0,879 V | Không có trong phụ lục | **0** |
 
 Trên `_v2_12`, sụt áp lớn nhất ở kịch bản động B (20,4 mV, bước 133 lúc 6,650 ns) chiếm 2,27% VDD, vẫn cách xa ngưỡng 45 mV (5% VDD). Ở kịch bản tĩnh trên `_v2_12`, tổng công suất là 1,847 mW (A, khớp dòng tải 2,052 mA) và 4,209 mW (B, khớp dòng tải 4,677 mA), sụt áp trên lớp Metal8 chỉ 0,133 mV (A) và 0,323 mV (B).
 
-Trên bản nộp `s63eco3`, nhóm phân tích thêm lưới `VSS` ở kịch bản A: sụt áp tĩnh 1,12 mV và động 12,4 mV, cũng 0 vi phạm. Sụt áp lớn nhất của cả hai lưới là 21,3 mV (VDD, động B), bằng 47% ngưỡng 45 mV (ir mục 12, `appendix/signoff_s63eco3/ir/`).
+Trên bản nộp `s63eco3`, nhóm phân tích thêm lưới `VSS` ở kịch bản A: sụt áp tĩnh 1,12 mV và động 12,4 mV, cũng 0 vi phạm. Sụt áp lớn nhất của cả hai lưới là 21,3 mV (VDD, động B), bằng 47% ngưỡng 45 mV (ir mục 12, `appendix/signoff_s63eco3/ir/`). Phụ lục IR của `s63eco3` không xuất tổng công suất vectorless, công suất chính thức của bản nộp đo bằng SAIF có SDF ở chương Y.
 
-### Z.9.4 Sign-off vật lý Pegasus, well-tap và filler ở V2 (V2-31, V2-32, pv mục 6)
+### Z.9.4 Sign-off vật lý Pegasus, well-tap và filler ở V2 (V2-31, V2-32, pv mục 6, 8)
 
 Trên layout 150 MHz đầu tiên (`route_drcfix`, 02/12), Pegasus phát hiện hai lỗi mới của V2:
 
@@ -340,8 +338,10 @@ Nhóm thử 3 cấu hình multi-cut via trên cùng netlist 02/12 để xử lý
 | V2-09 `_via_high` | Thêm `VIA_EFFORT=high` | 108 | 49 | MATCH |
 | V2-09 `_via_res` | Thêm `VIA_EFFORT=high` và `VIA_RESERVE=1` | 130 | 49 | MATCH |
 | V2-13 `_v2_12` (netlist `31de447`, 10/12) | Như `_ctrl` | **57** | **27** | MATCH |
-| Bản nộp `s63eco3` (netlist 6,3 ns, 17/12) | ECO antenna, `max_tran`, hold sau PnR | **0** | **0** | MATCH |
+| Bản nộp `s63eco3` (netlist 6,3 ns, 17/12) | ECO giới hạn lớp net lỗi chồng via ở Metal5, antenna, `max_tran`, hold | **0** | **0** | MATCH |
 
 **Kết quả `_v2_12` và kiểm tra filler, well-tap (xác minh 10/12):** trên layout V2-13 `_v2_12`, toàn bộ 57 lỗi DRC nằm ở vùng standard cell (0 lỗi ở macro) và đều thuộc đúng nhóm luật `VIAk.X.3_VIAk.X.4` (37 + 13 + 6 + 1), số lỗi antenna giảm từ 49 xuống 27 (6 gần macro, 21 vùng standard cell), và LVS đạt `MATCH` (`ERC Empty`, `Extraction Clean`, 0 cảnh báo `NVN-13267`, 0 filler trong source Verilog). Báo cáo sau route ghi `Density: 81.022% (100.000% with Fillers)` trên `_ctrl` và `Density: 85.724% (100.000% with Fillers)` trên `_v2_12`, xác nhận `addFiller` (`FILL1` đến `FILL64`) phủ kín 100% mọi hàng. Về well-tap, kiểm tra trực tiếp `gsclib045_macro.lef` cho thấy thư viện không có cell well-tap rời (chỉ có `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`), và trong `gsclib045.cdl` từng cell chuẩn nối thẳng bulk PMOS/NMOS vào `VDD`/`VSS` (thư viện tích hợp tap trong từng cell, không cần `addWellTap`), phù hợp với kết quả Pegasus DRC và LVS sạch well/substrate.
 
 **Bản nộp `s63eco3` (17/12):** Pegasus DRC 0 trên 562 luật, antenna 0 trên 37 luật, LVS `MATCH` (`ERC Empty`, `Extraction Clean`), không dùng waiver. Vòng ECO cuối sửa antenna trên net clock `CTS_60` và `gpio_oe[0]`. Đây là layout đầu tiên của nhóm sạch toàn bộ bộ luật Pegasus (pv mục 8, `appendix/signoff_s63eco3/pegasus/`).
+
+Lỗi `VIAk` được gỡ ở vòng ECO đầu (`s63` sang `s63eco`, DRC Pegasus từ 61 xuống 0). Script ECO đọc kết quả DRC của Pegasus, lấy danh sách net có lỗi chồng via, giới hạn lớp route cao nhất của các net đó ở Metal5 (`VIA_CAP=5`) rồi route lại bằng `ecoRoute`. Net không lên quá Metal5 thì không thể có chồng via từ Metal1 lên Metal6, nên luật `VIAk.X.3_VIAk.X.4` không còn kết quả. Cách này khác hai tùy chọn `VIA_EFFORT` và `VIA_RESERVE` đã thử ở V2-09: chỉ đổi lớp của các net có lỗi, không đổi cách NanoRoute chọn via trên toàn thiết kế (`appendix/signoff_s63eco3/pnr/eco_summary.txt`, `docs/final_results/charts/C08_drc_antenna_reduction.csv`).

@@ -180,9 +180,9 @@ Conclusion (4 Dec): the Pegasus DRC, antenna and LVS flow with a black-box macro
 ### 6.4 Still open
 
 - LEC g2g (PASS, 4078 Equivalent), static IR (2.42 mV at activity 0.5) and EM (could not be checked because the PDK lacks EM data) of `route_drcfix`: `docs/implementation/ir_drop.md` section 9.
-- The final V2 appendix for `_v2_12` was added in section 7 and `appendix/pv_signoff_v2_12/`.
+- The appendix of the V2-13 layout `_v2_12` was added in section 7 and `appendix/pv_signoff_v2_12/`.
 
-## 7. Final V2 layout `_v2_12` (10 Dec)
+## 7. V2-13 layout `_v2_12` (10 Dec)
 
 Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (PnR on the frozen V2 netlist `31de447`, 6.667 ns, 1 core, 8 macros, `_ctrl` configuration: 420.0 × 420.7 µm core, `SKEW=0.050`, `TOP_LAYER=9`, with TIE cells, `VIA_EFFORT` and `VIA_RESERVE` not set). Run with the same script chain `pnr/run_pv_stream.sh`, `pnr/run_pegasus.sh` (DRC and antenna), `pnr/pv_drc_report.py` and `pnr/run_pv_lvs.sh` with `PV_TAG=v2_12`.
 
@@ -219,5 +219,6 @@ Same frozen RTL `31de447`. The netlist was synthesized again at 6.3 ns, placed a
 - No waivers are used. 0 results at the macro edge and 0 in the standard-cell area.
 - LVS took 1 minute 28 seconds. 2 cells match (`soc_top` with 109 pins and `sram_2k_macro` with 79 pins as a black box), 0 mismatches.
 - The layout passes the full Pegasus rule set, which closes the open items of section 7.
+- **How the `VIAk` errors were removed:** in the first ECO round (`s63` to `s63eco`, Pegasus DRC from 61 to 0) the ECO script reads the Pegasus DRC results, lists the nets with a via stack error, limits their top routing layer to Metal5 (`VIA_CAP=5`) and reroutes them with `ecoRoute`. A net that stays at Metal5 or below cannot have a Metal1 to Metal6 stack, so `VIAk.X.3_VIAk.X.4` has no result left. Unlike `VIA_EFFORT` and `VIA_RESERVE` (section 6.3), this only changes the layers of the failing nets, not how NanoRoute picks vias in the whole design (`appendix/signoff_s63eco3/pnr/eco_summary.txt`, `docs/final_results/charts/C08_drc_antenna_reduction.csv`).
 - **Appendix:** the text reports are in `appendix/signoff_s63eco3/pegasus/` (`drc/`, `ant/`, `lvs/`). GDS, source netlists and PDK files are not put in the repo.
 
