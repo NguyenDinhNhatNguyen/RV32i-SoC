@@ -650,7 +650,7 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | Biên timing mỏng (setup +0,022 ns, hold +0,019 ns ở 150 MHz) | Trung bình | Không công bố tần số cao hơn mức đã sign-off |
 | File timing của SRAM chỉ có góc typical | Trung bình | Timing qua SRAM ở góc slow có thể lạc quan. Cần thư viện đủ góc trước khi chế tạo |
 | Các số công suất so giữa các bản đo ở clock 100 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số. Số đo thật ở 150 MHz ghi riêng |
-| LEC RTL với layout còn 115 điểm Abort (thiếu license Conformal Ultra) | Thấp | Cả 115 điểm ở `u_muldiv` và `u_apb`, giống V1. Netlist Genus với layout PASS, GLS 85/85 |
+| LEC RTL với layout còn 115 điểm Abort (thiếu license Conformal Ultra) | Thấp | Cả 115 điểm ở `u_muldiv` và `u_apb`, giống V1. Netlist Genus với layout PASS, GLS có SDF 82/82 ở cả hai góc |
 | `accel_apb` không trả `PSLVERR` ở `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` (phát hiện bằng UVM, mục W.2) | Thấp | Không ảnh hưởng kết quả tính và firmware của nhóm. Sửa ở phiên bản sau |
 | Skew clock 175 ps (góc slow), mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
 | Không kiểm được electromigration và bên trong SRAM | Thấp | Cần bộ luật EM, GDS và CDL của SRAM |
