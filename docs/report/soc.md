@@ -520,7 +520,7 @@ Bản nộp là s63eco3: cùng RTL, tổng hợp lại ở 6,3 ns, rồi PnR và
 | Clock gating | | | 142/142 đạt |
 | Cell chuẩn, không tính filler (µm²) | 82 852 | 82 859 | 87 000,7 |
 | GLS có SDF, 10 ns, góc max / min | 82/82, 82/82 | 82/82, 82/82 | 82/82, 82/82 |
-| GLS có SDF, 6,666 ns, góc max | | | 85/85 (82 test, 3 benchmark) |
+| GLS có SDF, 6,666 ns, góc max / min | | | 82/82, 82/82 |
 | LEC netlist Genus với layout | 4285 Equivalent, 0 Non-eq | 4285 Equivalent, 0 Non-eq | PASS |
 | LEC RTL với layout | | | 0 Non-eq, 115 Abort |
 | LVS (Pegasus, macro là hộp đen) | MATCH | MATCH | MATCH |
@@ -534,7 +534,7 @@ Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số c
 - Timing đạt ở cả 4 view. Biên setup 22 ps, hold 19 ps.
 - Innovus sau route báo setup -0,045 ns ở cùng chu kỳ. Sign-off dùng Tempus trên SPEF trích xuất, cho +0,022 ns. Số của Innovus chỉ là ước lượng lúc PnR.
 - Pegasus sạch DRC và antenna, không dùng waiver. Innovus cũng 0 lỗi.
-- GLS 150 MHz góc max không vi phạm timing sau khi nhả reset. GLS 150 MHz góc min đang chờ xác nhận.
+- GLS 150 MHz cả hai góc không vi phạm timing sau khi nhả reset.
 - LEC RTL với layout: cả 115 điểm Abort nằm ở bộ nhân chia `u_muldiv` (69) và `u_apb` (46), giống V1 (112 điểm). Nguyên nhân là thiếu license Conformal Ultra. Lần chạy lại có `analyze abort` đang chờ kết quả.
 - IR theo ngưỡng 45 mV (5% của 0,9 V). Skew góc slow 175 ps, hold góc fast 58 ps.
 - GLS có SDF phải dùng model cell của Stratus. Model của PDK không có khối `specify`, nên SDF không gán được delay cell (gls mục 10).
@@ -599,7 +599,7 @@ Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 45
 
 ### Y.14.10 Giới hạn của V2
 
-- LEC RTL với layout còn 115 điểm Abort ở `u_muldiv` và `u_apb` do thiếu license Conformal Ultra. GLS 150 MHz góc min chờ xác nhận.
+- LEC RTL với layout còn 115 điểm Abort ở `u_muldiv` và `u_apb` do thiếu license Conformal Ultra.
 - Biên sign-off mỏng hơn V1 nhiều: setup 22 ps so với 977 ps.
 - Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của V2 bắt đầu từ macro IMEM, nên số ở góc slow còn lạc quan.
 - Skew góc slow là 175 ps, chưa đạt mục tiêu nội bộ 50 ps.
@@ -621,7 +621,7 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | Kiểm chứng RTL | riscv-tests 944/944 (4 cấu hình lõi), `make regress` 17 target pass | Đạt | `docs/report/core.md` mục X.11, `docs/verification/regression.md` |
 | Tổng hợp và báo cáo | Genus V2-12 ở 6,667 ns, WNS +0,1 ps. Netlist nộp tổng hợp ở 6,3 ns, report Genus riêng đang bổ sung | Đạt | `appendix/synth_soc_v2_12/` |
 | Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `appendix/signoff_s63eco3/lec_g2g/`, `appendix/signoff_s63eco3/lec_rtl/`, mục Y.14.6 |
-| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc (10 ns), 85/85 ở 150 MHz góc max, góc min chờ | Đạt | `appendix/signoff_s63eco3/gls_power/` |
+| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc, ở 10 ns và ở 150 MHz | Đạt | `appendix/signoff_s63eco3/gls_power/` |
 | Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `appendix/signoff_s63eco3/pegasus/lvs/` |
 | Luật thiết kế | Innovus 0 lỗi. Pegasus DRC 0 và antenna 0 | Đạt | `appendix/signoff_s63eco3/pegasus/`, `appendix/signoff_s63eco3/pnr/innovus_drc.rpt` |
 | Lỗi điện | IR VDD tĩnh 1,07 mV, động 18,9 mV. IR VSS tĩnh 1,12 mV, động 12,4 mV. Ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `appendix/signoff_s63eco3/ir/` |
