@@ -154,12 +154,12 @@ def mem():
 
 
 def accel():
-    f = Fig(25.0, 11.8)
-    f.ax.set_xlim(-1.3, 25.0)
+    f = Fig(25.6, 11.8)
+    f.ax.set_xlim(-1.3, 25.6)
     f.text(0.2, 11.4, "Mục 3.9: accelerator nhân ma trận 4 × 4 (khe APB 7, 0x3000_0000)",
            size=12.5, color=INK, bold=True)
     # accel_apb
-    group(f, 0.2, 0.6, 24.6, 10.2, "accel_apb", BLUE)
+    group(f, 0.2, 0.6, 25.2, 10.2, "accel_apb", BLUE)
     f.box(0.5, 5.0, 3.6, 4.6, "PSEL, PENABLE, PWRITE\nPADDR[11:0], PWDATA\nPRDATA, PREADY = 1\n\n"
           "PSLVERR khi:\noffset ≥ 0x400\n0x00C–0x0FC\nghi C_BUF", PURPLE, title="Cổng APB3",
           size=8.6)
@@ -170,7 +170,7 @@ def accel():
     f.arrow([(2.3, 5.0), (2.3, 4.2)])
 
     # accel_wrapper
-    group(f, 4.8, 1.0, 10.4, 9.3, "accel_wrapper (N = 4, DW = 8, AW = 20)", WHITE)
+    group(f, 4.8, 1.0, 20.2, 9.3, "accel_wrapper (N = 4, DW = 8, AW = 20)", WHITE)
     f.arrow([(4.1, 2.6), (5.1, 2.6)], both=True)
     f.text(4.15, 3.0, "s_*", size=7.6)
     f.box(5.1, 7.1, 3.4, 2.6, "0x000 CTRL\n0x004 STATUS\n0x008 INFO", YELLOW, title="Thanh ghi",
@@ -191,9 +191,9 @@ def accel():
     f.arrow([(8.5, 5.55), (9.1, 5.55)])
     f.arrow([(12.0, 7.1), (12.0, 6.6)])
 
-    # accelerator_top with the PE grid
-    group(f, 15.8, 1.0, 8.7, 9.3, "accelerator_top (mảng systolic)", GREEN)
-    gx, gy, s = 17.4, 3.0, 1.35
+    # accelerator_top with the PE grid, instance u_core inside accel_wrapper
+    group(f, 15.8, 1.25, 8.9, 8.45, "accelerator_top (mảng systolic)", GREEN)
+    gx, gy, s = 17.4, 2.75, 1.35
     top_in = gy + 3 * s + s * 0.75 + 0.6     # y of the b_col input line
     for i in range(4):
         for j in range(4):
@@ -218,8 +218,8 @@ def accel():
     for i in range(4):
         f.line([(16.3, gy + (3 - i) * s + s * 0.375), (gx - 0.7, gy + (3 - i) * s + s * 0.375)])
     f.text(15.0, 5.65, "a_feed\nb_feed", size=7.4, va="bottom")
-    f.text(16.0, 9.3, "step_cnt 0..10, busy, done", size=7.8, color=INK)
-    f.text(16.0, 2.4, "pe: a × b (8 × 8 bit có dấu), cộng dồn\n20 bit, chuyển a sang phải, b "
+    f.text(20.4, top_in + 0.35, "step_cnt 0..10, busy, done", size=7.8, color=INK)
+    f.text(16.0, 2.3, "pe: a × b (8 × 8 bit có dấu), cộng dồn\n20 bit, chuyển a sang phải, b "
            "xuống dưới", size=7.6, va="top")
     f.arrow([(15.8, 1.55), (8.5, 1.55)])
     f.text(9.2, 1.6, "res_out0..3 (hàng chọn bởi row_sel)", size=7.6, va="bottom")
