@@ -14,7 +14,7 @@ The final column uses the submitted layout `s63eco3` (17 Dec, `docs/evaluation/p
 | MIPS/mW | 1000 / (pJ/instruction) | Equals instructions per nJ, almost independent of frequency |
 
 - **CoreMark CPI** = 1,040,707 cycles / 922,375 instructions = **1.128** (`docs/evaluation/ppa_results.md` section 4, GLS `soc_top`, rv32im). V1 and V2 use the same 3-stage core, so the CoreMark cycle counts are the same (`appendix/gls_soc_v2_12_sdf/bench/summary.txt`: 1,040,708 cycles).
-- **Power is measured at 100 MHz, not at the sign-off frequency.** pJ/instruction and MIPS/mW are computed at that same 100 MHz. At 150 MHz, dynamic power scales with f, so the energy per instruction stays almost the same. Leakage is only about 0.02 mW (under 2% of the total), so the deviation due to leakage is negligible.
+- **Power at 100 MHz versus 150 MHz.** To keep the comparison with V1 on the same clock window, the main 100 MHz rows use a 10 ns clock (`f_measured = 100 MHz`). For `s63eco3`, CoreMark power was also measured directly at the 150 MHz sign-off frequency (`6.666 ns`, SDF SAIF): 2.097 mW and 15.77 pJ/instruction (63.4 MIPS/mW), matching the 100 MHz energy per instruction (15.85 pJ) within 0.5% because leakage is only about 0.02 mW (under 1.5% of total power).
 - **One core.** The submitted build does not enable the second core (`CORE1=0`).
 - **The die area includes 8 SRAM macros (32 KB) and the boot ROM.** Die = core 420.0 × 420.7 µm plus 15 µm per side for the power ring, which is 450.0 × 450.7 µm = 0.2028 mm². The 8 macros take 64,000 µm², about 32% of the die.
 
@@ -32,17 +32,18 @@ The final column uses the submitted layout `s63eco3` (17 Dec, `docs/evaluation/p
 | MIPS/mm², by core | 502 | 753 |
 | MIPS/mm², standard cells only | 1,234 | 1,529 |
 | CoreMark power, zero-delay SAIF (mW) | 0.907 | Not measured |
-| CoreMark power, SAIF with SDF (mW) | Not available | 1.405 |
-| **pJ/instruction**, zero delay | **10.23** | Not measured |
-| pJ/instruction, with SDF | | **15.85** |
-| **MIPS/mW**, zero delay | **97.7** | Not measured |
-| MIPS/mW, with SDF | | 63.1 |
+| CoreMark power, SAIF with SDF, 100 MHz (mW) | Not available | 1.405 |
+| CoreMark power, SAIF with SDF, 150 MHz (mW) | Not available | 2.097 |
+| **pJ/instruction**, zero delay (100 MHz) | **10.23** | Not measured |
+| pJ/instruction, with SDF (100 MHz / 150 MHz) | | **15.85** / **15.77** |
+| **MIPS/mW**, zero delay (100 MHz) | **97.7** | Not measured |
+| MIPS/mW, with SDF (100 MHz / 150 MHz) | | 63.1 / 63.4 |
 
 Sources:
-- Frequency: `docs/report/soc.md` sections Y.14.6 and Y.14.7.
-- Standard cell area: V1 `docs/implementation/place_and_route.md` section 6, V2 `docs/report/soc.md` section Y.14.6.
+- Frequency: `docs/report/soc.md` sections Y.14.6 and Y.14.7, `appendix/signoff_s63eco3/sta_p6p667/` (`setup +0.022 ns`, `hold +0.019 ns` at 6.667 ns).
+- Standard cell area: V1 `docs/implementation/place_and_route.md` section 6, `s63eco3` `appendix/signoff_s63eco3/pnr/area.rpt` (151,000.7 µm² total minus 64,000 µm² macros = 87,000.7 µm²).
 - V1 power: `docs/implementation/power_results.md` section 9.
-- `s63eco3` power and area: `docs/final_results/tables/official_numbers.xlsx`.
+- `s63eco3` power: `appendix/signoff_s63eco3/gls_power/power_100mhz/summary.md` (1.405 mW, 14.6220 µJ / 922,375 = 15.85 pJ) and `appendix/signoff_s63eco3/gls_power/power_150mhz/summary.md` (2.097 mW, 14.5482 µJ / 922,375 = 15.77 pJ), also summarized in `docs/final_results/tables/official_numbers.xlsx`.
 
 Notes:
 
@@ -67,7 +68,7 @@ The two reference cores have no published frequency and power figures in the sam
 
 ## 4. Limits
 
-- The V2 sign-off frequency leaves 22 ps of setup slack and 12 ps of hold slack (`docs/report/soc.md` section Y.14.6). The MIPS above are MIPS at the sign-off frequency, not F_max.
+- The submitted `s63eco3` layout leaves 22 ps of setup slack and 19 ps of hold slack at 150 MHz (`6.667 ns`, 4-view Tempus base). The MIPS above are MIPS at the sign-off frequency, not F_max.
 - CoreMark ran only 3 iterations (`docs/evaluation/benchmarks.md`), so the CPI belongs to this measurement and is not an official CoreMark score.
 - MIPS is computed from the RISC-V instructions of CoreMark, not DMIPS. Other programs give a different CPI: Dhrystone 1.240, `soc_fw` 1.142 (`docs/evaluation/ppa_results.md` section 4).
 - The die area includes all 8 SRAM macros. A design with less SRAM would have a higher MIPS/mm² by die without a better core. When comparing with another design, use the standard-cells-only column or the core kGE.
