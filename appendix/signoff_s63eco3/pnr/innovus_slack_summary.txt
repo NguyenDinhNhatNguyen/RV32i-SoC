@@ -1,0 +1,2 @@
+stage=preeco_async setup_ns=-0.052 hold_ns=0.017 recovery_ns=4.701 removal_ns=0.031
+stage=postroute_async setup_ns=-0.045 hold_ns=0.017 recovery_ns=4.701 removal_ns=0.031

@@ -1,0 +1,73 @@
+##############################################################################################################
+#####  
+#####                                       Pegasus LVS COMPARISON
+#####  
+#####  Version                       :   24.10-p017
+#####  NVN Run Start                 :   Thu Dec 17 12:40:38 2026
+#####  ERC Summary File              :   result.sum
+#####  Extraction Report File        :   soc_top.lvsrpt
+#####  Comparison Report File        :   soc_top.lvsrpt.cls
+#####  Top Cell                      :   soc_top  <vs>  soc_top
+#####  
+#####  Run Result                    :   MATCH
+#####  
+#####  Run Summary                   :   [INFO]  ERC Results: Empty
+#####                                :   [INFO]  Extraction Clean
+#####                                :   [INFO]  Cells Have Been Blackboxed
+#####                                :   [INFO]  Some Sections Have Been Truncated
+#####                                :   [INFO]  Unconnected Corresponding Top Cell Pin(s) Exists
+#####  
+#####  Layout Design                 :   /home/<user>/v212_eval/pnr/run_pv_stream_v214_s63eco3/soc_top_pv.gds (gdsii)
+#####  Layout File                   :   svdb/soc_top.net (cdl)
+#####  Schematic File                :   /home/eda/library/cadence/gsclib045_all_v4.7/gsclib045/cdl/gsclib045.cdl (cdl)
+#####  Schematic File                :   source_lvs.v (verilog)
+#####  Rules File                    :   /home/<user>/v212_eval/pnr/run_pv_lvs_v214_s63eco3/rules.pvl
+#####  Pin Swap File                 :   soc_top.lvsrpt.cps
+#####  
+#####  Extraction CPU Time           :   0h 1m 13s - (73s)
+#####  Extraction Exec Time          :   0h 1m 15s - (75s)
+#####  Extraction Peak Memory Usage  :   217.00MB
+#####  NVN CPU Time                  :   0h 0m 13s - (13s)               
+#####  NVN Exec Time                 :   0h 0m 13s - (13s)               
+#####  NVN Peak Memory Usage         :   738.20MB
+#####  LVS Total CPU Time            :   0h 1m 26s - (86s)               
+#####  LVS Total Exec Time           :   0h 1m 28s - (88s)               
+#####  LVS Total Peak Memory Usage   :   738.20MB
+#####  
+##############################################################################################################
+
+
+##############################################################################################################
+#
+#                                            CELL MATCH STATISTICS                                            
+#
+##############################################################################################################
+
+Cell Statistic Descriptions                  | Count
+---------------------------------------------+----------
+Cells matched                                |         2
+Cells expanded                               |         0
+Cells not run                                |         0
+Cells which mismatch                         |         0
+---------------------------------------------+----------
+Total                                        |         2
+
+
+Cell Statistic Detail                        | Count
+---------------------------------------------+----------
+Cells with parameter mismatches              |         0
+Cells with mismatched instance subtypes      |         0
+Cells that have been blackboxed              |         1
+
+
+##############################################################################################################
+#
+#                                             CELL MATCH SUMMARY                                              
+#
+##############################################################################################################
+
+                  |     Initial Pins     |     Compare Pins     |            | 
+Cell              |   lay    :    sch    |   lay    :    sch    | Status     | Detail
+------------------+----------+-----------+----------+-----------+------------+--------------
+sram_2k_macro     |       79 :        79 |       79 :        79 | match      | black box
+soc_top           |      109 :       109 |      109 :       109 | match      | truncated

@@ -93,7 +93,7 @@ The Cadence tools (Genus, Conformal, Innovus, Tempus, Voltus, Pegasus) are avail
 | [`scripts`](scripts) | Helper scripts: container control, test runners, report tables |
 | [`docs`](docs) | Specifications, design notes, evaluation results |
 | [`ref`](ref) | Reference design (PicoRV32) |
-| [`appendix`](appendix) | Logs and reports of earlier runs. The `s63eco3` tool reports are not in the repository yet |
+| [`appendix`](appendix) | Logs and reports of every run. The reports of the submitted layout are in `appendix/signoff_s63eco3/` |
 
 ## Conventions
 

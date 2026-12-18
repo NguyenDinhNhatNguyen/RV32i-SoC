@@ -1,6 +1,6 @@
 # Tổng hợp so sánh lõi 3 tầng và lõi 5 tầng (V2)
 
-Chạy `scripts/server_v2_batch.sh` trên server, commit RTL 52adfcc, Genus ở `soc_top`.
+Chạy `scripts/server_v2_batch.sh` trên server (script nội bộ, đã gỡ khỏi repo công khai), commit RTL 52adfcc, Genus ở `soc_top`.
 Mỗi file `summary_all_batch*.md` là `summary_all.md` của một đợt chạy.
 
 | File | Chu kỳ (ns) | Biến thể |

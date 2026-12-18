@@ -1,6 +1,6 @@
 # Chương X. Core RV32I (`rv32_core`)
 
-**Bản nháp.** Mọi con số có ghi file nguồn trong repo. Ô ghi [CHỜ GENUS] là số chính thức phải lấy từ Genus và Innovus ở trường (STA-04).
+**Bản nháp.** Mọi con số có ghi file nguồn trong repo. Số chính thức của lõi lấy từ Genus, Conformal và Xcelium ở trường (`appendix/core_signoff/`).
 
 Quy ước dẫn nguồn:
 
@@ -118,7 +118,7 @@ Bài học: test đơn vị và test assembly chỉ kiểm điều người vi�
 - **Thức khi `(mip & mie) != 0`**, không xét mstatus.MIE, đúng đặc tả. MIE=1 thì ngắt được nhận ở lệnh kế với mepc = PC(WFI)+4. MIE=0 thì chạy tiếp lệnh sau WFI. Vòng chờ ở trên dùng đúng trường hợp MIE=0 này.
 - **Ngắt đã chờ sẵn thì không ngủ** (D-038). Nếu `(mip & mie) != 0` lúc WFI ở WB thì WFI chỉ chuyển hướng tới PC+4, 0 chu kỳ ngủ. Nếu MIE=1 và ngắt đã chờ khi WFI còn ở EX thì chính WFI bị ngắt, mepc = PC(WFI).
 - `ENABLE_WFI_SLEEP=0`: WFI là NOP. Cả hai cấu hình chạy cùng bộ test `wfi`, `wfi_pending`, `irq`.
-- Số liệu (test `wfi`, nominal): với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 cùng test chạy 625 lệnh trong 954 chu kỳ (`docs/verification/regression.md`). Công suất polling so với WFI: [CHỜ GENUS].
+- Số liệu (test `wfi`, nominal): với W1 core ngủ 801 trên 1003 chu kỳ và chỉ chạy 177 lệnh. Với W0 cùng test chạy 625 lệnh trong 954 chu kỳ (`docs/verification/regression.md`). Công suất polling so với WFI đo trên cả chip ở `docs/evaluation/accelerator_energy.md`: bản WFI thấp hơn khoảng 4%.
 
 ## X.5 Bootloader UART (D-039, D-040)
 
@@ -470,31 +470,31 @@ Lịch sử số liệu (cùng flow, khác phiên bản, không so trực tiếp
 
 ### Số chính thức (Genus, Innovus, GPDK45)
 
-Điền bằng `scripts/ppa_table.py` từ report trong `appendix/` (STA-04). Mọi ô [CHỜ GENUS] là số chưa có.
+Số của lõi riêng lấy từ `appendix/core_signoff/` (Genus 28/10, LEC và GLS 30/10, `ENABLE_M=1`, BTB 8 entry, clock gating bật). Lõi chỉ được tổng hợp riêng với `ENABLE_M=1`, cấu hình của bản nộp. Số sau layout của cả chip ở chương Y.
 
 Đã có từ lần Genus `soc_top` của Phát ngày 29/10: đường găng dài 17,57 ns, từ CLK của macro IMEM qua ALU tới `if_pc_q[31]`, slack +2,18 ns ở chu kỳ 20 ns, F_max khoảng 57 MHz (`docs/implementation/timing_results.md`). Đây là đường so sánh nhánh rồi chuyển hướng PC. Đây là số khi Genus chỉ cần đạt 20 ns. Lần quét chu kỳ 30–31/10 (`docs/implementation/timing_results.md` mục 4) cho F_max sau tổng hợp khoảng 200 MHz: 5 ns đạt, 4 ns thiếu 0,69 ns. Đường găng vẫn từ macro qua so sánh nhánh tới `if_pc_q`, riêng ở 8 ns là bộ nhân `u_muldiv`. Đều là số sau tổng hợp, chưa có delay dây. Số này là của cả SoC sau tổng hợp, chưa phải số của lõi đứng riêng hay sau route, nên chưa điền vào bảng.
 
 | Chỉ số | ENABLE_M=0 | ENABLE_M=1 |
 | --- | --- | --- |
-| Diện tích sau tổng hợp (µm²) | [CHỜ GENUS] | [CHỜ GENUS] |
-| Diện tích quy đổi GE (kGE) | [CHỜ GENUS] | [CHỜ GENUS] |
-| Slack setup sau tổng hợp ở 20 ns | [CHỜ GENUS] | [CHỜ GENUS] |
-| Slack setup, hold sau route | [CHỜ GENUS] | [CHỜ GENUS] |
-| F_max ước lượng | [CHỜ GENUS] | [CHỜ GENUS] |
-| Mật độ sau đặt cell | [CHỜ GENUS] | [CHỜ GENUS] |
-| Số ICG, tỉ lệ flop được gate | [CHỜ GENUS] | [CHỜ GENUS] |
-| Công suất (mW) ở 50 MHz, CoreMark | [CHỜ GENUS] | [CHỜ GENUS] |
-| EPI (pJ/lệnh) | [CHỜ GENUS] | [CHỜ GENUS] |
-| Công suất chờ ngắt: polling so với WFI | [CHỜ GENUS] | [CHỜ GENUS] |
-| LEC RTL ↔ netlist | [CHỜ GENUS] | 2199 Equivalent, 0 Non-equivalent, 68 Abort (nhân, chia) |
-| GLS netlist kèm SDF, 20 ns | [CHỜ GENUS] | 49/49 PASS (rv32ui, rv32um) |
+| Diện tích sau tổng hợp (µm²) | Không chạy | 30 226 (9 974 cell, 2 221 cell tuần tự) |
+| Diện tích quy đổi GE (kGE) | Không chạy | 29,46 (chia 1,026 µm² của NAND2X1) |
+| Slack setup sau tổng hợp ở 20 ns | Không chạy | +0,321 ns, TNS 0 |
+| Slack setup, hold sau route | Không chạy | Không đo riêng (lõi chỉ đi qua layout trong `soc_top`, chương Y) |
+| F_max ước lượng | Không chạy | Không đo riêng (lõi chỉ đi qua layout trong `soc_top`, chương Y) |
+| Mật độ sau đặt cell | Không chạy | Không đo riêng (lõi chỉ đi qua layout trong `soc_top`, chương Y) |
+| Số ICG, tỉ lệ flop được gate | Không chạy | 58 ICG, 2 146/2 163 flop (99,2%) |
+| Công suất (mW) ở 50 MHz, CoreMark | Không chạy | 0,219 mW theo Genus với activity mặc định, không phải CoreMark. Công suất CoreMark của cả chip ở chương Y |
+| EPI (pJ/lệnh) | Không chạy | Không đo riêng cho lõi. EPI của cả chip ở chương Y |
+| Công suất chờ ngắt: polling so với WFI | Không chạy | Đo trên cả chip với accelerator: WFI thấp hơn polling khoảng 4% công suất (`docs/evaluation/accelerator_energy.md`) |
+| LEC RTL ↔ netlist | Không chạy | 2199 Equivalent, 0 Non-equivalent, 68 Abort (nhân, chia) |
+| GLS netlist kèm SDF, 20 ns | Không chạy | 49/49 PASS (rv32ui, rv32um) |
 
 Cách tính các chỉ số dẫn xuất:
 
 - **GE (gate equivalent):** diện tích cell của core chia cho diện tích cell NAND2 cỡ nhỏ nhất của GPDK45. Dùng để so với core khác ở công nghệ khác (PicoRV32, Ibex, SERV).
 - **F_max ước lượng:** 1 / (20 ns − WNS setup) từ report timing sau route.
-- **EPI (năng lượng mỗi lệnh):** EPI = P / (f / CPI) = P × CPI / f. P là công suất trung bình khi chạy CoreMark (Genus hoặc Innovus đọc VCD/SAIF), f = 50 MHz, CPI lấy từ mục X.7 trên `soc_top` (1,158 với rv32im, 1,204 với rv32i). Ví dụ minh hoạ đơn vị: P = 1 mW, CPI = 1,158 cho EPI = 1 mW × 1,158 / 50 MHz = 23,2 pJ/lệnh. Số thật: [CHỜ GENUS].
-- **Công suất chờ ngắt:** cùng testcase chờ ngắt Timer, một bản polling (W0) và một bản WFI (W1). Theo mục X.4, bản W1 ngủ 801 trên 1003 chu kỳ. Số công suất: [CHỜ GENUS].
+- **EPI (năng lượng mỗi lệnh):** EPI = P / (f / CPI) = P × CPI / f. P là công suất trung bình khi chạy CoreMark (Genus hoặc Innovus đọc VCD/SAIF), f = 50 MHz, CPI lấy từ mục X.7 trên `soc_top` (1,158 với rv32im, 1,204 với rv32i). Ví dụ minh hoạ đơn vị: P = 1 mW, CPI = 1,158 cho EPI = 1 mW × 1,158 / 50 MHz = 23,2 pJ/lệnh. Số đo thật trên layout bản nộp ở chương Y: 15,85 pJ/lệnh với CoreMark ở 10 ns.
+- **Công suất chờ ngắt:** cùng testcase chờ ngắt Timer, một bản polling (W0) và một bản WFI (W1). Theo mục X.4, bản W1 ngủ 801 trên 1003 chu kỳ. Số công suất ở `docs/evaluation/accelerator_energy.md`.
 
 BTB đã chốt bật (mục X.8), nên bảng này lấy số của cấu hình `ENABLE_BTB=1`, chạy ngay từ lần Genus đầu tiên.
 
@@ -514,7 +514,7 @@ BTB đã chốt bật (mục X.8), nên bảng này lấy số của cấu hình
 - **Accelerator bị APB giới hạn.** 95% thời gian mỗi khối là chuyển dữ liệu, nên với rv32im chỉ nhanh 1,69 lần (mục X.7).
 - **Dự đoán nhánh chỉ đoán nhánh và JAL.** BTB 8 entry đã chốt bật (mục X.8) và lấy lại 7 đến 10%. JALR (lệnh `ret`) vẫn không được đoán, nên vẫn mất 1 chu kỳ.
 - **Bootloader không xác thực chương trình** và không còn timeout sau NAK (mục X.5).
-- **Số timing ở nhà chỉ là xu hướng.** Số chính thức: [CHỜ GENUS].
+- **Số timing ở nhà chỉ là xu hướng.** Số chính thức của lõi ở mục X.9 (`appendix/core_signoff/`) và của cả chip ở chương Y.
 
 ## X.11 Bản V2: RV32IM, hai lõi và các tuỳ chọn
 

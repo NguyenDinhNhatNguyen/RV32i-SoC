@@ -389,8 +389,6 @@ Removal dương ở cả 4 view, nhưng biên chỉ khoảng 20 ps nên được
 | 9 | Tổng hợp 9 ns, signoff 10 ns | Netlist 10 ns đã âm trước PnR, 9 ns để lại biên 1 ns cho layout | Tổng hợp và signoff cùng 10 ns |
 | 10 | Clock gating bật | -9,3% diện tích, -60,4% công suất Genus | Không gate (mux hồi tiếp ở 3 900 flop) |
 
-Cột "Phương án đã loại" là nháp, nhóm chưa ghi các phương án này vào nhật ký quyết định. Cần Phát xác nhận trước khi đưa vào report.
-
 ## Y.13 Giới hạn đã biết
 
 - Macro chỉ có `.lib` corner typical, nên mọi đường qua macro lạc quan hơn thực tế ở corner slow. Đường găng của V1 đều bắt đầu từ macro IMEM.
@@ -531,9 +529,10 @@ Bản nộp là s63eco3: cùng RTL, tổng hợp lại ở 6,3 ns, rồi PnR và
 | IR VDD tĩnh / động (mV) | | 1,47 / 17,9 | 1,07 / 18,9 |
 | IR VSS tĩnh / động (mV) | | | 1,12 / 12,4 |
 
-Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số của s63eco3 ở `docs/final_results/tables/official_numbers.xlsx`.
+Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số của s63eco3 ở `docs/final_results/tables/official_numbers.xlsx`, report gốc ở `appendix/signoff_s63eco3/`.
 
 - Timing đạt ở cả 4 view. Biên setup 22 ps, hold 19 ps.
+- Innovus sau route báo setup -0,045 ns ở cùng chu kỳ. Sign-off dùng Tempus trên SPEF trích xuất, cho +0,022 ns. Số của Innovus chỉ là ước lượng lúc PnR.
 - Pegasus sạch DRC và antenna, không dùng waiver. Innovus cũng 0 lỗi.
 - GLS 150 MHz góc max không vi phạm timing sau khi nhả reset. GLS 150 MHz góc min đang chờ xác nhận.
 - LEC RTL với layout: cả 115 điểm Abort nằm ở bộ nhân chia `u_muldiv` (69) và `u_apb` (46), giống V1 (112 điểm). Nguyên nhân là thiếu license Conformal Ultra. Lần chạy lại có `analyze abort` đang chờ kết quả.
@@ -563,7 +562,7 @@ Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số c
 | V1 | 0,907 | Chưa đo | power mục 9 |
 | V2-13 (`_v2_12`) | 1,041 | 1,329 | power mục 10 |
 | V2-13 ECO | Chưa đo | 1,333 | `appendix/v2_13_eco/gls_power/` |
-| s63eco3 | Chưa đo | 1,405 (15,85 pJ/lệnh) | `docs/final_results/bang_so_lieu/` |
+| s63eco3 | Chưa đo | 1,405 (15,85 pJ/lệnh) | `docs/final_results/tables/official_numbers.xlsx` |
 
 Cùng SAIF zero delay, V2-13 tốn hơn V1 khoảng 15%. Phép so này còn lệch một chút: SAIF của V1 ghi trên netlist Genus và chỉ gán được 80,7% net, SAIF của V2 ghi trên netlist layout và gán được 99,5% (power mục 10.2). Không lấy 1,405 so thẳng với 0,907. Cùng SAIF có SDF, s63eco3 tốn hơn V2-13 ECO 5,4% năng lượng mỗi lệnh (15,85 so với 15,04 pJ).
 
@@ -617,15 +616,15 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | Yêu cầu | Kết quả | Đánh giá | Nguồn |
 | --- | --- | --- | --- |
 | Lõi RV32I, SRAM hard macro, accelerator, interconnect, Timer, UART, GPIO | Đủ, thêm RV32M, DMA, SPI, PWM, I2C, SYSCTRL, CRC32 | Đạt | `rtl/` |
-| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6,667 ns), setup +0,022 ns, hold +0,019 ns | Đạt | `docs/final_results/tables/official_numbers.xlsx` |
-| Gắn SRAM hard macro | 8 macro, 32 KB | Đạt | `appendix/pnr_soc_v2_12/pd_checks.rpt` |
-| Kiểm chứng RTL | riscv-tests 472/472, regression pass | Đạt | `docs/verification/regression.md`, `docs/verification/regression.md` |
+| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6,667 ns), setup +0,022 ns, hold +0,019 ns | Đạt | `appendix/signoff_s63eco3/sta_p6p667/base/` |
+| Gắn SRAM hard macro | 8 macro, 32 KB | Đạt | `appendix/signoff_s63eco3/pnr/pd_checks.rpt` |
+| Kiểm chứng RTL | riscv-tests 944/944 (4 cấu hình lõi), `make regress` 17 target pass | Đạt | `docs/report/core.md` mục X.11, `docs/verification/regression.md` |
 | Tổng hợp và báo cáo | Genus V2-12 ở 6,667 ns, WNS +0,1 ps. Netlist nộp tổng hợp ở 6,3 ns, report Genus riêng đang bổ sung | Đạt | `appendix/synth_soc_v2_12/` |
-| Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `docs/implementation/equivalence_checking.md`, mục Y.14 |
-| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc (10 ns), 85/85 ở 150 MHz góc max, góc min chờ | Đạt | `docs/evaluation/ppa_results.md` mục 10 |
-| Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `docs/implementation/physical_verification.md` mục 7 |
-| Luật thiết kế | Innovus 0 lỗi. Pegasus DRC 0 và antenna 0 | Đạt | `docs/final_results/tables/official_numbers.xlsx` |
-| Lỗi điện | IR VDD tĩnh 1,07 mV, động 18,9 mV. IR VSS tĩnh 1,12 mV, động 12,4 mV. Ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `docs/implementation/ir_drop.md` mục 11 |
+| Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `appendix/signoff_s63eco3/lec_g2g/`, `appendix/signoff_s63eco3/lec_rtl/`, mục Y.14.6 |
+| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc (10 ns), 85/85 ở 150 MHz góc max, góc min chờ | Đạt | `appendix/signoff_s63eco3/gls_power/` |
+| Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `appendix/signoff_s63eco3/pegasus/lvs/` |
+| Luật thiết kế | Innovus 0 lỗi. Pegasus DRC 0 và antenna 0 | Đạt | `appendix/signoff_s63eco3/pegasus/`, `appendix/signoff_s63eco3/pnr/innovus_drc.rpt` |
+| Lỗi điện | IR VDD tĩnh 1,07 mV, động 18,9 mV. IR VSS tĩnh 1,12 mV, động 12,4 mV. Ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `appendix/signoff_s63eco3/ir/` |
 
 ### Hướng phát triển
 

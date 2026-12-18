@@ -1,0 +1,29 @@
+Clock tree of /home/<user>/v212_eval/pnr/run_soc_v214_s63eco3/DBS/route.enc.dat
+Clock port: clk
+Clock buffers: 84, inverters: 0 (CLKBUFX3 17, CLKBUFX4 4, CLKBUFX8 34, CLKBUFX12 24, CLKBUFX16 5)
+Clock gates (ICG): 142 (TLATNTSCAX2 54, TLATNTSCAX3 12, TLATNTSCAX4 13, TLATNTSCAX6 18, TLATNTSCAX8 11, TLATNTSCAX12 20, TLATNTSCAX16 14)
+Sinks: 4214 (flip-flops 4206, SRAM macros 8)
+Clock nets: 227, largest fanout 32 (CTS_51)
+Clock cells per level from the port:
+  level 1: 3 buffer
+  level 2: 7 buffer, 5 icg
+  level 3: 24 buffer, 73 icg
+  level 4: 45 buffer, 64 icg
+  level 5: 5 buffer
+Sinks per number of clock cells before them:
+  3: 2089
+  4: 1967
+  5: 158
+Clock wires: 33866 um (to sinks 29638 um, between clock cells 4228 um)
+  Metal1          4 um
+  Metal2       1464 um
+  Metal3      17018 um
+  Metal4      13262 um
+  Metal5       1886 um
+  Metal6        105 um
+  Metal7        126 um
+CCOpt counts (cts_clock_trees.rpt): buffers 84, inverters 0, integrated clock gates 142, sinks 4214, wires 33866.950 um
+Skew and latency in ns (report_ccopt_skew_groups):
+  corner                 group             min      max  average     skew
+  dc_fast:hold.early     clk/func        0.136    0.194    0.169    0.058
+  dc_fast:hold.late      clk/func        0.137    0.195    0.170    0.058

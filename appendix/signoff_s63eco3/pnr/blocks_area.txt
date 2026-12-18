@@ -1,0 +1,22 @@
+die 0.0 0.0 450.0 450.68
+core 15.0 15.01 435.0 435.67
+block 0 #ff0000 6472 23865.8 Core RV32I
+block 1 #f08080 0 0.0 Core 1
+block 2 #ffff00 756 1257.5 Boot ROM
+block 3 #4682b4 66 32364.6 IMEM (SRAM)
+block 4 #9370db 70 32378.6 DMEM (SRAM)
+block 5 #00ffff 4416 13932.1 Accelerator 4x4
+block 6 #ffa500 191 1182.6 DMA
+block 7 #ff00ff 114 691.5 Bus, APB bridge
+block 8 #00ff00 354 1157.3 Timer
+block 9 #228b22 284 1380.0 UART
+block 10 #98fb98 380 1726.1 GPIO
+block 11 #6b8e23 44 277.0 SPI
+block 12 #f0e68c 68 421.3 I2C
+block 13 #ff69b4 290 879.3 PWM
+block 14 #d2691e 8 49.2 IRQ controller
+block 15 #ffffff 32 207.9 CRC-32
+block 16 #dda0dd 0 0.0 SHA-256
+block 17 #d2b48c 0 0.0 IPC FIFO, PMU
+block 18 #1e90ff 83 530.8 SYSCTRL, reset
+block 19 #808080 16908 38699.0 Buffers, no block name

@@ -205,3 +205,19 @@ Database `pnr/run_soc_v2_12/DBS/route.enc.dat` (PnR on the frozen V2 netlist `31
 
 - **Filler and well-tap (verified 10 Dec for the V2 PPA table):** the post-route report shows `Density: 85.724% (100.000% with Fillers)` on `_v2_12` (and `81.022% / 100.000%` on `_ctrl`), meaning `FILL1` to `FILL64` fill 100% of every row. Direct inspection of `gsclib045_macro.lef` shows the library has no standalone well-tap cell (only `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`), and in `gsclib045.cdl` every standard cell connects the PMOS/NMOS bulk directly to `VDD`/`VSS` (the library integrates the tap in each cell, so `addWellTap` is not needed).
 - **Appendix:** the text reports of `_v2_12` are stored in `appendix/pv_signoff_v2_12/` (`drc/`, `ant/`, `lvs/`). GDS, source netlists and PDK files are not put in the repo.
+
+## 8. Submitted layout `s63eco3` (17 Dec)
+
+Same frozen RTL `31de447`. The netlist was synthesized again at 6.3 ns, placed and routed at 6.667 ns, then fixed with ECO rounds for antenna (including the clock net `CTS_60` and `gpio_oe[0]`), `max_tran` and hold. Same Pegasus flow and rule decks as section 7, SRAM macros as black boxes.
+
+| Check | Innovus | Pegasus `_v2_12` (section 7) | Pegasus `s63eco3` |
+| --- | ---: | ---: | ---: |
+| DRC | 0 | 57 (`VIAk`) | **0** (562 rules checked) |
+| Antenna | 0 | 27 | **0** (37 rules checked) |
+| LVS | not available | MATCH | **MATCH** (`ERC Empty`, `Extraction Clean`) |
+
+- No waivers are used. 0 results at the macro edge and 0 in the standard-cell area.
+- LVS took 1 minute 28 seconds. 2 cells match (`soc_top` with 109 pins and `sram_2k_macro` with 79 pins as a black box), 0 mismatches.
+- The layout passes the full Pegasus rule set, which closes the open items of section 7.
+- **Appendix:** the text reports are in `appendix/signoff_s63eco3/pegasus/` (`drc/`, `ant/`, `lvs/`). GDS, source netlists and PDK files are not put in the repo.
+

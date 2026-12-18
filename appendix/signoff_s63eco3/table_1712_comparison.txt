@@ -1,0 +1,135 @@
+# Bảng so sánh các bản, 17/12 15:10:18
+
+Số trong [ ] là file nguồn, danh sách ở cuối. Thời gian tính bằng ns. Không có file hay không đọc được số thì ghi "chưa có".
+
+| Mục | v212eco | A7 (v212eco7) | s63 (trước ECO) | s63eco (sau ECO) | s63eco2 | s63eco3 | opt52 (ở 6.667) |
+|---|---|---|---|---|---|---|---|
+| Chu kỳ / f | 6.8 ns, 147.1 MHz [1] | 6.85 ns, 146.0 MHz [16] | 6.667 ns, 150.0 MHz [78] | 6.667 ns, 150.0 MHz [32] | 6.667 ns, 150.0 MHz [47] | 6.667 ns, 150.0 MHz [62] | 6.667 ns, 150.0 MHz [84] |
+| Setup (Tempus, base) | 0.022 [1] | 0.050 [17] | 0.337 [79] | 0.022 [33] | 0.022 [48] | 0.022 [63] | 0.847 [85] |
+| Hold (Tempus, base) | 0.012 [1] | 0.018 [17] | 0.011 [79] | 0.019 [33] | 0.019 [48] | 0.019 [63] | -0.175 [85] |
+| Clock gating | đạt (không vi phạm) [2] | đạt (không vi phạm) [18] | đạt (không vi phạm) [80] | đạt (không vi phạm) [34] | đạt (không vi phạm) [49] | đạt (không vi phạm) [64] | đạt (không vi phạm) [86] |
+| Recovery / removal | 4.089 / 0.027 [1] | 4.133 / 0.027 [17] | 4.779 / 0.032 [79] | 4.776 / 0.032 [33] | 4.776 / 0.032 [48] | 4.776 / 0.032 [63] | 3.727 / 0.051 [85] |
+| max_tran Tempus | 0 [3] | 10 pin, -1.292 ns [19] | 37 pin, -0.734 ns [81] | 10 pin, -0.11 ns [35] | 2 pin, -0.001 ns [50] | 0 [65] | 75 pin, -0.341 ns [87] |
+| max_tran Innovus | 0 net [4] | 5 net [20] | 14 net [82] | 2 net [36] | 0 net [51] | 0 net [66] | 28 net [88] |
+| Diện tích cell chuẩn (không filler, không macro) | 82859.1 um2 [5] | 83013.7 um2 [21] | 86777.4 um2 [83] | 86997.6 um2 [37] | 87000.0 um2 [52] | 87000.7 um2 [67] | 104819.2 um2 [89] |
+| Diện tích filler | 13790.1 um2 [5] | 13635.5 um2 [21] | 9871.8 um2 [83] | 9651.6 um2 [37] | 9649.2 um2 [52] | 9648.5 um2 [67] | 17531.3 um2 [89] |
+| CoreMark | 1.333 mW, 15.04 pJ/lệnh [7] | 1.345 mW, 15.17 pJ/lệnh [23] | chưa có | 1.405 mW, 15.85 pJ/lệnh [39] | 1.405 mW, 15.85 pJ/lệnh [54] | 1.405 mW, 15.85 pJ/lệnh [69] | 1.656 mW, 18.68 pJ/lệnh [91] |
+| Dhrystone | 1.175 mW, 14.58 pJ/lệnh [7] | 1.196 mW, 14.83 pJ/lệnh [23] | chưa có | 1.245 mW, 15.44 pJ/lệnh [39] | 1.244 mW, 15.43 pJ/lệnh [54] | 1.244 mW, 15.43 pJ/lệnh [69] | 1.471 mW, 18.24 pJ/lệnh [91] |
+| Loại SAIF, clock đo công suất | SAIF của GLS có SDF, góc max, clock đo 10 ns [6] | SAIF của GLS có SDF, góc max, clock đo 10 ns [22] | chưa có | SAIF của GLS có SDF, góc max, clock đo 10 ns [38] | SAIF của GLS có SDF, góc max, clock đo 10 ns [53] | SAIF của GLS có SDF, góc max, clock đo 10 ns [68] | SAIF của GLS có SDF, góc max, clock đo 10 ns [90] |
+| Pegasus DRC | 57 [8] | 0 [24] | chưa có | 0 [40] | 0 [55] | 0 [70] | 55 [92] |
+| Pegasus antenna | 27 [9] | 0 [25] | chưa có | 2 [41] | 0 [56] | 0 [71] | 44 [93] |
+| LVS | MATCH [10] | MATCH [26] | chưa có | MATCH [42] | MATCH [57] | MATCH [72] | MATCH [94] |
+| LEC | PASS [11] | PASS (0 ANTENNA cells in the revised netlist) [27] | chưa có | PASS (0 ANTENNA cells in the revised netlist) [43] | PASS (0 ANTENNA cells in the revised netlist) [58] | PASS (0 ANTENNA cells in the revised netlist) [73] | PASS [95] |
+| GLS | max 82 đạt 0 lỗi [12], min 82 đạt 0 lỗi [13] | max 82 đạt 0 lỗi [28], min 82 đạt 0 lỗi [29] | chưa có | max 82 đạt 0 lỗi [44], min 82 đạt 0 lỗi [45] | max 82 đạt 0 lỗi [59], min 82 đạt 0 lỗi [60] | max 82 đạt 0 lỗi [74], min 82 đạt 0 lỗi [75] | max 82 đạt 0 lỗi [96], min 82 đạt 0 lỗi [97] |
+| IR lớn nhất (hoạt độ 0.1) | tĩnh 1.47 mV [14], động 17.90 mV [15] | tĩnh 1.45 mV [30], động 18.00 mV [31] | chưa có | tĩnh 1.07 mV [46] | tĩnh 1.07 mV [61] | tĩnh 1.07 mV [76], động 18.90 mV [77] | tĩnh 2.03 mV [98], động 11.60 mV [99] |
+
+Ghi chú:
+- Tempus base: 4 view, uncertainty của soc.sdc. Số của s63 và opt52 là layout chưa ECO, đo ở 6.667 ns.
+- pJ/lệnh = năng lượng / số lệnh. Số lệnh: CoreMark 922 375, Dhrystone 305 018 (docs/eva03_ppa.md mục 4).
+- max_tran Tempus đếm chân, Innovus đếm net.
+- v212eco: /home/<user>/v212_eval/sta/out_v212eco_p68_base có cùng nội dung với appendix/v2_13_eco/sta_p6p8/base của repo.
+- Diện tích đo lại từ DB cuối bằng Innovus (/home/<user>/n36/area_1712). Số 96649 um2 của bảng trước là cell cộng filler (pd_checks chạy sau addFiller), nên bản nào cũng bằng diện tích các hàng.
+
+Trạng thái: == 17/12 14:09:48 CHAIN END: Sign-off: chưa sạch (Tempus max_transition 2), files /home/<user>/v212_eval/pnr/fix_s63eco2/summary_s63eco2.txt and /home/<user>/n36/table_1712.txt
+Trạng thái s63eco3: == 17/12 15:09:19 ECO ended: rc 0, chosen period 6.667, Sign-off: sạch (6.667 ns)
+
+File nguồn:
+[1] /home/<user>/v212_eval/sta/out_v212eco_p68_base/summary.txt
+[2] /home/<user>/v212_eval/sta/out_v212eco_p68_base/analysis_summary.rpt
+[3] /home/<user>/v212_eval/sta/out_v212eco_p68_base/violators.rpt
+[4] /home/<user>/v212_eval/pnr/out_soc_v214_v212eco/reports/postroute_setup/soc_top_postRoute.tran.gz
+[5] /home/<user>/n36/area_1712/area_v212eco.txt
+[6] /home/<user>/v212_eval/power/run_post_meas_v214_v212eco/steps.txt
+[7] /home/<user>/v212_eval/power/run_post_meas_v214_v212eco/summary.md
+[8] /home/<user>/v212_eval/pnr/run_pv_drc_v214_v212eco/result.sum
+[9] /home/<user>/v212_eval/pnr/run_pv_ant_v214_v212eco/result.sum
+[10] /home/<user>/v212_eval/pnr/run_pv_lvs_v214_v212eco/soc_top.lvsrpt.cls
+[11] /home/<user>/v212_eval/syn/v214_v212eco/lec_g2g/lec.txt
+[12] /home/<user>/v212_eval/syn/v214_v212eco/gls_sdf_max_all/summary.txt
+[13] /home/<user>/v212_eval/syn/v214_v212eco/gls_sdf_min/summary.txt
+[14] /home/<user>/v212_eval/power/run_ir_act0.1_v214_v212eco/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.layerbased_ir.rpt
+[15] /home/<user>/v212_eval/power/run_ir_dyn_act0.1_v214_v212eco/reports/rail/VDD_25C_dynamic_1/Reports/VDD/VDD.layerbased_ir.rpt
+[16] /home/<user>/v212_eval/pnr/fix_v212eco7/chosen_period
+[17] /home/<user>/v212_eval/sta/out_v212eco7_p6p85_base/summary.txt
+[18] /home/<user>/v212_eval/sta/out_v212eco7_p6p85_base/analysis_summary.rpt
+[19] /home/<user>/v212_eval/sta/out_v212eco7_p6p85_base/violators.rpt
+[20] /home/<user>/v212_eval/pnr/out_soc_v214_v212eco7/reports/postroute_setup/soc_top_postRoute.tran.gz
+[21] /home/<user>/n36/area_1712/area_v212eco7.txt
+[22] /home/<user>/v212_eval/power/run_post_meas_v214_v212eco7/steps.txt
+[23] /home/<user>/v212_eval/power/run_post_meas_v214_v212eco7/summary.md
+[24] /home/<user>/v212_eval/pnr/run_pv_drc_v214_v212eco7/result.sum
+[25] /home/<user>/v212_eval/pnr/run_pv_ant_v214_v212eco7/result.sum
+[26] /home/<user>/v212_eval/pnr/run_pv_lvs_v214_v212eco7/soc_top.lvsrpt.cls
+[27] /home/<user>/v212_eval/syn/v214_v212eco7/lec_result
+[28] /home/<user>/v212_eval/syn/v214_v212eco7/gls_sdf_max_all/summary.txt
+[29] /home/<user>/v212_eval/syn/v214_v212eco7/gls_sdf_min/summary.txt
+[30] /home/<user>/v212_eval/power/run_ir_act0.1_v214_v212eco7/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.layerbased_ir.rpt
+[31] /home/<user>/v212_eval/power/run_ir_dyn_act0.1_v214_v212eco7/reports/rail/VDD_25C_dynamic_1/Reports/VDD/VDD.layerbased_ir.rpt
+[32] /home/<user>/v212_eval/pnr/fix_s63eco/chosen_period
+[33] /home/<user>/v212_eval/sta/out_s63eco_p6p667_base/summary.txt
+[34] /home/<user>/v212_eval/sta/out_s63eco_p6p667_base/analysis_summary.rpt
+[35] /home/<user>/v212_eval/sta/out_s63eco_p6p667_base/violators.rpt
+[36] /home/<user>/v212_eval/pnr/out_soc_v214_s63eco/reports/postroute_setup/soc_top_postRoute.tran.gz
+[37] /home/<user>/n36/area_1712/area_s63eco.txt
+[38] /home/<user>/v212_eval/power/run_post_meas_v214_s63eco/steps.txt
+[39] /home/<user>/v212_eval/power/run_post_meas_v214_s63eco/summary.md
+[40] /home/<user>/v212_eval/pnr/run_pv_drc_v214_s63eco/result.sum
+[41] /home/<user>/v212_eval/pnr/run_pv_ant_v214_s63eco/result.sum
+[42] /home/<user>/v212_eval/pnr/run_pv_lvs_v214_s63eco/soc_top.lvsrpt.cls
+[43] /home/<user>/v212_eval/syn/v214_s63eco/lec_result
+[44] /home/<user>/v212_eval/syn/v214_s63eco/gls_sdf_max_all/summary.txt
+[45] /home/<user>/v212_eval/syn/v214_s63eco/gls_sdf_min/summary.txt
+[46] /home/<user>/v212_eval/power/run_ir_s63eco_act0.1/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.layerbased_ir.rpt
+[47] /home/<user>/v212_eval/pnr/fix_s63eco2/chosen_period
+[48] /home/<user>/v212_eval/sta/out_s63eco2_p6p667_base/summary.txt
+[49] /home/<user>/v212_eval/sta/out_s63eco2_p6p667_base/analysis_summary.rpt
+[50] /home/<user>/v212_eval/sta/out_s63eco2_p6p667_base/violators.rpt
+[51] /home/<user>/v212_eval/pnr/out_soc_v214_s63eco2/reports/postroute_setup/soc_top_postRoute.tran.gz
+[52] /home/<user>/n36/area_1712/area_s63eco2.txt
+[53] /home/<user>/v212_eval/power/run_post_meas_v214_s63eco2/steps.txt
+[54] /home/<user>/v212_eval/power/run_post_meas_v214_s63eco2/summary.md
+[55] /home/<user>/v212_eval/pnr/run_pv_drc_v214_s63eco2/result.sum
+[56] /home/<user>/v212_eval/pnr/run_pv_ant_v214_s63eco2/result.sum
+[57] /home/<user>/v212_eval/pnr/run_pv_lvs_v214_s63eco2/soc_top.lvsrpt.cls
+[58] /home/<user>/v212_eval/syn/v214_s63eco2/lec_result
+[59] /home/<user>/v212_eval/syn/v214_s63eco2/gls_sdf_max_all/summary.txt
+[60] /home/<user>/v212_eval/syn/v214_s63eco2/gls_sdf_min/summary.txt
+[61] /home/<user>/v212_eval/power/run_ir_s63eco2_act0.1/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.layerbased_ir.rpt
+[62] /home/<user>/v212_eval/pnr/fix_s63eco3/chosen_period
+[63] /home/<user>/v212_eval/sta/out_s63eco3_p6p667_base/summary.txt
+[64] /home/<user>/v212_eval/sta/out_s63eco3_p6p667_base/analysis_summary.rpt
+[65] /home/<user>/v212_eval/sta/out_s63eco3_p6p667_base/violators.rpt
+[66] /home/<user>/v212_eval/pnr/out_soc_v214_s63eco3/reports/postroute_setup/soc_top_postRoute.tran.gz
+[67] /home/<user>/n36/area_1712/area_s63eco3.txt
+[68] /home/<user>/v212_eval/power/run_post_meas_v214_s63eco3/steps.txt
+[69] /home/<user>/v212_eval/power/run_post_meas_v214_s63eco3/summary.md
+[70] /home/<user>/v212_eval/pnr/run_pv_drc_v214_s63eco3/result.sum
+[71] /home/<user>/v212_eval/pnr/run_pv_ant_v214_s63eco3/result.sum
+[72] /home/<user>/v212_eval/pnr/run_pv_lvs_v214_s63eco3/soc_top.lvsrpt.cls
+[73] /home/<user>/v212_eval/syn/v214_s63eco3/lec_result
+[74] /home/<user>/v212_eval/syn/v214_s63eco3/gls_sdf_max_all/summary.txt
+[75] /home/<user>/v212_eval/syn/v214_s63eco3/gls_sdf_min/summary.txt
+[76] /home/<user>/v212_eval/power/run_ir_act0.1_v214_s63eco3/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.layerbased_ir.rpt
+[77] /home/<user>/v212_eval/power/run_ir_dyn_act0.1_v214_s63eco3/reports/rail/VDD_25C_dynamic_1/Reports/VDD/VDD.layerbased_ir.rpt
+[78] /home/<user>/v214_s63/sta/soc_6.667.sdc
+[79] /home/<user>/v214_s63/sta/out_s63/summary.txt
+[80] /home/<user>/v214_s63/sta/out_s63/analysis_summary.rpt
+[81] /home/<user>/v214_s63/sta/out_s63/violators.rpt
+[82] /home/<user>/v214_s63/pnr/out_soc_v214_s63/reports/postroute_setup/soc_top_postRoute.tran.gz
+[83] /home/<user>/n36/area_1712/area_s63.txt
+[84] /home/<user>/v212_eval/pnr/fix_opt52p/sdc/soc_6.667.sdc
+[85] /home/<user>/v212_eval/sta/out_opt52p_src/summary.txt
+[86] /home/<user>/v212_eval/sta/out_opt52p_src/analysis_summary.rpt
+[87] /home/<user>/v212_eval/sta/out_opt52p_src/violators.rpt
+[88] /home/<user>/v212_eval/pnr/out_soc_v214_opt52/reports/postroute_setup/soc_top_postRoute.tran.gz
+[89] /home/<user>/n36/area_1712/area_opt52.txt
+[90] /home/<user>/v212_eval/power/run_post_meas_v214_opt52/steps.txt
+[91] /home/<user>/v212_eval/power/run_post_meas_v214_opt52/summary.md
+[92] /home/<user>/v212_eval/pnr/run_pv_drc_v214_opt52/result.sum
+[93] /home/<user>/v212_eval/pnr/run_pv_ant_v214_opt52/result.sum
+[94] /home/<user>/v212_eval/pnr/run_pv_lvs_v214_opt52/soc_top.lvsrpt.cls
+[95] /home/<user>/v212_eval/syn/v214_opt52/lec_g2g/lec.txt
+[96] /home/<user>/v212_eval/syn/v214_opt52/gls_sdf_max_all/summary.txt
+[97] /home/<user>/v212_eval/syn/v214_opt52/gls_sdf_min/summary.txt
+[98] /home/<user>/v212_eval/power/run_ir_act0.1_v214_opt52/reports/rail/VDD_25C_avg_1/Reports/VDD/VDD.layerbased_ir.rpt
+[99] /home/<user>/v212_eval/power/run_ir_dyn_act0.1_v214_opt52/reports/rail/VDD_25C_dynamic_1/Reports/VDD/VDD.layerbased_ir.rpt

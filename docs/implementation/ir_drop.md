@@ -234,3 +234,23 @@ Note on the rail directory when re-running in the same clone: `power/run_ir*.sh`
 - Reports and drop distribution maps are stored in `appendix/ir_drop_v2_12/` (`act0.1/`, `act0.5/`, `dyn_act0.1/`, `dyn_act0.5/`).
 
 Conclusion: static and vectorless dynamic IR on the final V2 layout `_v2_12` are both met with 0 violations.
+
+## 12. Static and dynamic IR on the submitted layout `s63eco3` (17 Dec)
+
+Database of the submitted layout `s63eco3` (frozen RTL `31de447`, netlist synthesized at 6.3 ns, 6.667 ns, 1 core, 8 macros, die 450 × 450.68 µm), read only. Same scripts and the same 12 assumed supply points as section 11, 0.9 V, threshold 45 mV (5% of VDD). VSS was analyzed for the first time on this layout.
+
+| Item | A (activity 0.1) | B (activity 0.5) | `_v2_12` A / B (section 11) |
+| --- | ---: | ---: | ---: |
+| Max static IR on VDD (Metal1) | **1.07 mV** | 3.27 mV | 1.47 / 3.01 mV |
+| Static IR on VDD, Metal8 | 0.102 mV | 0.281 mV | 0.133 / 0.323 mV |
+| Max dynamic IR on VDD (Metal1) | **18.9 mV** | 21.3 mV | 17.9 / 20.4 mV |
+| Min VDD (dynamic IR) | 0.881 V | 0.879 V | 0.882 / 0.880 V |
+| Max static IR on VSS (Metal1) | **1.12 mV** | not run | |
+| Max dynamic IR on VSS (Metal1) | **12.4 mV** | not run | |
+| Violations | **0** | **0** | 0 / 0 |
+
+- Static load current in A is 1.505 mA (`Total Static Current Loaded`).
+- The worst dynamic window on VDD in A is step 265 (13.250 ns).
+- The largest drop (21.3 mV in B) is 47% of the threshold, so both rails meet the 45 mV limit with a wide margin.
+- Reports are in `appendix/signoff_s63eco3/ir/`. The drop distribution maps of this layout were not copied from the server.
+

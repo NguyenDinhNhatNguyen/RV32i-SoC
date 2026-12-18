@@ -20,6 +20,7 @@ Specifications first, then design notes, implementation results, verification an
 | --- | --- |
 | [core_decisions.md](design/core_decisions.md) | Core design decision log |
 | [bus_and_memory.md](design/bus_and_memory.md) | System bus, SRAM wrapper, boot ROM |
+| [timing_bus.md](timing_bus.md) | System bus timing diagrams: SRAM read and write, SB and SH, APB wait state, error, fetch stall |
 | [soc_top_integration.md](design/soc_top_integration.md) | `soc_top` wiring, reset synchroniser, DMA, SDC |
 | [boot_rom_and_loader.md](design/boot_rom_and_loader.md) | UART bootloader in the boot ROM: strap pin, protocol, loading and tests |
 | [sram_macro_flow.md](design/sram_macro_flow.md) | SRAM macro through each flow step |
@@ -34,6 +35,8 @@ Specifications first, then design notes, implementation results, verification an
 | --- | --- |
 | [flow_guide.md](implementation/flow_guide.md) | Running the Cadence flow on the server, acceptance criteria, common errors |
 | [core_synthesis.md](implementation/core_synthesis.md) | Genus, Conformal and GLS for `rv32_core`, clock period sweep for F_max |
+| [timing_core.md](timing_core.md) | Home timing of `rv32_core` with Yosys and OpenSTA on Nangate45: D-cycle sweep, rejected optimisations, clock gating |
+| [yosys_compare.md](yosys_compare.md) | Yosys area of `rv32_core` against PicoRV32 |
 | [timing_results.md](implementation/timing_results.md) | Tempus results of every `soc_top` run |
 | [place_and_route.md](implementation/place_and_route.md) | Innovus runs of `soc_top`: core size comparison, final checks, GDS |
 | [ir_drop.md](implementation/ir_drop.md) | IR drop with Voltus: method, results, 45 mV limit |
@@ -56,6 +59,7 @@ Specifications first, then design notes, implementation results, verification an
 | File | Content |
 | --- | --- |
 | [benchmarks.md](evaluation/benchmarks.md) | Dhrystone and CoreMark on the core and on `soc_top`, accelerator speedup |
+| [v2_cpi_estimate.md](v2_cpi_estimate.md) | CPI estimate of a 5-stage core from 3-stage traces (`scripts/cpi5_estimate.py`) |
 | [core_comparison.md](evaluation/core_comparison.md) | Comparison with PicoRV32, Ibex and SERV |
 | [ppa_results.md](evaluation/ppa_results.md) | Official PPA table of `soc_top` and `rv32_core` |
 | [evaluation.md](evaluation/evaluation.md) | Evaluation against the requirements, limits and future work |

@@ -1,0 +1,32 @@
+170c170
+< if [ -z "$SDF" ]; then mode="zero delay, clock $((HALF * 2)) ns"; else mode="SDF $SDF ($SDF_MTM), clock $((HALF * 2)) ns, timing checks on"; fi
+---
+> if [ -z "$SDF" ]; then mode="zero delay, clock (2*$HALF) ns"; else mode="SDF $SDF ($SDF_MTM), clock (2*$HALF) ns, timing checks on"; fi
+== 17/12 16:54:36 start s63eco3, HALF=3.333 ns (clock 6.666 ns), lib /home/eda/cadence/STRATUS2401/share/stratus/techlibs/GPDK045/gsclib045_svt/verilog/slow_vdd1v0_basicCells.v, disk 61%
+== 17/12 17:03:24 gls gls_150_part1 rc 0: gls-soc: 28 passed, 0 failed
+== 17/12 17:05:22 gls gls_150_part2 rc 0: gls-soc: 27 passed, 0 failed
+== 17/12 17:08:55 gls gls_150_accel_bench_rv32im rc 0: gls-soc: 1 passed, 0 failed
+== 17/12 17:17:32 gls gls_150_dhrystone_rv32im rc 0: gls-soc: 1 passed, 0 failed
+== 17/12 17:19:17 gls gls_150_part0 rc 0: gls-soc: 27 passed, 0 failed
+== 17/12 18:08:33 gls gls_150_coremark_rv32im rc 0: gls-soc: 1 passed, 0 failed
+coremark_rv32im: cycles 1040708
+dhrystone_rv32im: cycles 378276
+accel_bench_rv32im: cycles 186673
+== 17/12 18:08:33 power, PERIOD=6.666
+== 17/12 18:09:47 power rc 0
+PP: OK   create_clock -name clk -period 6.666 -waveform {0 3.333} 0x1
+# Power soc_top after layout (PWR-02)
+
+Layout /home/<user>/v212_eval/pnr/run_soc_v214_s63eco3/DBS/route.enc.dat, Innovus, slow corner, activity window clock 6.666 ns. Power in mW, energy in uJ.
+
+| Case | Cycles | Leakage | Internal | Switching | Total | Energy |
+|------|-------:|--------:|---------:|----------:|------:|-------:|
+| `coremark_rv32im` | 1040708 | 0.02041182 | 1.00830413 | 1.06836307 | 2.09707902 | 14.5482 |
+| `dhrystone_rv32im` | 378276 | 0.02092487 | 0.90335489 | 0.93114639 | 1.85542615 | 4.6786 |
+| `accel_bench_rv32im` | 186673 | 0.02006600 | 0.99221103 | 1.02597344 | 2.03825047 | 2.5363 |
+coremark_rv32im 2.097 mW, 15.77 pJ/instr (Energy col 15.77)
+dhrystone_rv32im 1.855 mW, 15.34 pJ/instr (Energy col 15.34)
+scaled from 10 ns (for comparison): CoreMark 2.097 mW 15.77 pJ, Dhrystone 1.856 mW 15.34 pJ
+== 17/12 18:09:47 POWER DONE (ok=1), waiting for the 82 tests
+== 17/12 18:09:47 GLS 150 MHz max, 82 tests: 82 passed, 0 failed
+== 17/12 18:09:47 P150B END

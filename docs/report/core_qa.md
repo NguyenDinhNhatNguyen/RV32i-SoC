@@ -96,7 +96,7 @@ Lặp ra mọi làn (`{4{rs2[7:0]}}`, `{2{rs2[15:0]}}`) thay vì dịch. Làn đ
 ## Kiểm chứng
 
 **27. Kiểm chứng core gồm những gì?**
-Unit test 9/9, test assembly 112/112 (7 bài × 4 cấu hình × 4 chế độ), riscv-tests 472/472 lần chạy, riscv-arch-test so với Spike 55/55 và 63/63, cộng cấy lỗi để kiểm độ nhạy (D-033, `docs/verification/regression.md`, `docs/verification/riscof.md`).
+Unit test 9/9, test assembly 112/112 (7 bài × 4 cấu hình × 4 chế độ), riscv-tests 472/472 lần chạy, riscv-arch-test so với Spike 55/55 và 63/63, cộng cấy lỗi để kiểm độ nhạy (D-033, `docs/verification/regression.md`, `docs/verification/riscof.md`). Đó là số V1. Ở V2, riscv-tests chạy 4 cấu hình lõi nên lên 944/944, `fw-core` 192/192, `make regress` 17 target pass (`docs/report/core.md` mục X.11).
 
 **28. Chế độ stall ngẫu nhiên để làm gì?**
 Ba bộ tham số (stall1..3) cho bus từ chối lấy lệnh, `d_req_ready=0` và trễ phản hồi ngẫu nhiên. Lỗi thanh ghi giữ lệnh và chuyển hướng khi đang dừng chỉ lộ ở chế độ này, không lộ ở chế độ nominal (D-019, `Makefile` `CORE_PLUS_stall*`).

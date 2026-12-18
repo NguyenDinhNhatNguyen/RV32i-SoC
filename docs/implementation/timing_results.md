@@ -522,3 +522,23 @@ Six layouts from the same RTL `31de447`, core 450 × 450 µm, Genus and PnR at t
 - `summary.txt` of `p52` lists setup -0.537 because it takes only the `clk` group. The real WNS is -0.538 at the `E` pin of an ICG.
 - Genus reports WNS 0 in all six versions, and after layout 0.5 to 1.9 ns is lost. The two 5.2 ns versions are faster than every 4.6 to 5.0 ns version, so forcing a shorter Genus period does not help.
 - The 14 Dec V2 layout is kept. The comparison of area, EPI and EDP is in `docs/evaluation/ppa_results.md` section 10.2.
+
+### 10.10 Tempus after the submitted layout `s63eco3` (17 Dec)
+
+Same RTL `31de447`. The netlist was synthesised again at 6.3 ns, then placed and routed at 6.667 ns, followed by ECO rounds for antenna, `max_tran` and hold. Tempus 4 views, `soc.sdc` with `SOC_PERIOD 6.667` and the `base` uncertainty (setup 0.150 ns, hold 0.080 ns). Reports in `appendix/signoff_s63eco3/sta_p6p667/base/`, LEC reports in `appendix/signoff_s63eco3/lec_rtl/`. The SDC used on the server is `soc.sdc` with only `SOC_PERIOD` changed.
+
+| Check | Result |
+| --- | --- |
+| Setup WNS, `av_setup` | **+0.022** (TNS 0, 4523 of 4558 endpoints met, 35 untested) |
+| Hold WNS, `av_hold` | **+0.019** (TNS 0) |
+| Recovery / removal | +4.776 / +0.032 (4060 of 4062 met, 2 untested) |
+| Clock gating setup / hold | 142 ICGs, 0 violations |
+| `max_tran` (Innovus and Tempus) | 0 |
+| Clock skew, slow / fast corner | 0.175 / 0.058 |
+
+- **Signoff frequency is 150 MHz (6.667 ns).** This is the submitted layout and it replaces the 147 MHz signoff of section 10.8.
+- The worst setup path runs from `u_accel` `state_reg[1]` to `c_out_reg[19]` of a PE. The worst hold path is a self-loop on `abuf_reg[61]` in the accelerator wrapper.
+- The setup margin is the same as section 10.8 (22 ps), and hold improves from 12 to 19 ps.
+- Innovus reports setup -0.045 ns after route at the same period. Signoff uses Tempus on the extracted SPEF, which gives +0.022 ns. The Innovus number is the PnR estimate and is not used for signoff.
+- LEC RTL against the layout netlist: 4170 Equivalent, 0 Non-equivalent, 115 Abort. The abort points are 69 in `u_muldiv` and 46 in `u_apb` (`psel` 11, `rsp_rdata` 32, `st`, `rsp_err`, `rsp_valid` 1 each).
+- Still missing: the Genus report of the 6.3 ns netlist and the Tempus run with the `unc` uncertainty for this layout.

@@ -1,0 +1,1 @@
+PASS (0 ANTENNA cells in the revised netlist)

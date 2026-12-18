@@ -143,7 +143,7 @@ python3 scripts/ppa_table.py \
 | EPI | `--cpi`: the CoreMark CPI of `tb_core` with ENABLE_M=1 and an 8-entry BTB is 1.072 (`make bench-core`, `docs/evaluation/benchmarks.md`) |
 | F_max | `syn/out_core_sweep/summary.md`, not the estimate at 20 ns |
 
-The resulting table is pasted into the official-numbers section of `docs/report/core.md` (the [TBD GENUS] cells).
+The resulting table is pasted into the official-numbers table of `docs/report/core.md` section X.9.
 
 ## 5. Files
 

@@ -1,6 +1,6 @@
 # New V2 address map and registers
 
-Draft of 30 Nov. Sections 5 and 6 were frozen on 01 Dec (memory, IMEM1, Timer of core 2, macro names). RTL for the blocks still marked **TBD** is not written until they are frozen. The V1 version is kept unchanged in `soc_spec.md`. Levels S1, S2, S3 are the V2 feature tiers.
+Drafted on 30 Nov. Sections 5 and 6 were frozen on 01 Dec (memory, IMEM1, Timer of core 2, macro names). Every block was frozen with the V2 RTL at `31de447` (08 Dec), and no item is still **TBD**. The V1 version is kept unchanged in `soc_spec.md`. Levels S1, S2, S3 are the V2 feature tiers.
 
 ## 1. New APB slots
 

@@ -2,7 +2,7 @@
 
 Written on 16 Dec. This table converts the project results into four metrics: MIPS, MIPS/mm², MIPS/mW and pJ/instruction, and places them next to PicoRV32 and Ibex. The kGE area and CoreMark/MHz of the two reference cores are taken from `docs/evaluation/core_comparison.md`. Every project number comes from reports already in `appendix/`, with no tool re-run.
 
-**[TBD: final version]** The V2 column uses the V2 ECO layout (14 Dec). If the submitted layout changes, replace this column according to `docs/report/soc.md` section Y.14.6.
+The final column uses the submitted layout `s63eco3` (17 Dec, `docs/evaluation/ppa_results.md` section 0).
 
 ## 1. Method
 

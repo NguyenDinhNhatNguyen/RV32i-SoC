@@ -259,6 +259,19 @@ The script confirms 8 `sram_2k_macro` macros on both sides, only `sram_2k_macro`
 
 The 142 DLAT on each side match `icg=142` of the V2 netlist. The 70 DFF only in golden are `unreachable` flops with no path to an output, similar to LEC-03 and LEC-05. Reports are in `appendix/lec_soc/g2g_v2_12/`.
 
+### Submitted layout `s63eco3` (17 Dec)
+
+The submitted netlist was synthesized again at 6.3 ns on the frozen commit `31de447` (1 core, 8 macros), then placed, routed and fixed with ECO rounds at 6.667 ns. Reports are in `appendix/signoff_s63eco3/lec_g2g/` and `appendix/signoff_s63eco3/lec_rtl/`.
+
+| Pair | Equivalent | Non-equivalent | Abort | Result |
+| --- | --- | --- | --- | --- |
+| Genus netlist vs layout netlist | 4285 (71 PO, 4206 DFF, 8 BBOX) | 0 | 0 | `PASS`, 0 ANTENNA cells in the revised netlist |
+| RTL vs layout netlist | 4170 (71 PO, 4091 DFF, 8 BBOX) | 0 | 115 | `ABORT` |
+
+- The 115 Abort points are all DFFs: 69 in the multiplier and divider `u_core/g_md.u_muldiv` and 46 in `u_apb` (`psel_reg` 11, `rsp_rdata_reg` 32, `st_reg`, `rsp_err_reg`, `rsp_valid_reg` 1 each). They are the same groups as V1 (section 4, 44 points in `u_apb`). `psel_reg` grows from 9 to 11 bits because V2 has more APB slots.
+- The cause is the missing Conformal Ultra license, as in V1. The stand-alone LEC of `apb_bridge` (section 5) has 0 Abort, and GLS with SDF passes 82/82 at both corners (`docs/implementation/gate_level_simulation.md` section 10.3).
+- A second run with `analyze abort -compare` and a third run with complete effort on 16 threads were started on 17 Dec. Their results were not available when this section was written.
+
 ## 5. Stand-alone LEC of the `apb_bridge` block (14 Nov)
 
 Run to check the 44 Aborts of `u_apb` in section 4. It uses `lec/apb_bridge_rtl2gate.do.in` (template) and `lec/run_lec_apb_bridge.sh`, with the same commands as `lec/core_rtl2gate.do`, and the block netlist `syn/out_blocks/apb_bridge/apb_bridge_netlist.v` (synthesized 30 Oct). Results are in `syn/out_apb_bridge_lec/reports/`.

@@ -1,0 +1,285 @@
+fix_eco9 s63 -> s63eco3, 17/12 15:09:19, commit 1ef79b1
+step eco: OK, 4 min
+step pv: OK, 17 min
+step sta: OK, 6 min
+step signoff: OK, 2 min
+step gls: OK, 139 min
+Sign-off: sạch (6.667 ns)
+chosen period: 6.667 ns
+Innovus: FINAL setup=-0.045 hold=0.017 removal=0.031 max_tran=0 placement=0 diode_cells=0 
+max_tran: Innovus 0 net(s), Tempus 0 at 6.667 ns
+WARNING: setup -0.045 is negative at 6.667 ns
+Connectivity at the end: 0 dangling wire(s) (IMPVFC-94), 0 other problem(s)
+Round 1: undone step drv1: setup 0.250 -> 0.099 (hold 0.011, max_tran 24), back to the database before it
+Round 1: undone step opt1: setup 0.250 -> -0.043 (hold 0.017, max_tran 26), back to the database before it
+Round 1: resize g175089: AOI221X2 has no legal place, back to AOI221X1
+Round 1: tranfix1 n_2951: BUFX20 FE_ECOC0_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX20 FE_ECOC1_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX12 FE_ECOC2_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX12 FE_ECOC3_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX8 FE_ECOC4_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX8 FE_ECOC5_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX4 FE_ECOC6_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX4 FE_ECOC7_n_2951 has no legal place, taken out
+Round 1: resize g175655: MX2X2 has no legal place, back to MX2X1
+Round 1: tranfix1 n_2624: BUFX20 FE_ECOC8_n_2624 has no legal place, taken out
+Round 1: tranfix1 n_2624: BUFX20 FE_ECOC9_n_2624 has no legal place, taken out
+Round 1: tranfix1 n_2624: BUFX12 FE_ECOC10_n_2624 has no legal place, taken out
+Round 1: tranfix1 n_2624: BUFX12 FE_ECOC11_n_2624 has no legal place, taken out
+Round 1: tranfix1 n_2624: BUFX8 FE_ECOC12_n_2624 has no legal place, taken out
+Round 1: tranfix1 n_2624: BUFX8 FE_ECOC13_n_2624 has no legal place, taken out
+Round 1: tranfix1 n_2624: BUFX4 FE_ECOC14_n_2624 has no legal place, taken out
+Round 1: tranfix1 n_2624: BUFX4 FE_ECOC15_n_2624 has no legal place, taken out
+Round 1: resize FE_OFC6454_u_imem_u_sram_n_77: CLKBUFX20 has no legal place, back to CLKBUFX16
+Round 1: tranfix1 FE_OFN5357_u_imem_u_sram_n_77: BUFX20 FE_ECOC16_FE_OFN5357_u_imem_u_sram_n_77 has no legal place, taken out
+Round 1: tranfix1 FE_OFN5357_u_imem_u_sram_n_77: BUFX12 FE_ECOC17_FE_OFN5357_u_imem_u_sram_n_77 has no legal place, taken out
+Round 1: tranfix1 FE_OFN5357_u_imem_u_sram_n_77: BUFX8 FE_ECOC18_FE_OFN5357_u_imem_u_sram_n_77 has no legal place, taken out
+Round 1: tranfix1 FE_OFN5357_u_imem_u_sram_n_77: BUFX4 FE_ECOC19_FE_OFN5357_u_imem_u_sram_n_77 has no legal place, taken out
+Round 1: resize FE_OFC1245_n_199: CLKINVX6 has no legal place, back to CLKINVX4
+Round 1: tranfix1 FE_OFN1245_n_199: BUFX20 FE_ECOC20_FE_OFN1245_n_199 has no legal place, taken out
+Round 1: tranfix1 FE_OFN1245_n_199: BUFX12 FE_ECOC21_FE_OFN1245_n_199 has no legal place, taken out
+Round 1: tranfix1 FE_OFN1245_n_199: BUFX8 FE_ECOC22_FE_OFN1245_n_199 has no legal place, taken out
+Round 1: tranfix1 FE_OFN1245_n_199: BUFX4 FE_ECOC23_FE_OFN1245_n_199 has no legal place, taken out
+Round 1: resize g175970: AO21X2 has no legal place, back to AO21X1
+Round 1: tranfix1 n_2326: BUFX20 FE_ECOC24_n_2326 has no legal place, taken out
+Round 1: tranfix1 n_2326: BUFX20 FE_ECOC25_n_2326 has no legal place, taken out
+Round 1: tranfix1 n_2326: BUFX12 FE_ECOC26_n_2326 has no legal place, taken out
+Round 1: tranfix1 n_2326: BUFX12 FE_ECOC27_n_2326 has no legal place, taken out
+Round 1: tranfix1 n_2326: BUFX8 FE_ECOC28_n_2326 has no legal place, taken out
+Round 1: tranfix1 n_2326: BUFX8 FE_ECOC29_n_2326 has no legal place, taken out
+Round 1: tranfix1 n_2326: BUFX4 FE_ECOC30_n_2326 has no legal place, taken out
+Round 1: tranfix1 n_2326: BUFX4 FE_ECOC31_n_2326 has no legal place, taken out
+Round 1: resize FE_OFC10794_n_4292: BUFX4 has no legal place, back to BUFX3
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX20 FE_ECOC32_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX20 FE_ECOC33_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX12 FE_ECOC34_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX12 FE_ECOC35_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX8 FE_ECOC36_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX8 FE_ECOC37_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX4 FE_ECOC38_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: tranfix1 FE_OFN12708_n_4292: BUFX4 FE_ECOC39_FE_OFN12708_n_4292 has no legal place, taken out
+Round 1: resize FE_OFC13961_n_4225: BUFX4 has no legal place, back to BUFX3
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX20 FE_ECOC40_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX20 FE_ECOC41_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX12 FE_ECOC42_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX12 FE_ECOC43_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX8 FE_ECOC44_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX8 FE_ECOC45_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX4 FE_ECOC46_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14267_n_4225: BUFX4 FE_ECOC47_FE_OFN14267_n_4225 has no legal place, taken out
+Round 1: resize FE_OFC13353_n_4200: BUFX4 has no legal place, back to BUFX3
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX20 FE_ECOC48_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX20 FE_ECOC49_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX12 FE_ECOC50_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX12 FE_ECOC51_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX8 FE_ECOC52_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX8 FE_ECOC53_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX4 FE_ECOC54_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: tranfix1 FE_OFN14000_n_4200: BUFX4 FE_ECOC55_FE_OFN14000_n_4200 has no legal place, taken out
+Round 1: resize g173473: AOI221X2 has no legal place, back to AOI221X1
+Round 1: tranfix1 n_4178: BUFX20 FE_ECOC56_n_4178 has no legal place, taken out
+Round 1: tranfix1 n_4178: BUFX20 FE_ECOC57_n_4178 has no legal place, taken out
+Round 1: tranfix1 n_4178: BUFX12 FE_ECOC58_n_4178 has no legal place, taken out
+Round 1: tranfix1 n_4178: BUFX12 FE_ECOC59_n_4178 has no legal place, taken out
+Round 1: tranfix1 n_4178: BUFX8 FE_ECOC60_n_4178 has no legal place, taken out
+Round 1: tranfix1 n_4178: BUFX8 FE_ECOC61_n_4178 has no legal place, taken out
+Round 1: tranfix1 n_4178: BUFX4 FE_ECOC62_n_4178 has no legal place, taken out
+Round 1: tranfix1 n_4178: BUFX4 FE_ECOC63_n_4178 has no legal place, taken out
+Round 1: undone step tranfix1: setup 0.250 -> 0.117 (hold 0.009, max_tran 26), back to the database before it
+Round 1: buffer, antenna u_dmem_u_arr_n_11: BUFX20 FE_ECOC0_u_dmem_u_arr_n_11 with -relativeDistToSink 0.35, now at {154.0 127.0}
+Round 1: buffer, antenna u_imem_u_sram_u_arr_n_31: BUFX20 FE_ECOC1_u_imem_u_sram_u_arr_n_31 with -relativeDistToSink 0.50, now at {132.8 322.0}
+Round 1: buffer, antenna u_dmem_u_arr_n_87: BUFX20 FE_ECOC2_u_dmem_u_arr_n_87 with -relativeDistToSink 0.50, now at {147.6 127.0}
+Round 1: buffer, antenna u_dmem_u_arr_n_107: BUFX20 FE_ECOC3_u_dmem_u_arr_n_107 with -relativeDistToSink 0.50, now at {147.4 127.0}
+Round 1: buffer, antenna u_dmem_u_arr_g_multi.q_all[32]: BUFX20 FE_ECOC4_u_dmem_u_arr_g_multi_q_all_32 with -relativeDistToSink 0.50, now at {197.4 137.3}
+Round 1: buffer, antenna FE_OFN14267_n_4225: BUFX20 FE_ECOC5_FE_OFN14267_n_4225 with -relativeDistToSink 0.50, now at {432.6 231.3}
+Round 1: buffer, antenna FE_OFN14000_n_4200: BUFX20 FE_ECOC6_FE_OFN14000_n_4200 with -relativeDistToSink 0.50, now at {432.6 245.0}
+Round 1: buffer, antenna FE_OFN12503_n: BUFX20 FE_ECOC7_FE_OFN12503_n with -relativeDistToSink 0.50, now at {432.6 139.0}
+Round 1: buffer, antenna FE_OFN12708_n_4292: BUFX20 FE_ECOC8_FE_OFN12708_n_4292 with -relativeDistToSink 0.50, now at {432.6 233.0}
+Round 1: buffer, antenna FE_OFN14365_n_4251: BUFX20 FE_ECOC9_FE_OFN14365_n_4251 with -relativeDistToSink 0.50, now at {385.0 243.3}
+Round 1: resize inc_u_timer_add_77_52_g535: NAND4X2 has no legal place, back to NAND4X1
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX20 FE_ECOC15591_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX20 FE_ECOC15592_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX12 FE_ECOC15593_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX12 FE_ECOC15594_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX8 FE_ECOC15595_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX8 FE_ECOC15596_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX4 FE_ECOC15597_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix1 inc_u_timer_add_77_52_n_6: BUFX4 FE_ECOC15598_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: resize g173369: NAND4BX2 has no legal place, back to NAND4BX1
+Round 1: tranfix1 n_4281: BUFX20 FE_ECOC15599_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_4281: BUFX20 FE_ECOC15600_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_4281: BUFX12 FE_ECOC15601_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_4281: BUFX12 FE_ECOC15602_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_4281: BUFX8 FE_ECOC15603_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_4281: BUFX8 FE_ECOC15604_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_4281: BUFX4 FE_ECOC15605_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_4281: BUFX4 FE_ECOC15606_n_4281 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX20 FE_ECOC15607_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX20 FE_ECOC15608_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX12 FE_ECOC15609_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX12 FE_ECOC15610_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX8 FE_ECOC15611_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX8 FE_ECOC15612_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX4 FE_ECOC15613_n_2951 has no legal place, taken out
+Round 1: tranfix1 n_2951: BUFX4 FE_ECOC15614_n_2951 has no legal place, taken out
+Round 1: resize u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_g2909: NAND2X2 has no legal place, back to NAND2X1
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX20 FE_ECOC15615_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX20 FE_ECOC15616_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX12 FE_ECOC15617_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX12 FE_ECOC15618_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX8 FE_ECOC15619_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX8 FE_ECOC15620_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX4 FE_ECOC15621_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix1 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX4 FE_ECOC15622_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: resize g173487: NAND4X2 has no legal place, back to NAND4X1
+Round 1: tranfix1 n_4171: BUFX20 FE_ECOC15623_n_4171 has no legal place, taken out
+Round 1: tranfix1 n_4171: BUFX20 FE_ECOC15624_n_4171 has no legal place, taken out
+Round 1: tranfix1 n_4171: BUFX12 FE_ECOC15625_n_4171 has no legal place, taken out
+Round 1: tranfix1 n_4171: BUFX12 FE_ECOC15626_n_4171 has no legal place, taken out
+Round 1: tranfix1 n_4171: BUFX8 FE_ECOC15627_n_4171 has no legal place, taken out
+Round 1: tranfix1 n_4171: BUFX8 FE_ECOC15628_n_4171 has no legal place, taken out
+Round 1: tranfix1 n_4171: BUFX4 FE_ECOC15629_n_4171 has no legal place, taken out
+Round 1: tranfix1 n_4171: BUFX4 FE_ECOC15630_n_4171 has no legal place, taken out
+Round 1: resize g174145: AOI32X2 has no legal place, back to AOI32X1
+Round 1: tranfix1 n_3524: BUFX20 FE_ECOC15631_n_3524 has no legal place, taken out
+Round 1: tranfix1 n_3524: BUFX20 FE_ECOC15632_n_3524 has no legal place, taken out
+Round 1: tranfix1 n_3524: BUFX12 FE_ECOC15633_n_3524 has no legal place, taken out
+Round 1: tranfix1 n_3524: BUFX12 FE_ECOC15634_n_3524 has no legal place, taken out
+Round 1: tranfix1 n_3524: BUFX8 FE_ECOC15635_n_3524 has no legal place, taken out
+Round 1: tranfix1 n_3524: BUFX8 FE_ECOC15636_n_3524 has no legal place, taken out
+Round 1: tranfix1 n_3524: BUFX4 FE_ECOC15637_n_3524 has no legal place, taken out
+Round 1: tranfix1 n_3524: BUFX4 FE_ECOC15638_n_3524 has no legal place, taken out
+Round 1: resize g173512: NAND4X1 has no legal place, back to NAND4XL
+Round 1: tranfix1 n_4146: BUFX20 FE_ECOC15639_n_4146 has no legal place, taken out
+Round 1: tranfix1 n_4146: BUFX20 FE_ECOC15640_n_4146 has no legal place, taken out
+Round 1: tranfix1 n_4146: BUFX12 FE_ECOC15641_n_4146 has no legal place, taken out
+Round 1: tranfix1 n_4146: BUFX12 FE_ECOC15642_n_4146 has no legal place, taken out
+Round 1: tranfix1 n_4146: BUFX8 FE_ECOC15643_n_4146 has no legal place, taken out
+Round 1: tranfix1 n_4146: BUFX8 FE_ECOC15644_n_4146 has no legal place, taken out
+Round 1: tranfix1 n_4146: BUFX4 FE_ECOC15645_n_4146 has no legal place, taken out
+Round 1: tranfix1 n_4146: BUFX4 FE_ECOC15646_n_4146 has no legal place, taken out
+Round 1: resize g174225: NAND2X2 has no legal place, back to NAND2X1
+Round 1: tranfix1 n_3451: BUFX20 FE_ECOC15647_n_3451 has no legal place, taken out
+Round 1: tranfix1 n_3451: BUFX20 FE_ECOC15648_n_3451 has no legal place, taken out
+Round 1: tranfix1 n_3451: BUFX12 FE_ECOC15649_n_3451 has no legal place, taken out
+Round 1: tranfix1 n_3451: BUFX12 FE_ECOC15650_n_3451 has no legal place, taken out
+Round 1: tranfix1 n_3451: BUFX8 FE_ECOC15651_n_3451 has no legal place, taken out
+Round 1: tranfix1 n_3451: BUFX8 FE_ECOC15652_n_3451 has no legal place, taken out
+Round 1: tranfix1 n_3451: BUFX4 FE_ECOC15653_n_3451 has no legal place, taken out
+Round 1: tranfix1 n_3451: BUFX4 FE_ECOC15654_n_3451 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX20 FE_ECOC15655_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX20 FE_ECOC15656_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX12 FE_ECOC15657_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX12 FE_ECOC15658_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX8 FE_ECOC15659_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX8 FE_ECOC15660_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX4 FE_ECOC15661_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 inc_u_timer_add_77_52_n_6: BUFX4 FE_ECOC15662_inc_u_timer_add_77_52_n_6 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_abuf[23]: BUFX20 FE_ECOC15663_u_accel_u_wrap_abuf_23 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_abuf[23]: BUFX12 FE_ECOC15664_u_accel_u_wrap_abuf_23 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_abuf[23]: BUFX8 FE_ECOC15665_u_accel_u_wrap_abuf_23 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_abuf[23]: BUFX4 FE_ECOC15666_u_accel_u_wrap_abuf_23 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX20 FE_ECOC15667_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX20 FE_ECOC15668_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX12 FE_ECOC15669_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX12 FE_ECOC15670_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX8 FE_ECOC15671_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX8 FE_ECOC15672_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX4 FE_ECOC15673_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_4281: BUFX4 FE_ECOC15674_n_4281 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX20 FE_ECOC15675_n_2951 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX20 FE_ECOC15676_n_2951 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX12 FE_ECOC15677_n_2951 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX12 FE_ECOC15678_n_2951 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX8 FE_ECOC15679_n_2951 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX8 FE_ECOC15680_n_2951 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX4 FE_ECOC15681_n_2951 has no legal place, taken out
+Round 1: tranfix2 n_2951: BUFX4 FE_ECOC15682_n_2951 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX20 FE_ECOC15683_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX20 FE_ECOC15684_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX12 FE_ECOC15685_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX12 FE_ECOC15686_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX8 FE_ECOC15687_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX8 FE_ECOC15688_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX4 FE_ECOC15689_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: BUFX4 FE_ECOC15690_u_accel_u_wrap_u_core_ROW_2_COL_0_u_pe_mul_21_28_n_55 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX20 FE_ECOC15691_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX20 FE_ECOC15692_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX12 FE_ECOC15693_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX12 FE_ECOC15694_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX8 FE_ECOC15695_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX8 FE_ECOC15696_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX4 FE_ECOC15697_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_4171: BUFX4 FE_ECOC15698_n_4171 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX20 FE_ECOC15699_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX20 FE_ECOC15700_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX12 FE_ECOC15701_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX12 FE_ECOC15702_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX8 FE_ECOC15703_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX8 FE_ECOC15704_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX4 FE_ECOC15705_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_3524: BUFX4 FE_ECOC15706_n_3524 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX20 FE_ECOC15707_n_4146 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX20 FE_ECOC15708_n_4146 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX12 FE_ECOC15709_n_4146 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX12 FE_ECOC15710_n_4146 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX8 FE_ECOC15711_n_4146 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX8 FE_ECOC15712_n_4146 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX4 FE_ECOC15713_n_4146 has no legal place, taken out
+Round 1: tranfix2 n_4146: BUFX4 FE_ECOC15714_n_4146 has no legal place, taken out
+Round 1: max_tran, inc_u_timer_add_77_52_n_6: driver inc_u_timer_add_77_52_g535 NAND4X1 -> NAND4X2, transition 0.133r/0.500f -> 0.095r/0.328f, max_tran nets 8 -> 8, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: undone step drv_u_accel_u_wrap_abuf_23__DFFRHQX4: driver u_accel_u_wrap_abuf_reg[23] DFFRHQX2 -> DFFRHQX4: n_4146 got slower, now 0.083r/0.299f (hold 0.017, max_tran 8), back to the database before it
+Round 1: max_tran, inc_u_timer_add_77_52_n_6: driver inc_u_timer_add_77_52_g535 NAND4X2 -> NAND4X4, transition 0.095r/0.328f -> ok, max_tran nets 8 -> 8, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, n_4281: driver g173369 NAND4BX1 -> NAND4BX2, transition 0.091r/0.312f -> ok, max_tran nets 8 -> 7, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_n_55: driver u_accel_u_wrap_u_core_ROW[2].COL[0].u_pe_mul_21_28_g2909 NAND2X1 -> NAND2X2, transition 0.146r/0.294f -> ok, max_tran nets 7 -> 6, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, n_4171: driver g173487 NAND4X1 -> NAND4X2, transition 0.095r/0.291f -> ok, max_tran nets 6 -> 5, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, n_3524: driver g174145 AOI32X1 -> AOI32X2, transition 0.151r/0.286f -> ok, max_tran nets 5 -> 4, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, n_4146: driver g173512 NAND4XL -> NAND4X1, transition 0.080r/0.286f -> ok, max_tran nets 4 -> 3, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, n_4712: driver g150202 NAND3X1 -> NAND3X2, transition 0.104r/0.284f -> ok, max_tran nets 3 -> 2, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, not changed, u_accel_u_wrap_abuf[23]: 1 site(s) of padding in the block: no block
+Round 1: max_tran, not changed, u_accel_u_wrap_abuf[23]: 2 site(s) of padding in the block: no block
+Round 1: antenna net CTS_60: error on Metal3, estimate ratio 839 (Metal3 13.59 um2, gate 0.0162 um2 at RC_CG_HIER_INST41/RC_CGIC_INST/CK, TLATNTSCAX6), accepted below 442, 218.5 {Metal2 7, Metal3 92, Metal4 70, Metal5 50} {{u_accel_u_wrap_u_core_ROW[2].COL[3].u_pe/RC_CG_HIER_INST142/RC_CGIC_INST} RC_CG_HIER_INST110/RC_CGIC_INST RC_CG_HIER_INST73/RC_CGIC_INST RC_CG_HIER_INST70/RC_CGIC_INST RC_CG_HIER_INST68/RC_CGIC_INST RC_CG_HIER_INST65/RC_CGIC_INST RC_CG_HIER_INST41/RC_CGIC_INST}
+Round 1: antenna net gpio_oe[0]: error on Metal4, estimate ratio 778 (Metal4 12.61 um2, gate 0.0162 um2 at g173677/B0, AOI22XL), accepted below 442, 187.1 {Metal2 2, Metal3 27, Metal4 158} g173677
+Round 1: antenna, repaired, CTS_60: wires of normal width, estimate ratio 839 (Metal3 13.59 um2, gate 0.0162 um2 at RC_CG_HIER_INST41/RC_CGIC_INST/CK, TLATNTSCAX6) -> ratio 268 (Metal6 4.34 um2, gate 0.0162 um2 at RC_CG_HIER_INST110/RC_CGIC_INST/CK, TLATNTSCAX2), max_tran nets 2 -> 2, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: antenna, repaired, gpio_oe[0]: top layer Metal3, estimate ratio 778 (Metal4 12.61 um2, gate 0.0162 um2 at g173677/B0, AOI22XL) -> ratio 137 (Metal3 2.21 um2, gate 0.0162 um2 at g173677/B0, AOI22XL), max_tran nets 2 -> 2, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, u_accel_u_wrap_abuf[23]: driver u_accel_u_wrap_abuf_reg[23] DFFRHQX2 -> DFFRHQX4, transition 0.332r/0.388f -> ok, max_tran nets 2 -> 2, setup -0.051 -> -0.051, hold 0.017 -> 0.017
+Round 1: max_tran, n_2951: hold buffer FE_PHC15532_n_2951 CLKBUFX3 next to its driver g175089, transition 0.304r/0.296f -> ok, max_tran nets 2 -> 1, setup -0.051 -> -0.052, hold 0.017 -> 0.017
+Round 1: max_tran, n_3451: driver g174225 NAND2X1 -> NAND2X2, transition 0.145r/0.286f -> ok, max_tran nets 1 -> 0, setup -0.052 -> -0.052, hold 0.017 -> 0.017
+Round 2: Tempus net FE_PHN14854_g_dma_u_dma_buf_q_27: Tempus has 0.281 at FE_PHC14854_g_dma_u_dma_buf_q_27/Y (slack -0.001), driver FE_PHC14854_g_dma_u_dma_buf_q_27 (DLY1X1), 1 receiver(s)
+Round 2: max_tran, FE_PHN14854_g_dma_u_dma_buf_q_27: driver FE_PHC14854_g_dma_u_dma_buf_q_27 DLY1X1 -> DLY1X4, transition ok -> ok, max_tran nets 0 -> 0, setup -0.052 -> -0.045, hold 0.017 -> 0.017
+Round 1: slack through u_dmem_u_arr_n_11: before 0.280, after 0.180, buffer FE_ECOC0_u_dmem_u_arr_n_11 BUFX20, through it 0.180
+Round 1: slack through u_imem_u_sram_u_arr_n_31: before 0.289, after 0.069, buffer FE_ECOC1_u_imem_u_sram_u_arr_n_31 BUFX20, through it 0.069
+Round 1: slack through u_dmem_u_arr_n_87: before 0.354, after 0.186, buffer FE_ECOC2_u_dmem_u_arr_n_87 BUFX20, through it 0.186
+Round 1: slack through u_dmem_u_arr_n_107: before 0.329, after 0.218, buffer FE_ECOC3_u_dmem_u_arr_n_107 BUFX20, through it 0.218
+Round 1: slack through u_dmem_u_arr_g_multi.q_all[32]: before 0.382, after 0.274, buffer FE_ECOC4_u_dmem_u_arr_g_multi_q_all_32 BUFX20, through it 0.274
+Round 1: slack through FE_OFN14267_n_4225: before 0.865, after 0.887, buffer FE_ECOC5_FE_OFN14267_n_4225 BUFX20, through it 0.887
+Round 1: slack through FE_OFN14000_n_4200: before 0.619, after 0.629, buffer FE_ECOC6_FE_OFN14000_n_4200 BUFX20, through it 0.629
+Round 1: slack through FE_OFN12503_n: before 3.099, after 3.087, buffer FE_ECOC7_FE_OFN12503_n BUFX20, through it 3.087
+Round 1: slack through FE_OFN12708_n_4292: before 0.635, after 0.578, buffer FE_ECOC8_FE_OFN12708_n_4292 BUFX20, through it 0.578
+Round 1: slack through FE_OFN14365_n_4251: before 0.836, after 0.727, buffer FE_ECOC9_FE_OFN14365_n_4251 BUFX20, through it 0.727
+STA 6.667 ns base: setup 0.022 hold 0.019 removal 0.032
+STA 6.6 ns base: setup -0.045 hold 0.019 removal 0.032
+STA 6.7 ns base: setup 0.055 hold 0.019 removal 0.032
+STA 6.667 ns unc: setup 0.122 hold 0.069 removal 0.082
+STA 6.6 ns unc: setup 0.055 hold 0.069 removal 0.082
+STA 6.7 ns unc: setup 0.155 hold 0.069 removal 0.082
+Pegasus, source s63: DRC 61, antenna 39, LVS MATCH
+Pegasus, new s63eco3: DRC 0, antenna 0, LVS MATCH
+  round 1, from round 2 of s63eco2, antenna target, via cap 5: DRC 0, antenna 0, LVS MATCH, setup -0.052 hold 0.017 max_tran 0, Tempus 2
+    DRC rules: none
+    antenna rules: none
+  round 2, from round 1, antenna tempus, via cap 5: DRC 0, antenna 0, LVS MATCH, setup -0.045 hold 0.017 max_tran 0, Tempus 0
+    DRC rules: none
+    antenna rules: none
+  kept: round 2
+LEC: PASS (0 ANTENNA cells in the revised netlist)
+IR: Minimum, Average, Maximum IR drop: 0.899V 0.900V 0.900V Number of Violations: 0 
+GLS gls_sdf_max_all: gls-soc: 82 passed, 0 failed
+GLS gls_sdf_min: gls-soc: 82 passed, 0 failed
+GLS gls_sdf_max_bench: gls-soc: 3 passed, 0 failed (copied from gls_all, same run)
+Power (mW, uJ):
+| Case | Cycles | Leakage | Internal | Switching | Total | Energy |
+|------|-------:|--------:|---------:|----------:|------:|-------:|
+| `coremark_rv32im` | 1040708 | 0.02057603 | 0.67225556 | 0.71217202 | 1.40500361 | 14.6220 |
+| `dhrystone_rv32im` | 378276 | 0.02120553 | 0.60236803 | 0.62070294 | 1.24427650 | 4.7068 |
+| `accel_bench_rv32im` | 186673 | 0.02017717 | 0.66149582 | 0.68391931 | 1.36559230 | 2.5492 |

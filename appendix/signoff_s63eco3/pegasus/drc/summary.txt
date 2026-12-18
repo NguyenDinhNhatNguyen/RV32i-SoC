@@ -1,0 +1,6 @@
+Rules in database: 562, rules with results: 0, results: 0
+Macros read: 8 (80 x 100 um), margin 1 um
+
+results at macro std area  rule: description
+
+Shapes at a macro: 0, in the standard cell area: 0
