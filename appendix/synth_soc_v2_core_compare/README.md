@@ -1,26 +1,26 @@
-# Tổng hợp so sánh lõi 3 tầng và lõi 5 tầng (V2)
+# Summary of the 3-stage and 5-stage core comparison (V2)
 
-Chạy `scripts/server_v2_batch.sh` trên server (script nội bộ, đã gỡ khỏi repo công khai), commit RTL 52adfcc, Genus ở `soc_top`.
-Mỗi file `summary_all_batch*.md` là `summary_all.md` của một đợt chạy.
+Run with `scripts/server_v2_batch.sh` on the server (an internal script, removed from the public repository), RTL commit 52adfcc, Genus on `soc_top`.
+Each `summary_all_batch*.md` file is the `summary_all.md` of one batch.
 
-| File | Chu kỳ (ns) | Biến thể |
+| File | Period (ns) | Variants |
 | --- | --- | --- |
-| summary_all_batch1.md | 6,667 và 5,5 | core3, core5, core5_lfwd0, core5_ovl1 |
-| summary_all_batch2.md | 5, 4,5 và 4,2 | core3, core5, core5_lfwd0 |
-| summary_all_batch3.md | 4 và 3,8 | core5, core5_lfwd0 |
+| summary_all_batch1.md | 6.667 and 5.5 | core3, core5, core5_lfwd0, core5_ovl1 |
+| summary_all_batch2.md | 5, 4.5 and 4.2 | core3, core5, core5_lfwd0 |
+| summary_all_batch3.md | 4 and 3.8 | core5, core5_lfwd0 |
 
-Report đầy đủ của bốn điểm chạy, mỗi thư mục có `area.rpt`, `power.rpt`, `timing_paths.rpt`:
+Full reports of four runs, each directory has `area.rpt`, `power.rpt`, `timing_paths.rpt`:
 
-| Thư mục | Đợt | Chu kỳ (ns) |
+| Directory | Batch | Period (ns) |
 | --- | --- | --- |
-| core3_p4.5 | 2 | 4,5 |
-| core5_p4.5 | 2 | 4,5 |
+| core3_p4.5 | 2 | 4.5 |
+| core5_p4.5 | 2 | 4.5 |
 | core5_p4 | 3 | 4 |
 | core5_lfwd0_p4 | 3 | 4 |
 
-Chu kỳ nhỏ nhất = chu kỳ + độ trượt (WNS âm). Phân tích ở `docs/implementation/timing_results.md` mục 8.
+Minimum period = period + slip (negative WNS). The analysis is in `docs/implementation/timing_results.md` section 8.
 
-`power.rpt` của Genus không nạp SAIF, chỉ dùng để so tương đối giữa các bản.
+The Genus `power.rpt` does not load a SAIF, so it is only used for relative comparison between variants.
 
-Lưu ý: mục "Defines" của batch 1 và 2 in nguyên dòng `puts` do lỗi grep của script bản cũ.
-Số WNS và diện tích không bị ảnh hưởng. Batch 3 đúng.
+Note: the "Defines" item of batches 1 and 2 prints the whole `puts` line because of a grep bug in the old script.
+The WNS and area numbers are not affected. Batch 3 is correct.

@@ -1,8 +1,8 @@
-# GLS zero delay trên netlist V2 (09/12, Phát)
+# Zero-delay GLS on the V2 netlist (09 Dec, Phát)
 
-`bash scripts/gls_soc.sh` trên server (Xcelium), ảnh bộ nhớ build ở nhà trên commit `31de447`. Mỗi thư mục có `summary.txt` (dòng PASS của từng bài) và `gls_paths.log` (đường dẫn macro). Phân tích ở `docs/implementation/timing_results.md` mục 10.6.
+`bash scripts/gls_soc.sh` on the server (Xcelium), memory images built at home on commit `31de447`. Each directory has `summary.txt` (the PASS line of each test) and `gls_paths.log` (macro paths). The analysis is in `docs/implementation/timing_results.md` section 10.6.
 
-| Thư mục | Netlist | Kết quả |
+| Directory | Netlist | Result |
 | --- | --- | --- |
-| `c3` | V2-12 một lõi (`appendix/synth_soc_v2_12/`) | 79/79 PASS |
-| `core1` | Hai lõi `CORE1=1` của Phúc (9 macro), chạy với `CORE1=1` | 85/85 PASS, gồm 6 bài `dual_*` |
+| `c3` | V2-12 single core (`appendix/synth_soc_v2_12/`) | 79/79 PASS |
+| `core1` | Phúc's dual core `CORE1=1` (9 macros), run with `CORE1=1` | 85/85 PASS, including 6 `dual_*` tests |

@@ -1,3 +1,3 @@
-# Genus `soc_top` lõi 3 tầng ở 5,8 ns (03/12, Phát)
+# Genus `soc_top` 3-stage core at 5.8 ns (03 Dec, Phát)
 
-Không LVT, commit `1f52040`, clone riêng. WNS 0,0 ps, 128 427 µm² gồm macro, tổng công suất Genus 1,212 mW. Netlist (không đưa vào repo) ở `~/v2_syn/c3_p5p8/out/` trên server, để thử PnR 6,0 ns. Phân tích ở `docs/implementation/timing_results.md` mục 9.2.
+No LVT, commit `1f52040`, separate clone. WNS 0.0 ps, 128,427 µm² including macros, total Genus power 1.212 mW. The netlist (not in the repository) is in `~/v2_syn/c3_p5p8/out/` on the server, for a 6.0 ns PnR trial. The analysis is in `docs/implementation/timing_results.md` section 9.2.
