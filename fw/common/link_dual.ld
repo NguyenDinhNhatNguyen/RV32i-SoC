@@ -23,7 +23,9 @@ SECTIONS
     } > IMEM
 
     .core1 : {
+        __core1_start = .;
         *(.core1)
+        __core1_end = .;
     } > IMEM1
 
     .rodata : ALIGN(4) {

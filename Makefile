@@ -38,6 +38,8 @@ help:
 	@echo "make trace-core    - same instructions and results on the 3- and 5-stage cores (T=smoke)"
 	@echo "make bench-soc     - Dhrystone, CoreMark and accelerator speedup on soc_top (tb_soc), T=accel_bench"
 	@echo "make bench-soc-accel-modes - accel_bench one version per image (fill, sw, poll, irq, acc), for GLS power"
+	@echo "make neg-dual      - CORE1=1: each fault of tb/soc/dual_check.v must turn a passing test into a FAIL"
+	@echo "make bench-dual    - the same fixed work on one core, and with CORE1=1 also on two cores (docs/dual_core.md)"
 	@echo "make boot-gen      - assemble fw/boot/boot.S and regenerate rtl/mem/boot_rom_init.vh"
 	@echo "make sim-boot      - UART bootloader on soc_top: load, C ELF, bad CRC, bad address, timeout, strap (T=load)"
 	@echo "                     CORE1=1 adds dual_boot: the loaded program starts the second core"
@@ -1241,12 +1243,17 @@ $(SOC_OWN_OUT)/%.tohost: $(SOC_OWN_OUT)/%.elf scripts/elf2hex.py tb/core/core_tb
 	  --dmem $(SOC_OWN_OUT)/$*.dmem.hex \
 	  $(if $(call soc_dual,$*),--imem1 $(SOC_OWN_OUT)/$*.imem1.hex) > $@
 
-$(SOC_OUT)/tb_soc_%.vvp: tb/soc/tb_soc.v $(SOC_RTL) $(BUS_MODELS) tb/models/i2c_slave_model.v \
+# Bus scoreboard of the second core, a second simulation root (docs/dual_core.md section 4).
+# It knows the signals of the 3-stage core only, so a CORE5=1 build runs without it.
+SOC_CHECK := $(if $(filter 1,$(CORE1)),$(if $(filter 1,$(CORE5)),,tb/soc/dual_check.v))
+
+$(SOC_OUT)/tb_soc_%.vvp: tb/soc/tb_soc.v $(SOC_CHECK) $(SOC_RTL) $(BUS_MODELS) tb/models/i2c_slave_model.v \
                          rtl/core/rv32_defs.vh rtl/bus/soc_map.vh
 	@mkdir -p $(@D)
-	$(IVERILOG) $(BUS_IVFLAGS) -Irtl/core -s tb_soc -Ptb_soc.ENABLE_M=$(call core_cfg_m,$*) \
+	$(IVERILOG) $(BUS_IVFLAGS) -Irtl/core -s tb_soc $(addprefix -s ,$(basename $(notdir $(SOC_CHECK)))) \
+	  -Ptb_soc.ENABLE_M=$(call core_cfg_m,$*) \
 	  -Ptb_soc.ENABLE_WFI_SLEEP=$(call core_cfg_w,$*) -Ptb_soc.ENABLE_DMA=$(call soc_cfg_d,$*) \
-	  -o $@ $(SOC_RTL) $(BUS_MODELS) tb/models/i2c_slave_model.v tb/soc/tb_soc.v
+	  -o $@ $(SOC_RTL) $(BUS_MODELS) tb/models/i2c_slave_model.v tb/soc/tb_soc.v $(SOC_CHECK)
 
 fw-soc: $(foreach c,$(SOC_FW_CFGS),$(SOC_OUT)/tb_soc_$(c).vvp) \
         $(foreach t,$(SOC_FW_TESTS),$(CORE_FW_OUT)/$(t).tohost) \
@@ -1259,6 +1266,62 @@ fw-soc: $(foreach c,$(SOC_FW_CFGS),$(SOC_OUT)/tb_soc_$(c).vvp) \
 	pass=$$(grep -c '^  PASS' $(SOC_OUT)/fw-soc.summary); \
 	fail=$$(grep -c '^  \[FAIL\]' $(SOC_OUT)/fw-soc.summary); \
 	echo "fw-soc: $$pass passed, $$fail failed"; [ $$fail = 0 ] && [ $$pass -gt 0 ]
+
+# Negative tests of the second core: each fault of tb/soc/dual_check.v (+neg=) must turn a test
+# that passes into a FAIL. The same test then runs again without the fault and must pass.
+#   make neg-dual CORE1=1
+NEG_DUAL := hold:dual_spin400 mbox:dual_pingpong owner:dual_bus
+.PHONY: neg-dual
+neg-dual: SHELL := /bin/bash
+neg-dual: $(SOC_OUT)/tb_soc_M1W1.vvp $(foreach n,$(NEG_DUAL),$(SOC_OWN_OUT)/$(lastword $(subst :, ,$(n))).tohost)
+	@[ "$(CORE1)" = 1 ] || { echo "ERROR: neg-dual needs CORE1=1"; exit 1; }; \
+	mkdir -p $(SOC_OUT)/neg; bad=0; \
+	for n in $(NEG_DUAL); do \
+	  f=$${n%%:*}; t=$${n##*:}; log=$(SOC_OUT)/neg/$$f.$$t.log; \
+	  PLUSARGS="+neg=$$f" bash scripts/soc_run.sh $(SOC_OUT) $(SOC_OWN_OUT)/$$t@M1W1 > /dev/null; \
+	  cp $(SOC_OUT)/$$t.M1W1.log $$log; \
+	  if grep -q "injects the fault $$f" $$log && grep -q '^FAIL' $$log; then \
+	    echo "  [ OK ] fault $$f makes $$t fail: $$(grep -m1 '^FAIL' $$log)"; \
+	  else echo "  [FAIL] fault $$f is not seen by $$t ($$log)"; bad=1; fi; \
+	  bash scripts/soc_run.sh $(SOC_OUT) $(SOC_OWN_OUT)/$$t@M1W1 | grep '^  PASS' || \
+	    { echo "  [FAIL] $$t does not pass without the fault"; bad=1; }; \
+	done; if [ $$bad = 0 ]; then echo "NEG-DUAL PASS"; else echo "FAIL: neg-dual"; exit 1; fi
+
+# The same fixed work on one and on two cores (fw/bench/dual_work.c, docs/dual_core.md
+# section 6). dual_work_<mode>r prints the times, dual_work_<mode> prints nothing (for GLS power).
+#   make bench-dual                mode one on soc_top without the second core
+#   make bench-dual CORE1=1        modes one, wfi, two, dma
+WORK_MODES := one $(if $(filter 1,$(CORE1)),wfi two dma)
+WORK_OUT   := $(SOC_BENCH_OUT)
+work_num    = $(if $(findstring one,$(1)),0,$(if $(findstring wfi,$(1)),1,$(if $(findstring two,$(1)),2,3)))
+work_imem1  = $(if $(findstring one,$(1)),,$(2))
+.PRECIOUS: $(WORK_OUT)/dual_work_%.elf
+$(WORK_OUT)/dual_work_%.elf: fw/bench/dual_work.c $(BENCH_COMMON) fw/bench/common/crt1.S \
+                             fw/bench/common/bench.h fw/common/link.ld fw/common/link_dual.ld
+	@mkdir -p $(@D)
+	@test -n "$(RV_PREFIX)" || { echo "ERROR: riscv gcc not found"; exit 1; }
+	$(RV_PREFIX)-gcc $(call bench_march,rv32im) $(BENCH_CFLAGS) -Wall -DBENCH_SOC \
+	  -DWORK_MODE=$(call work_num,$*) $(if $(filter %r,$*),-DWORK_REPORT) \
+	  $(if $(findstring one,$*),$(BENCH_LDFLAGS),$(subst link.ld,link_dual.ld,$(BENCH_LDFLAGS))) -o $@ \
+	  $(BENCH_COMMON) $(call work_imem1,$*,fw/bench/common/crt1.S) fw/bench/dual_work.c -lgcc
+
+$(WORK_OUT)/dual_work_%.tohost: $(WORK_OUT)/dual_work_%.elf scripts/elf2hex.py
+	@$(PYTHON) scripts/elf2hex.py $< --imem $(WORK_OUT)/dual_work_$*.imem.hex \
+	  --dmem $(WORK_OUT)/dual_work_$*.dmem.hex \
+	  $(call work_imem1,$*,--imem1 $(WORK_OUT)/dual_work_$*.imem1.hex) > $@
+
+.PHONY: bench-dual
+bench-dual: SHELL := /bin/bash
+bench-dual: $(SOC_OUT)/tb_soc_M1W1.vvp \
+            $(foreach m,$(WORK_MODES),$(WORK_OUT)/dual_work_$(m).tohost $(WORK_OUT)/dual_work_$(m)r.tohost)
+	@printf '%s\n' $(foreach m,$(WORK_MODES),$(WORK_OUT)/dual_work_$(m)@M1W1 $(WORK_OUT)/dual_work_$(m)r@M1W1) | \
+	  PLUSARGS="+timeout=20000000 $(PLUSARGS)" xargs -P $(CORE_JOBS) -n 1 bash scripts/soc_run.sh $(SOC_OUT) \
+	  > $(SOC_OUT)/bench-dual.summary; cat $(SOC_OUT)/bench-dual.summary; \
+	for m in $(WORK_MODES); do for s in r ""; do \
+	  grep -h '^BENCH\|^DUAL' $(SOC_OUT)/dual_work_$$m$$s.M1W1.log | sed "s/^/  [$$m$$s] /"; done; done; \
+	pass=$$(grep -c '^  PASS' $(SOC_OUT)/bench-dual.summary); \
+	fail=$$(grep -c '^  \[FAIL\]' $(SOC_OUT)/bench-dual.summary); \
+	echo "bench-dual: $$pass passed, $$fail failed"; [ $$fail = 0 ] && [ $$pass -gt 0 ]
 
 # C firmware on soc_top (Hieu, VER-04): fw/tests/soc_c/soc_fw.c with fw/bench/common/crt0.S
 # (-DBENCH_SOC) and fw/common/link.ld. UART, GPIO, timer and software interrupts, the

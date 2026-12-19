@@ -19,7 +19,7 @@ cd "$REPO" || exit 1
 
 OUT=${OUT:-tb/regress}
 SLOW="arch-core-dut bench-core bench-soc"
-DUAL="fw-soc-core1 sim-boot-core1"
+DUAL="bench-dual fw-soc-core1 neg-dual-core1 bench-dual-core1 sim-boot-core1"
 FULL="lint-all unit-core unit-bus unit-periph sim-accel sim-accel-apb \
 fw-core isa-core fw-bus fw-soc fw-soc-c sim-boot $SLOW $DUAL"
 if [ -n "${LIST:-}" ]; then
@@ -62,6 +62,8 @@ for t in $list; do
     t0=$(date +%s)
     case "$t" in
         fw-soc-core1)   make --no-print-directory fw-soc CORE1=1 > "$log" 2>&1 ;;
+        neg-dual-core1) make --no-print-directory neg-dual CORE1=1 > "$log" 2>&1 ;;
+        bench-dual-core1) make --no-print-directory bench-dual CORE1=1 > "$log" 2>&1 ;;
         sim-boot-core1) make --no-print-directory sim-boot CORE1=1 > "$log" 2>&1 ;;
         *)              make --no-print-directory "$t" > "$log" 2>&1 ;;
     esac

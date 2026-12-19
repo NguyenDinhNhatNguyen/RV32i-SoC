@@ -1,0 +1,28 @@
+regress 17/12/2026 19:44 commit 1ef79b1
+Verilator 5.055 devel rev v5.054-474-geb5a00532 (mod), Icarus Verilog version 14.0
+riscv64-unknown-elf-gcc () 10.2.0
+
+target         result    time  last result line
+lint-all       PASS       43s  LINT-ALL PASS
+unit-core      PASS      237s  UNIT-CORE: 11 passed, 0 failed
+unit-bus       PASS       29s  UNIT-BUS: 11 passed, 0 failed
+unit-periph    PASS        7s  UNIT-PERIPH: 14 passed, 0 failed
+sim-accel      PASS        0s  PASS: 40 matrix multiplies 4x4 match the golden model
+sim-accel-apb  PASS        0s  PASS: APB3 - 10 multiplies and 4 PSLVERR checks correct
+fw-core        PASS       49s  fw-core: 192 passed, 0 failed
+isa-core       PASS       63s  isa-core: 944 passed, 0 failed
+fw-bus         PASS        9s  fw-bus: 124 passed, 0 failed
+fw-soc         PASS       82s  fw-soc: 180 passed, 0 failed
+fw-soc-c       PASS      112s  fw-soc-c: 2 passed, 0 failed
+sim-boot       PASS      189s  SIM-BOOT PASS
+arch-core-dut  PASS       42s  arch-core-dut: 118 passed, 0 failed (core side only, not compared with Spike)
+bench-core     PASS      300s  bench-core: 4 passed, 0 failed
+bench-soc      PASS      791s  bench-soc: 0 failed
+bench-dual     PASS      199s  bench-dual: 8 passed, 0 failed
+fw-soc-core1   PASS       62s  fw-soc: 180 passed, 0 failed
+neg-dual-core1 PASS      210s  NEG-DUAL PASS
+bench-dual-core1 PASS      185s  bench-dual: 8 passed, 0 failed
+sim-boot-core1 PASS       70s  SIM-BOOT PASS
+
+total 2679s, 20/20 targets passed
+REGRESS PASS

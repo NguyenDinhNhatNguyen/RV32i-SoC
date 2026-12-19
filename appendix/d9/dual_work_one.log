@@ -1,0 +1,2 @@
+PASS: dual_work_one/M1W1 (cycles 335680, instret 294180, CPI 1.141, APB 3, sleep 0, UART 0 byte, DMA 0 words in 0 busy cycles)
+tb/soc/tb_soc.v:271: $finish called at 3356875000 (1ps)

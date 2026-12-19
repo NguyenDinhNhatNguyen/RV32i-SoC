@@ -1,0 +1,3 @@
+PASS: dual_work_two/M1W1 (cycles 184225, instret 154439, CPI 1.193, APB 762, sleep 0, UART 0 byte, DMA 0 words in 0 busy cycles)
+tb/soc/tb_soc.v:271: $finish called at 1842325000 (1ps)
+DUAL: req 27449 0 25350, max wait 3 0 3 cycles, max others 1 0 1, parallel fetch 184025, core1 starts 1 drained 0, core1 reset 11066 sleep 0 run 173159, both run 173159, locks 0 busy reads 0, instret 154439 143166
