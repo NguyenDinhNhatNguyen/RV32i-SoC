@@ -19,4 +19,4 @@ The report PDF is due through Courses on 20 Dec 2026.
 | Report: every step, results, optimisation, conclusion, scripts/reports/logs in the appendix | `appendix/<step>/` |
 
 Bonus options chosen: PPA optimisation (F_max, CPI, per-testcase power, EPI, area, GE, density), core extensions (interrupts, RV32IM, branch prediction), an interrupt-driven accelerator, SPI/PWM peripherals (I2C in tier 2), DMA (tier 2).
-Two-core option (`CORE1=1`): RTL and simulation done, layout sign-off not finished (see `../verification/dual_core_tests.md`). Not done: security.
+Two-core option (`CORE1=1`): RTL and simulation done, layout D9 not signed off (see `../verification/dual_core_tests.md` section 5). Not done: security.

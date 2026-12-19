@@ -592,7 +592,7 @@ Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 45
 | --- | --- | --- | --- |
 | 1 | Giữ lõi 3 tầng | CoreMark nhỉnh hơn 1 đến 4%, nhỏ hơn khoảng 7% | Lõi 5 tầng (tần số tăng không bù được chu kỳ thêm) |
 | 2 | Bus hai lõi dùng `sys_bus` 4 master | Có sẵn trọng tài và testbench, spinlock nguyên tử không cần thêm logic | Crossbar (để sau, chưa làm khi RTL đóng băng) |
-| 3 | Nộp một lõi | Layout hai lõi còn setup -0,372 và hold -0,084 ns ở 6,667 ns (sta mục 10.4) | Layout hai lõi |
+| 3 | Nộp một lõi | Layout hai lõi (D9) chưa sign-off: ở 140 MHz còn hold -0,201 ns, DRC 69, antenna 37 | Layout hai lõi |
 | 4 | Giữ thư viện chuẩn | Không phải sửa flow PnR, STA, LVS | HVT, LVT (ghi ở phần khảo sát) |
 | 5 | Sign-off theo uncertainty của `soc.sdc` | Cùng chuẩn với V1, thiên về an toàn | Chỉ tính jitter (chỉ để tham khảo) |
 | 6 | Sign-off ở 6,667 ns (150 MHz) bằng s63eco3 | Tổng hợp lại ở 6,3 ns cho đủ setup sau layout | V2-13 ở 6,8 ns (147 MHz, còn 57 lỗi Pegasus) |
@@ -604,7 +604,7 @@ Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 45
 - Biên sign-off mỏng hơn V1 nhiều: setup 22 ps so với 977 ps.
 - Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của s63eco3 nằm trong accelerator, từ `state_reg[1]` của wrapper tới thanh ghi cộng dồn của một PE (+0,022 ns). Đường xấu thứ hai đi từ macro IMEM tới bộ nhân (+0,044 ns), nên số của đường này ở góc slow còn lạc quan.
 - Skew góc slow là 175 ps, chưa đạt mục tiêu nội bộ 50 ps.
-- Hai lõi mới kiểm ở RTL và GLS trên netlist Genus, chưa có layout sạch. Chưa đo mức tăng tốc khi chạy hai lõi.
+- Hai lõi đã pass RTL (20/20, fw-soc 180/180) nhưng layout D9 chưa sign-off. Bài `dual_work` trên mô phỏng RTL, cùng tần số: 335 680 chu kỳ một lõi, 184 225 chu kỳ hai lõi (nhanh hơn 1,82 lần).
 
 ## Y.15 Tổng kết, hướng phát triển và giới hạn
 
@@ -634,7 +634,7 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | Hướng | Hiện trạng | Việc cần làm | Lợi ích | Đánh đổi |
 | --- | --- | --- | --- | --- |
 | Tăng 1 lõi lên khoảng 170 MHz | Layout khảo sát đủ setup cho khoảng 172 MHz, hold -0,175 ns | Sửa hold, `max_tran`, DRC, antenna rồi sign-off lại | Nhanh hơn khoảng 17% | Diện tích cell +26%, năng lượng mỗi lệnh +25% |
-| Chạy 2 lõi ở 140 MHz | GLS 85/85 trên netlist, layout còn hold -0,084 ns | Sửa constraint và hold trên layout | Chạy song song hai chương trình | Diện tích lớn hơn, chưa đo mức tăng tốc |
+| Chạy 2 lõi ở 140 MHz | GLS SDF 96/96 ở 100 MHz, layout D9 còn hold -0,201 ns, DRC 69, antenna 37 | Sửa hold, DRC và antenna trên layout | `dual_work` nhanh hơn 1,82 lần (mô phỏng RTL) | Diện tích lớn hơn |
 | Sửa `PSLVERR` của accelerator | UVM phát hiện 168 offset không định nghĩa chưa trả `PSLVERR` khi đọc, 120 offset khi ghi. RTL đã đóng băng | Sửa giải mã địa chỉ trong `accel_apb`, tổng hợp, PnR và sign-off lại | RTL khớp đặc tả, phần mềm truy cập sai bị báo lỗi ngay | Phải chạy lại toàn bộ flow sau RTL |
 | Thay bus bằng crossbar | Chưa thực hiện | Thiết kế RTL mới | Hai lõi và DMA không phải chờ nhau | Phải kiểm chứng lại toàn bộ SoC |
 | Tăng tốc nhân ma trận | 95% thời gian dành cho chuyển dữ liệu qua APB | Cho accelerator đọc SRAM qua đường dữ liệu rộng hơn | Giảm nút thắt chính của accelerator | Sửa bus và accelerator |

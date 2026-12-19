@@ -91,7 +91,23 @@ Each fault changes one RTL line in a copy, rebuilds the M1W1 `tb_soc` with `CORE
 - Only `dual_wdt` catches `c1_run_latch`. This is why the mid-run stop of core 2 is needed.
 - `dual_bus` and `dual_wdt` do not catch `imem1_no_write` because the testbench preloads IMEM1. The IMEM1 write path is checked by `dual_core` and `dual_boot`.
 
-## 5. Remaining
+## 5. Two-core layout D9 (status at 19 Dec, 12:00)
+
+RTL passes, **layout not signed off**. The submitted design stays the one-core `s63eco3`. Run `d9_1ef79b1_89a067c6_g6.3_s7.142857_1218_205408` (Genus 6.3 ns, 9 SRAM macros), before ECO, target 140 MHz. Numbers reported by Hồ Thiện Nhân; the tool reports of this run are not in the repository.
+
+| Item | Result |
+| --- | --- |
+| RTL regression, `fw-soc` | 20/20, 180/180 |
+| `dual_work`, RTL simulation, same clock | 335,680 cycles on one core, 184,225 on two (1.82x) |
+| Genus netlist | 6,589 flip-flops, 206 clock gates |
+| Setup / hold / recovery / removal (ns) | +0.447 / **-0.201** / +3.931 / +0.025 |
+| Timing violations, DRV violations, unconstrained endpoints | 100, 175, 972 |
+| Pegasus | DRC 69, antenna 37, LVS MATCH |
+| Density | 80.3% |
+| GLS with SDF, 100 MHz, max and min | 96/96, 96/96 (not a 140 MHz sign-off) |
+| LEC | Genus netlist vs layout PASS; RTL vs Genus netlist 0 non-equivalent, 187 aborts |
+
+## 6. Remaining
 
 - GLS on the 9-macro Genus netlist on the server (completed 09 Dec): `CORE1=1` netlist, `CORE1=1 bash scripts/gls_soc.sh` with a relative `OUT`, 85/85 PASS including the 6 `dual_*` tests (`appendix/gls_soc_v2/core1/`, `docs/implementation/timing_results.md` section 10.6).
 - `HART_ID` is not implemented (decided 12 Dec, RTL frozen at `31de447`). The tests tell the two cores apart by `RESET_PC`.
