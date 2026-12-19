@@ -54,6 +54,8 @@ Cross-checks:
 | rv32i, M0W1 | 505,265 | 21,855 | 24,526 | 23.12× | 20.60× |
 | rv32im, M1W1 | 35,218 | 21,896 | 24,502 | 1.61× | 1.44× |
 
+Note: the `make bench-soc` rerun on 19 Dec gives rv32i sw 513,282 and poll 21,825 cycles (23.52×). The report and slides use this value. The table above is the earlier run.
+
 Each block multiply costs 230 cycles (load A, B 35, START to DONE 23, read C 166, clear DONE 6). The speedup is slightly lower than on 26 Oct because the BTB speeds up the software version much more than the accelerator version.
 
 Sizes, against the 16 KB IMEM and DMEM:
