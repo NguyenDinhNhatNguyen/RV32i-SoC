@@ -1,49 +1,49 @@
-# Sign-off core `rv32_core`
+# `rv32_core` core sign-off
 
-Report Genus, Conformal LEC và GLS Xcelium của core (`ENABLE_M=1`, BTB 8 entry, clock gating bật), copy từ server. Cách chạy và các sửa cho server ở `docs/implementation/core_synthesis.md` mục 6 và 7, D-042 trong `docs/design/core_decisions.md`.
+Genus, Conformal LEC and Xcelium GLS reports of the core (`ENABLE_M=1`, 8-entry BTB, clock gating on), copied from the server. How to run it and the server fixes are in `docs/implementation/core_synthesis.md` sections 6 and 7, and D-042 in `docs/design/core_decisions.md`.
 
-## Kết quả chính
+## Main results
 
-| Bước | Kết quả |
+| Step | Result |
 | --- | --- |
-| Genus | Clock 20 ns, WNS +320.7 ps, TNS 0. 9974 cell (2221 cell tuần tự), diện tích 30226 µm². Công suất 0.219 mW |
-| LEC | 2199 Equivalent, 0 Non-equivalent, 68 Abort (DFF của khối nhân và chia, thiếu license Ultra) |
-| GLS | 49/49 PASS (rv32ui và rv32um) trên netlist kèm SDF, clock 20 ns |
+| Genus | 20 ns clock, WNS +320.7 ps, TNS 0. 9974 cells (2221 sequential), area 30226 µm². Power 0.219 mW |
+| LEC | 2199 Equivalent, 0 Non-equivalent, 68 Abort (DFFs of the multiplier and divider, no Ultra license) |
+| GLS | 49/49 PASS (rv32ui and rv32um) on the netlist with SDF, 20 ns clock |
 
-Report Genus tạo ngày 28/10, lần tổng hợp đã có 5 attribute giữ flop (D-042). LEC và GLS chạy ngày 30/10 trên netlist của lần tổng hợp đó.
+The Genus reports were generated on 28 Oct, the synthesis run that already had the 5 flop-keeping attributes (D-042). LEC and GLS ran on 30 Oct on the netlist of that run.
 
-Bảng số LEC 2199/0/68 nằm trong log đầy đủ [`lec/lec.txt`](lec/lec.txt), copy từ `syn/out_core/lec.txt` trên server.
+The LEC table 2199/0/68 is in the full log [`lec/lec.txt`](lec/lec.txt), copied from `syn/out_core/lec.txt` on the server.
 
-## Danh sách file
+## File list
 
 `synthesis/` (Genus 21.10, `slow_vdd1v0`, PVT 0.9 V 125 °C):
 
-| File | Nội dung |
+| File | Content |
 | --- | --- |
-| `run_info.txt` | Tham số lần chạy: chu kỳ, clock gating, BTB, WNS |
-| `qor.rpt` | Tóm tắt slack, số cell, diện tích |
-| `area.rpt` | Diện tích theo instance |
-| `gates.rpt` | Số lượng và diện tích từng loại cell |
-| `power.rpt` | Công suất leakage, internal, switching theo nhóm |
-| `clock_gating.rpt` | Thống kê clock gating |
-| `timing.rpt` | Đường critical |
-| `timing_paths.rpt` | Nhiều đường timing hơn để xem phân bố slack |
-| `timing_lint.rpt` | Kiểm tra ràng buộc SDC (input, output, clock) |
-| `post_syn_design_lint.rpt` | `check_design` sau tổng hợp |
+| `run_info.txt` | Run parameters: period, clock gating, BTB, WNS |
+| `qor.rpt` | Summary of slack, cell count, area |
+| `area.rpt` | Area per instance |
+| `gates.rpt` | Count and area of each cell type |
+| `power.rpt` | Leakage, internal and switching power per group |
+| `clock_gating.rpt` | Clock gating statistics |
+| `timing.rpt` | Critical path |
+| `timing_paths.rpt` | More timing paths to see the slack distribution |
+| `timing_lint.rpt` | SDC constraint check (input, output, clock) |
+| `post_syn_design_lint.rpt` | `check_design` after synthesis |
 
 `lec/` (Conformal 24.1):
 
-| File | Nội dung |
+| File | Content |
 | --- | --- |
-| `lec_verification.rpt` | Verification report. Compare Results ghi ABORT do 68 điểm abort, không có Non-equivalent |
-| `lec_unmapped.rpt` | Điểm không map, là latch ICG unreachable |
-| `lec.txt` | Log đầy đủ của `make lec-core`: mapping key point, bảng Compared points (2199 Equivalent, 68 Abort), thời gian chạy |
+| `lec_verification.rpt` | Verification report. Compare Results says ABORT because of 68 abort points, no Non-equivalent |
+| `lec_unmapped.rpt` | Unmapped points, which are unreachable ICG latches |
+| `lec.txt` | Full log of `make lec-core`: key point mapping, Compared points table (2199 Equivalent, 68 Abort), run time |
 
-`gls/` (Xcelium 24.03, chọn 2 log trong 49 bài):
+`gls/` (Xcelium 24.03, 2 logs picked out of 49 tests):
 
-| File | Nội dung |
+| File | Content |
 | --- | --- |
-| `rv32ui-p-add.log` | Bài `add` trên netlist kèm SDF, PASS |
-| `rv32um-p-mul.log` | Bài `mul` trên netlist kèm SDF, PASS |
+| `rv32ui-p-add.log` | `add` test on the netlist with SDF, PASS |
+| `rv32um-p-mul.log` | `mul` test on the netlist with SDF, PASS |
 
-Không đưa netlist, SDF hay file nào của GPDK45.
+No netlist, SDF or any GPDK45 file is included.
