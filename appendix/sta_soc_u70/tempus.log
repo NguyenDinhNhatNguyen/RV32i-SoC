@@ -9,7 +9,7 @@ Host:		asiclab (x86_64 w/Linux 3.10.0-1160.119.1.el7.x86_64) (2cores*70cpus*Inte
 OS:		CentOS Linux 7 (Core)
 
 License:
-		[13:41:56.444321] Configured Lic search path (23.02-s006): 5280@192.168.32.10
+		[13:41:56.444321] Configured Lic search path (23.02-s006): <license server hidden>
 
 		tpsxl	Tempus Timing Signoff Solution XL	23.1	checkout succeeded
 		16 CPU jobs allowed with the current license(s). Use set_multi_cpu_usage to set your required CPU count.

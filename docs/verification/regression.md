@@ -14,9 +14,9 @@ scripts/eda.sh run "make regress CLEAN=1"
 scripts/eda.sh run "make cov-soc"
 ```
 
-- `make regress` runs 17 targets in order (15 before `b3f4b25`), each with its own log in `tb/regress/`. The result table is `tb/regress/summary.txt`. It passes when the last line is `REGRESS PASS`.
-- `CLEAN=1` deletes all old simulation results before running, so everything is rebuilt from source. The 15-target run of 17 Nov took 834 s.
-- `QUICK=1` skips the 3 slow targets (`arch-core-dut`, `bench-core`, `bench-soc`) and takes about 4 minutes. Use it after every merge.
+- `make regress` runs 20 targets in order (15 before `b3f4b25`, 17 before `e1d4602`), each with its own log in `tb/regress/`. The result table is `tb/regress/summary.txt`. It passes when the last line is `REGRESS PASS`.
+- `CLEAN=1` deletes all old simulation results before running, so everything is rebuilt from source. The 15-target run of 17 Nov took 834 s, the 20-target run of 17 Dec took 2679 s (`appendix/d9/summary.txt`).
+- `QUICK=1` skips the 3 slow targets (`arch-core-dut`, `bench-core`, `bench-soc`) and took about 4 minutes before the two-core targets were added. Use it after every merge.
 - `LIST="fw-soc sim-boot"` runs only the selected targets.
 - If one target fails, the following targets still run. A target passes when `make` returns 0 and the log has no line starting with `FAIL`.
 - `make cov-soc` runs after `make regress`, because it reuses the hex files created by `fw-soc`, `fw-soc-c` and `bench-soc`.
@@ -39,6 +39,8 @@ scripts/eda.sh run "make cov-soc"
 | `arch-core-dut` | riscv-arch-test 3.10.0, core side, runs and writes the signature | Icarus |
 | `bench-core`, `bench-soc` | Dhrystone, CoreMark with CRC self-check, accelerator against software | Icarus |
 | `fw-soc-core1`, `sim-boot-core1` | `fw-soc` and `sim-boot` built with `CORE1=1` (two cores) | Icarus |
+| `bench-dual`, `bench-dual-core1` | `dual_work`: the same fixed work on one core, and with `CORE1=1` also on two cores | Icarus |
+| `neg-dual-core1` | Negative tests: 3 injected bus and lock faults must each turn a passing two-core test into a FAIL | Icarus |
 
 `arch-core-dut` does not compare signatures with Spike because `riscof` is not installed in the Docker image. The latest comparison against Spike is in `docs/verification/riscof.md` (`make arch-core`).
 
@@ -86,6 +88,7 @@ Run again on the V2 RTL, the same RTL as the freeze `31de447`, with GCC 13.2.0, 
 - `isa-core` is 944 instead of 472 because V2 runs 4 core configurations (M0W0, M0W1, M1W0, M1W1) instead of 2. The tests are the same: (41 rv32ui + 14 rv32mi) × 4 configurations × 4 modes = 880, plus 8 rv32um × 2 configurations with ENABLE_M=1 × 4 modes = 64.
 - The 3 riscv-tests that are not built are `rv32ui-p-ma_data`, `rv32mi-p-breakpoint` and `rv32mi-p-pmpaddr` (section "Excluded tests").
 - Since `b3f4b25`, `make regress` has 17 targets. The two new ones are `fw-soc-core1` and `sim-boot-core1`.
+- Since `e1d4602`, `make regress` has 20 targets. The three new ones are `bench-dual`, `neg-dual-core1` and `bench-dual-core1`.
 
 ## `soc_top` coverage
 

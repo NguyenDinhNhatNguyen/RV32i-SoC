@@ -1,5 +1,5 @@
 /* boot.S - UART bootloader + hardware SHA-256 Secure Boot in 1 KB boot ROM at 0x0001_0000.
- * Spec: docs/boot.md, docs/spec/periph.md section 15.
+ * Spec: docs/design/boot_rom_and_loader.md, docs/spec/periph.md section 15.
  */
 
 #ifndef CLK_HZ

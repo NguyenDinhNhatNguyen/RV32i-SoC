@@ -4,7 +4,7 @@
 # Ports of soc_top: clk, rst_n, gpio_i[31:0], uart_rx, spi_miso, i2c_scl_i, i2c_sda_i,
 # gpio_o[31:0], gpio_oe[31:0], uart_tx, spi_sclk, spi_mosi, spi_cs_n, pwm_o, i2c_scl_oe,
 # i2c_sda_oe.
-# Details and reasons: docs/soc_top.md section 4.7.
+# Details and reasons: docs/design/soc_top_integration.md section 4.7.
 
 # 1. Clock: one clock domain, 50 MHz minimum (20 ns), 50% duty cycle.
 # SOC_PERIOD is the only number to change for another frequency. synth_soc.tcl replaces this
@@ -75,7 +75,7 @@ set_input_delay -clock clk 0.0 [get_ports rst_n]
 
 # 7. Design rules (30/10). Without these limits Genus left rst_n_sync, driven by one X1 flop
 # of reset_sync, unbuffered on about 3500 reset pins: CK->Q about 23 ns and recovery -25 ns in
-# Tempus (docs/sta_results.md). With a limit Genus buffers every high fanout net. The reset
+# Tempus (docs/implementation/timing_results.md). With a limit Genus buffers every high fanout net. The reset
 # net also needs ideal_seq_async_pins false in synth_soc.tcl (31/10), otherwise Genus treats
 # async reset pins as ideal and skips it. 0.5 ns is well below the period and above the 0.15 ns
 # clock target used by CTS. Innovus and Tempus check the same limits.

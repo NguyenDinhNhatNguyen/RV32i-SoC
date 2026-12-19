@@ -1,4 +1,4 @@
-/* cprog.c - C program that tb_boot loads from its ELF through the bootloader (docs/boot.md).
+/* cprog.c - C program that tb_boot loads from its ELF through the bootloader (docs/design/boot_rom_and_loader.md).
  * Built with fw/bench/common/crt0.S (-DBENCH_SOC) and fw/common/link.ld: .text in IMEM,
  * .rodata and .data in DMEM, so each one arrives as its own segment.
  * Checks a non-zero initialized global (.data/.sdata), a constant table and the message

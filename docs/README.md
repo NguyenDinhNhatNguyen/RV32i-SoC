@@ -52,6 +52,7 @@ Specifications first, then design notes, implementation results, verification an
 | [regression.md](verification/regression.md) | `make regress` targets, riscv-tests results, lint procedure and status, `soc_top` coverage, RTL freeze check |
 | [riscof.md](verification/riscof.md) | riscv-arch-test through RISCOF |
 | [dual_core_tests.md](verification/dual_core_tests.md) | Two-core tests: bus contention, spinlock, watchdog, boot |
+| [dual_core.md](dual_core.md) | Two-core configuration D9 against the one-core S8: RTL results, `dual_work` speedup, layout status |
 | [trace_comparison.md](verification/trace_comparison.md) | Retired-instruction trace comparison of the 3-stage and 5-stage cores |
 
 ## Evaluation (`evaluation/`)

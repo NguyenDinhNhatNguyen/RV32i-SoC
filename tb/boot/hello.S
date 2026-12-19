@@ -1,4 +1,4 @@
-/* hello.S - program that tb_boot loads through the bootloader (docs/boot.md).
+/* hello.S - program that tb_boot loads through the bootloader (docs/design/boot_rom_and_loader.md).
  * Position independent, so the same .bin runs at any IMEM address (load tests) and at
  * 0x0000_0000 (preloaded, timeout tests). Prints "boot ok\n" on the UART, then writes 1 to
  * TOHOST (PASS for tb_boot).

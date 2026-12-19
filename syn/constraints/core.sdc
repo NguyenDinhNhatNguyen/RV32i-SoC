@@ -15,7 +15,7 @@ set_clock_uncertainty -setup 0.15 [get_clocks clk]
 set_clock_uncertainty -hold  0.08 [get_clocks clk]
 set_clock_transition 0.08 [get_clocks clk]
 
-# 3. Delays around the SRAM macros (docs/macro_notes.md).
+# 3. Delays around the SRAM macros (docs/design/sram_macro_flow.md).
 # In soc_top, if_* goes through imem_port to the IMEM sram_2k_macro and d_* goes through the
 # bus to the DMEM macro, the peripherals and the IMEM data port. Macro delays do not scale with
 # the clock, so they are absolute values. Read from sram_2k_macro.lib on the server (29/10).

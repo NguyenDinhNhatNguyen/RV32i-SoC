@@ -183,7 +183,7 @@ void *memset(void *dst, int c, size_t n)
 // BENCH_STR_WORD (V2-16): copy whole words while both pointers are word aligned and the
 // word has no zero byte, then finish byte by byte. Reading the word that holds the final 0
 // stays inside that aligned word. soc_top pays 1 extra cycle on every SB, so this removes
-// most of the Dhrystone byte stores (docs/bench_soc.md).
+// most of the Dhrystone byte stores (docs/evaluation/benchmark_flags.md).
 typedef uint32_t __attribute__((may_alias)) bench_word_t;
 
 char *strcpy(char *dst, const char *src)

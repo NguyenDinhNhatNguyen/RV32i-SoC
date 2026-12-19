@@ -1,4 +1,4 @@
-/* boot.S - UART bootloader in the 1 KB boot ROM at 0x0001_0000 (P8). Spec: docs/boot.md.
+/* boot.S - UART bootloader in the 1 KB boot ROM at 0x0001_0000 (P8). Spec: docs/design/boot_rom_and_loader.md.
  *
  * Pure assembly that runs from registers only. It uses no stack and no DMEM, because the
  * data port cannot read the boot ROM and nothing in DMEM is set up yet.
