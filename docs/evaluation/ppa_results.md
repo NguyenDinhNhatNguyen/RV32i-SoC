@@ -131,7 +131,7 @@ RTL `soc_top` at commit `6f02f2b` (12 Nov), before the RTL freeze. GCC 16.1, `-O
 
 - The main SoC configuration is rv32im (`ENABLE_M=1`), which is also the configuration used for power measurement.
 - CoreMark runs only 3 iterations, so it is not an official CoreMark score (`docs/evaluation/benchmarks.md`, Measurement limits).
-- The 16 × 16 accelerator is 1.61 times faster than software (rv32im) and 23.12 times faster (rv32i), poll version.
+- The 16 × 16 accelerator is 1.61 times faster than software (rv32im) and 23.52 times faster (rv32i, rerun on 19 Dec), poll version.
 
 ## 6. Measurement conditions
 

@@ -602,7 +602,7 @@ Các bài skip không được chọn khi build, không phải chạy rồi bỏ
 
 Với `EXTRA=0`, bài `dual_ipc_fifo` không kiểm gì và luôn PASS, chiếm 2 trong 172 lượt. `ipc_fifo`, `sha256` và `pmu` chỉ kiểm rằng truy cập vào khối đang tắt bị báo lỗi.
 
-Từ `b3f4b25`, `make regress` có 17 target. Hai target mới là `fw-soc-core1` (`make fw-soc CORE1=1`) và `sim-boot-core1` (`make sim-boot CORE1=1`) (`scripts/regress.sh`).
+Từ `b3f4b25`, `make regress` có 17 target. Hai target mới là `fw-soc-core1` (`make fw-soc CORE1=1`) và `sim-boot-core1` (`make sim-boot CORE1=1`) (`scripts/regress.sh`). Từ 19/12, `make regress` có 20 target.
 
 Các bài chính của hai lõi (V2-29, dual mục 2):
 

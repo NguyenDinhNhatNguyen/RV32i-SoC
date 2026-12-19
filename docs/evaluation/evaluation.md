@@ -187,7 +187,7 @@ Three tests of the extension blocks, on the on netlist (`xb/power_extra_on_tests
 | 8-entry BTB, Dhrystone rv32im on `soc_top` | CPI 1.286, 0.800 DMIPS/MHz | CPI 1.201, 0.857 DMIPS/MHz | CPI −6.6% (calculated), performance +7.1% | `docs/design/branch_prediction.md` section 3 |
 | 9 ns synthesis period instead of 10 ns (Tempus 10 ns, before layout) | 10 ns netlist: setup −0.009 ns | 9 ns netlist: setup +0.978 ns, still +0.977 ns after layout | About 1 ns of margin, standard cells grow only 0.95% | `docs/implementation/timing_results.md` sections 4, 5 and 6 |
 | Core size (9 ns) | 412 × 413.8 µm: density 67.1%, setup −0.062 ns | 420 × 420.7 µm: 63.7%, −0.043 ns. 430 × 429.2 µm: 59.5%, −0.039 ns | Setup improves by only 23 ps from 412 to 430. Keep 420 | `docs/implementation/place_and_route.md` section 7 |
-| Accelerator, 16 × 16 matrix multiply, rv32i | Software 505,265 cycles | Poll 21,855 cycles | 23.12 times | `docs/evaluation/benchmarks.md` (frozen RTL) |
+| Accelerator, 16 × 16 matrix multiply, rv32i | Software 513,282 cycles | Poll 21,825 cycles | 23.52 times | `make bench-soc` rerun on 19 Dec (frozen RTL) |
 | Accelerator, 16 × 16 matrix multiply, rv32im | Software 35,218 cycles | Poll 21,896 cycles | 1.61 times | `docs/evaluation/benchmarks.md` (frozen RTL) |
 
 Notes:
