@@ -31,3 +31,9 @@ Limits: OCV and EM are not checked, the SRAM is a black box in LVS and LEC with 
 check_timing:  uncons_endpoint Unconstrained signal arriving at end point 968. SDF annotation: `gls/*/sdf_annotate.txt`.
 
 SI: Tempus log lines in `sta_si/si_log.txt`. `SI=1` with `sta/scripts/sta_soc.tcl` turns the same option on.
+
+![D9 blocks](../../docs/figures/d9_140_blocks_legend.png)
+
+![D9 routed layout](../../docs/figures/d9_140_layout.png)
+
+The 15 white crosses at the top edge are IMPVFC-94 warnings: zero-length VDD wires on Metal7.
