@@ -91,6 +91,12 @@ if {$SPEF ne ""} {
     }
 }
 
+# SI=1: crosstalk delay with the coupling caps of the SPEF (sign-off of s63g and D9). Off by default
+if {[env_or SI ""] eq "1"} {
+    set_delay_cal_mode -siAware true
+    puts "STA: SI-aware delay calculation on"
+}
+
 update_timing -full
 
 # Reports, one per check type. Tempus 23.1 rejects -check_type together with -late or -early

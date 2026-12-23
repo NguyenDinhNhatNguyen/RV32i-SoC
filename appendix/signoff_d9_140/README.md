@@ -27,3 +27,5 @@ Power (SAIF from GLS with SDF, mW and uJ):
 
 Limits: OCV and EM are not checked, the SRAM is a black box in LVS and LEC with one timing corner.
 check_timing:  uncons_endpoint Unconstrained signal arriving at end point 968. SDF annotation: `gls/*/sdf_annotate.txt`.
+
+SI: Tempus log lines in `sta_si/si_log.txt`. `SI=1` with `sta/scripts/sta_soc.tcl` turns the same option on.

@@ -1,0 +1,5 @@
+[12/21 11:01:34     35s] Number of Coupling Caps : 168216
+[12/21 11:01:35     36s] <CMD> set_delay_cal_mode -siAware true
+[12/21 11:01:35     36s] AAE_INFO: switching setDelayCal -siAware from false to true ...
+[12/21 11:01:35     36s] Starting SI iteration 1 using Infinite Timing Windows
+[12/21 11:02:27     88s] Starting SI iteration 2

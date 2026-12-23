@@ -1,0 +1,4 @@
+Number of Coupling Caps : 233100
+AAE_INFO: switching setDelayCal -siAware from false to true ...
+Starting SI iteration 1 using Infinite Timing Windows
+Starting SI iteration 2
