@@ -25,6 +25,8 @@ Power (SAIF from GLS with SDF, mW and uJ):
 | `dhrystone_rv32im` | 382281 | 0.03144903 | 1.11381126 | 1.12906417 | 2.27432446 | 6.2102 |
 | `coremark_rv32im` | 1114217 | 0.03075256 | 1.17802538 | 1.20822530 | 2.41700324 | 19.2362 |
 
+Innovus verifyConnectivity: 15 IMPVFC-94 warnings, zero-length VDD wires on Metal7 at the top macro ring edge, no open net. Pegasus DRC 0 and LVS MATCH on the same layout.
+
 Limits: OCV and EM are not checked, the SRAM is a black box in LVS and LEC with one timing corner.
 check_timing:  uncons_endpoint Unconstrained signal arriving at end point 968. SDF annotation: `gls/*/sdf_annotate.txt`.
 
