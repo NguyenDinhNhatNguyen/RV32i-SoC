@@ -1,0 +1,16 @@
+22/12 19:20:20 kept r1/prep: setup=0.115 hold=0.019 recovery=5.086 removal=0.026 tran=4 place=0 drc=0
+22/12 19:32:42 kept r1/phys1: setup=0.103 hold=0.017 recovery=5.073 removal=0.027 tran=7 place=0 drc=0
+22/12 19:39:06 kept r1/drv1: setup=0.103 hold=0.017 recovery=5.073 removal=0.027 tran=0 place=0 drc=0
+22/12 19:44:19 kept r1/resize1: setup=0.103 hold=0.017 recovery=5.073 removal=0.027 tran=0 place=0 drc=0
+22/12 20:06:36 round 1: open results 99 -> 13, drc=0 antenna=10 lvs=MATCH, sta FAIL 3 max_tran, max_cap or max_fanout pin(s), target period=7.142857 setup=0.082 hold=0.001 recovery=5.072 removal=0.022 worst=0.000 violating=0 max_tran_cap_fanout=0
+22/12 20:12:14 kept r2/phys1: setup=0.103 hold=0.019 recovery=5.070 removal=0.027 tran=0 place=0 drc=0
+22/12 20:18:35 refused r2/drv1: setup=0.103 hold=0.018 recovery=5.071 removal=0.027 tran=4 place=0 drc=0
+22/12 20:23:29 kept r2/resize1: setup=0.103 hold=0.018 recovery=5.071 removal=0.027 tran=0 place=0 drc=0
+22/12 20:45:39 round 2: open results 13 -> 2, drc=0 antenna=2 lvs=MATCH, sta PASS target period=7.142857 setup=0.081 hold=0.001 recovery=5.071 removal=0.022 worst=0.000 violating=0 max_tran_cap_fanout=0
+22/12 20:51:02 kept r3/phys1: setup=0.119 hold=0.018 recovery=5.071 removal=0.027 tran=0 place=0 drc=0
+22/12 20:57:22 refused r3/drv1: setup=0.119 hold=0.018 recovery=5.071 removal=0.027 tran=4 place=0 drc=0
+22/12 21:19:43 round 3: open results 2 -> 2, drc=0 antenna=2 lvs=MATCH, sta PASS target period=7.142857 setup=0.095 hold=0.001 recovery=5.071 removal=0.022 worst=0.000 violating=0 max_tran_cap_fanout=0
+23/12 09:55:19 kept r4/prep: setup=0.119 hold=0.018 recovery=5.071 removal=0.027 tran=0 place=0 drc=0
+23/12 10:00:11 kept r4/phys1: setup=0.104 hold=0.019 recovery=5.071 removal=0.027 tran=0 place=0 drc=0
+23/12 10:06:29 refused r4/drv1: setup=0.104 hold=0.019 recovery=5.071 removal=0.027 tran=4 place=0 drc=0
+23/12 10:29:07 round 4: open results 2 -> 0, drc=0 antenna=0 lvs=MATCH, sta PASS target period=7.142857 setup=0.052 hold=0.001 recovery=5.071 removal=0.022 worst=0.000 violating=0 max_tran_cap_fanout=0

@@ -1,0 +1,27 @@
+PP: OK   restoreDesign /home/<user>/dual_runs/d9_irpw/d9.enc.dat soc_top
+PP: OK   spefIn -rc_corner rc_typ /home/<user>/dual_runs/d9_para/gls_max/d9/tree/pnr/out_soc_dual/soc_top.spef
+PP: OK   set_power_analysis_mode -method static -analysis_view av_setup -corner max
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/<user>/dual_runs/d9_irpw/act/saif/dual_work_one.saif
+PP: OK   report_power -outfile /home/<user>/dual_runs/d9_irpw/power/dual_work_one/power.rpt
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/<user>/dual_runs/d9_irpw/act/saif/dual_work_wfi.saif
+PP: OK   report_power -outfile /home/<user>/dual_runs/d9_irpw/power/dual_work_wfi/power.rpt
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/<user>/dual_runs/d9_irpw/act/saif/dual_work_two.saif
+PP: OK   report_power -outfile /home/<user>/dual_runs/d9_irpw/power/dual_work_two/power.rpt
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/<user>/dual_runs/d9_irpw/act/saif/dual_work_dma.saif
+PP: OK   report_power -outfile /home/<user>/dual_runs/d9_irpw/power/dual_work_dma/power.rpt
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/<user>/dual_runs/d9_irpw/act/saif/dhrystone_rv32im.saif
+PP: OK   report_power -outfile /home/<user>/dual_runs/d9_irpw/power/dhrystone_rv32im/power.rpt
+PP: OK   set_default_switching_activity -reset
+PP: OK   read_activity_file -reset
+PP: OK   read_activity_file -format SAIF -scope tb_soc/dut /home/<user>/dual_runs/d9_irpw/act/saif/coremark_rv32im.saif
+PP: OK   report_power -outfile /home/<user>/dual_runs/d9_irpw/power/coremark_rv32im/power.rpt

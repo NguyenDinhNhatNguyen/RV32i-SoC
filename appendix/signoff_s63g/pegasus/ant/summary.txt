@@ -1,0 +1,4 @@
+Rules in database: 37, rules with results: 0, results: 0
+Macros: none given, no placement split
+
+results at macro std area  rule: description
