@@ -3,9 +3,20 @@
 Collects the official power, performance and area figures of `soc_top` and `rv32_core` in one place, converts area to GE and rechecks EPI. Figures come from the reports copied into `appendix/` and from the result documents, no tool was re-run. 
 The submitted layout is `s63eco3` (section 0). Sections 1 to 9 describe the V1 baseline, and section 10 records the V2 survey that led to the final layout.
 
-## 0. Final submitted layout: `s63eco3` (17 Dec)
+## 0. Final layout `s63g` (21 Dec) and submitted layout `s63eco3` (17 Dec)
 
-Same frozen RTL `31de447`, 3-stage core, synthesized at 6.3 ns, then place and route and ECO.
+Same frozen RTL `31de447`, 3-stage core, synthesized at 6.3 ns, then place and route and ECO. `s63g` is `s63eco3` plus a 4-cell ECO. Reports: `appendix/signoff_s63g/`.
+
+| Item | `s63g` | `s63eco3` |
+| --- | --- | --- |
+| Setup / hold with SI (ns) | +0.001 / +0.005 | -0.033 setup (report not in the repo) |
+| Setup / hold without SI (ns) | Not measured | +0.022 / +0.019 |
+| Recovery / removal (ns) | +4.702 / +0.029 | +4.776 / +0.032 |
+| LEC | RTL to netlist 4285, netlist to layout 4285, 0 abort | Netlist to layout PASS, RTL to layout 115 abort |
+| GLS with SDF, 150 MHz | 87/87, 87/87 | 82/82, 82/82 |
+| CoreMark power at 150 MHz | 2.113 mW, 15.89 pJ/instruction | 2.097 mW, 15.77 pJ/instruction |
+
+The table below is the submitted `s63eco3`.
 
 | Item | Result |
 | --- | --- |

@@ -35,7 +35,7 @@ Most commands come from `lec/core_rtl2gate.do` (already run on the server, D-042
 - `set compare effort high`, `add compared points -all`, `compare`.
 - After `compare`: `report compare data -class nonequivalent -verbose`, `report compare data -class abort`, `report verification`, `report unmapped points`.
 
-There is no `analyze datapath` because it needs a Conformal_Ultra license, which the university does not have.
+`analyze datapath` needs a Conformal_Ultra license, which the university does not have. `analyze multiplier -cdp_info` does not, and it closed the 115 aborts in `s63g` (RTL to mapped netlist 4285/4285, `appendix/signoff_s63g/lec/rtl_vs_map/lec.do`).
 
 ### SRAM macro
 
@@ -269,7 +269,7 @@ The submitted netlist was synthesized again at 6.3 ns on the frozen commit `31de
 | RTL vs layout netlist | 4170 (71 PO, 4091 DFF, 8 BBOX) | 0 | 115 | `ABORT` |
 
 - The 115 Abort points are all DFFs: 69 in the multiplier and divider `u_core/g_md.u_muldiv` and 46 in `u_apb` (`psel_reg` 11, `rsp_rdata_reg` 32, `st_reg`, `rsp_err_reg`, `rsp_valid_reg` 1 each). They are the same groups as V1 (section 4, 44 points in `u_apb`). `psel_reg` grows from 9 to 11 bits because V2 has more APB slots.
-- The cause is the missing Conformal Ultra license, as in V1. The stand-alone LEC of `apb_bridge` (section 5) has 0 Abort, and GLS with SDF passes 82/82 at both corners (`docs/implementation/gate_level_simulation.md` section 10.3).
+- In `s63eco3` the cause was that `analyze multiplier` was not used, as in V1. `s63g` compares the RTL with the Genus netlist and then that netlist with the layout, both 4285 equivalent, 0 abort. The stand-alone LEC of `apb_bridge` (section 5) has 0 Abort, and GLS with SDF passes 82/82 at both corners (`docs/implementation/gate_level_simulation.md` section 10.3).
 - A second run with `analyze abort -compare` and a third run with complete effort on 16 threads were started on 17 Dec. Their results were not available when this section was written.
 
 ## 5. Stand-alone LEC of the `apb_bridge` block (14 Nov)

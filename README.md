@@ -16,22 +16,24 @@ University of Information Technology (Trường Đại học Công nghệ Thông
 | Nguyễn Thanh Hiếu | 23520486 | Member |
 | Nguyễn Thiên Phúc | 23521212 | Member |
 
-## Final result (layout `s63eco3`)
+## Final result (layout `s63g`, update of the submitted `s63eco3`)
+
+`s63g` is `s63eco3` plus a 4-cell ECO ([eco_cells.txt](appendix/signoff_s63g/eco_cells.txt)), same RTL. The report submitted on 20 Dec describes `s63eco3`. Reports of `s63g`: [appendix/signoff_s63g](appendix/signoff_s63g/README.md).
 
 | Item | Result |
 | --- | --- |
 | Frequency | 150 MHz (6.667 ns), minimum requirement 50 MHz |
-| Timing (Tempus, 4 views) | setup +0.022 ns, hold +0.019 ns, recovery +4.776 ns, removal +0.032 ns, 142/142 clock gating checks pass |
+| Timing (Tempus with SI, 4 views) | setup +0.001 ns, hold +0.005 ns, recovery +4.702 ns, removal +0.029 ns. `s63eco3` without SI: +0.022 / +0.019 ns, 142/142 clock gating checks pass. `s63eco3` with SI: setup -0.033 ns (report not in the repo) |
 | Physical sign-off (Pegasus) | DRC 0, antenna 0, LVS MATCH (SRAM macros as black boxes). Innovus DRC 0, `max_tran` 0 |
-| Equivalence (Conformal) | Genus netlist vs layout: PASS. RTL vs layout: 0 non-equivalent, 115 aborts in `u_muldiv` and `u_apb` (no Conformal Ultra licence) |
-| Gate-level simulation | With SDF: 82/82 tests at both corners (10 ns clock), and 82/82 at both corners at 150 MHz (the 82 tests include 3 benchmarks) |
+| Equivalence (Conformal) | RTL to Genus netlist: 4285 equivalent, 0 abort, PASS. Genus netlist to layout: 4285 equivalent, 0 abort, PASS. `s63eco3` compared RTL directly with the layout without `analyze multiplier`: 115 aborts in `u_muldiv` and `u_apb` |
+| Gate-level simulation | With SDF at 150 MHz: 87/87 tests at both corners (`s63eco3`: 82/82 at 10 ns and at 150 MHz) |
 | IR drop (Voltus, limit 45 mV) | VDD 1.07 mV static and 18.9 mV dynamic, VSS 1.12 mV and 12.4 mV |
-| Area | Die 450 x 450.68 um (0.2028 mm2), standard cells 87,000.7 um2 (84.8 kGE), 8 SRAM macros 64,000 um2 |
+| Area | Die 450 x 450.68 um (0.2028 mm2), standard cells 87,000.7 um2 (84.8 kGE), 8 SRAM macros 64,000 um2 (`s63eco3`, not remeasured after the 4-cell ECO) |
 | Performance | CoreMark 3.210 per MHz, CPI 1.128, 132.9 MIPS, 656 MIPS/mm2 |
-| Energy per instruction | 15.85 pJ (CoreMark, 10 ns clock, SDF SAIF). Measured at 150 MHz: 2.097 mW, 15.77 pJ |
+| Energy per instruction | Measured at 150 MHz (CoreMark, SDF SAIF): 2.113 mW, 15.89 pJ. `s63eco3`: 2.097 mW, 15.77 pJ. 10 ns clock: 15.85 pJ |
 | Verification | riscv-tests 944 runs passed, UVM environment for the accelerator APB interface, `soc_top` line coverage 96.9% ([docs/verification/regression.md](docs/verification/regression.md)) |
 
-Known limits: skew 175 ps at the slow corner, thin timing margin, SRAM timing only at the typical corner, `accel_apb` returns no `PSLVERR` for some undefined offsets, two-core layout not signed off ([status](docs/verification/dual_core_tests.md)). Details in [docs/evaluation/ppa_results.md](docs/evaluation/ppa_results.md) section 0 and [docs/final_results](docs/final_results).
+Known limits: skew 175 ps at the slow corner, thin timing margin, SRAM timing only at the typical corner, `accel_apb` returns no `PSLVERR` for some undefined offsets, two-core layout D9 at 140 MHz: setup +0.052 ns, hold +0.001 ns with SI, DRC 0, antenna 0, LVS MATCH, GLS 96/96, LEC 6600/6600 ([reports](appendix/signoff_d9_140/README.md), [tests](docs/verification/dual_core_tests.md)). Details in [docs/evaluation/ppa_results.md](docs/evaluation/ppa_results.md) section 0 and [docs/final_results](docs/final_results).
 
 ## Architecture
 

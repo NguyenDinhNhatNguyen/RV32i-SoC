@@ -91,9 +91,11 @@ Each fault changes one RTL line in a copy, rebuilds the M1W1 `tb_soc` with `CORE
 - Only `dual_wdt` catches `c1_run_latch`. This is why the mid-run stop of core 2 is needed.
 - `dual_bus` and `dual_wdt` do not catch `imem1_no_write` because the testbench preloads IMEM1. The IMEM1 write path is checked by `dual_core` and `dual_boot`.
 
-## 5. Two-core layout D9 (status at 19 Dec, 12:00)
+## 5. Two-core layout D9 (140 MHz)
 
-RTL passes, **layout not signed off**. The submitted design stays the one-core `s63eco3`. Run `d9_1ef79b1_89a067c6_g6.3_s7.142857_1218_205408` (Genus 6.3 ns, 9 SRAM macros), before ECO, target 140 MHz. Numbers reported by Hồ Thiện Nhân; the tool reports of this run are not in the repository.
+Update of 22 Dec: D9 is signed off at 140 MHz with SI: setup +0.052 ns, hold +0.001 ns, Pegasus DRC 0, antenna 0, LVS MATCH, GLS 96/96, LEC 6600/6600 with 0 abort. Reports are in `appendix/signoff_d9_140/`. The submitted design stays the one-core `s63eco3`, and the one-core update is `s63g`.
+
+The numbers below are the earlier status of 19 Dec, 12:00: RTL passes, layout not signed off. Run `d9_1ef79b1_89a067c6_g6.3_s7.142857_1218_205408` (Genus 6.3 ns, 9 SRAM macros), before ECO, target 140 MHz. Numbers reported by Hồ Thiện Nhân; the tool reports of this run are not in the repository.
 
 | Item | Result |
 | --- | --- |

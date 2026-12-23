@@ -33,11 +33,11 @@ The final column uses the submitted layout `s63eco3` (17 Dec, `docs/evaluation/p
 | MIPS/mm², standard cells only | 1,234 | 1,529 |
 | CoreMark power, zero-delay SAIF (mW) | 0.907 | Not measured |
 | CoreMark power, SAIF with SDF, 100 MHz (mW) | Not available | 1.405 |
-| CoreMark power, SAIF with SDF, 150 MHz (mW) | Not available | 2.097 |
+| CoreMark power, SAIF with SDF, 150 MHz (mW) | Not available | 2.097 (`s63g`: 2.113) |
 | **pJ/instruction**, zero delay (100 MHz) | **10.23** | Not measured |
-| pJ/instruction, with SDF (100 MHz / 150 MHz) | | **15.85** / **15.77** |
+| pJ/instruction, with SDF (100 MHz / 150 MHz) | | **15.85** / **15.77** (`s63g`: 15.89 at 150 MHz) |
 | **MIPS/mW**, zero delay (100 MHz) | **97.7** | Not measured |
-| MIPS/mW, with SDF (100 MHz / 150 MHz) | | 63.1 / 63.4 |
+| MIPS/mW, with SDF (100 MHz / 150 MHz) | | 63.1 / 63.4 (`s63g`: 62.9, computed as 1000 / 15.89) |
 
 Sources:
 - Frequency: `docs/report/soc.md` sections Y.14.6 and Y.14.7, `appendix/signoff_s63eco3/sta_p6p667/` (`setup +0.022 ns`, `hold +0.019 ns` at 6.667 ns).

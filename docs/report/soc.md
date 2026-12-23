@@ -532,11 +532,26 @@ Bản nộp là s63eco3: cùng RTL, tổng hợp lại ở 6,3 ns, rồi PnR và
 
 Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số của s63eco3 ở `docs/final_results/tables/official_numbers.xlsx`, report gốc ở `appendix/signoff_s63eco3/`.
 
+**Bản cập nhật s63g (21/12).** s63g là s63eco3 cộng ECO 4 cell, cùng RTL. Report ở `appendix/signoff_s63g/`.
+
+| Hạng mục | s63g | s63eco3 |
+| --- | --- | --- |
+| Setup / hold có SI (ns) | +0,001 / +0,005 | setup -0,033 (report chưa có trong repo) |
+| Setup / hold tắt SI (ns) | Chưa đo | +0,022 / +0,019 |
+| Recovery / removal (ns) | +4,702 / +0,029 | +4,776 / +0,032 |
+| Pegasus DRC / antenna / LVS | 0 / 0 / MATCH | 0 / 0 / MATCH |
+| LEC RTL với netlist / netlist với layout | 4285 / 4285, 0 Abort | Chưa chạy / PASS |
+| GLS có SDF, 150 MHz, max / min | 87/87, 87/87 | 82/82, 82/82 |
+| IR VDD tĩnh / động (mV) | 1,07 / 18,9 | 1,07 / 18,9 |
+| CoreMark 150 MHz | 2,113 mW, 15,89 pJ/lệnh | 2,097 mW, 15,77 pJ/lệnh |
+
+Diện tích chưa đo lại sau ECO 4 cell nên giữ số s63eco3.
+
 - Timing đạt ở cả 4 view. Biên setup 22 ps, hold 19 ps.
-- Innovus sau route báo setup -0,045 ns ở cùng chu kỳ. Sign-off dùng Tempus trên SPEF trích xuất, cho +0,022 ns. Số của Innovus chỉ là ước lượng lúc PnR.
+- Innovus sau route báo setup -0,045 ns ở cùng chu kỳ. Sign-off dùng Tempus trên SPEF trích xuất, cho +0,022 ns khi tắt SI. Với SI bật, Tempus trên SPEF cho setup -0,033 ns ở s63eco3 và +0,001 ns ở s63g.
 - Pegasus sạch DRC và antenna, không dùng waiver. Innovus cũng 0 lỗi.
 - GLS 150 MHz cả hai góc không vi phạm timing sau khi nhả reset.
-- LEC RTL với layout: cả 115 điểm Abort nằm ở bộ nhân chia `u_muldiv` (69) và `u_apb` (46), giống V1 (112 điểm). Nguyên nhân là thiếu license Conformal Ultra. Lần chạy lại có `analyze abort` đang chờ kết quả.
+- LEC RTL với layout: cả 115 điểm Abort nằm ở bộ nhân chia `u_muldiv` (69) và `u_apb` (46), giống V1 (112 điểm). Nguyên nhân là lần chạy này chưa dùng `analyze multiplier -cdp_info`. Bản s63g so RTL với netlist Genus rồi netlist Genus với layout, cả hai đều 4285 Equivalent, 0 Abort (mục "Bản cập nhật s63g" ở trên).
 - IR theo ngưỡng 45 mV (5% của 0,9 V). Skew góc slow 175 ps, hold góc fast 58 ps.
 - GLS có SDF phải dùng model cell của Stratus. Model của PDK không có khối `specify`, nên SDF không gán được delay cell (gls mục 10).
 
@@ -567,7 +582,7 @@ Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số c
 
 Cùng SAIF zero delay, V2-13 tốn hơn V1 khoảng 15%. Phép so này còn lệch một chút: SAIF của V1 ghi trên netlist Genus và chỉ gán được 80,7% net, SAIF của V2 ghi trên netlist layout và gán được 99,5% (power mục 10.2). Không lấy 1,405 so thẳng với 0,907. Cùng SAIF có SDF, s63eco3 tốn hơn V2-13 ECO 5,4% năng lượng mỗi lệnh (15,85 so với 15,04 pJ).
 
-**Công suất đo thật ở 150 MHz** (GLS có SDF, clock 6,666 ns, góc max): CoreMark 2,097 mW (15,77 pJ/lệnh), Dhrystone 1,855 mW (15,34 pJ/lệnh), accelerator 2,038 mW. Các số công suất ở 100 MHz ở trên dùng clock 10 ns.
+**Công suất đo thật ở 150 MHz** (GLS có SDF, clock 6,666 ns, góc max): CoreMark 2,097 mW (15,77 pJ/lệnh), Dhrystone 1,855 mW (15,34 pJ/lệnh), accelerator 2,038 mW. Các số công suất ở 100 MHz ở trên dùng clock 10 ns. Bản s63g đo cùng cách: CoreMark 2,113 mW (15,89 pJ/lệnh), Dhrystone 1,870 mW, accelerator 2,052 mW.
 
 ### Y.14.8 Khảo sát tần số cao hơn (V2-F)
 
@@ -600,7 +615,7 @@ Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 45
 
 ### Y.14.10 Giới hạn của V2
 
-- LEC RTL với layout còn 115 điểm Abort ở `u_muldiv` và `u_apb` do thiếu license Conformal Ultra.
+- LEC RTL với layout ở s63eco3 còn 115 điểm Abort ở `u_muldiv` và `u_apb`. Bản s63g đã xử lý bằng `analyze multiplier -cdp_info`: RTL với netlist 4285/4285 và netlist với layout 4285/4285, 0 Abort.
 - Biên sign-off mỏng hơn V1 nhiều: setup 22 ps so với 977 ps.
 - Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của s63eco3 nằm trong accelerator, từ `state_reg[1]` của wrapper tới thanh ghi cộng dồn của một PE (+0,022 ns). Đường xấu thứ hai đi từ macro IMEM tới bộ nhân (+0,044 ns), nên số của đường này ở góc slow còn lạc quan.
 - Skew góc slow là 175 ps, chưa đạt mục tiêu nội bộ 50 ps.
@@ -651,7 +666,7 @@ Số trong mục này theo layout nộp s63eco3 (17/12).
 | Biên timing mỏng (setup +0,022 ns, hold +0,019 ns ở 150 MHz) | Trung bình | Không công bố tần số cao hơn mức đã sign-off |
 | File timing của SRAM chỉ có góc typical | Trung bình | Timing qua SRAM ở góc slow có thể lạc quan. Cần thư viện đủ góc trước khi chế tạo |
 | Các số công suất so giữa các bản đo ở clock 100 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số. Số đo thật ở 150 MHz ghi riêng |
-| LEC RTL với layout còn 115 điểm Abort (thiếu license Conformal Ultra) | Thấp | Cả 115 điểm ở `u_muldiv` và `u_apb`, giống V1. Netlist Genus với layout PASS, GLS có SDF 82/82 ở cả hai góc |
+| LEC RTL với layout ở s63eco3 còn 115 điểm Abort (chưa dùng `analyze multiplier`) | Thấp, đã xử lý ở s63g | Cả 115 điểm ở `u_muldiv` và `u_apb`, giống V1. Netlist Genus với layout PASS, GLS có SDF 82/82 ở cả hai góc. Bản s63g: RTL với netlist và netlist với layout đều 4285/4285, 0 Abort, GLS 87/87 |
 | `accel_apb` không trả `PSLVERR` khi đọc `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` và khi ghi hai khoảng đầu (phát hiện bằng UVM, mục W.2) | Thấp | Không ảnh hưởng kết quả tính và firmware của nhóm. Sửa ở phiên bản sau |
 | Skew clock 175 ps (góc slow), mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
 | Không kiểm được electromigration và bên trong SRAM | Thấp | Cần bộ luật EM, GDS và CDL của SRAM |

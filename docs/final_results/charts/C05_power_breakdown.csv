@@ -1,4 +1,7 @@
-﻿Benchmark,Leakage_mW,Internal_mW,Switching_mW,Total_mW
-CoreMark (rv32im),0.02041,1.0083,1.06836,2.09707
-Dhrystone (rv32im),0.02092,0.90335,0.93115,1.85542
-Accel Bench (rv32im),0.02007,0.99221,1.02597,2.03825
+﻿Benchmark,Version,Leakage_mW,Internal_mW,Switching_mW,Total_mW
+CoreMark (rv32im),s63eco3,0.02041,1.0083,1.06836,2.09707
+CoreMark (rv32im),s63g,0.02041201,1.01385048,1.07837071,2.11263
+Dhrystone (rv32im),s63eco3,0.02092,0.90335,0.93115,1.85542
+Dhrystone (rv32im),s63g,0.02089074,0.90823022,0.94121114,1.87033
+Accel Bench (rv32im),s63eco3,0.02007,0.99221,1.02597,2.03825
+Accel Bench (rv32im),s63g,0.02006253,0.99708568,1.03512845,2.05228

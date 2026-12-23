@@ -1,6 +1,7 @@
-﻿Phien_ban_Clock,EPI_CoreMark_pJ,EPI_Dhrystone_pJ
+﻿Version_Clock,EPI_CoreMark_pJ,EPI_Dhrystone_pJ
 V2-13 ECO (10 ns),15.04,14.58
 A7 (10 ns),15.17,14.83
 s63eco3 (10 ns),15.85,15.43
 s63eco3 (6.666 ns / 150 MHz),15.77,15.34
+s63g (6.666 ns / 150 MHz),15.89,15.46
 opt52 (10 ns),18.68,18.24

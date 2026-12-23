@@ -1,4 +1,4 @@
-﻿Benchmark,Power_100MHz_mW,Power_150MHz_mW
-CoreMark (rv32im),1.405,2.0971
-Dhrystone (rv32im),1.2443,1.8554
-Accel Bench (rv32im),1.3656,2.0383
+﻿Benchmark,Power_100MHz_s63eco3_mW,Power_150MHz_s63eco3_mW,Power_150MHz_s63g_mW
+CoreMark (rv32im),1.405,2.0971,2.1126
+Dhrystone (rv32im),1.2443,1.8554,1.8703
+Accel Bench (rv32im),1.3656,2.0383,2.0523
