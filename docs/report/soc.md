@@ -1,672 +1,672 @@
-# Chương Y. Hệ thống SoC: bus, bộ nhớ, `soc_top`, DMA, SDC, tổng hợp và STA
+# Chapter Y. SoC system: bus, memory, `soc_top`, DMA, SDC, synthesis and STA
 
-**Bản nháp (V2-18).** Chương này tả phần hệ thống quanh lõi: bus, bộ nhớ, `soc_top`, DMA, ràng buộc thời gian, tổng hợp Genus và STA Tempus. Mục Y.1 đến Y.13 là V1, mục Y.14 là V2. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Tempus 23.14). Số chạy ở nhà (Yosys, Nangate45, OpenSTA) chỉ để xem xu hướng.
+**Draft (V2-18).** This chapter describes the system around the core: bus, memory, `soc_top`, DMA, timing constraints, Genus synthesis and Tempus STA. Sections Y.1 to Y.13 cover V1, and section Y.14 covers V2. Every number cites its source file in the repo. The official numbers are those run at the university (GPDK45, Genus 21.10, Tempus 23.14). Numbers run at home (Yosys, Nangate45, OpenSTA) only show trends.
 
-Quy ước dẫn nguồn:
+Citation conventions:
 
-- "bus_mem mục x" là `docs/design/bus_and_memory.md`, "soc_top mục x" là `docs/design/soc_top_integration.md`.
-- "sta mục x" là `docs/implementation/timing_results.md`, "macro mục x" là `docs/design/sram_macro_flow.md`.
-- Đặc tả SoC ở `docs/spec/soc_spec.md`, thanh ghi ngoại vi ở `docs/spec/periph.md`.
+- "bus_mem section x" is `docs/design/bus_and_memory.md`, "soc_top section x" is `docs/design/soc_top_integration.md`.
+- "sta section x" is `docs/implementation/timing_results.md`, "macro section x" is `docs/design/sram_macro_flow.md`.
+- The SoC spec is at `docs/spec/soc_spec.md`, and the peripheral registers are at `docs/spec/periph.md`.
 
-V1 là RTL của tag `v1-signoff`, layout cuối `route_trim`, signoff 100 MHz (STA-06).
+V1 is the RTL of tag `v1-signoff`, with the final `route_trim` layout, signed off at 100 MHz (STA-06).
 
-## Y.1 Tổng quan
+## Y.1 Overview
 
-![Các khối trên layout](../figures/s63eco3_blocks_drawn.png)
+![Blocks on the layout](../figures/s63eco3_blocks_drawn.png)
 
-*Hình Y.1. Cell chuẩn tô màu theo khối trên layout cuối `s63eco3`. Đỏ là lõi, lục lam là accelerator, cam là DMA, các màu xanh lá, hồng, vàng nhạt và trắng là ngoại vi, hồng tím là bus và APB, vàng là boot ROM, xám là buffer. Các ô lớn là 8 macro SRAM.*
+*Figure Y.1. Standard cells colored by block on the final `s63eco3` layout. Red is the core, teal is the accelerator, orange is the DMA, green, pink, light yellow and white are peripherals, magenta is the bus and APB, yellow is the boot ROM, gray is buffers. The large boxes are the 8 SRAM macros.*
 
-Sơ đồ nối (soc_top mục 3):
+Connection diagram (soc_top section 3):
 
-![Kiến trúc tổng thể SoC](../figures/soc_arch.svg)
+![SoC overall architecture](../figures/soc_arch.svg)
 
-*Hình Y.2. Kiến trúc tổng thể `soc_top`, cấu hình một lõi mặc định của V2. Khe APB theo `rtl/bus/soc_map.vh`, khe 9 và 10 được thêm ở V2. Hình sinh từ `docs/figures/soc_arch.py`.*
+*Figure Y.2. Overall architecture of `soc_top`, default single-core configuration of V2. APB slots follow `rtl/bus/soc_map.vh`, and slots 9 and 10 are added in V2. The figure is generated from `docs/figures/soc_arch.py`.*
 
-Chip có một miền clock `clk` và một reset ngoài `rst_n` tích cực thấp. Tổng cộng 109 chân tín hiệu: GPIO 32 bit (vào, ra, cho phép ra), UART, SPI, PWM, I2C open drain (soc_top mục 2).
+The chip has one clock domain `clk` and one active-low external reset `rst_n`. There are 109 signal pins in total: 32-bit GPIO (in, out, output enable), UART, SPI, PWM, open-drain I2C (soc_top section 2).
 
-Bộ nhớ gồm 8 macro `sram_2k_macro` (4 KB mỗi macro): IMEM 16 KB và DMEM 16 KB. Boot ROM 1 KB làm bằng logic.
+The memory has 8 `sram_2k_macro` macros (4 KB each): 16 KB IMEM and 16 KB DMEM. The 1 KB boot ROM is built from logic.
 
-## Y.2 Bản đồ địa chỉ
+## Y.2 Address map
 
-![Bản đồ địa chỉ](../figures/addr_map.svg)
+![Address map](../figures/addr_map.svg)
 
-*Hình Y.3. Bản đồ địa chỉ của cấu hình một lõi mặc định V2, theo `rtl/bus/soc_map.vh`. Hình sinh từ `docs/figures/addr_map.py`.*
+*Figure Y.3. Address map of the default single-core V2 configuration, following `rtl/bus/soc_map.vh`. The figure is generated from `docs/figures/addr_map.py`.*
 
-`sys_bus` chọn slave bằng `addr[31:28]` (bus_mem mục 3).
+`sys_bus` selects the slave with `addr[31:28]` (bus_mem section 3).
 
-| Vùng | Slave | Điều kiện, ngoài ra trả lỗi |
+| Region | Slave | Condition, otherwise an error is returned |
 | --- | --- | --- |
-| 0x0 | IMEM (cổng dữ liệu của `imem_port`) | offset < 16 KB |
+| 0x0 | IMEM (data port of `imem_port`) | offset < 16 KB |
 | 0x1 | DMEM | offset < 16 KB |
-| 0x2, 0x3, 0x4 | `apb_bridge` | Cầu tự giải mã khe |
-| Còn lại | Slave lỗi | Luôn lỗi |
+| 0x2, 0x3, 0x4 | `apb_bridge` | The bridge decodes the slot itself |
+| Others | Error slave | Always an error |
 
-Khe APB:
+APB slots:
 
-| Địa chỉ | Khe | Khối |
+| Address | Slot | Block |
 | --- | --- | --- |
-| 0x2000_0000 + n × 0x1000, n = 0..6 | 0 đến 6 | Timer, UART, GPIO, SPI, I2C, PWM, IRQC |
+| 0x2000_0000 + n × 0x1000, n = 0..6 | 0 to 6 | Timer, UART, GPIO, SPI, I2C, PWM, IRQC |
 | 0x3000_0000 | 7 | Accelerator (`accel_apb`) |
 | 0x4000_0000 | 8 | DMA (`dma_apb`) |
 
-Boot ROM ở 0x0001_0000 là reset vector của lõi. Bus dữ liệu không đọc được boot ROM, chỉ cổng lệnh đọc được.
+The boot ROM at 0x0001_0000 is the reset vector of the core. The data bus cannot read the boot ROM, only the instruction port can.
 
-Mọi hằng địa chỉ nằm trong một file `rtl/bus/soc_map.vh`. Bus, cầu APB, `soc_top` và firmware cùng lấy từ đây nên không lệch nhau.
+All address constants are in one file, `rtl/bus/soc_map.vh`. The bus, the APB bridge, `soc_top` and the firmware all take them from here, so they cannot disagree.
 
-## Y.3 Bus hệ thống `sys_bus`
+## Y.3 System bus `sys_bus`
 
-Giao thức là valid/ready của lõi (`docs/spec/core.md` mục 5.1). Phản hồi đến ít nhất 1 chu kỳ sau khi yêu cầu được nhận. Timing diagram ở `docs/timing_bus.md`.
+The protocol is the valid/ready protocol of the core (`docs/spec/core.md` section 5.1). The response arrives at least 1 cycle after the request is accepted. The timing diagram is in `docs/timing_bus.md`.
 
-Các điểm thiết kế (bus_mem mục 4.1):
+Design points (bus_mem section 4.1):
 
-- **Cả bus chỉ có 1 yêu cầu chờ phản hồi.** Yêu cầu mới được nhận khi bus rảnh hoặc ngay trong chu kỳ có phản hồi. Với 1 master thì không mất chu kỳ nào so với nối thẳng, load liên tiếp vẫn 1 lệnh mỗi chu kỳ.
-- **Trọng tài round-robin** giữa lõi (master 0) và DMA (master 1). Khi slave chưa nhận yêu cầu (wait state của SB, SH), quyền được giữ cho master đó. Nhờ vậy slave luôn thấy yêu cầu giữ nguyên tới khi nhận.
-- **Lỗi bus riêng từng master** và bằng 0 khi không có phản hồi. Lõi đọc tín hiệu lỗi mà không AND với valid, nên bus phải tự chặn.
-- **Không có đường tổ hợp từ ready của slave về valid của slave.** Điều này tránh vòng tổ hợp khi ghép nhiều slave.
-- Địa chỉ không ánh xạ đi vào slave lỗi, trả lỗi ở chu kỳ sau. Lõi biến lỗi này thành access fault.
+- **The whole bus has only 1 outstanding request.** A new request is accepted when the bus is idle or in the same cycle as a response. With 1 master no cycle is lost compared with a direct connection, and back-to-back loads still run at 1 instruction per cycle.
+- **Round-robin arbiter** between the core (master 0) and the DMA (master 1). When the slave has not yet accepted the request (wait state of SB, SH), the grant is held for that master. This way the slave always sees the request held steady until it accepts.
+- **The bus error is per master** and is 0 when there is no response. The core reads the error signal without ANDing it with valid, so the bus must mask it itself.
+- **There is no combinational path from slave ready to slave valid.** This avoids combinational loops when many slaves are connected.
+- An unmapped address goes to the error slave, which returns an error in the next cycle. The core turns this error into an access fault.
 
-Tham số `N_MASTER` nhận 1, 2 hoặc 4. V1 dùng 2. Bản 4 master đã có sẵn cho V2.
+The parameter `N_MASTER` accepts 1, 2 or 4. V1 uses 2. The 4-master version is already available for V2.
 
-## Y.4 Cầu APB `apb_bridge`
+## Y.4 APB bridge `apb_bridge`
 
-- Chuyển yêu cầu bus thành giao dịch APB3 hai pha SETUP và ACCESS, chờ `PREADY`, đưa `PSLVERR` về thành lỗi bus.
-- 9 khe `PSEL`. `PADDR` là 12 bit offset trong khe.
-- Cầu trả lỗi mà không tạo giao dịch APB khi: địa chỉ không thuộc khe nào, khe bị tắt bằng tham số (`APB_EN = 0`), hoặc truy cập không đủ word (`be != 4'b1111`).
-- APB3 không có `PSTRB`, nên firmware truy cập ngoại vi bằng `lw` và `sw`. Ví dụ `putchar` phải ghi UART bằng `sw`.
+- Converts a bus request into an APB3 transaction with two phases, SETUP and ACCESS, waits for `PREADY`, and returns `PSLVERR` as a bus error.
+- 9 `PSEL` slots. `PADDR` is a 12-bit offset inside the slot.
+- The bridge returns an error without creating an APB transaction when: the address belongs to no slot, the slot is disabled by a parameter (`APB_EN = 0`), or the access is not a full word (`be != 4'b1111`).
+- APB3 has no `PSTRB`, so firmware accesses peripherals with `lw` and `sw`. For example, `putchar` must write the UART with `sw`.
 
-Tắt một ngoại vi bằng tham số (`ENABLE_SPI`, `ENABLE_PWM`, `ENABLE_I2C`, `ENABLE_DMA`) thì `soc_top` không khởi tạo khối đó, nối khe về trạng thái rảnh và giữ chân ra ở mức nghỉ.
+When a peripheral is disabled by a parameter (`ENABLE_SPI`, `ENABLE_PWM`, `ENABLE_I2C`, `ENABLE_DMA`), `soc_top` does not instantiate that block, ties the slot to the idle state and keeps the output pins at their rest level.
 
-## Y.5 Bộ nhớ
+## Y.5 Memory
 
-### Macro SRAM
+### SRAM macro
 
-| Thông số | Giá trị |
+| Parameter | Value |
 | --- | --- |
-| Tên | `sram_2k_macro` |
-| Tổ chức | 1024 word × 32 bit = 4 KB, 1 cổng đọc ghi |
-| Kích thước | 80 × 100 µm |
-| Chân | `CLK`, `CEN`, `WEN` (tích cực thấp), `A[9:0]`, `D[31:0]`, `Q[31:0]` |
-| Ghi theo byte | Không có |
-| `CLK` tới `Q` | 1,20 ns |
-| Setup, hold | Setup 0,30 đến 0,40 ns, hold 0,20 ns |
-| Corner của `.lib` | Chỉ typical (1,0 V, 25 °C) |
+| Name | `sram_2k_macro` |
+| Organization | 1024 words × 32 bits = 4 KB, 1 read/write port |
+| Size | 80 × 100 µm |
+| Pins | `CLK`, `CEN`, `WEN` (active low), `A[9:0]`, `D[31:0]`, `Q[31:0]` |
+| Byte write | Not available |
+| `CLK` to `Q` | 1.20 ns |
+| Setup, hold | Setup 0.30 to 0.40 ns, hold 0.20 ns |
+| Corner of `.lib` | Typical only (1.0 V, 25 °C) |
 
-Nguồn: macro mục 1 và mục 6.
+Source: macro section 1 and section 6.
 
-### Wrapper (bus_mem mục 4.2)
+### Wrapper (bus_mem section 4.2)
 
-- `sram_array` ghép 4 macro thành 16 KB. Bit địa chỉ cao chọn macro. Chỉ macro được chọn có `CEN = 0`, các macro khác tắt để tiết kiệm công suất.
-- Mux chọn `Q` dùng bit chọn **đã chốt ở chu kỳ đọc**, vì `Q` ra ở chu kỳ sau.
-- `sram_wrap` là slave của DMEM. Đọc và SW mất 1 chu kỳ. SB, SH phải đọc, sửa, ghi trong 2 chu kỳ vì macro không ghi theo byte.
-- Lệnh ghi trả `rsp_rdata = 0`. Sau chu kỳ ghi, `Q` của macro thật giữ giá trị cũ chứ không phải dữ liệu vừa ghi, nên wrapper không dùng `Q` lúc đó.
-- `imem_port` dùng chung 4 macro IMEM cho cổng lệnh và bus dữ liệu. Bus được ưu tiên, cổng lệnh dừng 1 chu kỳ. Lấy lệnh ở boot ROM không bị bus chặn.
-- Boot ROM 1 KB chứa bootloader UART. Chân `gpio_i[0] = 0` thì nhảy thẳng về IMEM, bằng 1 thì nạp chương trình qua UART (`docs/design/boot_rom_and_loader.md`).
+- `sram_array` combines 4 macros into 16 KB. The high address bits select the macro. Only the selected macro has `CEN = 0`, and the other macros are off to save power.
+- The `Q` select mux uses the select bits **latched in the read cycle**, because `Q` comes out in the next cycle.
+- `sram_wrap` is the slave of DMEM. A read and SW take 1 cycle. SB and SH must read, modify and write in 2 cycles because the macro has no byte write.
+- A write returns `rsp_rdata = 0`. After the write cycle, `Q` of the real macro keeps the old value and not the data just written, so the wrapper does not use `Q` at that time.
+- `imem_port` shares the 4 IMEM macros between the instruction port and the data bus. The bus has priority and the instruction port stalls for 1 cycle. Instruction fetch from the boot ROM is not blocked by the bus.
+- The 1 KB boot ROM holds the UART bootloader. If pin `gpio_i[0] = 0` it jumps straight to IMEM, and if it is 1 it loads the program over UART (`docs/design/boot_rom_and_loader.md`).
 
-Mô hình macro ở nhà (`tb/models/sram_2k_macro.v`) có đúng tên và chân của macro thật. Nó cho `Q` thành X khi ghi, chặt hơn macro thật. Trên server GLS dùng model thật của PDK.
+The macro model at home (`tb/models/sram_2k_macro.v`) has exactly the name and pins of the real macro. It makes `Q` go to X on a write, which is stricter than the real macro. On the server, GLS uses the real model from the PDK.
 
 ## Y.6 `soc_top`
 
-### Reset (soc_top mục 4.1)
+### Reset (soc_top section 4.1)
 
-- `reset_sync` có 2 flop. Assert bất đồng bộ: `rst_n` xuống 0 thì `rst_n_sync` xuống 0 ngay. Deassert đồng bộ: `rst_n_sync` lên 1 ở cạnh lên thứ hai.
-- Mọi khối dùng `rst_n_sync`, không khối nào nối thẳng `rst_n`.
-- Hai flop là hai thanh ghi riêng chứ không gộp thành vector, vì gộp thì Verilator báo `SYNCASYNCNET`.
-- `tb_soc` kiểm bộ đồng bộ trước khi chạy chương trình: nhả reset giữa chu kỳ thì `rst_n_sync` lên đúng ở cạnh thứ hai.
+- `reset_sync` has 2 flops. Asserted asynchronously: when `rst_n` goes to 0, `rst_n_sync` goes to 0 immediately. Deasserted synchronously: `rst_n_sync` goes to 1 on the second rising edge.
+- Every block uses `rst_n_sync`, and no block is wired directly to `rst_n`.
+- The two flops are two separate registers and not merged into a vector, because merging makes Verilator report `SYNCASYNCNET`.
+- `tb_soc` checks the synchronizer before running programs: when reset is released in the middle of a cycle, `rst_n_sync` rises exactly on the second edge.
 
-### Ngắt (soc_top mục 4.2)
+### Interrupts (soc_top section 4.2)
 
-| Cổng của lõi | Nối với |
+| Core port | Connected to |
 | --- | --- |
-| `irq_timer_i` | Timer, khi mtime ≥ mtimecmp |
-| `irq_software_i` | Timer, thanh ghi MSIP |
-| `irq_external_i` | IRQC, gom UART (bit 0), accelerator (bit 1), DMA (bit 4) |
-| `mtime_i` | mtime của Timer, để CSR `time` đọc đúng |
+| `irq_timer_i` | Timer, when mtime ≥ mtimecmp |
+| `irq_software_i` | Timer, MSIP register |
+| `irq_external_i` | IRQC, which collects UART (bit 0), accelerator (bit 1), DMA (bit 4) |
+| `mtime_i` | mtime of the Timer, so that the CSR `time` reads correctly |
 
-IRQC do Phát viết (RTL-11), thanh ghi theo `soc_spec.md` mục 5.
+IRQC was written by Phát (RTL-11), with registers per `soc_spec.md` section 5.
 
-### Tham số (soc_top mục 4.4)
+### Parameters (soc_top section 4.4)
 
-| Tham số | Mặc định | Ý nghĩa |
+| Parameter | Default | Meaning |
 | --- | --- | --- |
 | `ENABLE_M` | 1 | RV32M |
-| `ENABLE_WFI_SLEEP` | 1 | WFI cho lõi ngủ thật |
-| `ENABLE_DMA` | 1 | DMA và master thứ 2 của `sys_bus` |
-| `ENABLE_SPI`, `ENABLE_PWM`, `ENABLE_I2C` | 1 | Ngoại vi khe 3, 5, 4 |
+| `ENABLE_WFI_SLEEP` | 1 | WFI puts the core to real sleep |
+| `ENABLE_DMA` | 1 | DMA and the 2nd master of `sys_bus` |
+| `ENABLE_SPI`, `ENABLE_PWM`, `ENABLE_I2C` | 1 | Peripherals in slots 3, 5, 4 |
 
-Kích thước IMEM, DMEM lấy từ `soc_map.vh` (0 là 1 macro, 1 là 2 macro, 2 là 4 macro).
+The IMEM and DMEM sizes come from `soc_map.vh` (0 is 1 macro, 1 is 2 macros, 2 is 4 macros).
 
 ## Y.7 DMA (`dma_apb`, RTL-15)
 
-- Chép `LEN` word từ `SRC` sang `DST`, địa chỉ tăng 4 sau mỗi word. Chép tiến từng word nên chồng vùng vẫn cho kết quả xác định.
-- Mỗi word là một lệnh đọc rồi một lệnh ghi trên `sys_bus`, đủ 4 byte. Vì vậy DMA chép được giữa DMEM, IMEM và các bộ đệm word của accelerator.
-- Lệnh kế tiếp phát ngay trong chu kỳ có phản hồi. Khi chỉ có DMA dùng bus, mỗi word mất 2 chu kỳ.
-- Lỗi bus dừng DMA với `ERR = 1` và `DONE = 1`. Ngắt qua IRQC bit 4.
+- Copies `LEN` words from `SRC` to `DST`, and the address increases by 4 after each word. The copy goes word by word, so overlapping regions still give a deterministic result.
+- Each word is one read followed by one write on `sys_bus`, all 4 bytes. So the DMA can copy between DMEM, IMEM and the accelerator word buffers.
+- The next request is issued in the same cycle as the response. When only the DMA uses the bus, each word takes 2 cycles.
+- A bus error stops the DMA with `ERR = 1` and `DONE = 1`. The interrupt goes through IRQC bit 4.
 
-Hiệu năng trong `dma.S` (soc_top mục 4.5):
+Performance in `dma.S` (soc_top section 4.5):
 
-| Cách chép 64 word DMEM sang DMEM | Số chu kỳ |
+| Way to copy 64 words from DMEM to DMEM | Cycles |
 | --- | --- |
-| Vòng lặp `lw`, `sw` của lõi | 448 |
-| DMA, lõi đọc `STATUS` liên tục để chờ | 268 |
-| DMA, lõi chờ bằng ngắt | Gần 2 chu kỳ mỗi word |
+| `lw`, `sw` loop of the core | 448 |
+| DMA, core polls `STATUS` continuously to wait | 268 |
+| DMA, core waits by interrupt | About 2 cycles per word |
 
-Khi lõi đọc `STATUS` liên tục, hai master tranh nhau một bus chỉ có 1 yêu cầu chờ, nên DMA chậm lại. Chờ bằng ngắt thì DMA gần như có bus riêng.
+When the core polls `STATUS` continuously, the two masters compete for a bus with only 1 outstanding request, so the DMA slows down. When waiting by interrupt, the DMA has the bus almost to itself.
 
-## Y.8 Kiểm chứng phần hệ thống
+## Y.8 Verification of the system part
 
-| Lệnh | Kiểm gì | Kết quả |
+| Command | What it checks | Result |
 | --- | --- | --- |
-| `make lint-bus` | Verilator `-Wall`, 13 cấu hình | 0 warning |
-| `make lint-soc` | 9 cấu hình của `soc_top` | 0 warning |
-| `make unit-bus` | `sys_bus`, `apb_bridge`, `sram_wrap`, `imem_port`, `dma_apb` | PASS mọi lần chạy |
-| `make fw-bus` | Lõi thật chạy trên bus và macro mô phỏng | 124/124 PASS |
-| `make fw-soc` | `soc.S`, `dma.S`, `spi_pwm.S`, `i2c.S`, `bus.S`, riscv-tests trên `soc_top` | 131/131 PASS |
-| `make sim-boot` | Nạp chương trình qua UART | PASS |
-| GLS trên server | Netlist chính thức, Xcelium | 71/71 PASS, cả SDF sau layout và hai góc max, min (`docs/implementation/gate_level_simulation.md`) |
+| `make lint-bus` | Verilator `-Wall`, 13 configurations | 0 warnings |
+| `make lint-soc` | 9 configurations of `soc_top` | 0 warnings |
+| `make unit-bus` | `sys_bus`, `apb_bridge`, `sram_wrap`, `imem_port`, `dma_apb` | PASS on every run |
+| `make fw-bus` | Real core running on the bus and simulated macros | 124/124 PASS |
+| `make fw-soc` | `soc.S`, `dma.S`, `spi_pwm.S`, `i2c.S`, `bus.S`, riscv-tests on `soc_top` | 131/131 PASS |
+| `make sim-boot` | Program load over UART | PASS |
+| GLS on the server | Official netlist, Xcelium | 71/71 PASS, including post-layout SDF and both the max and min corners (`docs/implementation/gate_level_simulation.md`) |
 
-Nguồn: bus_mem mục 5, soc_top mục 5, `docs/verification/regression.md`.
+Source: bus_mem section 5, soc_top section 5, `docs/verification/regression.md`.
 
-Các testbench đơn vị dùng slave có wait state và trễ ngẫu nhiên, so dữ liệu và lỗi với mô hình tham chiếu. `tb_sys_bus` kiểm thứ tự round-robin: khi nhiều master cùng chờ, người thắng phải là master đang chờ đầu tiên sau master vừa được nhận. Bản trọng tài ưu tiên cố định thì FAIL. `tb_dma_apb` chạy 200 lần chép ngẫu nhiên có chồng vùng.
+The unit testbenches use slaves with wait states and random delay, and compare data and errors against a reference model. `tb_sys_bus` checks the round-robin order: when several masters wait at once, the winner must be the first waiting master after the master just accepted. The fixed-priority arbiter version FAILs. `tb_dma_apb` runs 200 random copies with overlapping regions.
 
-**Cấy lỗi** để kiểm độ nhạy của testbench:
+**Fault injection** to check the sensitivity of the testbenches:
 
-| Phần | Số lỗi cấy | Bắt được |
+| Part | Faults injected | Caught |
 | --- | --- | --- |
-| Bus, cầu APB, wrapper, `imem_port`, boot ROM | 22 | 21 (lỗi còn lại tương đương về logic) |
-| DMA và phần nối DMA | 15 | 15 |
+| Bus, APB bridge, wrapper, `imem_port`, boot ROM | 22 | 21 (the remaining fault is logically equivalent) |
+| DMA and the DMA connections | 15 | 15 |
 | `soc_top`, `reset_sync`, IRQC | 22 | 22 |
-| Phần nối I2C | 4 | 4 |
+| I2C connections | 4 | 4 |
 
-Lỗi không bắt được là "chốt bit chọn macro cả khi ghi". Lỗi này tương đương về logic, vì sau chu kỳ ghi wrapper không dùng `Q`.
+The fault not caught is "latch the macro select bit on writes too". This fault is logically equivalent, because after the write cycle the wrapper does not use `Q`.
 
-### Code coverage của `soc_top` (V1)
+### Code coverage of `soc_top` (V1)
 
-Coverage được đo bằng Verilator trên `tb_soc` với 74 chương trình (`make cov-soc`), RTL V1 ngày 17/11. SYSCTRL và CRC32 được thêm ở V2 nên chưa có trong lần đo này, số của V2 ở mục kế tiếp. Accelerator được kiểm thêm bằng UVM và functional coverage, xem mục W.2.
+Coverage was measured with Verilator on `tb_soc` with 74 programs (`make cov-soc`), on the V1 RTL of 17/11. SYSCTRL and CRC32 were added in V2 so they are not in this run, and the V2 numbers are in the next section. The accelerator is also checked with UVM and functional coverage, see section W.2.
 
-Toàn `soc_top`: Line 95,4% (354/371), toggle 80,4% (18 112/22 532).
+Whole `soc_top`: Line 95.4% (354/371), toggle 80.4% (18,112/22,532).
 
-| Khối | Line | Toggle |
+| Block | Line | Toggle |
 | --- | ---: | ---: |
-| `rv32_core` | 98,0% | 81,0% |
-| `rv32_alu`, `rv32_lsu_align`, `rv32_muldiv` | 100% | 100% / 100% / 99,9% |
-| `rv32_decoder` | 92,0% | 99,5% |
-| `rv32_csr` | 96,4% | 55,0% |
-| `rv32_btb` | 100% | 43,1% |
-| `sys_bus`, `apb_bridge`, `sram_wrap` | 100% | 94,6% / 95,4% / 99,3% |
-| `dma_apb` | 95,0% | 64,1% |
-| `accel_wrapper`, `accelerator_top`, `pe` | 95,0% / 87,5% / 100% | 98,0% / 99,9% / 99,3% |
-| `timer_apb`, `gpio_apb`, `irqc_apb` | 100% | 68,2% / 95,9% / 64,2% |
-| `uart_apb` | 90,0% | 65,7% |
-| `spi_apb`, `pwm_apb`, `i2c_apb` | 87,5% / 90,0% / 82,4% | 59,5% / 34,1% / 61,2% |
+| `rv32_core` | 98.0% | 81.0% |
+| `rv32_alu`, `rv32_lsu_align`, `rv32_muldiv` | 100% | 100% / 100% / 99.9% |
+| `rv32_decoder` | 92.0% | 99.5% |
+| `rv32_csr` | 96.4% | 55.0% |
+| `rv32_btb` | 100% | 43.1% |
+| `sys_bus`, `apb_bridge`, `sram_wrap` | 100% | 94.6% / 95.4% / 99.3% |
+| `dma_apb` | 95.0% | 64.1% |
+| `accel_wrapper`, `accelerator_top`, `pe` | 95.0% / 87.5% / 100% | 98.0% / 99.9% / 99.3% |
+| `timer_apb`, `gpio_apb`, `irqc_apb` | 100% | 68.2% / 95.9% / 64.2% |
+| `uart_apb` | 90.0% | 65.7% |
+| `spi_apb`, `pwm_apb`, `i2c_apb` | 87.5% / 90.0% / 82.4% | 59.5% / 34.1% / 61.2% |
 
-Toggle thấp ở một số khối chủ yếu do các bit cao của bộ đếm và thanh ghi rộng không lật trong các chương trình kiểm thử. Phân tích từng dòng chưa phủ ở `docs/verification/regression.md`.
+Toggle is low in some blocks mainly because the high bits of counters and wide registers do not flip in the test programs. The analysis of each uncovered line is in `docs/verification/regression.md`.
 
-### Code coverage và SVA của bản V2
+### Code coverage and SVA of V2
 
-Đo ngày 17/12 trên RTL V2 nộp (một lõi 3 tầng, không có khối EXTRA), cũng bằng `make cov-soc`. 88/88 chương trình PASS: 82 chương trình đã chạy GLS có SDF, 5 test biên thêm ngày 10/12, và `cov_gaps.S` viết riêng cho các tình huống còn thiếu (DMA đọc gặp lỗi, lỗi lấy lệnh, lệnh SYSTEM không hợp lệ, UART tắt cả hai chiều, DMA tranh bus với `sb` và `sh`).
+Measured on 17/12 on the submitted V2 RTL (one 3-stage core, no EXTRA block), also with `make cov-soc`. 88/88 programs PASS: 82 programs that already ran GLS with SDF, 5 boundary tests added on 10/12, and `cov_gaps.S` written specifically for the missing cases (DMA read hitting an error, instruction fetch error, invalid SYSTEM instruction, UART off in both directions, DMA competing for the bus with `sb` and `sh`).
 
-| Bộ test | Line | Toggle |
+| Test set | Line | Toggle |
 | --- | ---: | ---: |
-| 82 chương trình của GLS | 95,4% (772/809) | 79,9% (19 281/24 130) |
-| Đủ 88 chương trình | **96,9%** (784/809) | **81,0%** (19 539/24 130) |
+| 82 GLS programs | 95.4% (772/809) | 79.9% (19,281/24,130) |
+| All 88 programs | **96.9%** (784/809) | **81.0%** (19,539/24,130) |
 
-Bản Verilator của lần đo này (5.055) chia điểm line khác lần đo V1, nên không so trực tiếp phần trăm line giữa hai bảng.
+The Verilator version of this run (5.055) splits line points differently from the V1 run, so do not compare the line percentages between the two tables directly.
 
-| Khối | Line | Toggle |
+| Block | Line | Toggle |
 | --- | ---: | ---: |
-| `rv32_core` | 98,6% | 82,7% |
-| `rv32_alu`, `rv32_lsu_align`, `rv32_muldiv` | 100% / 100% / 93,8% | 100% |
-| `rv32_decoder` | 97,0% | 99,5% |
-| `rv32_csr` | 96,4% | 58,4% |
-| `rv32_btb` | 100% | 43,9% |
-| `sys_bus`, `apb_bridge`, `sram_wrap` | 100% / 95,7% / 100% | 86,4% / 95,1% / 99,5% |
-| `dma_apb` | 100% | 66,2% |
-| `accel_wrapper`, `accelerator_top`, `pe` | 98,1% / 92,9% / 100% | 98,7% / 100% / 100% |
-| `timer_apb`, `gpio_apb`, `irqc_apb` | 97,1% / 100% / 100% | 57,3% / 86,1% / 72,1% |
-| `sysctrl_apb`, `crc32_apb` | 100% | 97,4% / 94,6% |
-| `uart_apb` | 91,5% | 68,1% |
-| `spi_apb`, `pwm_apb`, `i2c_apb` | 97,4% / 92,9% / 94,3% | 69,8% / 36,4% / 63,8% |
+| `rv32_core` | 98.6% | 82.7% |
+| `rv32_alu`, `rv32_lsu_align`, `rv32_muldiv` | 100% / 100% / 93.8% | 100% |
+| `rv32_decoder` | 97.0% | 99.5% |
+| `rv32_csr` | 96.4% | 58.4% |
+| `rv32_btb` | 100% | 43.9% |
+| `sys_bus`, `apb_bridge`, `sram_wrap` | 100% / 95.7% / 100% | 86.4% / 95.1% / 99.5% |
+| `dma_apb` | 100% | 66.2% |
+| `accel_wrapper`, `accelerator_top`, `pe` | 98.1% / 92.9% / 100% | 98.7% / 100% / 100% |
+| `timer_apb`, `gpio_apb`, `irqc_apb` | 97.1% / 100% / 100% | 57.3% / 86.1% / 72.1% |
+| `sysctrl_apb`, `crc32_apb` | 100% | 97.4% / 94.6% |
+| `uart_apb` | 91.5% | 68.1% |
+| `spi_apb`, `pwm_apb`, `i2c_apb` | 97.4% / 92.9% / 94.3% | 69.8% / 36.4% / 63.8% |
 
-Còn 12 dòng chưa chạy tới. 7 dòng là `default` không tới được, 1 dòng chỉ dùng khi `ENABLE_HPM = 1`. 4 dòng còn lại là tình huống thật của UART (chờ đường dây sau khung lỗi) và I2C (STOP đứng riêng, START kèm READ).
+12 lines are still not reached. 7 lines are unreachable `default` branches, and 1 line is used only when `ENABLE_HPM = 1`. The other 4 lines are real cases of UART (waiting for the line after a framing error) and I2C (a standalone STOP, START with READ).
 
-**SVA.** `tb/sva/soc_sva.sv` gắn assertion vào `sys_bus`, `apb_bridge`, `rv32_core`, `dma_apb`, `sysctrl_apb` và `uart_fifo` bằng `bind`, không sửa RTL. Các assertion kiểm luật valid/ready của bus, giao thức APB3, lệnh ghi `x0`, PC sau trap, xử lý lỗi của DMA, khoá boot, watchdog và FIFO. Cả 88 chương trình không có vi phạm nào. Hai tình huống chưa từng xảy ra trong lần chạy này: APB có wait state (mọi slave đều có `PREADY = 1`) và lấy dữ liệu khi FIFO rỗng.
+**SVA.** `tb/sva/soc_sva.sv` attaches assertions to `sys_bus`, `apb_bridge`, `rv32_core`, `dma_apb`, `sysctrl_apb` and `uart_fifo` with `bind`, without changing the RTL. The assertions check the bus valid/ready rules, the APB3 protocol, writes to `x0`, the PC after a trap, DMA error handling, the boot lock, the watchdog and the FIFO. None of the 88 programs has a violation. Two cases never happened in this run: APB with wait states (every slave has `PREADY = 1`) and fetching data when the FIFO is empty.
 
-Cấy 14 lỗi vào bản sao RTL, SVA bắt 12. Trong đó 2 lỗi chỉ SVA thấy, còn các test tự kiểm mức SoC vẫn PASS: lỗi bus trả `rdata` khác 0, và FIFO UART nhận khi đầy. Hai lỗi SVA không bắt được thì `tb_sys_bus` và `tb_apb_bridge` bắt được.
+14 faults were injected into a copy of the RTL, and SVA caught 12. Of these, 2 faults were seen only by SVA while the SoC-level self-checking tests still PASS: the bus returning a nonzero `rdata`, and the UART FIFO receiving when full. The two faults SVA did not catch were caught by `tb_sys_bus` and `tb_apb_bridge`.
 
-Nguồn: `docs/verification/regression.md`, `appendix/cov_soc_v2/`.
+Source: `docs/verification/regression.md`, `appendix/cov_soc_v2/`.
 
-## Y.9 Ràng buộc thời gian (`soc.sdc`)
+## Y.9 Timing constraints (`soc.sdc`)
 
-Một file SDC dùng chung cho Genus, Innovus, Tempus và OpenSTA. Mỗi ràng buộc có chú thích lý do ngay trong file (soc_top mục 4.7).
+One SDC file is shared by Genus, Innovus, Tempus and OpenSTA. Each constraint has a comment with its reason in the file itself (soc_top section 4.7).
 
-| Ràng buộc | Giá trị | Lý do |
+| Constraint | Value | Reason |
 | --- | --- | --- |
-| Clock `clk` | Biến `SOC_PERIOD`, duty 50% | Một miền clock. Tổng hợp 9 ns, signoff 10 ns |
-| Uncertainty | Setup 0,15 ns, hold 0,08 ns | Như Lab 01 |
-| Clock transition | 0,08 ns | Chỉ dùng trước CTS |
-| Input delay | Max 24% chu kỳ, min 0,3 ns | Như Lab |
-| Output delay | Max 20% chu kỳ, min 0,2 ns | Mọi ngõ ra đều lấy từ flop |
-| Input slew, output load | `set_input_transition 0.1`, `set_load -pin_load 0.05` | Không ghi tên cell, để chạy được cả GPDK45 lẫn Nangate45 |
-| Reset | `set_false_path -from rst_n` | `rst_n` chỉ vào 2 flop của `u_rst`. Đường từ `u_rst` tới chân reset các flop là đường thường, kiểm recovery và removal |
-| Chân vào bất đồng bộ | False path cho `gpio_i`, `uart_rx`, `i2c_scl_i`. False path hold cho `spi_miso`, `i2c_sda_i` | Xem dưới |
-| Design rules | `set_max_transition 0.5`, `set_max_fanout 32` | Để Genus buffer mạng reset |
+| Clock `clk` | Variable `SOC_PERIOD`, duty 50% | One clock domain. Synthesis 9 ns, signoff 10 ns |
+| Uncertainty | Setup 0.15 ns, hold 0.08 ns | Same as Lab 01 |
+| Clock transition | 0.08 ns | Used only before CTS |
+| Input delay | Max 24% of the period, min 0.3 ns | Same as Lab |
+| Output delay | Max 20% of the period, min 0.2 ns | Every output comes from a flop |
+| Input slew, output load | `set_input_transition 0.1`, `set_load -pin_load 0.05` | No cell name is written, so it runs on both GPDK45 and Nangate45 |
+| Reset | `set_false_path -from rst_n` | `rst_n` goes only into the 2 flops of `u_rst`. The path from `u_rst` to the reset pins of the flops is a normal path, checked for recovery and removal |
+| Asynchronous input pins | False path for `gpio_i`, `uart_rx`, `i2c_scl_i`. Hold false path for `spi_miso`, `i2c_sda_i` | See below |
+| Design rules | `set_max_transition 0.5`, `set_max_fanout 32` | So that Genus buffers the reset network |
 
-False path ở chân vào thêm ngày 19/11. Lần STA nhiều corner đầu tiên báo 50 đường hold -0,199 ns ở view `av_hold_slow`, đều từ chân vào. Đây là vi phạm giả:
+The false paths on the input pins were added on 19/11. The first multi-corner STA run reported 50 hold paths at -0.199 ns in view `av_hold_slow`, all from input pins. These are false violations:
 
-- `gpio_i`, `uart_rx` bất đồng bộ, đi thẳng vào bộ đồng bộ 2 flop.
-- `spi_miso` chỉ đổi ở sườn SCLK ngược với sườn lấy mẫu, `i2c_sda_i` chỉ đổi khi SCL thấp. Cả hai đổi sau sườn lấy mẫu ít nhất 1 chu kỳ clock, nên vẫn kiểm setup nhưng bỏ kiểm hold.
+- `gpio_i` and `uart_rx` are asynchronous and go straight into a 2-flop synchronizer.
+- `spi_miso` changes only on the SCLK edge opposite to the sampling edge, and `i2c_sda_i` changes only when SCL is low. Both change at least 1 clock cycle after the sampling edge, so setup is still checked but hold is not.
 
-Sửa bằng SDC, không phải tổng hợp hay PnR lại. Sau khi sửa, 0 vi phạm ở cả 4 view (sta mục 6).
+The fix is in the SDC, with no re-synthesis or re-PnR. After the fix, there are 0 violations in all 4 views (sta section 6).
 
-## Y.10 Tổng hợp Genus
+## Y.10 Genus synthesis
 
-![Lưu đồ từ RTL tới GDS](../figures/flow_rtl2gds.svg)
+![Flow from RTL to GDS](../figures/flow_rtl2gds.svg)
 
-*Hình Y.4. Lưu đồ từ RTL tới GDSII và các bước kiểm tra sau mỗi giai đoạn. Hình sinh từ `docs/figures/flow_rtl2gds.py`.*
+*Figure Y.4. Flow from RTL to GDSII and the checks after each stage. The figure is generated from `docs/figures/flow_rtl2gds.py`.*
 
 ### Flow (`syn/scripts/synth_soc.tcl`)
 
-Theo Lab 01: kiểm trước tổng hợp, `syn_generic`, `syn_map`, `syn_opt`, kiểm sau tổng hợp, ghi file.
+Following Lab 01: pre-synthesis check, `syn_generic`, `syn_map`, `syn_opt`, post-synthesis check, write files.
 
-Các điểm riêng của SoC:
+SoC-specific points:
 
-- Đọc `.lib` của macro cùng thư viện cell. Macro là hộp đen có timing.
-- **Cấm scan flop hai lớp.** Lớp 1: mọi cell `SDFF*` bị `dont_use`. Lớp 2: sau tổng hợp tìm `SDFF*` trong netlist, có thì báo ERROR.
-- **Đếm macro.** Netlist phải có đúng 8 `sram_2k_macro`, không thì ERROR.
-- **Giữ mọi flop** (tắt gộp flop, xóa flop hằng, xóa flop không tải) để LEC so được 1:1 với RTL. Giữ flop tăng diện tích 0,56%.
-- **Clock gating** bật trước `elaborate`, tối thiểu 4 flop mỗi ICG.
-- **Mạng reset có buffer.** Genus mặc định coi chân reset bất đồng bộ là ideal, nên flop `u_rst` lái thẳng khoảng 3 500 chân, recovery -25 ns (30/10). Đặt `ideal_seq_async_pins false` cùng `set_max_fanout 32` thì Genus dựng cây buffer, flop chỉ còn lái 7 cell đầu cây, recovery +18,3 ns (31/10).
+- Read the `.lib` of the macro together with the cell library. The macro is a black box with timing.
+- **Scan flops are blocked in two layers.** Layer 1: every `SDFF*` cell is `dont_use`. Layer 2: after synthesis, search the netlist for `SDFF*`, and report ERROR if any is found.
+- **Macro count.** The netlist must have exactly 8 `sram_2k_macro`, otherwise ERROR.
+- **Keep every flop** (flop merging, constant flop removal and unloaded flop removal are turned off) so that LEC can compare 1:1 with the RTL. Keeping flops increases the area by 0.56%.
+- **Clock gating** is turned on before `elaborate`, with at least 4 flops per ICG.
+- **The reset network is buffered.** By default Genus treats asynchronous reset pins as ideal, so the `u_rst` flop drives about 3,500 pins directly, with recovery -25 ns (30/10). Setting `ideal_seq_async_pins false` together with `set_max_fanout 32` makes Genus build a buffer tree, the flop drives only the 7 cells at the head of the tree, and recovery is +18.3 ns (31/10).
 
-### Lịch sử netlist (sta mục 1)
+### Netlist history (sta section 1)
 
-| Ngày | Netlist | Flop / ICG | Setup | Recovery | Removal | Cell chuẩn (µm²) |
+| Date | Netlist | Flop / ICG | Setup | Recovery | Removal | Standard cell (µm²) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 29/10 | Genus đầu tiên | 3574 / 112 | +2,179 | Chưa kiểm | Chưa kiểm | 52 757 |
-| 30/10 | Giữ flop cho LEC | 3663 / 115 | +2,071 | -25,261 | +7,022 | 53 408 |
-| 31/10 | Mạng reset có buffer | 3663 / 115 | +2,392 | +18,292 | +0,006 | 53 889 |
-| 12/11 | Có DMA, SPI, PWM, I2C | 4079 / 137 | +0,529 | +18,281 | +0,028 | 58 843 |
-| 14/11 | **Chính thức**, Genus 9 ns, Tempus 10 ns | 4068 / 136 | +0,978 | +8,677 | +0,020 | 60 188 |
+| 29/10 | First Genus | 3574 / 112 | +2.179 | Not checked | Not checked | 52,757 |
+| 30/10 | Keep flops for LEC | 3663 / 115 | +2.071 | -25.261 | +7.022 | 53,408 |
+| 31/10 | Buffered reset network | 3663 / 115 | +2.392 | +18.292 | +0.006 | 53,889 |
+| 12/11 | With DMA, SPI, PWM, I2C | 4079 / 137 | +0.529 | +18.281 | +0.028 | 58,843 |
+| 14/11 | **Official**, Genus 9 ns, Tempus 10 ns | 4068 / 136 | +0.978 | +8.677 | +0.020 | 60,188 |
 
-Các dòng tới 12/11 ở 20 ns. Từ 30/10 setup, recovery, removal là số Tempus. Slack tính bằng ns.
+The rows up to 12/11 are at 20 ns. From 30/10 on, setup, recovery and removal are Tempus numbers. Slack is in ns.
 
-### Quét chu kỳ tìm F_max (STA-03, sta mục 4)
+### Period sweep to find F_max (STA-03, sta section 4)
 
-| Chu kỳ (ns) | MHz | WNS | Cell chuẩn (µm²) | Đường găng |
+| Period (ns) | MHz | WNS | Standard cell (µm²) | Critical path |
 | --- | --- | --- | --- | --- |
-| 10 | 100 | +3,7 ps | 59 624 | IMEM → `if_pc_q` |
-| 9 | 111 | +0,7 ps | 60 188 | `u_muldiv` → `wb_result_q` |
-| 5 | 200 | 0 | 65 708 | IMEM → `if_pc_q` |
-| 4,5 | 222 | -0,208 ns | 70 722 | IMEM → chân `CEN` của macro IMEM |
+| 10 | 100 | +3.7 ps | 59,624 | IMEM → `if_pc_q` |
+| 9 | 111 | +0.7 ps | 60,188 | `u_muldiv` → `wb_result_q` |
+| 5 | 200 | 0 | 65,708 | IMEM → `if_pc_q` |
+| 4.5 | 222 | -0.208 ns | 70,722 | IMEM → `CEN` pin of the IMEM macro |
 
-**F_max sau tổng hợp khoảng 200 MHz.** Đường găng luôn nằm trong lõi và đi qua macro IMEM. Ở 4,5 ns đường đi từ `Q` của macro IMEM, qua ALU và so sánh nhánh, quay lại chân `CEN` của chính macro đó. Macro chiếm 1,20 ns ở đầu và 0,40 ns setup ở cuối (macro mục 6).
+**F_max after synthesis is about 200 MHz.** The critical path is always inside the core and passes through the IMEM macro. At 4.5 ns the path goes from `Q` of the IMEM macro, through the ALU and the branch compare, and back to the `CEN` pin of the same macro. The macro takes 1.20 ns at the start and 0.40 ns of setup at the end (macro section 6).
 
-### Clock gating (sta mục 5)
+### Clock gating (sta section 5)
 
-Cùng RTL, cùng 9 ns, chỉ khác `CG`:
+Same RTL, same 9 ns, only `CG` differs:
 
-| Chỉ số | CG=0 | CG=1 | Chênh lệch |
+| Metric | CG=0 | CG=1 | Difference |
 | --- | --- | --- | --- |
-| Cell chuẩn (µm²) | 66 337 | 60 188 | **-9,3%** |
-| Flop được gate | 0 | 3880/4068 (95,4%) | |
-| Công suất Genus (mW) | 2,062 | 0,817 | **-60,4%** |
+| Standard cell (µm²) | 66,337 | 60,188 | **-9.3%** |
+| Gated flops | 0 | 3880/4068 (95.4%) | |
+| Genus power (mW) | 2.062 | 0.817 | **-60.4%** |
 
-Diện tích giảm vì 136 ICG thay cho khoảng 3 900 mux hồi tiếp của flop có enable. Công suất giảm chủ yếu ở phần internal của flop (1,361 xuống 0,347 mW). Số công suất dùng activity mặc định, chỉ để so hai bản.
+The area drops because 136 ICGs replace about 3,900 feedback muxes of flops with enable. The power drops mainly in the internal part of the flops (1.361 down to 0.347 mW). The power numbers use default activity and are only for comparing the two versions.
 
-### Tổng hợp từng khối (STA-02, sta mục 3)
+### Synthesis per block (STA-02, sta section 3)
 
-Chu kỳ 20 ns, clock gating bật. Diện tích `imem_port`, `sram_wrap` gồm 4 macro.
+Period 20 ns, clock gating on. The area of `imem_port` and `sram_wrap` includes 4 macros.
 
-| Khối | Diện tích (µm²) | Flop | ICG |
+| Block | Area (µm²) | Flop | ICG |
 | --- | --- | --- | --- |
-| `sys_bus` | 585,2 | 3 | 0 |
-| `apb_bridge` | 1 435,0 | 94 | 4 |
-| `dma_apb` | 2 318,8 | 191 | 7 |
-| `imem_port` | 33 649,8 (logic 1 649,8) | 38 | 1 |
-| `sram_wrap` | 32 725,5 (logic 725,5) | 5 | 0 |
-| `irqc_apb` | 105,0 | 6 | 1 |
+| `sys_bus` | 585.2 | 3 | 0 |
+| `apb_bridge` | 1,435.0 | 94 | 4 |
+| `dma_apb` | 2,318.8 | 191 | 7 |
+| `imem_port` | 33,649.8 (logic 1,649.8) | 38 | 1 |
+| `sram_wrap` | 32,725.5 (logic 725.5) | 5 | 0 |
+| `irqc_apb` | 105.0 | 6 | 1 |
 
-Phần logic của bus và bộ nhớ nhỏ: `sys_bus`, `apb_bridge` và logic hai wrapper cộng lại khoảng 4 400 µm², khoảng 7% cell chuẩn của SoC. Mọi khối: 0 scan flop, 0 latch, 0 unconstrained, setup đạt.
+The logic of the bus and memory is small: `sys_bus`, `apb_bridge` and the logic of the two wrappers add up to about 4,400 µm², about 7% of the standard cells of the SoC. All blocks: 0 scan flops, 0 latches, 0 unconstrained, setup met.
 
-## Y.11 STA Tempus
+## Y.11 Tempus STA
 
-### Chọn chu kỳ (STA-04, sta mục 5)
+### Choosing the period (STA-04, sta section 5)
 
-Tempus trước layout, clock lý tưởng:
+Tempus before layout, ideal clock:
 
-| Netlist | SDC | Setup WNS (số đường vi phạm) |
+| Netlist | SDC | Setup WNS (number of violating paths) |
 | --- | --- | --- |
-| 9 ns | 9 ns | -0,022 (31) |
-| 9 ns | 10 ns | **+0,978 (0)** |
-| 10 ns | 10 ns | -0,009 (1) |
+| 9 ns | 9 ns | -0.022 (31) |
+| 9 ns | 10 ns | **+0.978 (0)** |
+| 10 ns | 10 ns | -0.009 (1) |
 
-Netlist tổng hợp ở 10 ns đã âm ngay trước PnR. Netlist 9 ns kiểm ở 10 ns dư gần 1 ns. **Chốt: tổng hợp và PnR ở 9 ns, signoff ở 10 ns (100 MHz).** Biên 1 ns dành cho delay dây và skew clock.
+The netlist synthesized at 10 ns was already negative right before PnR. The 9 ns netlist checked at 10 ns has almost 1 ns of slack. **Decision: synthesis and PnR at 9 ns, signoff at 10 ns (100 MHz).** The 1 ns margin is reserved for wire delay and clock skew.
 
-Hold trước CTS có khoảng 1 200 đường vi phạm, xấu nhất -0,141 ns, ở chân `CEN` của macro IMEM và các cặp flop nối thẳng. Đây là hold với clock lý tưởng. Innovus sửa sau CTS.
+Before CTS, hold has about 1,200 violating paths, the worst at -0.141 ns, at the `CEN` pin of the IMEM macro and at directly connected flop pairs. This is hold with an ideal clock. Innovus fixes it after CTS.
 
-### Sau layout (STA-05, STA-06, sta mục 6)
+### After layout (STA-05, STA-06, sta section 6)
 
-Tempus đọc netlist và SPEF của Innovus, clock propagated. `VIEWS=cross` kiểm 4 view: setup và recovery ở slow và fast, hold và removal ở fast và slow. Server chỉ có `.lib` slow và fast cho cell chuẩn, một corner RC, và macro chỉ có corner typical. Đây là mức nhiều corner tối đa với PDK hiện có.
+Tempus reads the Innovus netlist and SPEF, with a propagated clock. `VIEWS=cross` checks 4 views: setup and recovery at slow and fast, hold and removal at fast and slow. The server has only slow and fast `.lib` for the standard cells, one RC corner, and the macro has only the typical corner. This is the maximum multi-corner level possible with the current PDK.
 
-| Layout | Chu kỳ | Setup | Hold | Recovery | Removal |
+| Layout | Period | Setup | Hold | Recovery | Removal |
 | --- | --- | --- | --- | --- | --- |
-| `_p9` sau CTS, 4 view | 10 ns | +0,984 | +0,020 | +7,378 | +0,019 |
-| `_p9` sau route, 4 view | 10 ns | +0,977 | +0,020 | +7,434 | +0,023 |
-| **Layout cuối `route_trim`, 4 view (signoff)** | **10 ns** | **+0,977** | **+0,020** | **+7,434** | **+0,023** |
+| `_p9` after CTS, 4 views | 10 ns | +0.984 | +0.020 | +7.378 | +0.019 |
+| `_p9` after route, 4 views | 10 ns | +0.977 | +0.020 | +7.434 | +0.023 |
+| **Final layout `route_trim`, 4 views (signoff)** | **10 ns** | **+0.977** | **+0.020** | **+7.434** | **+0.023** |
 
-0 vi phạm ở mọi loại kiểm. Setup sau layout (+0,977) gần bằng trước layout (+0,978), nghĩa là delay dây và skew nằm gọn trong biên 1 ns.
+0 violations in every kind of check. Setup after layout (+0.977) is almost equal to before layout (+0.978), which means wire delay and skew fit well inside the 1 ns margin.
 
-**F_max sau layout.** Tempus trên SPEF sau route ở 9, 8,5 và 8 ns cho setup -0,023, -0,523, -1,023 ns trên cùng một đường găng. Chu kỳ nhỏ nhất 9,023 ns, **F_max sau layout khoảng 110,8 MHz**. Signoff 100 MHz dư khoảng 10%.
+**F_max after layout.** Tempus on the post-route SPEF at 9, 8.5 and 8 ns gives setup of -0.023, -0.523, -1.023 ns on the same critical path. The smallest period is 9.023 ns, so **F_max after layout is about 110.8 MHz**. Signoff at 100 MHz has about 10% slack.
 
-Không lấy 200 MHz và 110,8 MHz để tính mức suy giảm do layout. Hai số đo trên hai netlist khác nhau: số 200 MHz là netlist tổng hợp riêng ở 5 ns, số 110,8 MHz là netlist 9 ns đã đi qua layout (`docs/evaluation/ppa_results.md` mục 3).
+Do not use 200 MHz and 110.8 MHz to compute the degradation caused by layout. The two numbers were measured on two different netlists: the 200 MHz number is a separate netlist synthesized at 5 ns, and the 110.8 MHz number is the 9 ns netlist that went through layout (`docs/evaluation/ppa_results.md` section 3).
 
-Đường găng sau layout ở 10 ns: từ `Q` của macro IMEM bank 3 tới `u_muldiv.p_lo_q_reg[48]`. Removal xấu nhất ở chân `RN` của `u_muldiv.p_hi_q_reg[33]`.
+The critical path after layout at 10 ns: from `Q` of IMEM macro bank 3 to `u_muldiv.p_lo_q_reg[48]`. The worst removal is at pin `RN` of `u_muldiv.p_hi_q_reg[33]`.
 
-### Removal của mạng reset
+### Removal of the reset network
 
-Removal luôn dương nhưng biên mỏng qua mọi bước:
+Removal is always positive but the margin is thin at every step:
 
-| Bước | Removal (ps) |
+| Step | Removal (ps) |
 | --- | --- |
-| Trước layout (12/11) | 28 |
-| Route thử (12/11) | 29 |
-| `_p9` sau CTS | 19 |
-| Layout cuối | 23 |
+| Before layout (12/11) | 28 |
+| Trial route (12/11) | 29 |
+| `_p9` after CTS | 19 |
+| Final layout | 23 |
 
-Removal dương ở cả 4 view, nhưng biên chỉ khoảng 20 ps nên được theo dõi ở mọi lần STA.
+Removal is positive in all 4 views, but the margin is only about 20 ps, so it is tracked in every STA run.
 
-## Y.12 Các quyết định chính
+## Y.12 Main decisions
 
-| # | Quyết định | Lý do | Phương án đã loại |
+| # | Decision | Reason | Rejected alternative |
 | --- | --- | --- | --- |
-| 1 | Bus valid/ready, tối đa 1 yêu cầu chờ | Đơn giản, luôn đúng thứ tự, không mất chu kỳ với 1 master | Bus nhiều yêu cầu chờ (cần hàng đợi phản hồi theo master) |
-| 2 | Round-robin, giữ quyền khi slave chưa nhận | Không đói master, slave thấy yêu cầu ổn định | Ưu tiên cố định (DMA có thể chiếm bus) |
-| 3 | Ngoại vi qua APB3, truy cập theo word | Cầu nhỏ (1 435 µm²), ngoại vi theo khuôn chung | Đưa ngoại vi lên bus chính (thêm slave, thêm mux) |
-| 4 | Địa chỉ không ánh xạ trả lỗi | Firmware sai bị bắt bằng access fault | Bỏ qua lệnh ghi, đọc ra 0 |
-| 5 | SB, SH đọc sửa ghi 2 chu kỳ | Macro không ghi theo byte | Đổi macro (không có trong PDK) |
-| 6 | IMEM dùng chung cho lệnh và dữ liệu, bus ưu tiên | Ghi được IMEM để nạp chương trình và chạy riscv-tests | IMEM chỉ đọc (không nạp được qua UART) |
-| 7 | Bộ đồng bộ reset 2 flop, assert bất đồng bộ | Nhả reset đồng bộ, STA kiểm được recovery và removal | Reset đồng bộ hoàn toàn (thêm logic vào đường dữ liệu) |
-| 8 | Một file SDC cho mọi tool | Không lệch ràng buộc giữa tổng hợp, PnR và STA | SDC riêng cho mỗi tool |
-| 9 | Tổng hợp 9 ns, signoff 10 ns | Netlist 10 ns đã âm trước PnR, 9 ns để lại biên 1 ns cho layout | Tổng hợp và signoff cùng 10 ns |
-| 10 | Clock gating bật | -9,3% diện tích, -60,4% công suất Genus | Không gate (mux hồi tiếp ở 3 900 flop) |
+| 1 | Valid/ready bus, at most 1 outstanding request | Simple, always in order, no cycle lost with 1 master | Bus with many outstanding requests (needs a per-master response queue) |
+| 2 | Round-robin, hold the grant when the slave has not accepted | No master starvation, the slave sees a stable request | Fixed priority (the DMA could take the bus) |
+| 3 | Peripherals over APB3, word access | Small bridge (1,435 µm²), peripherals follow a common template | Put peripherals on the main bus (more slaves, more mux) |
+| 4 | Unmapped address returns an error | Faulty firmware is caught by an access fault | Ignore writes, read as 0 |
+| 5 | SB, SH read-modify-write in 2 cycles | The macro has no byte write | Change the macro (not in the PDK) |
+| 6 | IMEM shared by instructions and data, bus has priority | IMEM can be written to load programs and run riscv-tests | Read-only IMEM (cannot load over UART) |
+| 7 | 2-flop reset synchronizer, asynchronous assert | Synchronous release, STA can check recovery and removal | Fully synchronous reset (adds logic into the data path) |
+| 8 | One SDC file for every tool | No constraint mismatch between synthesis, PnR and STA | A separate SDC for each tool |
+| 9 | Synthesis 9 ns, signoff 10 ns | The 10 ns netlist was already negative before PnR, 9 ns leaves a 1 ns margin for layout | Synthesis and signoff both at 10 ns |
+| 10 | Clock gating on | -9.3% area, -60.4% Genus power | No gating (feedback mux on 3,900 flops) |
 
-## Y.13 Giới hạn đã biết
+## Y.13 Known limits
 
-- Macro chỉ có `.lib` corner typical, nên mọi đường qua macro lạc quan hơn thực tế ở corner slow. Đường găng của V1 đều bắt đầu từ macro IMEM.
-- Bus chỉ có 1 yêu cầu chờ. Khi lõi và DMA cùng dùng bus, mỗi bên chậm lại. Với hai lõi ở V2 thì đây là điểm nghẽn, cần crossbar.
-- Removal của mạng reset chỉ dư 19 đến 23 ps sau layout.
-- GPIO và SPI chưa có ngắt ở V1, bit 2, 3 của IRQC nối 0. I2C chưa có clock stretching.
-- Uncertainty setup 0,15 ns của SDC vẫn áp dụng sau CTS, trong khi Tempus đã tính skew thật từ cây clock. Skew bị tính hai lần, nên số signoff hơi bi quan.
-- Tempus báo `SPEF-1152` ở net `i2c_scl_i`. Port này không có tải vì I2C chưa dùng `scl_i`, nên SPEF thiếu kết nối. Chỉ ảnh hưởng đường vào I2C qua bộ đồng bộ.
+- The macro has only a typical-corner `.lib`, so every path through the macro is more optimistic than reality at the slow corner. All critical paths of V1 start at the IMEM macro.
+- The bus has only 1 outstanding request. When the core and the DMA both use the bus, each slows down. With two cores in V2 this is a bottleneck and needs a crossbar.
+- The removal of the reset network has only 19 to 23 ps of slack after layout.
+- GPIO and SPI have no interrupt in V1, and bits 2 and 3 of IRQC are tied to 0. I2C has no clock stretching yet.
+- The setup uncertainty of 0.15 ns in the SDC still applies after CTS, while Tempus already counts the real skew from the clock tree. The skew is counted twice, so the signoff numbers are slightly pessimistic.
+- Tempus reports `SPEF-1152` on net `i2c_scl_i`. This port has no load because I2C does not use `scl_i` yet, so the SPEF lacks a connection. It only affects the I2C input path through the synchronizer.
 
-## Y.14 Bản V2
+## Y.14 V2
 
-![Tần số, diện tích và năng lượng của các layout đã thử](../figures/layout_tradeoff.svg)
+![Frequency, area and energy of the layouts tried](../figures/layout_tradeoff.svg)
 
-*Hình Y.5. Diện tích cell chuẩn và năng lượng mỗi lệnh theo tần số của bản nộp s63eco3 và bảy layout cùng RTL (khảo sát 13/12, `docs/evaluation/ppa_results.md` mục 10.2). Với sáu layout hold còn âm, tần số chỉ tính theo setup và không phải tần số sign-off. `opt46` chưa đo công suất. Hình sinh từ `docs/figures/layout_tradeoff.py`.*
+*Figure Y.5. Standard cell area and energy per instruction versus frequency for the submitted s63eco3 and seven layouts of the same RTL (survey of 13/12, `docs/evaluation/ppa_results.md` section 10.2). For the six layouts whose hold is still negative, the frequency is computed from setup only and is not a sign-off frequency. `opt46` has no power measurement. The figure is generated from `docs/figures/layout_tradeoff.py`.*
 
-Các mục trên tả V1. Mục này tả phần hệ thống, tổng hợp và STA của V2. Phần lõi và hai lõi ở mục X.11, ngoại vi mới, LEC, IR và Pegasus ở mục Z.9, PnR ở chương W.
+The sections above describe V1. This section describes the system, synthesis and STA of V2. The core and the two cores are in section X.11, the new peripherals, LEC, IR and Pegasus are in section Z.9, and PnR is in chapter W.
 
-V2 là RTL đóng băng ở commit `31de447`: một lõi 3 tầng, thư viện chuẩn, 8 macro. Quy ước dẫn nguồn thêm cho mục này:
+V2 is the RTL frozen at commit `31de447`: one 3-stage core, standard library, 8 macros. Additional citation conventions for this section:
 
-- "map mục x" là `docs/spec/v2_map.md`, "ppa mục x" là `docs/evaluation/ppa_survey.md`, "eva mục x" là `docs/evaluation/ppa_results.md`.
-- "gls mục x" là `docs/implementation/gate_level_simulation.md`, "power mục x" là `docs/implementation/power_results.md`.
-- `base` là uncertainty của `soc.sdc` (setup 0,15 ns, hold 0,08 ns). `unc` là uncertainty chỉ còn jitter (0,05 và 0,03 ns).
+- "map section x" is `docs/spec/v2_map.md`, "ppa section x" is `docs/evaluation/ppa_survey.md`, "eva section x" is `docs/evaluation/ppa_results.md`.
+- "gls section x" is `docs/implementation/gate_level_simulation.md`, "power section x" is `docs/implementation/power_results.md`.
+- `base` is the uncertainty of `soc.sdc` (setup 0.15 ns, hold 0.08 ns). `unc` is the uncertainty with only jitter left (0.05 and 0.03 ns).
 
-### Y.14.1 Thay đổi ở bus, bộ nhớ và `soc_top`
+### Y.14.1 Changes in the bus, memory and `soc_top`
 
-| Phần | V1 | V2 (bản nộp) | Nguồn |
+| Part | V1 | V2 (submitted) | Source |
 | --- | --- | --- | --- |
-| Khe APB | 9 | 12, thêm SYSCTRL (khe 9) và CRC32 (khe 10). Khe 11 (spinlock, mailbox) trả lỗi khi chỉ có một lõi | soc_top mục 4.3 |
-| Nguồn ngắt của IRQC | 5 bit, dùng 3 (UART, accelerator, DMA) | 7 bit, thêm GPIO (bit 2), SPI (bit 3), watchdog (bit 5). Bit 6 (mailbox) bằng 0 khi chỉ có một lõi | soc_top mục 4.2 |
-| Reset | `rst_n` vào `u_rst` | `rst_n` AND với `wdt_rst_n` của watchdog rồi vào `u_rst`. Thêm bộ đồng bộ `u_rst_por` để reset do watchdog không xoá `RESET_CAUSE` | soc_top mục 4.1 |
-| Ghi IMEM từ bus dữ liệu | Luôn được | `BOOT_LOCK = 1` thì lệnh ghi bị bỏ, không báo lỗi bus | soc_top mục 4.3 |
-| Macro SRAM | 8 | 8 (9 khi bật lõi 2) | map mục 7.1 |
+| APB slots | 9 | 12, adding SYSCTRL (slot 9) and CRC32 (slot 10). Slot 11 (spinlock, mailbox) returns an error when there is only one core | soc_top section 4.3 |
+| IRQC interrupt sources | 5 bits, 3 used (UART, accelerator, DMA) | 7 bits, adding GPIO (bit 2), SPI (bit 3), watchdog (bit 5). Bit 6 (mailbox) is 0 when there is only one core | soc_top section 4.2 |
+| Reset | `rst_n` goes into `u_rst` | `rst_n` ANDed with `wdt_rst_n` of the watchdog and then into `u_rst`. A `u_rst_por` synchronizer is added so that a watchdog reset does not clear `RESET_CAUSE` | soc_top section 4.1 |
+| IMEM write from the data bus | Always allowed | When `BOOT_LOCK = 1` the write is dropped, with no bus error | soc_top section 4.3 |
+| SRAM macros | 8 | 8 (9 when core 2 is enabled) | map section 7.1 |
 
-`wdt_rst_n` lấy từ flop, nên đường vào `u_rst` được kiểm recovery và removal như các đường reset khác. Ràng buộc trong `soc.sdc` không đổi so với V1, chỉ đổi chu kỳ và chú thích.
+`wdt_rst_n` comes from a flop, so the path into `u_rst` is checked for recovery and removal like the other reset paths. The constraints in `soc.sdc` are unchanged from V1, only the period and the comments change.
 
-### Y.14.2 Bus cho cấu hình hai lõi (`CORE1=1`)
+### Y.14.2 Bus for the dual-core configuration (`CORE1=1`)
 
-Hai lõi là phần mở rộng, không nằm trong bản nộp. Phần bus làm như sau (map mục 7):
+Two cores is an extension and is not part of the submission. The bus part is done as follows (map section 7):
 
-- **Dùng lại `sys_bus` với 4 cổng master:** lõi 1, DMA, lõi 2 và một cổng bỏ trống. Trọng tài round-robin giữ nguyên.
-- **Thêm slave IMEM1** 4 KB ở `0x0000_8000`. Lõi 1 chép chương trình của lõi 2 vào đây qua bus dữ liệu.
-- **`imem_port` có thêm `BASE` và `BOOT_EN`**, nên IMEM1 dùng lại đúng khối này, chỉ dời cửa sổ lấy lệnh và bỏ boot ROM.
-- **Mỗi lõi có cổng lệnh riêng** vào IMEM của mình, không đi qua `sys_bus`. Chỉ truy cập dữ liệu mới tranh bus.
-- **Spinlock nguyên tử nhờ bus.** Bus chỉ có 1 yêu cầu chờ, nên đọc khoá và chiếm khoá là một giao dịch, không cần phần mở rộng A.
+- **Reuse `sys_bus` with 4 master ports:** core 1, DMA, core 2 and one unused port. The round-robin arbiter stays the same.
+- **Add an IMEM1 slave** of 4 KB at `0x0000_8000`. Core 1 copies the program of core 2 into it over the data bus.
+- **`imem_port` gets extra `BASE` and `BOOT_EN`**, so IMEM1 reuses exactly this block, only moving the fetch window and dropping the boot ROM.
+- **Each core has its own instruction port** into its own IMEM, not going through `sys_bus`. Only data accesses compete for the bus.
+- **Atomic spinlock thanks to the bus.** The bus has only 1 outstanding request, so reading the lock and taking the lock is one transaction, and the A extension is not needed.
 
-Crossbar chưa làm. Bus chỉ có 1 yêu cầu chờ nên hai lõi và DMA truy cập dữ liệu xen nhau, không song song.
+The crossbar is not built. The bus has only 1 outstanding request, so the two cores and the DMA access data interleaved, not in parallel.
 
-Kiểm chứng:
+Verification:
 
-| Kiểm tra | Kết quả | Nguồn |
+| Check | Result | Source |
 | --- | --- | --- |
-| `make unit-bus`, có `tb_sys_bus` 4 master và IMEM1 | 11/11 PASS | bus_mem mục 5 |
-| `make fw-soc`, một lõi | 156 PASS, 0 FAIL | Mục X.11 |
-| `make fw-soc CORE1=1` | 172 PASS, 0 FAIL | Mục X.11 |
-| GLS zero delay, netlist Genus một lõi | 79/79 PASS | sta mục 10.6 |
-| GLS zero delay, netlist Genus hai lõi (9 macro) | 85/85 PASS, gồm 6 bài `dual_*` | sta mục 10.6 |
+| `make unit-bus`, with 4-master `tb_sys_bus` and IMEM1 | 11/11 PASS | bus_mem section 5 |
+| `make fw-soc`, one core | 156 PASS, 0 FAIL | Section X.11 |
+| `make fw-soc CORE1=1` | 172 PASS, 0 FAIL | Section X.11 |
+| GLS zero delay, single-core Genus netlist | 79/79 PASS | sta section 10.6 |
+| GLS zero delay, dual-core Genus netlist (9 macros) | 85/85 PASS, including 6 `dual_*` tests | sta section 10.6 |
 
-### Y.14.3 Chọn lõi 3 tầng hay 5 tầng
+### Y.14.3 Choosing the 3-stage or 5-stage core
 
-Hai lõi được tổng hợp trong cùng `soc_top`, cùng thư viện chuẩn và cùng flow (sta mục 8.4, chốt 04/12):
+The two cores were synthesized in the same `soc_top`, with the same standard library and the same flow (sta section 8.4, decided 04/12):
 
-| Chỉ số | Lõi 3 tầng | Lõi 5 tầng (`MUL_PIPE=1`) |
+| Metric | 3-stage core | 5-stage core (`MUL_PIPE=1`) |
 | --- | ---: | ---: |
-| Chu kỳ nhỏ nhất sau tổng hợp (ns) | khoảng 4,8 | khoảng 4,12 |
-| Diện tích `soc_top` gồm macro (nghìn µm²) | 135,4 | 144,5 đến 145,7 |
-| Chu kỳ CoreMark so với lõi 3 tầng | 1 | 1,18 đến 1,21 |
+| Smallest period after synthesis (ns) | about 4.8 | about 4.12 |
+| `soc_top` area including macros (thousand µm²) | 135.4 | 144.5 to 145.7 |
+| CoreMark cycles relative to the 3-stage core | 1 | 1.18 to 1.21 |
 
-Lõi 5 tầng nhanh hơn khoảng 16% về tần số nhưng chạy thêm 18 đến 21% chu kỳ. Tính ra lõi 3 tầng nhỉnh hơn 1 đến 4% ở CoreMark và nhỏ hơn khoảng 7%. **Nhóm giữ lõi 3 tầng**, lõi 5 tầng là phần khảo sát.
+The 5-stage core is about 16% faster in frequency but runs 18 to 21% more cycles. Overall the 3-stage core is 1 to 4% ahead in CoreMark and about 7% smaller. **The team keeps the 3-stage core**, and the 5-stage core is part of the survey.
 
-### Y.14.4 Tổng hợp Genus V2-12
+### Y.14.4 Genus synthesis V2-12
 
-Chu kỳ 6,667 ns (150 MHz), so với RTL của V1 tổng hợp ở cùng chu kỳ (sta mục 10.1):
+Period 6.667 ns (150 MHz), compared with the V1 RTL synthesized at the same period (sta section 10.1):
 
-| Chỉ số | V1 ở 6,667 ns | V2-12 |
+| Metric | V1 at 6.667 ns | V2-12 |
 | --- | ---: | ---: |
-| WNS (ps) | +0,2 | +0,1 |
+| WNS (ps) | +0.2 | +0.1 |
 | Flop / ICG | 4068 / 136 | 4276 / 142 |
 | Scan flop, latch | 0, 0 | 0, 0 |
-| Cell chuẩn (µm²) | 61 363 | 64 419 (+5,0%) |
-| Công suất Genus, activity mặc định (mW) | 1,066 | 1,092 |
+| Standard cell (µm²) | 61,363 | 64,419 (+5.0%) |
+| Genus power, default activity (mW) | 1.066 | 1.092 |
 
-- Cell chuẩn tăng do khối mới và ngắt thêm vào ở mục Y.14.1.
-- Netlist của bản nộp `s63eco3` tổng hợp lại cùng RTL ở 6,3 ns: WNS +0,5 ps, vẫn 4276 flop và 142 ICG, 0 scan flop, 0 latch, cell chuẩn 64 784 µm² (+0,6% so với V2-12), công suất Genus 1,122 mW với activity mặc định (`appendix/signoff_s63eco3/genus_6p3/`).
-- Đường găng vẫn từ macro IMEM tới `if_pc_q`, giống V1.
-- LEC RTL với netlist: 4170 Equivalent, 0 Non-equivalent, 115 Abort. Các điểm Abort chỉ nằm ở bộ nhân chia và `u_apb` (sta mục 10.6).
+- Standard cell area grows because of the new blocks and the interrupts added in section Y.14.1.
+- The netlist of the submitted `s63eco3` was re-synthesized from the same RTL at 6.3 ns: WNS +0.5 ps, still 4276 flops and 142 ICGs, 0 scan flops, 0 latches, standard cell 64,784 µm² (+0.6% versus V2-12), Genus power 1.122 mW with default activity (`appendix/signoff_s63eco3/genus_6p3/`).
+- The critical path is still from the IMEM macro to `if_pc_q`, the same as V1.
+- LEC RTL versus netlist: 4170 Equivalent, 0 Non-equivalent, 115 Abort. The Abort points are only in the multiplier-divider and `u_apb` (sta section 10.6).
 
-**Thử thư viện HVT và LVT** trên cùng RTL và chu kỳ (sta mục 10.5):
+**HVT and LVT library trial** on the same RTL and period (sta section 10.5):
 
-| Chỉ số | Chuẩn | HVT | LVT |
+| Metric | Standard | HVT | LVT |
 | --- | ---: | ---: | ---: |
-| WNS (ps) | +0,1 | 0,0 | +0,4 |
-| Diện tích gồm macro (µm²) | 128 419 | 133 068 (+3,6%) | 126 288 (-1,7%) |
-| Leakage (mW) | 0,0110 | 0,0106 (-3,8%) | 0,0164 (+48,9%) |
-| Tổng công suất Genus (mW) | 1,092 | 0,888 (-18,7%) | 1,139 (+4,3%) |
+| WNS (ps) | +0.1 | 0.0 | +0.4 |
+| Area including macros (µm²) | 128,419 | 133,068 (+3.6%) | 126,288 (-1.7%) |
+| Leakage (mW) | 0.0110 | 0.0106 (-3.8%) | 0.0164 (+48.9%) |
+| Total Genus power (mW) | 1.092 | 0.888 (-18.7%) | 1.139 (+4.3%) |
 
-- HVT giảm công suất chủ yếu ở phần động. Leakage chỉ giảm 3,8%, vì phần lớn leakage nằm ở 8 macro SRAM và HVT không thay được macro.
-- LVT không có lợi ở 150 MHz. LVT chỉ đáng dùng khi cần chu kỳ ngắn hơn: lõi 3 tầng có LVT đạt khoảng 3,61 ns sau tổng hợp, so với khoảng 4,8 ns của thư viện chuẩn (sta mục 8.4 và 9.2).
-- Công suất ở đây là Genus với activity mặc định, chỉ để so tương đối.
-- Bản nộp giữ thư viện chuẩn. Dùng HVT hay LVT thì phải sửa cả MMMC, LEF, map GDS và netlist LVS.
+- HVT reduces power mainly in the dynamic part. Leakage drops only 3.8%, because most of the leakage is in the 8 SRAM macros and HVT cannot replace the macros.
+- LVT gives no benefit at 150 MHz. LVT is worth using only when a shorter period is needed: the 3-stage core with LVT reaches about 3.61 ns after synthesis, compared with about 4.8 ns for the standard library (sta section 8.4 and 9.2).
+- The power here is from Genus with default activity, only for relative comparison.
+- The submission keeps the standard library. Using HVT or LVT would require changing the MMMC, the LEF, the GDS map and the LVS netlist.
 
-### Y.14.5 STA từ trước layout tới sau layout
+### Y.14.5 STA from before layout to after layout
 
-Tempus 4 view, uncertainty `base`, đơn vị ns:
+Tempus 4 views, uncertainty `base`, units in ns:
 
-| Bước | Chu kỳ | Setup | Hold | Recovery | Removal | Nguồn |
+| Step | Period | Setup | Hold | Recovery | Removal | Source |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| V2-12 trước layout, clock lý tưởng | 6,667 | -0,036 | -0,144 | +5,188 | -0,041 | sta mục 10.2 |
-| V2-13 sau route (`_v2_12`) | 6,667 | -0,112 | +0,011 | +3,966 | +0,027 | sta mục 10.7 |
-| **V2-13 sau route (`_v2_12`)** | **6,8** | **+0,021** | **+0,011** | **+4,099** | **+0,027** | sta mục 10.7 |
+| V2-12 before layout, ideal clock | 6.667 | -0.036 | -0.144 | +5.188 | -0.041 | sta section 10.2 |
+| V2-13 after route (`_v2_12`) | 6.667 | -0.112 | +0.011 | +3.966 | +0.027 | sta section 10.7 |
+| **V2-13 after route (`_v2_12`)** | **6.8** | **+0.021** | **+0.011** | **+4.099** | **+0.027** | sta section 10.7 |
 
-- **Trước layout:** hold và removal âm vì clock còn lý tưởng. Innovus sửa sau CTS.
-- **Sau layout:** setup xấu đi 76 ps so với trước layout ở cùng chu kỳ.
-- **Ở 6,667 ns** còn 64 endpoint vi phạm setup: 30 ở `if_pc_q`, 14 ở chân `E` của ICG, 8 ở BTB, 7 ở bộ nhân, 5 ở chân vào của macro. Đường xấu nhất từ macro IMEM bank 0 tới `if_pc_q_reg[29]`.
-- V2-13 sign-off ở 6,8 ns (147 MHz). Hold không phụ thuộc chu kỳ, nên đổi từ 6,667 sang 6,8 ns chỉ giúp setup và recovery. Bản nộp s63eco3 (mục Y.14.6) sign-off ở 6,667 ns.
+- **Before layout:** hold and removal are negative because the clock is still ideal. Innovus fixes them after CTS.
+- **After layout:** setup gets 76 ps worse than before layout at the same period.
+- **At 6.667 ns** 64 endpoints still violate setup: 30 at `if_pc_q`, 14 at the `E` pin of the ICG, 8 in the BTB, 7 in the multiplier, 5 at the input pins of the macro. The worst path is from IMEM macro bank 0 to `if_pc_q_reg[29]`.
+- V2-13 signs off at 6.8 ns (147 MHz). Hold does not depend on the period, so changing from 6.667 to 6.8 ns helps only setup and recovery. The submitted s63eco3 (section Y.14.6) signs off at 6.667 ns.
 
-**Hai mức uncertainty.** Sau CTS, Tempus đã tính skew thật của cây clock, nên phần dành cho skew trong uncertainty của `soc.sdc` bị tính hai lần. Với `unc`, setup và recovery tăng 0,10 ns, hold và removal tăng 0,05 ns. Nhóm chốt ngày 05/12: sign-off theo `base`, số `unc` chỉ để tham khảo.
+**Two uncertainty levels.** After CTS, Tempus already counts the real skew of the clock tree, so the part reserved for skew in the uncertainty of `soc.sdc` is counted twice. With `unc`, setup and recovery increase by 0.10 ns, and hold and removal increase by 0.05 ns. The team decided on 05/12: sign off with `base`, and the `unc` numbers are for reference only.
 
-**Vì sao không nới đường găng bằng multicycle.** `if_pc_q` phải có PC đúng ngay ở cạnh clock kế tiếp, và bộ nhân chốt tích riêng ngay trong chu kỳ đầu. Khai multicycle thì Tempus hết báo lỗi nhưng chip chốt sai (`docs/report/core_qa.md` câu 66).
+**Why the critical path is not relaxed with a multicycle.** `if_pc_q` must have the correct PC right at the next clock edge, and the multiplier latches its product in the first cycle. If a multicycle is declared, Tempus stops reporting the error but the chip latches wrong data (`docs/report/core_qa.md` question 66).
 
-### Y.14.6 Bản nộp: s63eco3 (150 MHz)
+### Y.14.6 Submission: s63eco3 (150 MHz)
 
-Bản nộp là s63eco3: cùng RTL, tổng hợp lại ở 6,3 ns, rồi PnR và ECO sửa antenna, `max_tran` và hold. Hai bản V2-13 ở trên giữ lại để đối chiếu. Tempus 4 view, uncertainty `base`.
+The submission is s63eco3: the same RTL, re-synthesized at 6.3 ns, then PnR and an ECO fixing antenna, `max_tran` and hold. The two V2-13 versions above are kept for comparison. Tempus 4 views, uncertainty `base`.
 
-| Kiểm tra | V2-13 (`_v2_12`) | V2-13 ECO | s63eco3 (bản nộp) |
+| Check | V2-13 (`_v2_12`) | V2-13 ECO | s63eco3 (submission) |
 | --- | --- | --- | --- |
-| Chu kỳ sign-off | 6,8 ns (147 MHz) | 6,8 ns (147 MHz) | **6,667 ns (150 MHz)** |
-| Setup / hold (ns) | +0,021 / +0,011 | +0,022 / +0,012 | **+0,022 / +0,019** |
-| Recovery / removal (ns) | +4,099 / +0,027 | +4,089 / +0,027 | +4,776 / +0,032 |
-| `max_tran` (Innovus, Tempus) | 5 net | 0 | 0, 0 |
-| Clock gating | | | 142/142 đạt |
-| Cell chuẩn, không tính filler (µm²) | 82 852 | 82 859 | 87 000,7 |
-| GLS có SDF, 10 ns, góc max / min | 82/82, 82/82 | 82/82, 82/82 | 82/82, 82/82 |
-| GLS có SDF, 6,666 ns, góc max / min | | | 82/82, 82/82 |
-| LEC netlist Genus với layout | 4285 Equivalent, 0 Non-eq | 4285 Equivalent, 0 Non-eq | PASS |
-| LEC RTL với layout | | | 0 Non-eq, 115 Abort |
-| LVS (Pegasus, macro là hộp đen) | MATCH | MATCH | MATCH |
-| DRC Pegasus | 57 lỗi `VIAk` | 57 lỗi `VIAk` | **0** |
-| Antenna Pegasus | 27 | 27 | **0** |
-| IR VDD tĩnh / động (mV) | | 1,47 / 17,9 | 1,07 / 18,9 |
-| IR VSS tĩnh / động (mV) | | | 1,12 / 12,4 |
+| Sign-off period | 6.8 ns (147 MHz) | 6.8 ns (147 MHz) | **6.667 ns (150 MHz)** |
+| Setup / hold (ns) | +0.021 / +0.011 | +0.022 / +0.012 | **+0.022 / +0.019** |
+| Recovery / removal (ns) | +4.099 / +0.027 | +4.089 / +0.027 | +4.776 / +0.032 |
+| `max_tran` (Innovus, Tempus) | 5 nets | 0 | 0, 0 |
+| Clock gating | | | 142/142 met |
+| Standard cells, excluding filler (µm²) | 82,852 | 82,859 | 87,000.7 |
+| GLS with SDF, 10 ns, max / min corner | 82/82, 82/82 | 82/82, 82/82 | 82/82, 82/82 |
+| GLS with SDF, 6.666 ns, max / min corner | | | 82/82, 82/82 |
+| LEC Genus netlist versus layout | 4285 Equivalent, 0 Non-eq | 4285 Equivalent, 0 Non-eq | PASS |
+| LEC RTL versus layout | | | 0 Non-eq, 115 Abort |
+| LVS (Pegasus, macro is a black box) | MATCH | MATCH | MATCH |
+| Pegasus DRC | 57 `VIAk` errors | 57 `VIAk` errors | **0** |
+| Pegasus antenna | 27 | 27 | **0** |
+| IR VDD static / dynamic (mV) | | 1.47 / 17.9 | 1.07 / 18.9 |
+| IR VSS static / dynamic (mV) | | | 1.12 / 12.4 |
 
-Report V2-13 ở `appendix/sta_soc_v2_12_p68/` và `appendix/v2_13_eco/`. Số của s63eco3 ở `docs/final_results/tables/official_numbers.xlsx`, report gốc ở `appendix/signoff_s63eco3/`.
+The V2-13 reports are in `appendix/sta_soc_v2_12_p68/` and `appendix/v2_13_eco/`. The s63eco3 numbers are in `docs/final_results/tables/official_numbers.xlsx`, and the original reports are in `appendix/signoff_s63eco3/`.
 
-**Bản cập nhật s63g (21/12).** s63g là s63eco3 cộng ECO 4 cell, cùng RTL. Report ở `appendix/signoff_s63g/`.
+**Update s63g (21/12).** s63g is s63eco3 plus a 4-cell ECO, with the same RTL. The reports are in `appendix/signoff_s63g/`.
 
-| Hạng mục | s63g | s63eco3 |
+| Item | s63g | s63eco3 |
 | --- | --- | --- |
-| Setup / hold có SI (ns) | +0,001 / +0,005 | setup -0,033 (report chưa có trong repo) |
-| Setup / hold tắt SI (ns) | Chưa đo | +0,022 / +0,019 |
-| Recovery / removal (ns) | +4,702 / +0,029 | +4,776 / +0,032 |
+| Setup / hold with SI (ns) | +0.001 / +0.005 | setup -0.033 (report not in the repo) |
+| Setup / hold with SI off (ns) | Not measured | +0.022 / +0.019 |
+| Recovery / removal (ns) | +4.702 / +0.029 | +4.776 / +0.032 |
 | Pegasus DRC / antenna / LVS | 0 / 0 / MATCH | 0 / 0 / MATCH |
-| LEC RTL với netlist / netlist với layout | 4285 / 4285, 0 Abort | Chưa chạy / PASS |
-| GLS có SDF, 150 MHz, max / min | 87/87, 87/87 | 82/82, 82/82 |
-| IR VDD tĩnh / động (mV) | 1,07 / 18,9 | 1,07 / 18,9 |
-| CoreMark 150 MHz | 2,113 mW, 15,89 pJ/lệnh | 2,097 mW, 15,77 pJ/lệnh |
+| LEC RTL versus netlist / netlist versus layout | 4285 / 4285, 0 Abort | Not run / PASS |
+| GLS with SDF, 150 MHz, max / min | 87/87, 87/87 | 82/82, 82/82 |
+| IR VDD static / dynamic (mV) | 1.07 / 18.9 | 1.07 / 18.9 |
+| CoreMark 150 MHz | 2.113 mW, 15.89 pJ/instruction | 2.097 mW, 15.77 pJ/instruction |
 
-Diện tích chưa đo lại sau ECO 4 cell nên giữ số s63eco3.
+The area was not re-measured after the 4-cell ECO, so the s63eco3 number is kept.
 
-- Timing đạt ở cả 4 view. Biên setup 22 ps, hold 19 ps.
-- Innovus sau route báo setup -0,045 ns ở cùng chu kỳ. Sign-off dùng Tempus trên SPEF trích xuất, cho +0,022 ns khi tắt SI. Với SI bật, Tempus trên SPEF cho setup -0,033 ns ở s63eco3 và +0,001 ns ở s63g.
-- Pegasus sạch DRC và antenna, không dùng waiver. Innovus cũng 0 lỗi.
-- GLS 150 MHz cả hai góc không vi phạm timing sau khi nhả reset.
-- LEC RTL với layout: cả 115 điểm Abort nằm ở bộ nhân chia `u_muldiv` (69) và `u_apb` (46), giống V1 (112 điểm). Nguyên nhân là lần chạy này chưa dùng `analyze multiplier -cdp_info`. Bản s63g so RTL với netlist Genus rồi netlist Genus với layout, cả hai đều 4285 Equivalent, 0 Abort (mục "Bản cập nhật s63g" ở trên).
-- IR theo ngưỡng 45 mV (5% của 0,9 V). Skew góc slow 175 ps, hold góc fast 58 ps.
-- GLS có SDF phải dùng model cell của Stratus. Model của PDK không có khối `specify`, nên SDF không gán được delay cell (gls mục 10).
+- Timing is met in all 4 views. The setup margin is 22 ps and the hold margin is 19 ps.
+- Innovus after route reports setup -0.045 ns at the same period. Sign-off uses Tempus on the extracted SPEF, which gives +0.022 ns with SI off. With SI on, Tempus on the SPEF gives setup -0.033 ns for s63eco3 and +0.001 ns for s63g.
+- Pegasus is clean on DRC and antenna, with no waiver. Innovus also has 0 errors.
+- GLS at 150 MHz in both corners has no timing violation after reset release.
+- LEC RTL versus layout: all 115 Abort points are in the multiplier-divider `u_muldiv` (69) and `u_apb` (46), the same as V1 (112 points). The cause is that this run did not use `analyze multiplier -cdp_info`. The s63g run compared RTL with the Genus netlist and then the Genus netlist with the layout, and both give 4285 Equivalent, 0 Abort (section "Update s63g" above).
+- IR is judged against a 45 mV threshold (5% of 0.9 V). Slow corner skew is 175 ps, fast corner hold is 58 ps.
+- GLS with SDF must use the Stratus cell models. The PDK model has no `specify` block, so the SDF cannot assign cell delays (gls section 10).
 
-### Y.14.7 So sánh V1 và s63eco3 sau layout
+### Y.14.7 Comparing V1 and s63eco3 after layout
 
-| Chỉ số | V1 | s63eco3 | Thay đổi |
+| Metric | V1 | s63eco3 | Change |
 | --- | ---: | ---: | ---: |
-| Tần số sign-off (MHz) | 100 | 150 | +50% |
-| Setup / hold ở sign-off (ns) | +0,977 / +0,020 | +0,022 / +0,019 | |
-| Cell chuẩn sau layout (µm²) | 71 800 | 87 001 | +21,2% |
-| Cell chuẩn sau layout (kGE) | 70,0 | 84,8 | +21,2% |
-| CoreMark/MHz (`soc_top`, rv32im) | 3,210 | 3,210 | 0 |
-| CoreMark ở tần số sign-off | 321 | 481,5 | +50% |
-| MIPS (CPI toàn chương trình 1,128) | 88,6 | 132,9 | +50% |
-| MIPS/mm² (die 0,2028 mm²) | 437 | 656 | +50% |
+| Sign-off frequency (MHz) | 100 | 150 | +50% |
+| Setup / hold at sign-off (ns) | +0.977 / +0.020 | +0.022 / +0.019 | |
+| Standard cell after layout (µm²) | 71,800 | 87,001 | +21.2% |
+| Standard cell after layout (kGE) | 70.0 | 84.8 | +21.2% |
+| CoreMark/MHz (`soc_top`, rv32im) | 3.210 | 3.210 | 0 |
+| CoreMark at sign-off frequency | 321 | 481.5 | +50% |
+| MIPS (whole-program CPI 1.128) | 88.6 | 132.9 | +50% |
+| MIPS/mm² (die 0.2028 mm²) | 437 | 656 | +50% |
 
-- V1 sign-off ở 100 MHz với biên gần 1 ns, F_max sau layout là 110,8 MHz (mục Y.11). So với F_max này thì bản nộp nhanh hơn khoảng 35%.
-- kGE lấy diện tích chia 1,026 µm² (NAND2X1, eva mục 2). CoreMark chỉ chạy 3 vòng nên chưa phải điểm chính thức.
+- V1 signs off at 100 MHz with a margin of almost 1 ns, and F_max after layout is 110.8 MHz (section Y.11). Compared with this F_max, the submission is about 35% faster.
+- kGE is the area divided by 1.026 µm² (NAND2X1, eva section 2). CoreMark ran only 3 iterations, so it is not an official score.
 
-**Công suất chỉ so được khi cùng loại SAIF.** Số chính thức của V1 dùng SAIF zero delay, số của V2 dùng SAIF có SDF nên có thêm glitch. CoreMark sau layout, góc slow, clock 10 ns:
+**Power can be compared only with the same kind of SAIF.** The official V1 number uses zero-delay SAIF, and the V2 number uses SAIF with SDF, which has extra glitches. CoreMark after layout, slow corner, 10 ns clock:
 
-| Layout | SAIF zero delay (mW) | SAIF có SDF (mW) | Nguồn |
+| Layout | Zero-delay SAIF (mW) | SAIF with SDF (mW) | Source |
 | --- | ---: | ---: | --- |
-| V1 | 0,907 | Chưa đo | power mục 9 |
-| V2-13 (`_v2_12`) | 1,041 | 1,329 | power mục 10 |
-| V2-13 ECO | Chưa đo | 1,333 | `appendix/v2_13_eco/gls_power/` |
-| s63eco3 | Chưa đo | 1,405 (15,85 pJ/lệnh) | `docs/final_results/tables/official_numbers.xlsx` |
+| V1 | 0.907 | Not measured | power section 9 |
+| V2-13 (`_v2_12`) | 1.041 | 1.329 | power section 10 |
+| V2-13 ECO | Not measured | 1.333 | `appendix/v2_13_eco/gls_power/` |
+| s63eco3 | Not measured | 1.405 (15.85 pJ/instruction) | `docs/final_results/tables/official_numbers.xlsx` |
 
-Cùng SAIF zero delay, V2-13 tốn hơn V1 khoảng 15%. Phép so này còn lệch một chút: SAIF của V1 ghi trên netlist Genus và chỉ gán được 80,7% net, SAIF của V2 ghi trên netlist layout và gán được 99,5% (power mục 10.2). Không lấy 1,405 so thẳng với 0,907. Cùng SAIF có SDF, s63eco3 tốn hơn V2-13 ECO 5,4% năng lượng mỗi lệnh (15,85 so với 15,04 pJ).
+With the same zero-delay SAIF, V2-13 uses about 15% more than V1. This comparison is still slightly off: the V1 SAIF was recorded on the Genus netlist and could be assigned to only 80.7% of the nets, while the V2 SAIF was recorded on the layout netlist and was assigned to 99.5% (power section 10.2). Do not compare 1.405 directly with 0.907. With the same SAIF with SDF, s63eco3 uses 5.4% more energy per instruction than V2-13 ECO (15.85 versus 15.04 pJ).
 
-**Công suất đo thật ở 150 MHz** (GLS có SDF, clock 6,666 ns, góc max): CoreMark 2,097 mW (15,77 pJ/lệnh), Dhrystone 1,855 mW (15,34 pJ/lệnh), accelerator 2,038 mW. Các số công suất ở 100 MHz ở trên dùng clock 10 ns. Bản s63g đo cùng cách: CoreMark 2,113 mW (15,89 pJ/lệnh), Dhrystone 1,870 mW, accelerator 2,052 mW.
+**Power measured at 150 MHz** (GLS with SDF, 6.666 ns clock, max corner): CoreMark 2.097 mW (15.77 pJ/instruction), Dhrystone 1.855 mW (15.34 pJ/instruction), accelerator 2.038 mW. The power numbers at 100 MHz above use a 10 ns clock. The s63g version was measured the same way: CoreMark 2.113 mW (15.89 pJ/instruction), Dhrystone 1.870 mW, accelerator 2.052 mW.
 
-### Y.14.8 Khảo sát tần số cao hơn (V2-F)
+### Y.14.8 Higher-frequency survey (V2-F)
 
-Nhóm chạy thêm 6 layout từ cùng RTL, Genus ở 4,6 đến 5,2 ns, lõi 450 × 450 µm (eva mục 10.2). Hai bản nhanh nhất so với V2-13:
+The team ran 6 more layouts from the same RTL, with Genus at 4.6 to 5.2 ns and a 450 × 450 µm core (eva section 10.2). The two fastest versions compared with V2-13:
 
-| Chỉ số | V2-13 (`_v2_12`) | `p52` | `opt52` |
+| Metric | V2-13 (`_v2_12`) | `p52` | `opt52` |
 | --- | ---: | ---: | ---: |
-| Chu kỳ Genus (ns) | 6,667 | 5,2 | 5,2 |
-| Tần số ước tính chỉ theo setup (MHz) | 147,5 | 174,3 | 171,8 |
-| Hold Tempus `base` (ns) | +0,011 | **-0,092** | **-0,175** |
-| Cell chuẩn (µm²) | 82 852 | 106 145 (+28,1%) | 104 819 (+26,5%) |
-| EPI CoreMark, SAIF có SDF (pJ/lệnh) | 15,0 | 20,7 | 18,7 |
+| Genus period (ns) | 6.667 | 5.2 | 5.2 |
+| Estimated frequency from setup only (MHz) | 147.5 | 174.3 | 171.8 |
+| Tempus `base` hold (ns) | +0.011 | **-0.092** | **-0.175** |
+| Standard cell (µm²) | 82,852 | 106,145 (+28.1%) | 104,819 (+26.5%) |
+| CoreMark EPI, SAIF with SDF (pJ/instruction) | 15.0 | 20.7 | 18.7 |
 | EDP (pJ·ns) | 115 | 134 | 123 |
 
-- **Không chọn bản nào** vì hold âm ở cả 6 layout. Hạ tần số không sửa được hold, phải ECO thêm.
-- Phần nhanh hơn không bù được năng lượng tăng thêm, nên EDP của V2-13 vẫn tốt nhất.
-- Genus báo WNS 0 ở cả 6 bản, nhưng sau route mất 0,6 đến 1,9 ns. Ép Genus ngắn hơn 5,2 ns không cho layout nhanh hơn.
+- **None was chosen** because hold is negative in all 6 layouts. Lowering the frequency does not fix hold, and an extra ECO is needed.
+- The extra speed does not pay for the extra energy, so V2-13 still has the best EDP.
+- Genus reports WNS 0 in all 6 versions, but after route 0.6 to 1.9 ns is lost. Pushing Genus below 5.2 ns does not give a faster layout.
 
-### Y.14.9 Các quyết định của V2
+### Y.14.9 V2 decisions
 
-| # | Quyết định | Lý do | Phương án đã loại |
+| # | Decision | Reason | Rejected alternative |
 | --- | --- | --- | --- |
-| 1 | Giữ lõi 3 tầng | CoreMark nhỉnh hơn 1 đến 4%, nhỏ hơn khoảng 7% | Lõi 5 tầng (tần số tăng không bù được chu kỳ thêm) |
-| 2 | Bus hai lõi dùng `sys_bus` 4 master | Có sẵn trọng tài và testbench, spinlock nguyên tử không cần thêm logic | Crossbar (để sau, chưa làm khi RTL đóng băng) |
-| 3 | Nộp một lõi | Layout hai lõi (D9) chưa sign-off: ở 140 MHz còn hold -0,201 ns, DRC 69, antenna 37 | Layout hai lõi |
-| 4 | Giữ thư viện chuẩn | Không phải sửa flow PnR, STA, LVS | HVT, LVT (ghi ở phần khảo sát) |
-| 5 | Sign-off theo uncertainty của `soc.sdc` | Cùng chuẩn với V1, thiên về an toàn | Chỉ tính jitter (chỉ để tham khảo) |
-| 6 | Sign-off ở 6,667 ns (150 MHz) bằng s63eco3 | Tổng hợp lại ở 6,3 ns cho đủ setup sau layout | V2-13 ở 6,8 ns (147 MHz, còn 57 lỗi Pegasus) |
-| 7 | Nộp s63eco3, không dùng V2-F | Sạch Pegasus, hold dương, cell chuẩn chỉ +5,0% so với V2-13 | 6 bản V2-F (hold âm, cell chuẩn lớn hơn 27 đến 37%) |
+| 1 | Keep the 3-stage core | CoreMark 1 to 4% ahead, about 7% smaller | 5-stage core (the frequency gain does not pay for the extra cycles) |
+| 2 | Dual-core bus uses the 4-master `sys_bus` | Arbiter and testbench already exist, atomic spinlock needs no extra logic | Crossbar (left for later, not done when the RTL was frozen) |
+| 3 | Submit one core | The dual-core layout (D9) is not signed off: at 140 MHz hold is still -0.201 ns, DRC 69, antenna 37 | Dual-core layout |
+| 4 | Keep the standard library | No change to the PnR, STA and LVS flow | HVT, LVT (recorded in the survey) |
+| 5 | Sign off with the uncertainty of `soc.sdc` | Same standard as V1, leans toward safety | Jitter only (for reference only) |
+| 6 | Sign off at 6.667 ns (150 MHz) with s63eco3 | Re-synthesis at 6.3 ns gives enough setup after layout | V2-13 at 6.8 ns (147 MHz, 57 Pegasus errors remain) |
+| 7 | Submit s63eco3, not V2-F | Pegasus clean, hold positive, standard cell only +5.0% versus V2-13 | 6 V2-F versions (hold negative, standard cell 27 to 37% larger) |
 
-### Y.14.10 Giới hạn của V2
+### Y.14.10 Limits of V2
 
-- LEC RTL với layout ở s63eco3 còn 115 điểm Abort ở `u_muldiv` và `u_apb`. Bản s63g đã xử lý bằng `analyze multiplier -cdp_info`: RTL với netlist 4285/4285 và netlist với layout 4285/4285, 0 Abort.
-- Biên sign-off mỏng hơn V1 nhiều: setup 22 ps so với 977 ps.
-- Macro SRAM vẫn chỉ có corner typical. Đường setup xấu nhất của s63eco3 nằm trong accelerator, từ `state_reg[1]` của wrapper tới thanh ghi cộng dồn của một PE (+0,022 ns). Đường xấu thứ hai đi từ macro IMEM tới bộ nhân (+0,044 ns), nên số của đường này ở góc slow còn lạc quan.
-- Skew góc slow là 175 ps, chưa đạt mục tiêu nội bộ 50 ps.
-- Hai lõi đã pass RTL (20/20, fw-soc 180/180) nhưng layout D9 chưa sign-off. Bài `dual_work` trên mô phỏng RTL, cùng tần số: 335 680 chu kỳ một lõi, 184 225 chu kỳ hai lõi (nhanh hơn 1,82 lần).
+- LEC RTL versus layout for s63eco3 still has 115 Abort points in `u_muldiv` and `u_apb`. The s63g run handled this with `analyze multiplier -cdp_info`: RTL versus netlist 4285/4285 and netlist versus layout 4285/4285, 0 Abort.
+- The sign-off margin is much thinner than V1: setup 22 ps versus 977 ps.
+- The SRAM macro still has only the typical corner. The worst setup path of s63eco3 is inside the accelerator, from `state_reg[1]` of the wrapper to the accumulator register of a PE (+0.022 ns). The second worst path goes from the IMEM macro to the multiplier (+0.044 ns), so the number of this path at the slow corner is still optimistic.
+- Slow corner skew is 175 ps, which does not meet the internal target of 50 ps.
+- The two cores pass RTL (20/20, fw-soc 180/180) but the D9 layout is not signed off. The `dual_work` test in RTL simulation, at the same frequency: 335,680 cycles with one core, 184,225 cycles with two cores (1.82 times faster).
 
-## Y.15 Tổng kết, hướng phát triển và giới hạn
+## Y.15 Summary, future work and limits
 
-Số trong mục này theo layout nộp s63eco3 (17/12).
+The numbers in this section follow the submitted s63eco3 layout (17/12).
 
-### Yêu cầu đề bài và kết quả đạt được
+### Assignment requirements and results achieved
 
-*Bảng Y.1. Đối chiếu yêu cầu trong `docs/spec/requirements.md` với kết quả.*
+*Table Y.1. Comparison of the requirements in `docs/spec/requirements.md` with the results.*
 
-| Yêu cầu | Kết quả | Đánh giá | Nguồn |
+| Requirement | Result | Assessment | Source |
 | --- | --- | --- | --- |
-| Lõi RV32I, SRAM hard macro, accelerator, interconnect, Timer, UART, GPIO | Đủ, thêm RV32M, DMA, SPI, PWM, I2C, SYSCTRL, CRC32 | Đạt | `rtl/` |
-| Tần số tối thiểu 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6,667 ns), setup +0,022 ns, hold +0,019 ns | Đạt | `appendix/signoff_s63eco3/sta_p6p667/base/` |
-| Gắn SRAM hard macro | 8 macro, 32 KB | Đạt | `appendix/signoff_s63eco3/pnr/pd_checks.rpt` |
-| Kiểm chứng RTL | riscv-tests 944/944 (4 cấu hình lõi), `make regress` 17 target pass | Đạt | `docs/report/core.md` mục X.11, `docs/verification/regression.md` |
-| Tổng hợp và báo cáo | Genus V2-12 ở 6,667 ns, WNS +0,1 ps. Netlist nộp tổng hợp ở 6,3 ns, WNS +0,5 ps | Đạt | `appendix/synth_soc_v2_12/`, `appendix/signoff_s63eco3/genus_6p3/` |
-| Trùng khớp (LEC) | 0 Non-equivalent. Netlist Genus với layout PASS. RTL với layout còn 115 điểm Abort | Đạt, còn 115 điểm Abort | `appendix/signoff_s63eco3/lec_g2g/`, `appendix/signoff_s63eco3/lec_rtl/`, mục Y.14.6 |
-| Chức năng mức cổng | GLS có SDF 82/82 ở cả hai góc, ở 10 ns và ở 150 MHz | Đạt | `appendix/signoff_s63eco3/gls_power/` |
-| Kết nối (LVS) | MATCH, macro là hộp đen | Đạt | `appendix/signoff_s63eco3/pegasus/lvs/` |
-| Luật thiết kế | Innovus 0 lỗi. Pegasus DRC 0 và antenna 0 | Đạt | `appendix/signoff_s63eco3/pegasus/`, `appendix/signoff_s63eco3/pnr/innovus_drc.rpt` |
-| Lỗi điện | IR VDD tĩnh 1,07 mV, động 18,9 mV. IR VSS tĩnh 1,12 mV, động 12,4 mV. Ngưỡng 45 mV. EM không kiểm được | Đạt phần IR | `appendix/signoff_s63eco3/ir/` |
+| RV32I core, SRAM hard macro, accelerator, interconnect, Timer, UART, GPIO | Complete, plus RV32M, DMA, SPI, PWM, I2C, SYSCTRL, CRC32 | Met | `rtl/` |
+| Minimum frequency 50 MHz, GPDK 45 nm | Sign-off 150 MHz (6.667 ns), setup +0.022 ns, hold +0.019 ns | Met | `appendix/signoff_s63eco3/sta_p6p667/base/` |
+| Attach SRAM hard macro | 8 macros, 32 KB | Met | `appendix/signoff_s63eco3/pnr/pd_checks.rpt` |
+| RTL verification | riscv-tests 944/944 (4 core configurations), `make regress` 17 targets pass | Met | `docs/report/core.md` section X.11, `docs/verification/regression.md` |
+| Synthesis and reports | Genus V2-12 at 6.667 ns, WNS +0.1 ps. The submitted netlist is synthesized at 6.3 ns, WNS +0.5 ps | Met | `appendix/synth_soc_v2_12/`, `appendix/signoff_s63eco3/genus_6p3/` |
+| Equivalence (LEC) | 0 Non-equivalent. Genus netlist versus layout PASS. RTL versus layout still has 115 Abort points | Met, with 115 Abort points remaining | `appendix/signoff_s63eco3/lec_g2g/`, `appendix/signoff_s63eco3/lec_rtl/`, section Y.14.6 |
+| Gate-level function | GLS with SDF 82/82 in both corners, at 10 ns and at 150 MHz | Met | `appendix/signoff_s63eco3/gls_power/` |
+| Connectivity (LVS) | MATCH, macro is a black box | Met | `appendix/signoff_s63eco3/pegasus/lvs/` |
+| Design rules | Innovus 0 errors. Pegasus DRC 0 and antenna 0 | Met | `appendix/signoff_s63eco3/pegasus/`, `appendix/signoff_s63eco3/pnr/innovus_drc.rpt` |
+| Electrical errors | IR VDD static 1.07 mV, dynamic 18.9 mV. IR VSS static 1.12 mV, dynamic 12.4 mV. Threshold 45 mV. EM cannot be checked | IR part met | `appendix/signoff_s63eco3/ir/` |
 
-### Hướng phát triển
+### Future work
 
-*Bảng Y.2. Các hướng phát triển tiếp theo.*
+*Table Y.2. Next development directions.*
 
-| Hướng | Hiện trạng | Việc cần làm | Lợi ích | Đánh đổi |
+| Direction | Current state | Work needed | Benefit | Trade-off |
 | --- | --- | --- | --- | --- |
-| Tăng 1 lõi lên khoảng 170 MHz | Layout khảo sát đủ setup cho khoảng 172 MHz, hold -0,175 ns | Sửa hold, `max_tran`, DRC, antenna rồi sign-off lại | Nhanh hơn khoảng 17% | Diện tích cell +26%, năng lượng mỗi lệnh +25% |
-| Chạy 2 lõi ở 140 MHz | GLS SDF 96/96 ở 100 MHz, layout D9 còn hold -0,201 ns, DRC 69, antenna 37 | Sửa hold, DRC và antenna trên layout | `dual_work` nhanh hơn 1,82 lần (mô phỏng RTL) | Diện tích lớn hơn |
-| Sửa `PSLVERR` của accelerator | UVM phát hiện 168 offset không định nghĩa chưa trả `PSLVERR` khi đọc, 120 offset khi ghi. RTL đã đóng băng | Sửa giải mã địa chỉ trong `accel_apb`, tổng hợp, PnR và sign-off lại | RTL khớp đặc tả, phần mềm truy cập sai bị báo lỗi ngay | Phải chạy lại toàn bộ flow sau RTL |
-| Thay bus bằng crossbar | Chưa thực hiện | Thiết kế RTL mới | Hai lõi và DMA không phải chờ nhau | Phải kiểm chứng lại toàn bộ SoC |
-| Tăng tốc nhân ma trận | 95% thời gian dành cho chuyển dữ liệu qua APB | Cho accelerator đọc SRAM qua đường dữ liệu rộng hơn | Giảm nút thắt chính của accelerator | Sửa bus và accelerator |
-| Lõi 5 tầng | Có RTL, pass kiểm thử | PnR và sign-off | Tần số clock cao hơn | Số chu kỳ tăng 18-21%, chưa chắc nhanh hơn tổng thể |
-| Giảm công suất bằng cell HVT | Đã thử ở mức tổng hợp, công suất giảm 18,7% | PnR và sign-off lại | Giảm công suất tiêu thụ | Cell chậm hơn. Dòng rò chỉ giảm 3,8% vì phần lớn nằm ở SRAM |
+| Raise 1 core to about 170 MHz | The survey layout has enough setup for about 172 MHz, hold -0.175 ns | Fix hold, `max_tran`, DRC, antenna and then sign off again | About 17% faster | Cell area +26%, energy per instruction +25% |
+| Run 2 cores at 140 MHz | GLS SDF 96/96 at 100 MHz, D9 layout still has hold -0.201 ns, DRC 69, antenna 37 | Fix hold, DRC and antenna on the layout | `dual_work` 1.82 times faster (RTL simulation) | Larger area |
+| Fix `PSLVERR` of the accelerator | UVM found 168 undefined offsets that do not yet return `PSLVERR` on read, and 120 offsets on write. The RTL is frozen | Fix the address decode in `accel_apb`, then synthesize, run PnR and sign off again | RTL matches the spec, wrong software access is reported at once | The whole flow must be rerun after the RTL change |
+| Replace the bus with a crossbar | Not done | Design new RTL | Two cores and the DMA do not wait for each other | The whole SoC must be verified again |
+| Speed up matrix multiplication | 95% of the time goes to data transfer over APB | Let the accelerator read the SRAM over a wider data path | Reduces the main bottleneck of the accelerator | Changes to the bus and the accelerator |
+| 5-stage core | RTL exists, passes tests | PnR and sign-off | Higher clock frequency | Cycle count +18-21%, not certain to be faster overall |
+| Reduce power with HVT cells | Tried at synthesis level, power down 18.7% | PnR and sign-off again | Lower power consumption | Slower cells. Leakage drops only 3.8% because most of it is in the SRAM |
 
-### Rủi ro và giới hạn
+### Risks and limits
 
-*Bảng Y.3. Rủi ro, giới hạn và hướng xử lý.*
+*Table Y.3. Risks, limits and how to handle them.*
 
-| Rủi ro, giới hạn | Mức | Hướng xử lý |
+| Risk, limit | Level | How to handle |
 | --- | --- | --- |
-| Sửa lỗi vật lý này có thể sinh lỗi khác (sửa antenna làm dây dài, tín hiệu chuyển mức chậm) | Cao | Chạy lại DRC, antenna, LVS và timing sau mỗi lần sửa |
-| Biên timing mỏng (setup +0,022 ns, hold +0,019 ns ở 150 MHz) | Trung bình | Không công bố tần số cao hơn mức đã sign-off |
-| File timing của SRAM chỉ có góc typical | Trung bình | Timing qua SRAM ở góc slow có thể lạc quan. Cần thư viện đủ góc trước khi chế tạo |
-| Các số công suất so giữa các bản đo ở clock 100 MHz | Trung bình | Ghi rõ điều kiện đo cạnh mỗi số. Số đo thật ở 150 MHz ghi riêng |
-| LEC RTL với layout ở s63eco3 còn 115 điểm Abort (chưa dùng `analyze multiplier`) | Thấp, đã xử lý ở s63g | Cả 115 điểm ở `u_muldiv` và `u_apb`, giống V1. Netlist Genus với layout PASS, GLS có SDF 82/82 ở cả hai góc. Bản s63g: RTL với netlist và netlist với layout đều 4285/4285, 0 Abort, GLS 87/87 |
-| `accel_apb` không trả `PSLVERR` khi đọc `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` và khi ghi hai khoảng đầu (phát hiện bằng UVM, mục W.2) | Thấp | Không ảnh hưởng kết quả tính và firmware của nhóm. Sửa ở phiên bản sau |
-| Skew clock 175 ps (góc slow), mục tiêu nội bộ 50 ps | Thấp | Timing sign-off vẫn đạt. Tối ưu CTS ở phiên bản sau |
-| Không kiểm được electromigration và bên trong SRAM | Thấp | Cần bộ luật EM, GDS và CDL của SRAM |
+| Fixing one physical error may create another (fixing antenna makes wires longer, signals transition slowly) | High | Rerun DRC, antenna, LVS and timing after every fix |
+| Thin timing margin (setup +0.022 ns, hold +0.019 ns at 150 MHz) | Medium | Do not publish a frequency higher than the signed-off one |
+| The SRAM timing file has only the typical corner | Medium | Timing through the SRAM at the slow corner may be optimistic. A full-corner library is needed before fabrication |
+| Power numbers are compared across runs measured at a 100 MHz clock | Medium | State the measurement condition next to each number. The real 150 MHz measurements are recorded separately |
+| LEC RTL versus layout for s63eco3 still has 115 Abort points (`analyze multiplier` not used) | Low, handled in s63g | All 115 points are in `u_muldiv` and `u_apb`, the same as V1. Genus netlist versus layout PASS, GLS with SDF 82/82 in both corners. s63g: RTL versus netlist and netlist versus layout are both 4285/4285, 0 Abort, GLS 87/87 |
+| `accel_apb` does not return `PSLVERR` when reading `0x110-0x1FC`, `0x210-0x2FC`, `0x340-0x3FC` and when writing the first two ranges (found by UVM, section W.2) | Low | Does not affect the computed results or the team's firmware. Fix in a later version |
+| Clock skew 175 ps (slow corner), internal target 50 ps | Low | Sign-off timing is still met. Optimize CTS in a later version |
+| Electromigration and the inside of the SRAM cannot be checked | Low | Needs an EM rule set, and the GDS and CDL of the SRAM |

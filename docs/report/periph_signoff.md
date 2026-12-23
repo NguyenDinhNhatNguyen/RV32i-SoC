@@ -1,169 +1,169 @@
-# Chương Z. Ngoại vi APB, LEC, IR drop và sign-off vật lý
+# Chapter Z. APB peripherals, LEC, IR drop and physical sign-off
 
-**Phần V1 và V2 (V2-18), Phúc.** Chương này tả các ngoại vi APB của V1 và V2, kiểm tra tương đương logic (LEC) bằng Conformal, phân tích IR drop tĩnh và động bằng Voltus, và sign-off vật lý bằng Pegasus (DRC, antenna, LVS) trên layout V1 cuối và các layout V2. Mọi con số có ghi file nguồn trong repo. Số chính thức là số chạy ở trường (GPDK45, Genus 21.10, Conformal 24.1, Innovus và Voltus 21.19, Pegasus 24.10).
+**Parts V1 and V2 (V2-18), Phúc.** This chapter describes the APB peripherals of V1 and V2, logic equivalence checking (LEC) with Conformal, static and dynamic IR drop analysis with Voltus, and physical sign-off with Pegasus (DRC, antenna, LVS) on the final V1 layout and the V2 layouts. Every number lists its source file in the repo. The official numbers are the ones run at the school (GPDK45, Genus 21.10, Conformal 24.1, Innovus and Voltus 21.19, Pegasus 24.10).
 
-Quy ước dẫn nguồn:
+Citation conventions:
 
-- "periph mục x" là `docs/spec/periph.md`, "lec mục x" là `docs/implementation/equivalence_checking.md`.
-- "ir mục x" là `docs/implementation/ir_drop.md`, "pv mục x" là `docs/implementation/physical_verification.md`.
-- "sta mục x" là `docs/implementation/timing_results.md`, "regress" là `docs/verification/regression.md`.
+- "periph section x" is `docs/spec/periph.md`, "lec section x" is `docs/implementation/equivalence_checking.md`.
+- "ir section x" is `docs/implementation/ir_drop.md`, "pv section x" is `docs/implementation/physical_verification.md`.
+- "sta section x" is `docs/implementation/timing_results.md`, "regress" is `docs/verification/regression.md`.
 
-V1 là RTL của tag `v1-signoff`, layout cuối `route_trim` (PD-08), sign-off 100 MHz (STA-06). Phần V2 (SYSCTRL, tổng hợp khối ngoại vi V2, LEC V2-12, V2-13 và bản nộp `s63eco3`, IR động và EM, Pegasus V2-09, V2-13 và bản nộp `s63eco3`) nằm ở mục Z.9. Bản nộp là layout `s63eco3` (một lõi, 150 MHz, RTL `31de447`).
+V1 is the RTL of tag `v1-signoff`, final layout `route_trim` (PD-08), sign-off at 100 MHz (STA-06). The V2 part (SYSCTRL, V2 peripheral block synthesis, LEC V2-12, V2-13 and the `s63eco3` submission, dynamic IR and EM, Pegasus V2-09, V2-13 and the `s63eco3` submission) is in section Z.9. The submission is the `s63eco3` layout (one core, 150 MHz, RTL `31de447`).
 
-## Z.1 Tổng quan
+## Z.1 Overview
 
-Sáu ngoại vi và bộ gom ngắt nằm sau cầu `apb_bridge`, mỗi khối một khe APB 4 KB (periph mục 1 đến 10):
+Six peripherals and the interrupt collector sit behind the `apb_bridge`, one 4 KB APB slot per block (periph sections 1 to 10):
 
-| Khe | Khối | Địa chỉ gốc | Chức năng | Ngắt |
+| Slot | Block | Base address | Function | Interrupt |
 | --- | --- | --- | --- | --- |
-| 0 | `timer_apb` | `0x2000_0000` | Timer kiểu CLINT: `mtime`, `mtimecmp` 64 bit, `MSIP` | `irq_timer`, `irq_software` thẳng vào lõi |
-| 1 | `uart_apb` | `0x2000_1000` | UART 8N1, FIFO TX và RX 8 byte | IRQC bit 0 |
-| 2 | `gpio_apb` | `0x2000_2000` | 32 chân, hướng chọn từng chân | Không có ở V1 |
-| 3 | `spi_apb` | `0x2000_3000` | SPI master, 4 chế độ CPOL/CPHA | Không có ở V1 |
-| 4 | `i2c_apb` | `0x2000_4000` | I2C master open drain, repeated START | Không có |
-| 5 | `pwm_apb` | `0x2000_5000` | PWM một kênh, chu kỳ và độ rộng 32 bit | Không có |
-| 6 | `irqc_apb` | `0x2000_6000` | Gom ngắt ngoại vi thành `irq_external` của lõi | Ra lõi |
+| 0 | `timer_apb` | `0x2000_0000` | CLINT-style timer: `mtime`, 64-bit `mtimecmp`, `MSIP` | `irq_timer`, `irq_software` straight into the core |
+| 1 | `uart_apb` | `0x2000_1000` | UART 8N1, 8-byte TX and RX FIFOs | IRQC bit 0 |
+| 2 | `gpio_apb` | `0x2000_2000` | 32 pins, direction selectable per pin | None in V1 |
+| 3 | `spi_apb` | `0x2000_3000` | SPI master, 4 CPOL/CPHA modes | None in V1 |
+| 4 | `i2c_apb` | `0x2000_4000` | Open-drain I2C master, repeated START | None |
+| 5 | `pwm_apb` | `0x2000_5000` | Single-channel PWM, 32-bit period and width | None |
+| 6 | `irqc_apb` | `0x2000_6000` | Collects peripheral interrupts into the core `irq_external` | To the core |
 
-SPI, PWM và I2C bật bằng `ENABLE_SPI`, `ENABLE_PWM`, `ENABLE_I2C` (mặc định 1). Khi tắt, `soc_top` không khởi tạo khối và khe trả lỗi bus.
+SPI, PWM and I2C are enabled by `ENABLE_SPI`, `ENABLE_PWM`, `ENABLE_I2C` (default 1). When disabled, `soc_top` does not instantiate the block and the slot returns a bus error.
 
-Bốn bước kiểm tra sau tổng hợp và layout trong chương này:
+Four checks after synthesis and layout in this chapter:
 
-| Bước | Công cụ | Câu hỏi trả lời | Kết quả V1 (100 MHz) | Kết quả bản nộp `s63eco3` (150 MHz) |
+| Step | Tool | Question answered | V1 result (100 MHz) | `s63eco3` submission result (150 MHz) |
 | --- | --- | --- | --- | --- |
-| LEC-02 | Conformal | Netlist có cùng chức năng với RTL không | 0 Non-eq thật, 1 điểm đã chứng minh, 112 Abort (Z.4) | RTL ↔ layout: 0 Non-eq, 115 Abort ở `u_muldiv` và `u_apb` (Z.9.2) |
-| LEC-05 | Conformal | Layout cuối có cùng logic với netlist tổng hợp không | PASS, 4078 Equivalent (Z.4) | PASS, 4285 Equivalent (Z.9.2) |
-| LEC-06 | Voltus | Lưới nguồn có đủ không | VDD sụt lớn nhất 1,69 mV, ngưỡng 45 mV (Z.5) | VDD tĩnh 1,07 / 3,27 mV, động 18,9 / 21,3 mV, VSS 1,12 / 12,4 mV, 0 vi phạm (Z.9.3) |
-| V2-31 | Pegasus | GDS có đúng luật PDK và khớp netlist không | DRC 32, antenna 23, LVS MATCH (Z.6) | DRC 0, antenna 0, LVS MATCH (Z.9.4) |
+| LEC-02 | Conformal | Does the netlist have the same function as the RTL | 0 real Non-eq, 1 point proven, 112 Abort (Z.4) | RTL ↔ layout: 0 Non-eq, 115 Abort in `u_muldiv` and `u_apb` (Z.9.2) |
+| LEC-05 | Conformal | Does the final layout have the same logic as the synthesized netlist | PASS, 4078 Equivalent (Z.4) | PASS, 4285 Equivalent (Z.9.2) |
+| LEC-06 | Voltus | Is the power grid sufficient | Largest VDD drop 1.69 mV, limit 45 mV (Z.5) | VDD static 1.07 / 3.27 mV, dynamic 18.9 / 21.3 mV, VSS 1.12 / 12.4 mV, 0 violations (Z.9.3) |
+| V2-31 | Pegasus | Does the GDS follow the PDK rules and match the netlist | DRC 32, antenna 23, LVS MATCH (Z.6) | DRC 0, antenna 0, LVS MATCH (Z.9.4) |
 
-## Z.2 Ngoại vi APB
+## Z.2 APB peripherals
 
-### Quy ước chung (periph mục 0)
+### Common conventions (periph section 0)
 
-- Chỉ truy cập theo word (`addr[1:0] = 0`). Địa chỉ lệch hoặc offset không định nghĩa trả `PSLVERR`, cầu APB chuyển thành lỗi bus, lõi nhận access fault.
-- Mỗi khối giải mã bằng `PADDR[11:2]`, không có wait state (`PREADY = 1`).
-- Ngắt ra là dạng mức, qua 1 flop. Phần mềm xoá ngắt tại chính ngoại vi, IRQC không giữ trạng thái.
+- Word access only (`addr[1:0] = 0`). A misaligned address or an undefined offset returns `PSLVERR`, the APB bridge turns it into a bus error, and the core gets an access fault.
+- Each block decodes `PADDR[11:2]`, with no wait state (`PREADY = 1`).
+- The output interrupt is level-type, through 1 flop. Software clears the interrupt at the peripheral itself, and the IRQC holds no state.
 
-### Timer (periph mục 1)
+### Timer (periph section 1)
 
-- `mtime` 64 bit tăng mỗi chu kỳ clock. `irq_timer = (mtime >= mtimecmp)`, nối thẳng `irq_timer_i` của lõi. Bit 0 của `MSIP` nối `irq_software_i`.
-- `MTIMECMP` reset về `0xFFFF_FFFF_FFFF_FFFF`, nên ngắt không bật ngay sau reset.
-- Firmware ghi `mtimecmp` theo thứ tự HI = `0xFFFF_FFFF`, LO, rồi HI thật để không gây ngắt giả giữa hai lần ghi 32 bit. Đọc `mtime` theo thứ tự HI, LO, HI và so hai lần HI để bắt lúc nhớ sang word cao.
+- The 64-bit `mtime` increments every clock cycle. `irq_timer = (mtime >= mtimecmp)`, wired straight to `irq_timer_i` of the core. Bit 0 of `MSIP` is wired to `irq_software_i`.
+- `MTIMECMP` resets to `0xFFFF_FFFF_FFFF_FFFF`, so the interrupt is not enabled right after reset.
+- Firmware writes `mtimecmp` in the order HI = `0xFFFF_FFFF`, LO, then the real HI, to avoid a false interrupt between the two 32-bit writes. It reads `mtime` in the order HI, LO, HI and compares the two HI values to catch a carry into the high word.
 
-### UART (periph mục 2)
+### UART (periph section 2)
 
-- Khung 8N1. Tốc độ `baud = f_clk / (16 × BAUDDIV)`, reset 27. Ở 100 MHz giá trị reset cho 230 400 baud, muốn 115 200 baud thì firmware ghi 54. Nhóm giữ giá trị reset 27 (chốt 18/11).
-- RX lấy mẫu 16 lần mỗi bit, ở giữa bit. Chân `uart_rx` qua bộ đồng bộ 2 flop.
-- Ba lỗi giữ tới khi ghi 1 để xoá: `OVR` (byte mới tới khi FIFO RX đầy), `FE` (bit stop bằng 0), `TXOVF` (ghi khi FIFO TX đầy).
-- `irq = TXIE & TXE | RXIE & RXNE | ERRIE & (OVR | FE | TXOVF)`, vào IRQC bit 0. Bootloader UART của lõi (Chương X mục X.5) dùng khối này.
+- 8N1 frame. Rate `baud = f_clk / (16 × BAUDDIV)`, reset value 27. At 100 MHz the reset value gives 230,400 baud, and for 115,200 baud firmware writes 54. The team keeps the reset value 27 (decided 18/11).
+- RX samples 16 times per bit, in the middle of the bit. The `uart_rx` pin goes through a 2-flop synchronizer.
+- Three errors are held until a 1 is written to clear them: `OVR` (a new byte arrives when the RX FIFO is full), `FE` (stop bit is 0), `TXOVF` (write when the TX FIFO is full).
+- `irq = TXIE & TXE | RXIE & RXNE | ERRIE & (OVR | FE | TXOVF)`, into IRQC bit 0. The core UART bootloader (Chapter X section X.5) uses this block.
 
-### GPIO (periph mục 3)
+### GPIO (periph section 3)
 
-- Ba thanh ghi `DATA_OUT`, `DATA_IN`, `DIR`. `DATA_IN` đọc chân qua đồng bộ 2 flop, ghi vào trả `PSLVERR`.
-- Không có tri-state bên trong. `gpio_o`, `gpio_oe`, `gpio_i` tách riêng, pad hai chiều thêm ở mức chip.
-- Chân `gpio_i[0]` là chân strap của bootloader. Ở V1, GPIO chưa có ngắt, bit 2 của IRQC nối 0.
+- Three registers `DATA_OUT`, `DATA_IN`, `DIR`. `DATA_IN` reads the pins through a 2-flop synchronizer, and a write to it returns `PSLVERR`.
+- No internal tri-state. `gpio_o`, `gpio_oe`, `gpio_i` are separate, and the bidirectional pad is added at chip level.
+- Pin `gpio_i[0]` is the bootloader strap pin. In V1, GPIO has no interrupt, and IRQC bit 2 is tied to 0.
 
-### IRQC (periph mục 4, RTL-11)
+### IRQC (periph section 4, RTL-11)
 
-- `PENDING` (chỉ đọc) là mức hiện tại của từng nguồn, kể cả nguồn đang tắt. `ENABLE` giữ 5 bit thấp.
-- `irq = |(PENDING & ENABLE)`, qua 1 flop, nối `irq_external_i` của lõi.
-- Bit 0 UART, bit 1 accelerator, bit 4 DMA. Bit 2 (GPIO) và 3 (SPI) nối 0 ở V1, V2-22 nối sau.
+- `PENDING` (read-only) is the current level of each source, including disabled sources. `ENABLE` holds the low 5 bits.
+- `irq = |(PENDING & ENABLE)`, through 1 flop, wired to `irq_external_i` of the core.
+- Bit 0 UART, bit 1 accelerator, bit 4 DMA. Bits 2 (GPIO) and 3 (SPI) are tied to 0 in V1, and V2-22 connects them later.
 
-### SPI, PWM, I2C (periph mục 8 đến 10, RTL-13, RTL-14)
+### SPI, PWM, I2C (periph sections 8 to 10, RTL-13, RTL-14)
 
-- **SPI master:** khung 8 bit, gửi bit cao trước, `cs_n` do phần mềm điều khiển qua `CTRL[0]`. Bộ chia 8 bit: `sclk` đổi mức sau mỗi `DIV + 1` chu kỳ. `mosi` lấy từ flop, không đổi ở sườn lấy mẫu của slave ở cả 4 chế độ (sửa 10/11).
-- **PWM:** `PERIOD` và `DUTY` 32 bit tính theo chu kỳ clock. `DUTY = 0` luôn thấp, `DUTY ≥ PERIOD` luôn cao, `EN = 0` hoặc `PERIOD = 0` thì ra 0.
-- **I2C master:** open drain (`scl_oe`, `sda_oe` bằng 1 thì kéo đường dây xuống). Một lệnh gộp được `START`, `WRITE` hoặc `READ`, `STOP`. Có repeated START (sửa 10/11). Không có clock stretching và không có ngắt, nên chân `i2c_scl_i` không nối vào logic.
+- **SPI master:** 8-bit frame, MSB first, `cs_n` controlled by software through `CTRL[0]`. 8-bit divider: `sclk` toggles after every `DIV + 1` cycles. `mosi` comes from a flop and does not change at the slave sampling edge in all 4 modes (fixed 10/11).
+- **PWM:** 32-bit `PERIOD` and `DUTY` counted in clock cycles. `DUTY = 0` is always low, `DUTY ≥ PERIOD` is always high, and `EN = 0` or `PERIOD = 0` gives 0 at the output.
+- **I2C master:** open drain (when `scl_oe`, `sda_oe` equal 1 the line is pulled low). One command can combine `START`, `WRITE` or `READ`, `STOP`. It has repeated START (fixed 10/11). It has no clock stretching and no interrupt, so the `i2c_scl_i` pin is not connected to any logic.
 
-### Diện tích sau tổng hợp (STA-02, sta mục 3)
+### Area after synthesis (STA-02, sta section 3)
 
-Genus từng khối, chu kỳ 20 ns, clock gating bật. Số của UART, SPI, I2C là bản 14/11 sau khi bỏ các bit hằng (Z.4).
+Genus per block, 20 ns period, clock gating on. The numbers for UART, SPI, I2C are the 14/11 version after the constant bits were removed (Z.4).
 
-| Khối | Diện tích (µm²) | Flop | ICG | Setup WNS (ns) |
+| Block | Area (µm²) | Flops | ICG | Setup WNS (ns) |
 | --- | ---: | ---: | ---: | ---: |
-| `timer_apb` | 2 110,1 | 130 | 3 | +9,728 |
-| `uart_apb` | 2 169,6 | 223 | 28 | +9,320 |
-| `gpio_apb` | 1 293,1 | 128 | 2 | +9,968 |
-| `irqc_apb` | 105,0 | 6 | 1 | +10,125 |
-| `spi_apb` | 619,4 | 50 | 5 | +9,890 |
-| `pwm_apb` | 1 377,6 | 98 | 2 | +9,827 |
-| `i2c_apb` | 835,5 | 68 | 6 | +9,592 |
-| **Tổng** | **8 510,3** | **703** | **47** | |
+| `timer_apb` | 2,110.1 | 130 | 3 | +9.728 |
+| `uart_apb` | 2,169.6 | 223 | 28 | +9.320 |
+| `gpio_apb` | 1,293.1 | 128 | 2 | +9.968 |
+| `irqc_apb` | 105.0 | 6 | 1 | +10.125 |
+| `spi_apb` | 619.4 | 50 | 5 | +9.890 |
+| `pwm_apb` | 1,377.6 | 98 | 2 | +9.827 |
+| `i2c_apb` | 835.5 | 68 | 6 | +9.592 |
+| **Total** | **8,510.3** | **703** | **47** | |
 
-Mọi khối có 0 scan flop, 0 latch, 0 đường không ràng buộc. UART lớn nhất vì có hai FIFO 8 byte và bộ lấy mẫu 16 lần. Timer lớn thứ hai vì có hai thanh ghi 64 bit và bộ so sánh 64 bit.
+Every block has 0 scan flops, 0 latches, 0 unconstrained paths. The UART is the largest because it has two 8-byte FIFOs and a 16x sampler. The timer is second largest because it has two 64-bit registers and a 64-bit comparator.
 
-## Z.3 Kiểm chứng ngoại vi
+## Z.3 Peripheral verification
 
-| Mức | Lệnh | Nội dung | Kết quả (17/11, `3289802`) |
+| Level | Command | Content | Result (17/11, `3289802`) |
 | --- | --- | --- | --- |
-| Lint | `make lint-all` | Verilator `-Wall` cho accel, core, bus, periph, `soc_top` | PASS 5/5 |
-| Khối | `make unit-periph` | Testbench riêng của 7 khối, gồm 400 lệnh APB ngẫu nhiên cho Timer, GPIO, IRQC | 7/7 PASS |
-| SoC | `make fw-soc` | `soc.S` (Timer, UART, IRQC), `spi_pwm.S` (SPI vòng `mosi` về `miso`, PWM đọc lại qua `gpio_i[15]`), `i2c.S` (slave mô phỏng ở địa chỉ 0x50) | 131/131 PASS |
+| Lint | `make lint-all` | Verilator `-Wall` for accel, core, bus, periph, `soc_top` | PASS 5/5 |
+| Block | `make unit-periph` | Separate testbench for each of the 7 blocks, including 400 random APB commands for Timer, GPIO, IRQC | 7/7 PASS |
+| SoC | `make fw-soc` | `soc.S` (Timer, UART, IRQC), `spi_pwm.S` (SPI loopback `mosi` to `miso`, PWM read back through `gpio_i[15]`), `i2c.S` (simulated slave at address 0x50) | 131/131 PASS |
 
-Nội dung từng testbench khối (dòng `PASS` của `make unit-periph`):
+Content of each block testbench (the `PASS` line of `make unit-periph`):
 
-| Khối | Kiểm tra |
+| Block | Checks |
 | --- | --- |
-| `timer_apb` | `mtime`, `mtimecmp`, `irq_timer`, `MSIP`, `PSLVERR`, 400 lệnh ngẫu nhiên |
-| `uart_apb` | TX và RX 8N1, baud, FIFO, các lỗi, ngắt, vòng TX về RX |
-| `gpio_apb` | `DATA_OUT`, `DATA_IN`, `DIR`, `PSLVERR`, 400 lệnh ngẫu nhiên |
-| `irqc_apb` | `PENDING`, `ENABLE`, `irq`, `PSLVERR`, 400 lệnh ngẫu nhiên |
-| `spi_apb` | Đọc ghi APB, 4 chế độ CPOL/CPHA, `mosi` không đổi ở sườn lấy mẫu, vòng TX về RX |
-| `pwm_apb` | Đọc ghi APB, chu kỳ, độ rộng, các giá trị biên, `PSLVERR` |
-| `i2c_apb` | Khung ghi, đọc sau repeated START, ACK và NACK, sai địa chỉ, `ENABLE_I2C = 0` |
+| `timer_apb` | `mtime`, `mtimecmp`, `irq_timer`, `MSIP`, `PSLVERR`, 400 random commands |
+| `uart_apb` | 8N1 TX and RX, baud, FIFO, errors, interrupt, TX to RX loopback |
+| `gpio_apb` | `DATA_OUT`, `DATA_IN`, `DIR`, `PSLVERR`, 400 random commands |
+| `irqc_apb` | `PENDING`, `ENABLE`, `irq`, `PSLVERR`, 400 random commands |
+| `spi_apb` | APB read and write, 4 CPOL/CPHA modes, `mosi` stable at the sampling edge, TX to RX loopback |
+| `pwm_apb` | APB read and write, period, width, boundary values, `PSLVERR` |
+| `i2c_apb` | Write frame, read after repeated START, ACK and NACK, wrong address, `ENABLE_I2C = 0` |
 
-Độ phủ khi chạy toàn bộ chương trình SoC trên Verilator (regress, VER-05):
+Coverage when running the full SoC programs on Verilator (regress, VER-05):
 
 | Module | Line | Toggle |
 | --- | ---: | ---: |
-| `timer_apb`, `gpio_apb`, `irqc_apb` | 100% | 68,2% / 95,9% / 64,2% |
-| `uart_apb` | 90,0% | 65,7% |
-| `spi_apb`, `pwm_apb`, `i2c_apb` | 87,5% / 90,0% / 82,4% | 59,5% / 34,1% / 61,2% |
+| `timer_apb`, `gpio_apb`, `irqc_apb` | 100% | 68.2% / 95.9% / 64.2% |
+| `uart_apb` | 90.0% | 65.7% |
+| `spi_apb`, `pwm_apb`, `i2c_apb` | 87.5% / 90.0% / 82.4% | 59.5% / 34.1% / 61.2% |
 
-Các dòng chưa phủ là nhánh `default` của FSM hoặc bộ giải mã đọc, và vài tình huống chưa có test mức SoC (UART tắt cả TX và RX, I2C đọc ngay sau START không có ghi). Toggle thấp vì test chỉ ghi giá trị nhỏ vào các thanh ghi 32 và 64 bit (chu kỳ PWM, `mtimecmp`, bộ chia UART).
+The uncovered lines are the `default` branches of the FSM or the read decoder, and a few cases with no SoC-level test (UART with both TX and RX off, I2C read right after START with no write). Toggle is low because the tests only write small values into the 32-bit and 64-bit registers (PWM period, `mtimecmp`, UART divider).
 
 ## Z.4 LEC (Conformal)
 
-### Flow (lec mục 1 đến 3)
+### Flow (lec sections 1 to 3)
 
-| Lần | Golden | Revised | Script |
+| Run | Golden | Revised | Script |
 | --- | --- | --- | --- |
-| LEC-01, LEC-02 | RTL | Netlist Genus `soc_top_netlist.v` | `lec/run_lec_soc.sh`, mẫu `lec/soc_rtl2gate.do.in` |
-| LEC-03, LEC-05 | Netlist Genus | Netlist sau layout `soc_top_pnr.v` | `lec/run_lec_g2g.sh`, mẫu `lec/soc_gate2gate.do.in` |
+| LEC-01, LEC-02 | RTL | Genus netlist `soc_top_netlist.v` | `lec/run_lec_soc.sh`, template `lec/soc_rtl2gate.do.in` |
+| LEC-03, LEC-05 | Genus netlist | Post-layout netlist `soc_top_pnr.v` | `lec/run_lec_g2g.sh`, template `lec/soc_gate2gate.do.in` |
 
-Các điểm chính của dofile:
+Key points of the dofile:
 
-- Macro `sram_2k_macro` không có model, nên phải khai `set undefined cell black_box -noascend -both` **trước** `read design`. Đặt `add black box` sau `read design` thì đã quá muộn. Vì lệnh này coi mọi module thiếu là hộp đen, dofile in `report black box -both` và danh sách phải chỉ có `sram_2k_macro`.
-- `set flatten model -gated_clock` để Conformal mô hình 136 cell clock gating thành enable của flop.
-- `compare effort high`. Không có `analyze datapath` vì trường không có license Conformal_Ultra.
-- Tiêu chí của nhóm: 0 Non-equivalent. Abort và Unmapped phải giải thích được từng nhóm.
+- The macro `sram_2k_macro` has no model, so `set undefined cell black_box -noascend -both` must be declared **before** `read design`. Putting `add black box` after `read design` is too late. Because this command treats every missing module as a black box, the dofile prints `report black box -both` and the list must contain only `sram_2k_macro`.
+- `set flatten model -gated_clock` makes Conformal model the 136 clock gating cells as flop enables.
+- `compare effort high`. There is no `analyze datapath` because the school has no Conformal_Ultra license.
+- Team criterion: 0 Non-equivalent. Each group of Abort and Unmapped points must be explained.
 
-### LEC-01: tìm ra 11 bit thanh ghi hằng (14/11, lec mục 4)
+### LEC-01: found 11 constant register bits (14/11, lec section 4)
 
-Netlist 12/11: 3966 Equivalent, **11 Non-equivalent**, 112 Abort. Ở cả 11 điểm, Genus nối chân D của flop vào hằng số còn RTL có MUX giữ giá trị:
+Netlist 12/11: 3966 Equivalent, **11 Non-equivalent**, 112 Abort. At all 11 points, Genus ties the flop D pin to a constant while the RTL has a MUX holding the value:
 
-| Flop | Vì sao luôn hằng |
+| Flop | Why it is always constant |
 | --- | --- |
-| `u_uart/tx_sh_reg[8]` | Mọi nhánh nạp đều đưa 1 vào bit stop |
-| `u_spi/ctrl_div_reg[15:8]` (8 bit) | Chỉ nạp `{8'd0, PWDATA[15:8]}` |
-| `u_i2c/state_reg[3]` | FSM chỉ có trạng thái 0 đến 6 |
-| `u_core/wb_cause_q_reg[4]` | Mọi mã exception và interrupt đều nhỏ hơn 16 |
+| `u_uart/tx_sh_reg[8]` | Every load branch puts 1 into the stop bit |
+| `u_spi/ctrl_div_reg[15:8]` (8 bits) | Only loads `{8'd0, PWDATA[15:8]}` |
+| `u_i2c/state_reg[3]` | The FSM only has states 0 to 6 |
+| `u_core/wb_cause_q_reg[4]` | Every exception and interrupt code is less than 16 |
 
-Đây không phải lỗi chức năng. Nhóm sửa RTL cho khớp (commit `e60437a`): thu `tx_sh` còn 8 bit, `ctrl_div` 8 bit, `state` 3 bit, `wb_cause_q` 4 bit, rồi tổng hợp lại netlist chính thức ngày 14/11.
+These are not functional bugs. The team fixed the RTL to match (commit `e60437a`): `tx_sh` reduced to 8 bits, `ctrl_div` 8 bits, `state` 3 bits, `wb_cause_q` 4 bits, then re-synthesized the official netlist on 14/11.
 
-### LEC-02: RTL ↔ netlist chính thức 14/11
+### LEC-02: RTL ↔ official netlist 14/11
 
-| | Số điểm |
+| | Number of points |
 | --- | --- |
 | Equivalent | 3965 (71 PO, 3886 DFF, 8 BBOX) |
 | Non-equivalent | 1 |
 | Abort | 112 |
-| `report verification` | `FAIL:NONEQ` chỉ vì điểm Non-equivalent dưới đây |
+| `report verification` | `FAIL:NONEQ` only because of the Non-equivalent point below |
 
-- **1 Non-equivalent `u_spi/clk_cnt_reg[15]`.** Tác dụng phụ của bản sửa: `ctrl_div` còn 8 bit nhưng `clk_cnt` vẫn 16 bit. `clk_cnt` chỉ được reset về 0, nạp `{8'd0, ctrl_div}`, hoặc giảm 1 khi khác 0, nên luôn ≤ 255 và bit 15 luôn bằng 0. Genus nối `D = 0` là đúng. Conformal không chứng minh được bất biến quy nạp này, kể cả với `-seq_constant_feedback` (lần 4) và `-seq_constant_effort high` (lần 5, 25/11). Nhóm (Phát, 21/11) chấp nhận điểm này kèm chứng minh, không sửa RTL vì phải làm lại tổng hợp, PnR, ECO, STA, LEC và GLS.
-- **112 Abort.** 68 điểm ở hai tích riêng của bộ nhân có dấu `u_muldiv` (`p_hi_q[47:15]`, `p_lo_q[48:14]`), giống hệt 68 Abort khi LEC riêng lõi (D-042), chỉ gỡ được bằng `analyze datapath`. Chức năng nhân chia đã được GLS kiểm (49/49 PASS). 44 điểm còn lại ở `u_apb`: LEC riêng khối `apb_bridge` cho 94/94 DFF Equivalent, 0 Abort, nên Abort ở mức SoC do cone quá lớn, không do logic của khối (lec mục 5).
-- **Unmapped.** 69 flop rìa mảng PE không có tải (`unreachable` ở cả hai phía) và các latch của cell clock gating chỉ có ở netlist (`Gated-clock deglitching latch`).
+- **1 Non-equivalent `u_spi/clk_cnt_reg[15]`.** A side effect of the fix: `ctrl_div` is now 8 bits but `clk_cnt` is still 16 bits. `clk_cnt` is only reset to 0, loaded with `{8'd0, ctrl_div}`, or decremented by 1 when nonzero, so it is always ≤ 255 and bit 15 is always 0. Genus tying `D = 0` is correct. Conformal cannot prove this inductive invariant, even with `-seq_constant_feedback` (run 4) and `-seq_constant_effort high` (run 5, 25/11). The team (Phát, 21/11) accepted this point with a proof, and did not change the RTL because it would require redoing synthesis, PnR, ECO, STA, LEC and GLS.
+- **112 Abort.** 68 points are in the two partial products of the signed multiplier `u_muldiv` (`p_hi_q[47:15]`, `p_lo_q[48:14]`), identical to the 68 Abort in the core-only LEC (D-042), and only `analyze datapath` can resolve them. The multiply and divide function was checked by GLS (49/49 PASS). The other 44 points are in `u_apb`: the block-only LEC of `apb_bridge` gives 94/94 DFF Equivalent, 0 Abort, so the Abort at SoC level is due to a cone that is too large, not to the block logic (lec section 5).
+- **Unmapped.** 69 PE array edge flops with no load (`unreachable` on both sides) and the clock gating cell latches that exist only in the netlist (`Gated-clock deglitching latch`).
 
-### LEC-03, LEC-05: netlist tổng hợp ↔ netlist sau layout
+### LEC-03, LEC-05: synthesized netlist ↔ post-layout netlist
 
 | | LEC-03 (`route_eco`, 20/11) | LEC-05 (`route_trim`, 26/11) |
 | --- | --- | --- |
@@ -172,176 +172,176 @@ Netlist 12/11: 3966 Equivalent, **11 Non-equivalent**, 112 Abort. Ở cả 11 đ
 | Abort | 0 | 0 |
 | `report verification` | `PASS` | `PASS` |
 
-CTS, sửa hold, ECO và PD-08 không làm đổi logic. Trước mỗi lần chạy, script kiểm 8 macro ở cả hai phía, chỉ `sram_2k_macro` nằm ngoài thư viện cell, 0 instance filler trong netlist. So sánh mất khoảng 10 giây CPU, so với 106 phút của LEC RTL ↔ netlist. 69 flop rìa PE chỉ còn ở phía golden: netlist sau layout không còn các flop không có tải này, nên chức năng không đổi. Report ở `appendix/lec_soc/g2g_lec05/`.
+CTS, hold fixing, ECO and PD-08 do not change the logic. Before each run, the script checks the 8 macros on both sides, that only `sram_2k_macro` lies outside the cell library, and that there are 0 filler instances in the netlist. The comparison takes about 10 seconds of CPU, versus 106 minutes for the RTL ↔ netlist LEC. The 69 PE edge flops exist only on the golden side: the post-layout netlist no longer has these loadless flops, so the function is unchanged. Reports are in `appendix/lec_soc/g2g_lec05/`.
 
-## Z.5 IR drop tĩnh (Voltus, LEC-06)
+## Z.5 Static IR drop (Voltus, LEC-06)
 
-### Điều kiện (ir mục 1, 6, 7)
+### Conditions (ir sections 1, 6, 7)
 
-| Mục | Giá trị |
+| Item | Value |
 | --- | --- |
-| Database | `route_trim.enc.dat` (layout V1 cuối) |
-| Phương pháp | Voltus `era_static`, accuracy `xd`, view `av_setup`, VDD 0,9 V |
-| Nguồn cấp | 12 nguồn giả định trên vòng ring VDD: mỗi cạnh 3 điểm ở 1/4, 1/2, 3/4 chiều dài |
-| Hoạt độ | A = 0,1 và B = 0,5, chu kỳ 10 ns (theo Lab 06) |
-| Ngưỡng | 45 mV (5% của 0,9 V, chốt 25/11) |
+| Database | `route_trim.enc.dat` (final V1 layout) |
+| Method | Voltus `era_static`, accuracy `xd`, view `av_setup`, VDD 0.9 V |
+| Supply | 12 assumed sources on the VDD ring: 3 points on each side at 1/4, 1/2, 3/4 of the length |
+| Activity | A = 0.1 and B = 0.5, 10 ns period (following Lab 06) |
+| Limit | 45 mV (5% of 0.9 V, decided 25/11) |
 
-Script `power/run_ir.sh` và `power/ir_static.tcl` chỉ đọc database. Các bước: ghi dòng điện từng cell (`report_power -rail_analysis_format VS`), đặt chế độ rail, đặt nguồn cấp từ hình học thật của vòng ring, `analyze_rail` cho VDD.
+The scripts `power/run_ir.sh` and `power/ir_static.tcl` only read the database. Steps: write the current of each cell (`report_power -rail_analysis_format VS`), set the rail mode, set the supply from the real ring geometry, `analyze_rail` for VDD.
 
-### Các lỗi đã gặp khi dựng flow (ir mục 4)
+### Errors met while building the flow (ir section 4)
 
-| Lỗi | Nguyên nhân | Cách xử lý |
+| Error | Cause | Fix |
 | --- | --- | --- |
-| `VOLTUS-5360` | File `gpdk045.tch` không đọc được | Dùng `qrc/typical/qrcTechFile` của PDK |
-| `VOLTUS_RAIL-1152` | `report_power` không ghi file dòng điện `.ptiavg` | Thêm `-write_static_currents true` |
-| `VOLTUS_RAIL-1261` | File nguồn sai định dạng, Voltus bỏ qua mọi dòng | Định dạng 4 cột có tiêu đề, tên lớp `metalN_conn` |
-| Sụt áp thấp bất thường | Chế độ nguồn tự động tạo 1089 nguồn thay vì 12 | Không dùng chế độ tự động cho số báo cáo |
+| `VOLTUS-5360` | File `gpdk045.tch` cannot be read | Use `qrc/typical/qrcTechFile` of the PDK |
+| `VOLTUS_RAIL-1152` | `report_power` does not write the `.ptiavg` current file | Add `-write_static_currents true` |
+| `VOLTUS_RAIL-1261` | Supply file has the wrong format, Voltus skips every line | 4-column format with a header, layer name `metalN_conn` |
+| Abnormally low drop | Automatic supply mode creates 1089 sources instead of 12 | Do not use automatic mode for reported numbers |
 
-### Kết quả trên `route_trim` (26/11)
+### Result on `route_trim` (26/11)
 
-| | A (hoạt độ 0,1) | B (hoạt độ 0,5) |
+| | A (activity 0.1) | B (activity 0.5) |
 | --- | --- | --- |
-| Sụt áp lớn nhất | **0,693 mV** ở Metal1 | **1,69 mV** ở Metal1 |
-| Sụt áp Metal2 đến Metal8 | khoảng 0,09 mV | khoảng 0,20 mV |
-| Tổng công suất | 1,182 mW | 2,567 mW |
-| Số vi phạm (ngưỡng 0,855 V) | 0 | 0 |
+| Largest drop | **0.693 mV** on Metal1 | **1.69 mV** on Metal1 |
+| Drop on Metal2 to Metal8 | about 0.09 mV | about 0.20 mV |
+| Total power | 1.182 mW | 2.567 mW |
+| Violations (limit 0.855 V) | 0 | 0 |
 
-Kịch bản B dùng 3,8% ngưỡng. Phần lớn sụt áp nằm ở followpin Metal1, lưới Metal7 và Metal8 gần như không sụt. Kiểm tra chéo: ở A, 1,182 mW / 0,9 V ≈ 1,31 mA, khớp dòng tải 1,313 mA trong `VDD.main.rpt`. Report và hình phân bố sụt áp ở `appendix/ir_drop_trim/`.
+Scenario B uses 3.8% of the limit. Most of the drop is in the Metal1 followpin, and the Metal7 and Metal8 grid has almost no drop. Cross-check: for A, 1.182 mW / 0.9 V ≈ 1.31 mA, matching the 1.313 mA load current in `VDD.main.rpt`. Reports and drop distribution pictures are in `appendix/ir_drop_trim/`.
 
-## Z.6 Sign-off vật lý bằng Pegasus (V2-31)
+## Z.6 Physical sign-off with Pegasus (V2-31)
 
-Checklist buổi 10 yêu cầu DRC và antenna kiểm bằng Pegasus/PVS, 0 vi phạm. Trước đó nhóm chỉ có `verify_drc` và `verifyProcessAntenna` của Innovus (0 lỗi, PD-08), và chưa chạy LVS. Chạy trên GDS của `route_trim`, deck PVL của GPDK045 dùng nguyên (pv mục 1, 2).
+The session 10 checklist requires DRC and antenna checked with Pegasus/PVS, 0 violations. Before that, the team only had Innovus `verify_drc` and `verifyProcessAntenna` (0 errors, PD-08), and had not run LVS. Run on the GDS of `route_trim`, with the GPDK045 PVL deck used as is (pv sections 1, 2).
 
-### Macro SRAM không có GDS và CDL (pv mục 3)
+### SRAM macro has no GDS and CDL (pv section 3)
 
-Thầy xác nhận ngày 22/10 macro không có GDS và CDL. Cách xử lý:
+The teacher confirmed on 22/10 that the macro has no GDS and CDL. How it is handled:
 
-1. GDS chính thức chỉ tham chiếu cell `sram_2k_macro` rỗng, Pegasus dừng với `missing_reference`. Script xuất lại GDS bằng `streamOut -outputMacros`, macro có hình từ LEF.
-2. Map file của PDK đặt chân (`LEFPIN`) và vùng chặn (`LEFOBS`) của mỗi lớp vào cùng lớp GDS. OBS Metal1–3 thành một tấm kim loại 80 × 100 µm chập mọi chân Metal3 của macro, gây lỗi giả ở mép macro (DRC 60, antenna 737). Script bỏ các dòng `LEFOBS` khỏi bản sao map, macro chỉ còn chân.
-3. LVS coi macro là hộp đen (`lvs_black_box sram_2k_macro -source_layout`), chỉ so chân macro và net nối vào từng chân.
+1. The official GDS only references an empty cell `sram_2k_macro`, and Pegasus stops with `missing_reference`. The script re-exports the GDS with `streamOut -outputMacros`, and the macro gets its shapes from the LEF.
+2. The PDK map file puts the pins (`LEFPIN`) and the blockage (`LEFOBS`) of each layer on the same GDS layer. The Metal1–3 OBS becomes one 80 × 100 µm metal plate that shorts every Metal3 pin of the macro, causing false errors at the macro edge (DRC 60, antenna 737). The script removes the `LEFOBS` lines from a copy of the map, so the macro keeps only its pins.
+3. LVS treats the macro as a black box (`lvs_black_box sram_2k_macro -source_layout`), and only compares the macro pins and the nets connected to each pin.
 
-### Kết quả trên `route_trim`
+### Result on `route_trim`
 
-| Kiểm tra | Innovus (PD-08) | Pegasus, macro có OBS | Pegasus, macro chỉ có chân |
+| Check | Innovus (PD-08) | Pegasus, macro with OBS | Pegasus, macro with pins only |
 | --- | ---: | ---: | ---: |
-| DRC | 0 | 60 (29 ở mép macro) | **32** |
-| Antenna | 0 | 737 (630 ở mép macro) | **23** |
-| LVS | chưa chạy | | **MATCH** |
+| DRC | 0 | 60 (29 at the macro edge) | **32** |
+| Antenna | 0 | 737 (630 at the macro edge) | **23** |
+| LVS | not run | | **MATCH** |
 
-**DRC: 32 lỗi via chồng.** Tất cả thuộc luật `VIAk.X.3_VIAk.X.4`: chồng via từ Metal1 lên Metal6 phải có ít nhất 2 lỗ ở mọi tầng. Các chồng lỗi dùng via 2 lỗ ở tầng trên nhưng tầng dưới cùng là via đơn `M2_M1`. Tất cả trên net tín hiệu, khoảng một nửa ở logic boot ROM. Innovus báo 0 vì tech LEF chỉ có luật số lỗ theo độ rộng dây, không có luật cho chồng via, nên NanoRoute không biết luật này.
+**DRC: 32 stacked-via errors.** All belong to the rule `VIAk.X.3_VIAk.X.4`: a via stack from Metal1 up to Metal6 must have at least 2 cuts at every level. The failing stacks use 2-cut vias at the upper levels, but the lowest level is the single-cut via `M2_M1`. All are on signal nets, about half in the boot ROM logic. Innovus reports 0 because the tech LEF only has a cut-count rule by wire width and no rule for via stacks, so NanoRoute does not know this rule.
 
-**Antenna: 23 lỗi** ở Metal5, Metal6, Metal7 (ngưỡng diện tích kim loại / diện tích cổng ≤ 475, bằng ngưỡng của tech LEF). 12 lỗi là dây ra dài 200–300 µm của bộ đồng bộ GPIO, 3 lỗi nối vào chân macro, 8 lỗi ở các net tín hiệu khác. Giả thuyết cho chênh lệch với Innovus: Innovus lấy diện tích cổng và diode từ LEF của cell, Pegasus đo trên hình GDS. Chưa kiểm chứng. 3 lỗi ở chân macro chưa kết luận được vì GDS không có phần bên trong macro.
+**Antenna: 23 errors** on Metal5, Metal6, Metal7 (limit metal area / gate area ≤ 475, equal to the tech LEF limit). 12 errors are the 200–300 µm long output wires of the GPIO synchronizer, 3 errors connect to macro pins, 8 errors are on other signal nets. Hypothesis for the difference from Innovus: Innovus takes gate area and diodes from the cell LEF, while Pegasus measures on the GDS shapes. Not verified. The 3 errors at the macro pins cannot be concluded because the GDS has no macro interior.
 
 **LVS: MATCH** (`soc_top.lvsrpt.cls`):
 
-| Mục | Layout | Nguồn |
+| Item | Layout | Source |
 | --- | ---: | ---: |
-| Transistor sau rút gọn | 196 713 | 196 713 |
-| Macro (hộp đen, 79 chân) | 8 | 8 |
-| Chân `soc_top` | 109 | 109 |
-| Net | 65 775 | 65 775 |
+| Transistors after reduction | 196,713 | 196,713 |
+| Macros (black box, 79 pins) | 8 | 8 |
+| `soc_top` pins | 109 | 109 |
+| Nets | 65,775 | 65,775 |
 
-Nguồn là `saveNetlist` từ cùng database (có chân nguồn và cell vật lý), cộng module Verilog rỗng của macro sinh từ LEF, cộng CDL cell chuẩn. Ba lỗi đã gặp trước khi ra MATCH:
+The source is `saveNetlist` from the same database (with power pins and physical cells), plus an empty Verilog module for the macro generated from the LEF, plus the standard cell CDL. Three errors met before reaching MATCH:
 
-1. Deck để trống tên file và cell layout, phải ghi vào file luật bọc ngoài.
-2. Lệch 0 : 21 058 transistor, đúng số filler. Filler không có linh kiện nên phía layout không trích ra gì, script bỏ filler khỏi netlist nguồn.
-3. Stub macro viết bằng CDL có chân từng bit, trong khi Innovus nối cả bus (`.A({...})`). Pegasus thả nổi bus A, D, Q của cả 8 macro (24 cảnh báo `NVN-13267`) mà vẫn báo MATCH. Script giờ sinh module Verilog có bus và in số cảnh báo `NVN-13267` (phải bằng 0).
+1. The deck leaves the file name and layout cell blank, and they must be written into the wrapper rule file.
+2. Mismatch 0 : 21,058 transistors, exactly the filler count. Fillers have no devices, so nothing is extracted on the layout side, and the script removes fillers from the source netlist.
+3. The macro stub written in CDL has per-bit pins, while Innovus connects whole buses (`.A({...})`). Pegasus left buses A, D, Q of all 8 macros floating (24 `NVN-13267` warnings) yet still reported MATCH. The script now generates a Verilog module with buses and prints the number of `NVN-13267` warnings (it must be 0).
 
-Chân duy nhất không nối vào cell nào là `i2c_scl_i`, đúng thiết kế (I2C không có clock stretching, Z.2).
+The only pin not connected to any cell is `i2c_scl_i`, as designed (I2C has no clock stretching, Z.2).
 
-## Z.7 Các quyết định chính
+## Z.7 Key decisions
 
-| # | Quyết định | Lý do | Phương án đã loại |
+| # | Decision | Reason | Rejected alternative |
 | --- | --- | --- | --- |
-| 1 | Ngoại vi chỉ truy cập theo word, sai thì `PSLVERR` | Giải mã đơn giản, firmware sai bị bắt bằng access fault | Cho phép truy cập byte và half (thêm logic ghi theo byte ở mọi thanh ghi) |
-| 2 | Ngắt mức, xoá tại ngoại vi, IRQC không giữ trạng thái | IRQC chỉ 105 µm², ngắt còn chừng nào nguồn còn mức | IRQC chốt sườn có thanh ghi xoá (thêm flop và thêm một bước xoá trong firmware) |
-| 3 | Timer 64 bit kiểu CLINT | Theo chuẩn RISC-V, không tràn trong thời gian chạy (bộ 32 bit tràn sau khoảng 43 giây ở 100 MHz) | Timer 32 bit |
-| 4 | Bỏ các bit thanh ghi hằng trong RTL (`e60437a`) | LEC sạch mà không đổi chức năng | Giữ RTL, chấp nhận 11 Non-eq |
-| 5 | Không thu `spi clk_cnt` về 8 bit ở V1 (đã sửa ở V2-07) | Điểm Non-eq còn lại đã chứng minh hằng 0, sửa ở V1 phải làm lại cả flow | Sửa RTL rồi chạy lại tổng hợp, PnR, STA, LEC, GLS cho V1 |
-| 6 | 12 nguồn cấp trên vòng ring VDD | Gần với cách cấp nguồn thật qua pad ở rìa | Chế độ nguồn tự động (1089 nguồn khắp lưới, sụt áp bị đánh giá thấp) |
-| 7 | GDS cho Pegasus bỏ OBS của macro | OBS là chỉ dẫn cho router, không phải kim loại thật | Giữ OBS (lỗi giả ở mép macro) |
-| 8 | Stub macro cho LVS bằng Verilog có bus | Pegasus ghép được bus mà Innovus nối | Subckt CDL chân từng bit (bus bị thả nổi, MATCH giả) |
-| 9 | Chèn cell `TIEHI`/`TIELO` và giới hạn `TOP_LAYER = 9` ở V2 (`3978e11`) | Cắt antenna trên lưới VSS (396 xuống 49) và loại lỗi 3 net OPEN ở Metal10–Metal11 | Nối hằng thẳng vào lưới VSS và để router đi lên Metal10–11 |
-| 10 | PnR cuối V2 không bật `VIA_EFFORT` và `VIA_RESERVE` (V2-31) | Cả hai tùy chọn đều làm tăng lỗi `VIAk.X.3_VIAk.X.4` (40 lên 108 và 130) | Bật `VIA_EFFORT=high` hoặc `VIA_RESERVE=1` |
-| 11 | Dùng view `Tech` cho IR động không vector (V2-10) | PDK không có thư viện PGV cell, view `Tech` thiên về bi quan nên an toàn | Tự sinh PGV từ SPICE cell (không kịp tiến độ) |
+| 1 | Peripherals are word-access only, wrong access gives `PSLVERR` | Simple decoding, wrong firmware is caught by an access fault | Allow byte and half access (adds byte-write logic to every register) |
+| 2 | Level interrupt, cleared at the peripheral, IRQC holds no state | IRQC is only 105 µm², and the interrupt stays as long as the source level stays | Edge-latching IRQC with a clear register (adds flops and one more clear step in firmware) |
+| 3 | 64-bit CLINT-style timer | Follows the RISC-V standard, does not overflow during run time (a 32-bit counter overflows after about 43 seconds at 100 MHz) | 32-bit timer |
+| 4 | Remove constant register bits in RTL (`e60437a`) | Clean LEC without changing function | Keep the RTL, accept 11 Non-eq |
+| 5 | Do not reduce `spi clk_cnt` to 8 bits in V1 (fixed in V2-07) | The remaining Non-eq point is proven constant 0, and fixing it in V1 means redoing the whole flow | Fix the RTL and rerun synthesis, PnR, STA, LEC, GLS for V1 |
+| 6 | 12 supply sources on the VDD ring | Close to the real supply through pads at the edge | Automatic supply mode (1089 sources across the grid, drop is underestimated) |
+| 7 | GDS for Pegasus drops the macro OBS | OBS is a hint for the router, not real metal | Keep OBS (false errors at the macro edge) |
+| 8 | Macro stub for LVS in Verilog with buses | Pegasus can match the buses that Innovus connects | CDL subckt with per-bit pins (buses left floating, false MATCH) |
+| 9 | Insert `TIEHI`/`TIELO` cells and limit `TOP_LAYER = 9` in V2 (`3978e11`) | Cuts antenna on the VSS grid (396 down to 49) and removes the 3 OPEN net errors on Metal10–Metal11 | Tie constants straight to the VSS grid and let the router go up to Metal10–11 |
+| 10 | Final V2 PnR does not enable `VIA_EFFORT` and `VIA_RESERVE` (V2-31) | Both options increase `VIAk.X.3_VIAk.X.4` errors (40 up to 108 and 130) | Enable `VIA_EFFORT=high` or `VIA_RESERVE=1` |
+| 11 | Use the `Tech` view for vectorless dynamic IR (V2-10) | The PDK has no cell PGV library, and the `Tech` view is pessimistic so it is safe | Generate PGV from the cell SPICE (no time in the schedule) |
 
-## Z.8 Giới hạn đã biết
+## Z.8 Known limits
 
-- **Ngoại vi:** I2C không có clock stretching và không có ngắt. UART không có kiểm tra chẵn lẻ, chỉ 8N1. Ở V1, GPIO và SPI chưa có ngắt (V2 đã bổ sung qua `ENABLE_IO_IRQ = 1`).
-- **LEC:** ở V1, điểm `spi clk_cnt_reg[15]` chỉ được chấp nhận kèm chứng minh bằng tay (V2 đã hết điểm này sau V2-07). Các điểm Abort ở bộ nhân `u_muldiv` và `u_apb` cần license Conformal_Ultra (bản nộp `s63eco3`: 115 điểm, 69 ở `u_muldiv` và 46 ở `u_apb`). Bên trong macro SRAM không được kiểm. LEC giữa hai netlist không thay được GLS có SDF.
-- **IR drop và EM:** 12 nguồn là giả định vì thiết kế chưa có pad thật. Hoạt độ 0,1 và 0,5 theo Lab, không lấy từ mô phỏng. IR động không vector ở V2 dùng view `Tech` (không có tụ nội của cell nên sụt áp thiên về bi quan). EM không kiểm được ở cả V1 và V2: Voltus không đọc bảng `DCCURRENTDENSITY` của tech LEF và file ICT của PDK không có mục EM.
-- **Pegasus:** layout V1 còn 32 lỗi DRC via chồng và 23 lỗi antenna, layout V2-09 `_ctrl` còn 40 lỗi DRC via chồng và 49 lỗi antenna, layout V2-13 `_v2_12` còn 57 lỗi DRC via chồng và 27 lỗi antenna mà Innovus không thấy (luật `VIAk.X.3_VIAk.X.4` không có trong tech LEF). Bản nộp `s63eco3` sạch Pegasus: DRC 0, antenna 0, LVS MATCH (mục Z.9.4). Phần bên trong macro không kiểm được DRC và LVS vì không có GDS và CDL.
+- **Peripherals:** I2C has no clock stretching and no interrupt. UART has no parity check, only 8N1. In V1, GPIO and SPI have no interrupt (V2 added them through `ENABLE_IO_IRQ = 1`).
+- **LEC:** in V1, the point `spi clk_cnt_reg[15]` is only accepted with a manual proof (V2 no longer has this point after V2-07). The Abort points in the multiplier `u_muldiv` and in `u_apb` need a Conformal_Ultra license (`s63eco3` submission: 115 points, 69 in `u_muldiv` and 46 in `u_apb`). The inside of the SRAM macro is not checked. LEC between two netlists cannot replace GLS with SDF.
+- **IR drop and EM:** the 12 sources are an assumption because the design has no real pads yet. Activities 0.1 and 0.5 follow the Lab and are not taken from simulation. Vectorless dynamic IR in V2 uses the `Tech` view (no internal cell capacitance, so the drop is pessimistic). EM cannot be checked in either V1 or V2: Voltus does not read the `DCCURRENTDENSITY` tables of the tech LEF and the PDK ICT file has no EM section.
+- **Pegasus:** the V1 layout still has 32 stacked-via DRC errors and 23 antenna errors, the V2-09 `_ctrl` layout still has 40 stacked-via DRC errors and 49 antenna errors, and the V2-13 `_v2_12` layout still has 57 stacked-via DRC errors and 27 antenna errors that Innovus does not see (the rule `VIAk.X.3_VIAk.X.4` is not in the tech LEF). The `s63eco3` submission is Pegasus-clean: DRC 0, antenna 0, LVS MATCH (section Z.9.4). The macro interior cannot be checked for DRC and LVS because there is no GDS and CDL.
 
-## Z.9 Phần mở rộng và sign-off ở V2
+## Z.9 V2 extensions and sign-off
 
-Bản V2 trên commit đóng băng `31de447` (cấu hình mặc định một lõi 3 tầng, 8 macro, 6,667 ns) bổ sung ngoại vi mới, nâng flow LEC lên 0 Non-equivalent, thêm phân tích IR động không vector và hoàn thiện sign-off Pegasus trên layout 150 MHz.
+The V2 version on the frozen commit `31de447` (default one-core 3-stage configuration, 8 macros, 6.667 ns) adds new peripherals, raises the LEC flow to 0 Non-equivalent, adds vectorless dynamic IR analysis, and completes Pegasus sign-off on the 150 MHz layout.
 
-### Z.9.1 Ngoại vi V2 và diện tích tổng hợp khối (V2-06, V2-22, sta mục 3)
+### Z.9.1 V2 peripherals and block synthesis area (V2-06, V2-22, sta section 3)
 
-- **SYSCTRL (`rtl/periph/sysctrl_apb.v`, khe 9 `0x2000_7000`, V2-06, Phúc, `0b196ea` và `27de883`):** gồm `SOC_ID` (`0x0036_0200`), `RESET_CAUSE` (R/W1C dùng miền reset riêng `POR_RESETn` từ chân `rst_n` để không bị reset watchdog xoá), `BOOT_LOCK` (R/W1S chặn lệnh ghi IMEM và IMEM1 từ bus dữ liệu mà không sinh lỗi bus), watchdog hai tầng (khoá kick `0x5A5A_A5A5`, tầng 1 phát ngắt vào IRQC bit 5, tầng 2 kéo `wdt_rst_n` xuống 0 trong 8 chu kỳ từ flop rồi AND với chân `rst_n` ở đầu vào `u_rst`), và `CORE1_CTRL.RUN` giữ reset lõi 2 ở cấu hình hai lõi. Kiểm chứng bằng `tb_sysctrl_apb` (gồm các biên `WDT_LOAD = 0`, kick trùng chu kỳ về 0, set thắng W1C) và `fw/tests/soc/sysctrl.S`, `wdt_irq.S`.
-- **Các mở rộng ngoại vi khác trong V2:** `crc32_apb` (khe 10 `0x2000_8000`, Nguyên, V2-22), ngắt cho `gpio_apb` (IRQC bit 2) và `spi_apb` (IRQC bit 3, `ENABLE_IO_IRQ = 1`), thu `spi_apb clk_cnt` về 8 bit (V2-07), mở rộng `irqc_apb` lên 7 nguồn (`SOC_IRQ_N = 7`, thêm bit 5 watchdog và bit 6 mailbox 1), cùng `timer_apb` (`N_HART = 2`) và `smp_apb` (khe 11, 8 spinlock và 2 mailbox cho cấu hình mở rộng hai lõi `ENABLE_CORE1 = 1`, Phát, V2-28).
+- **SYSCTRL (`rtl/periph/sysctrl_apb.v`, slot 9 `0x2000_7000`, V2-06, Phúc, `0b196ea` and `27de883`):** contains `SOC_ID` (`0x0036_0200`), `RESET_CAUSE` (R/W1C using a separate reset domain `POR_RESETn` from the `rst_n` pin so it is not cleared by the watchdog reset), `BOOT_LOCK` (R/W1S blocks IMEM and IMEM1 writes from the data bus without raising a bus error), a two-stage watchdog (kick lock `0x5A5A_A5A5`, stage 1 raises an interrupt into IRQC bit 5, stage 2 pulls `wdt_rst_n` low for 8 cycles from a flop and then ANDs it with the `rst_n` pin at the `u_rst` input), and `CORE1_CTRL.RUN` holds core 2 in reset in the two-core configuration. Verified by `tb_sysctrl_apb` (including the boundaries `WDT_LOAD = 0`, a kick in the same cycle as the count reaching 0, set wins over W1C) and `fw/tests/soc/sysctrl.S`, `wdt_irq.S`.
+- **Other peripheral extensions in V2:** `crc32_apb` (slot 10 `0x2000_8000`, Nguyên, V2-22), interrupts for `gpio_apb` (IRQC bit 2) and `spi_apb` (IRQC bit 3, `ENABLE_IO_IRQ = 1`), `spi_apb clk_cnt` reduced to 8 bits (V2-07), `irqc_apb` extended to 7 sources (`SOC_IRQ_N = 7`, adding bit 5 watchdog and bit 6 mailbox 1), plus `timer_apb` (`N_HART = 2`) and `smp_apb` (slot 11, 8 spinlocks and 2 mailboxes for the two-core extended configuration `ENABLE_CORE1 = 1`, Phát, V2-28).
 
-Diện tích tổng hợp từng khối ngoại vi mới ở V2 (Genus 20 ns, clock gating bật, 0 scan flop, 0 latch, report ở `appendix/synth_blocks_v2/`):
+Synthesis area of each new peripheral block in V2 (Genus 20 ns, clock gating on, 0 scan flops, 0 latches, reports in `appendix/synth_blocks_v2/`):
 
-| Khối | Diện tích (µm²) | Flop | ICG | Setup WNS (ns) | Ghi chú |
+| Block | Area (µm²) | Flops | ICG | Setup WNS (ns) | Note |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `sysctrl_apb` | 1 098,8 | 78 | 4 | +9,811 | V2-06 (01/12) |
-| `crc32_apb` | 1 202,5 | 32 | 1 | +9,951 | V2-22 (04/12) |
-| `spi_apb` (`ENABLE_IRQ = 0`) | 541,0 | 42 | 5 | +9,673 | Thu `clk_cnt` về 8 bit, bớt 8 flop so với V1 |
-| `spi_apb_irq` (`ENABLE_IRQ = 1`) | 579,7 | 44 | 6 | +9,628 | Thêm `DONE` và `IE` (V2-22) |
-| `gpio_apb_irq` (`ENABLE_IRQ = 1`) | 2 347,5 | 224 | 3 | +9,656 | Thêm 96 flop `irq_en`, `irq_st`, `in_s3` (V2-22) |
+| `sysctrl_apb` | 1,098.8 | 78 | 4 | +9.811 | V2-06 (01/12) |
+| `crc32_apb` | 1,202.5 | 32 | 1 | +9.951 | V2-22 (04/12) |
+| `spi_apb` (`ENABLE_IRQ = 0`) | 541.0 | 42 | 5 | +9.673 | `clk_cnt` reduced to 8 bits, 8 fewer flops than V1 |
+| `spi_apb_irq` (`ENABLE_IRQ = 1`) | 579.7 | 44 | 6 | +9.628 | Adds `DONE` and `IE` (V2-22) |
+| `gpio_apb_irq` (`ENABLE_IRQ = 1`) | 2,347.5 | 224 | 3 | +9.656 | Adds 96 flops `irq_en`, `irq_st`, `in_s3` (V2-22) |
 
-### Z.9.2 LEC trên bản V2 (V2-10, V2-12, sta mục 10.6, ir mục 10)
+### Z.9.2 LEC on the V2 version (V2-10, V2-12, sta section 10.6, ir section 10)
 
-`lec/run_lec_soc.sh` được mở rộng ở `baa0680` để đọc trực tiếp `core1=` từ `summary.txt` và hỗ trợ các define của V2. Kết quả LEC trên V2:
+`lec/run_lec_soc.sh` was extended in `baa0680` to read `core1=` directly from `summary.txt` and to support the V2 defines. LEC results on V2:
 
-| Lần kiểm | Golden ↔ Revised | Equivalent | Non-eq | Abort | Ghi chú và report |
+| Check | Golden ↔ Revised | Equivalent | Non-eq | Abort | Note and report |
 | --- | --- | ---: | ---: | ---: | --- |
-| RTL ↔ netlist V2-12 (09/12, Phát chạy giúp) | RTL `31de447` ↔ Genus V2-12 (6,667 ns) | 4170 | **0** | 115 | Abort chỉ ở `u_core/g_md` và `u_apb`, 47 phút, GLS 79/79 PASS (`appendix/lec_soc/v2_12/`) |
-| Netlist ↔ layout V2-09 `_ctrl` (05/12) | Netlist 02/12 ↔ `out_soc_ctrl/soc_top_pnr.v` | 4078 | **0** | **0** | `PASS` (ir mục 10) |
+| RTL ↔ netlist V2-12 (09/12, run by Phát on our behalf) | RTL `31de447` ↔ Genus V2-12 (6.667 ns) | 4170 | **0** | 115 | Abort only in `u_core/g_md` and `u_apb`, 47 minutes, GLS 79/79 PASS (`appendix/lec_soc/v2_12/`) |
+| Netlist ↔ layout V2-09 `_ctrl` (05/12) | Netlist 02/12 ↔ `out_soc_ctrl/soc_top_pnr.v` | 4078 | **0** | **0** | `PASS` (ir section 10) |
 | Netlist ↔ layout V2-13 `_v2_12` (10/12) | Netlist V2-12 ↔ `out_soc_v2_12/soc_top_pnr.v` | 4285 | **0** | **0** | `PASS` (71 PO, 4206 DFF, 8 BBOX, 0 filler) |
-| Netlist ↔ layout bản nộp `s63eco3` (17/12) | Netlist tổng hợp lại ở 6,3 ns ↔ layout `s63eco3` | 4285 | **0** | **0** | `PASS`, 0 cell ANTENNA (`appendix/signoff_s63eco3/lec_g2g/`) |
-| RTL ↔ layout bản nộp `s63eco3` (17/12) | RTL `31de447` ↔ layout `s63eco3` | 4170 | **0** | 115 | 69 ở `u_muldiv`, 46 ở `u_apb` (`psel_reg` 11, `rsp_rdata_reg` 32, `st_reg`, `rsp_err_reg`, `rsp_valid_reg`), cùng nhóm với V1 (`appendix/signoff_s63eco3/lec_rtl/`) |
+| Netlist ↔ layout `s63eco3` submission (17/12) | Netlist re-synthesized at 6.3 ns ↔ layout `s63eco3` | 4285 | **0** | **0** | `PASS`, 0 ANTENNA cells (`appendix/signoff_s63eco3/lec_g2g/`) |
+| RTL ↔ layout `s63eco3` submission (17/12) | RTL `31de447` ↔ layout `s63eco3` | 4170 | **0** | 115 | 69 in `u_muldiv`, 46 in `u_apb` (`psel_reg` 11, `rsp_rdata_reg` 32, `st_reg`, `rsp_err_reg`, `rsp_valid_reg`), the same group as V1 (`appendix/signoff_s63eco3/lec_rtl/`) |
 
-Điểm Non-equivalent duy nhất của V1 (`u_spi/clk_cnt_reg[15]`) đã hết hoàn toàn ở V2-12 nhờ V2-07 thu `clk_cnt` về 8 bit.
+The only Non-equivalent point of V1 (`u_spi/clk_cnt_reg[15]`) is completely gone in V2-12 thanks to V2-07 reducing `clk_cnt` to 8 bits.
 
-### Z.9.3 IR drop tĩnh, IR động và EM ở V2 (V2-10, ir mục 9, 10, 12)
+### Z.9.3 Static IR drop, dynamic IR and EM in V2 (V2-10, ir sections 9, 10, 12)
 
-Flow IR ở V2 bổ sung phân tích **IR động không vector** (`power/run_ir_dyn.sh`, `power/ir_dyn.tcl`): công suất dùng `-method dynamic_vectorless` với bước thời gian 50 ps trong chu kỳ 6,667 ns, rail dùng `-method era_dynamic`, dùng lại file 12 nguồn `VDD.pp` của bước IR tĩnh. Vì PDK không có thư viện lưới nguồn PGV cho cell, ERA gán view `Tech` cho mọi cell và macro (không có tụ nội cell, kết quả thiên về bi quan).
+The V2 IR flow adds **vectorless dynamic IR** analysis (`power/run_ir_dyn.sh`, `power/ir_dyn.tcl`): power uses `-method dynamic_vectorless` with a 50 ps time step in a 6.667 ns period, rail uses `-method era_dynamic`, and it reuses the 12-source `VDD.pp` file from the static IR step. Because the PDK has no PGV power grid library for the cells, ERA assigns the `Tech` view to every cell and macro (no internal cell capacitance, so the result is pessimistic).
 
-Với **EM (`IR_EM=1`)**, đã thử cả ba cách nạp giới hạn trong `power/run_ir.sh`: chỉ bật `-avg_em_analysis true`, nạp `-ict_em_models GPDK045_typical.ict` (báo `Error in parsing EM rules` do file ICT của PDK không có mục EM), và `-process_techgen_em_rules true`. Cả ba đều để trống mục `J/Jmax`, vì ERA không đọc 22 bảng `DCCURRENTDENSITY` của tech LEF. Vì vậy EM được ghi nhận là không kiểm được với dữ liệu PDK trên server.
+For **EM (`IR_EM=1`)**, all three ways of loading limits were tried in `power/run_ir.sh`: only enabling `-avg_em_analysis true`, loading `-ict_em_models GPDK045_typical.ict` (reports `Error in parsing EM rules` because the PDK ICT file has no EM section), and `-process_techgen_em_rules true`. All three leave the `J/Jmax` column empty, because ERA does not read the 22 `DCCURRENTDENSITY` tables of the tech LEF. So EM is recorded as not checkable with the PDK data on the server.
 
-| Layout (6,667 ns, ngưỡng 45 mV) | IR tĩnh A / B (Metal1) | IR động A / B (Metal1) | VDD thấp nhất (động A / B) | Công suất động A / B | Vi phạm |
+| Layout (6.667 ns, limit 45 mV) | Static IR A / B (Metal1) | Dynamic IR A / B (Metal1) | Lowest VDD (dynamic A / B) | Dynamic power A / B | Violations |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| V2-09 `_ctrl` (netlist 02/12, 05/12) | 1,30 / 3,41 mV | 11,0 / 14,8 mV | 0,889 / 0,885 V | 1,733 / 3,865 mW | **0** |
-| V2-13 `_v2_12` (netlist V2-12 `31de447`, 10/12) | 1,47 / 3,01 mV | 17,9 / 20,4 mV | 0,882 / 0,880 V | 1,825 / 4,15 mW | **0** |
-| Bản nộp `s63eco3` (netlist 6,3 ns, 17/12) | 1,07 / 3,27 mV | 18,9 / 21,3 mV | 0,881 / 0,879 V | Không có trong phụ lục | **0** |
+| V2-09 `_ctrl` (netlist 02/12, 05/12) | 1.30 / 3.41 mV | 11.0 / 14.8 mV | 0.889 / 0.885 V | 1.733 / 3.865 mW | **0** |
+| V2-13 `_v2_12` (netlist V2-12 `31de447`, 10/12) | 1.47 / 3.01 mV | 17.9 / 20.4 mV | 0.882 / 0.880 V | 1.825 / 4.15 mW | **0** |
+| `s63eco3` submission (netlist 6.3 ns, 17/12) | 1.07 / 3.27 mV | 18.9 / 21.3 mV | 0.881 / 0.879 V | Not in the appendix | **0** |
 
-Trên `_v2_12`, sụt áp lớn nhất ở kịch bản động B (20,4 mV, bước 133 lúc 6,650 ns) chiếm 2,27% VDD, vẫn cách xa ngưỡng 45 mV (5% VDD). Ở kịch bản tĩnh trên `_v2_12`, tổng công suất là 1,847 mW (A, khớp dòng tải 2,052 mA) và 4,209 mW (B, khớp dòng tải 4,677 mA), sụt áp trên lớp Metal8 chỉ 0,133 mV (A) và 0,323 mV (B).
+On `_v2_12`, the largest drop in dynamic scenario B (20.4 mV, step 133 at 6.650 ns) is 2.27% of VDD, still far from the 45 mV limit (5% of VDD). In the static scenario on `_v2_12`, total power is 1.847 mW (A, matching the 2.052 mA load current) and 4.209 mW (B, matching the 4.677 mA load current), and the drop on layer Metal8 is only 0.133 mV (A) and 0.323 mV (B).
 
-Trên bản nộp `s63eco3`, nhóm phân tích thêm lưới `VSS` ở kịch bản A: sụt áp tĩnh 1,12 mV và động 12,4 mV, cũng 0 vi phạm. Sụt áp lớn nhất của cả hai lưới là 21,3 mV (VDD, động B), bằng 47% ngưỡng 45 mV (ir mục 12, `appendix/signoff_s63eco3/ir/`). Phụ lục IR của `s63eco3` không xuất tổng công suất vectorless, công suất chính thức của bản nộp đo bằng SAIF có SDF ở chương Y.
+On the `s63eco3` submission, the team also analyzed the `VSS` grid in scenario A: static drop 1.12 mV and dynamic 12.4 mV, also 0 violations. The largest drop of both grids is 21.3 mV (VDD, dynamic B), equal to 47% of the 45 mV limit (ir section 12, `appendix/signoff_s63eco3/ir/`). The IR appendix of `s63eco3` does not export the vectorless total power. The official power of the submission is measured with SAIF with SDF in Chapter Y.
 
-### Z.9.4 Sign-off vật lý Pegasus, well-tap và filler ở V2 (V2-31, V2-32, pv mục 6, 8)
+### Z.9.4 Pegasus physical sign-off, well-tap and filler in V2 (V2-31, V2-32, pv sections 6, 8)
 
-Trên layout 150 MHz đầu tiên (`route_drcfix`, 02/12), Pegasus phát hiện hai lỗi mới của V2:
+On the first 150 MHz layout (`route_drcfix`, 02/12), Pegasus found two new V2 errors:
 
-1. **LVS báo 3 net OPEN** ở lớp Metal10 và Metal11 vì `streamOut.map` của PDK dừng ở Metal9 nên GDS bị rớt các đoạn dây phía trên. Khắc phục bằng giới hạn `TOP_LAYER = 9` trong `pnr/scripts/run_all.tcl` (`3978e11`) và bổ sung ánh xạ Metal10–11 vào bản sao map trong `pnr/run_pv_stream.sh`.
-2. **Antenna tăng từ 23 (V1) lên 396**, trong đó khoảng 274 hộp nằm trên lưới `VSS` vì 137 chân hằng (chủ yếu chân `SE` của cell ICG) nối trực tiếp vào `VSS`. Khắc phục bằng chèn cell `TIEHI`/`TIELO` sau placement (`3978e11`), đưa số lỗi antenna xuống **49** và xoá sạch lỗi trên lưới `VSS`.
+1. **LVS reported 3 OPEN nets** on layers Metal10 and Metal11 because the PDK `streamOut.map` stops at Metal9, so the GDS drops the wire segments above it. Fixed with the limit `TOP_LAYER = 9` in `pnr/scripts/run_all.tcl` (`3978e11`) and by adding the Metal10–11 mapping to the map copy in `pnr/run_pv_stream.sh`.
+2. **Antenna rose from 23 (V1) to 396**, of which about 274 boxes are on the `VSS` grid because 137 constant pins (mainly the `SE` pin of ICG cells) connect directly to `VSS`. Fixed by inserting `TIEHI`/`TIELO` cells after placement (`3978e11`), which brought the antenna count down to **49** and cleared all errors on the `VSS` grid.
 
-Nhóm thử 3 cấu hình multi-cut via trên cùng netlist 02/12 để xử lý lỗi `VIAk.X.3_VIAk.X.4` (pv mục 6.3). Kết quả cho thấy bật `VIA_EFFORT=high` và `VIA_RESERVE=1` làm tăng số lỗi `VIAk` thay vì giảm, nên PnR cuối V2-13 giữ cấu hình `_ctrl` (không đặt hai biến này):
+The team tried 3 multi-cut via configurations on the same 02/12 netlist to handle the `VIAk.X.3_VIAk.X.4` errors (pv section 6.3). The results show that enabling `VIA_EFFORT=high` and `VIA_RESERVE=1` increases the `VIAk` error count instead of reducing it, so the final PnR of V2-13 keeps the `_ctrl` configuration (these two variables not set):
 
-| Layout | Cấu hình | DRC `VIAk` | Antenna | LVS |
+| Layout | Configuration | DRC `VIAk` | Antenna | LVS |
 | --- | --- | ---: | ---: | --- |
 | V1 `route_trim` (100 MHz) | PD-08 | 32 | 23 | MATCH |
-| V2-09 `route_drcfix` (02/12) | Trước `3978e11` | 50 | 396 | MATCH |
-| V2-09 `_ctrl` (chọn làm V2-09) | `TOP_LAYER=9`, cell TIE, không option via | **40** | **49** | MATCH |
-| V2-09 `_via_high` | Thêm `VIA_EFFORT=high` | 108 | 49 | MATCH |
-| V2-09 `_via_res` | Thêm `VIA_EFFORT=high` và `VIA_RESERVE=1` | 130 | 49 | MATCH |
-| V2-13 `_v2_12` (netlist `31de447`, 10/12) | Như `_ctrl` | **57** | **27** | MATCH |
-| Bản nộp `s63eco3` (netlist 6,3 ns, 17/12) | ECO giới hạn lớp net lỗi chồng via ở Metal5, antenna, `max_tran`, hold | **0** | **0** | MATCH |
+| V2-09 `route_drcfix` (02/12) | Before `3978e11` | 50 | 396 | MATCH |
+| V2-09 `_ctrl` (chosen as V2-09) | `TOP_LAYER=9`, TIE cells, no via option | **40** | **49** | MATCH |
+| V2-09 `_via_high` | Adds `VIA_EFFORT=high` | 108 | 49 | MATCH |
+| V2-09 `_via_res` | Adds `VIA_EFFORT=high` and `VIA_RESERVE=1` | 130 | 49 | MATCH |
+| V2-13 `_v2_12` (netlist `31de447`, 10/12) | Same as `_ctrl` | **57** | **27** | MATCH |
+| `s63eco3` submission (netlist 6.3 ns, 17/12) | ECO limiting the layer of nets with stacked-via errors to Metal5, antenna, `max_tran`, hold | **0** | **0** | MATCH |
 
-**Kết quả `_v2_12` và kiểm tra filler, well-tap (xác minh 10/12):** trên layout V2-13 `_v2_12`, toàn bộ 57 lỗi DRC nằm ở vùng standard cell (0 lỗi ở macro) và đều thuộc đúng nhóm luật `VIAk.X.3_VIAk.X.4` (37 + 13 + 6 + 1), số lỗi antenna giảm từ 49 xuống 27 (6 gần macro, 21 vùng standard cell), và LVS đạt `MATCH` (`ERC Empty`, `Extraction Clean`, 0 cảnh báo `NVN-13267`, 0 filler trong source Verilog). Báo cáo sau route ghi `Density: 81.022% (100.000% with Fillers)` trên `_ctrl` và `Density: 85.724% (100.000% with Fillers)` trên `_v2_12`, xác nhận `addFiller` (`FILL1` đến `FILL64`) phủ kín 100% mọi hàng. Về well-tap, kiểm tra trực tiếp `gsclib045_macro.lef` cho thấy thư viện không có cell well-tap rời (chỉ có `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`), và trong `gsclib045.cdl` từng cell chuẩn nối thẳng bulk PMOS/NMOS vào `VDD`/`VSS` (thư viện tích hợp tap trong từng cell, không cần `addWellTap`), phù hợp với kết quả Pegasus DRC và LVS sạch well/substrate.
+**`_v2_12` result and filler, well-tap check (verified 10/12):** on the V2-13 `_v2_12` layout, all 57 DRC errors are in the standard cell region (0 errors at the macros) and all belong to the rule group `VIAk.X.3_VIAk.X.4` (37 + 13 + 6 + 1), the antenna count dropped from 49 to 27 (6 near macros, 21 in the standard cell region), and LVS reaches `MATCH` (`ERC Empty`, `Extraction Clean`, 0 `NVN-13267` warnings, 0 fillers in the source Verilog). The post-route report shows `Density: 81.022% (100.000% with Fillers)` on `_ctrl` and `Density: 85.724% (100.000% with Fillers)` on `_v2_12`, confirming that `addFiller` (`FILL1` to `FILL64`) covers 100% of every row. For well-tap, a direct check of `gsclib045_macro.lef` shows the library has no standalone well-tap cell (only `ANTENNA`, `FILL1..64`, `TIEHI`, `TIELO`), and in `gsclib045.cdl` each standard cell connects the PMOS/NMOS bulk straight to `VDD`/`VSS` (the library integrates the tap in each cell, so `addWellTap` is not needed), consistent with the clean Pegasus DRC and LVS results for well/substrate.
 
-**Bản nộp `s63eco3` (17/12):** Pegasus DRC 0 trên 562 luật, antenna 0 trên 37 luật, LVS `MATCH` (`ERC Empty`, `Extraction Clean`), không dùng waiver. Vòng ECO cuối sửa antenna trên net clock `CTS_60` và `gpio_oe[0]`. Đây là layout đầu tiên của nhóm sạch toàn bộ bộ luật Pegasus (pv mục 8, `appendix/signoff_s63eco3/pegasus/`).
+**`s63eco3` submission (17/12):** Pegasus DRC 0 on 562 rules, antenna 0 on 37 rules, LVS `MATCH` (`ERC Empty`, `Extraction Clean`), no waiver used. The last ECO round fixed antenna on the clock net `CTS_60` and on `gpio_oe[0]`. This is the team's first layout that is clean on the whole Pegasus rule set (pv section 8, `appendix/signoff_s63eco3/pegasus/`).
 
-Lỗi `VIAk` được gỡ ở vòng ECO đầu (`s63` sang `s63eco`, DRC Pegasus từ 61 xuống 0). Script ECO đọc kết quả DRC của Pegasus, lấy danh sách net có lỗi chồng via, giới hạn lớp route cao nhất của các net đó ở Metal5 (`VIA_CAP=5`) rồi route lại bằng `ecoRoute`. Net không lên quá Metal5 thì không thể có chồng via từ Metal1 lên Metal6, nên luật `VIAk.X.3_VIAk.X.4` không còn kết quả. Cách này khác hai tùy chọn `VIA_EFFORT` và `VIA_RESERVE` đã thử ở V2-09: chỉ đổi lớp của các net có lỗi, không đổi cách NanoRoute chọn via trên toàn thiết kế (`appendix/signoff_s63eco3/pnr/eco_summary.txt`, `docs/final_results/charts/C08_drc_antenna_reduction.csv`).
+The `VIAk` errors were removed in the first ECO round (`s63` to `s63eco`, Pegasus DRC from 61 down to 0). The ECO script reads the Pegasus DRC result, takes the list of nets with stacked-via errors, limits the highest route layer of those nets to Metal5 (`VIA_CAP=5`), and then re-routes with `ecoRoute`. A net that does not go above Metal5 cannot have a via stack from Metal1 up to Metal6, so the rule `VIAk.X.3_VIAk.X.4` has no more results. This differs from the two options `VIA_EFFORT` and `VIA_RESERVE` tried in V2-09: it only changes the layer of the nets with errors, and does not change how NanoRoute chooses vias across the whole design (`appendix/signoff_s63eco3/pnr/eco_summary.txt`, `docs/final_results/charts/C08_drc_antenna_reduction.csv`).
