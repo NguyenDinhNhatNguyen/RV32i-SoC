@@ -455,7 +455,7 @@ Same RTL and period as section 10.1. The HVT version uses `SYN_EXTRA_LIBS` set t
 | GLS zero delay (`gls_soc.sh`, Xcelium) | V2 freeze, single core | **79/79 PASS** | `appendix/gls_soc_v2/c3/` |
 | GLS zero delay, `CORE1=1` | Dual-core netlist (9 macros) | **85/85 PASS**, including 6 `dual_*` tests | `appendix/gls_soc_v2/core1/` |
 
-- The 115 Abort points are only in `u_core/g_md` (the multiplier-divider) and `u_apb`, as in the `CORE1=1` LEC run (187 Abort, 140 in the multiplier-dividers of the two cores, 47 in `u_apb`). This is a limit of Conformal L, the same as V1.
+- The 115 Abort points are only in `u_core/g_md` (the multiplier-divider) and `u_apb`, as in the `CORE1=1` LEC run (187 Abort, 140 in the multiplier-dividers of the two cores, 47 in `u_apb`). The run did not use `analyze multiplier -cdp_info`, the same as V1. The later `s63g` run uses it and has 0 Abort (`appendix/signoff_s63g/lec/`).
 - The memory images were built on another machine at `31de447` (`make fw-soc fw-soc-c bench-soc` and `make fw-soc CORE1=1`) and copied to the server.
 - On the server, run GLS with `bash scripts/gls_soc.sh` with `OUT` as a path relative to the repo. The script writes the log with `-l "$REPO/$log"`, so an absolute `OUT` prevents Xcelium from opening the log. `make gls-soc CORE1=1` in a clone that was just built in another configuration changes the Makefile `BUILD_KEY` and deletes all memory images.
 
@@ -539,7 +539,7 @@ Same RTL `31de447`. The netlist was synthesised again at 6.3 ns, then placed and
 - **Signoff frequency is 150 MHz (6.667 ns).** This is the submitted layout and it replaces the 147 MHz signoff of section 10.8.
 - The worst setup path runs from `u_accel` `state_reg[1]` to `c_out_reg[19]` of a PE. The worst hold path is a self-loop on `abuf_reg[61]` in the accelerator wrapper.
 - The setup margin is the same as section 10.8 (22 ps), and hold improves from 12 to 19 ps.
-- Innovus reports setup -0.045 ns after route at the same period. Signoff uses Tempus on the extracted SPEF, which gives +0.022 ns. The Innovus number is the PnR estimate and is not used for signoff.
+- Innovus reports setup -0.045 ns after route at the same period. Signoff uses Tempus on the extracted SPEF, which gives +0.022 ns. That run had SI off. With SI on (21 Dec), Tempus gives setup -0.033 ns and hold +0.005 ns for `s63eco3` (`appendix/signoff_s63eco3/sta_si/`), and setup +0.001 ns and hold +0.005 ns for `s63g`, which adds a 4-cell ECO (`appendix/signoff_s63g/`).
 - LEC RTL against the layout netlist: 4170 Equivalent, 0 Non-equivalent, 115 Abort. The abort points are 69 in `u_muldiv` and 46 in `u_apb` (`psel` 11, `rsp_rdata` 32, `st`, `rsp_err`, `rsp_valid` 1 each).
 - Genus at 6.3 ns (netlist of this layout): WNS +0.5 ps, 4276 flops, 142 ICGs, 0 latches, 0 scan flops, 64,784 µm² of standard cells (128,784 µm² with the 8 macros), 1.122 mW with default activity. The critical path runs from the IMEM macro to `if_pc_q_reg[8]` (`appendix/signoff_s63eco3/genus_6p3/`).
 - Still missing: the Tempus run with the `unc` uncertainty for this layout.
