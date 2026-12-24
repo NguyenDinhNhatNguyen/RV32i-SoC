@@ -1,6 +1,6 @@
 # D9 testing and comparison with S8
 
-D9 has two cores and 9 SRAM macros. The submitted version is still the single-core s63eco3.
+D9 has two cores and 9 SRAM macros. The submitted version is still the single-core s63eco3. The final D9 layout passes the sign-off checks at 140 MHz ([reports](../appendix/signoff_d9_140/README.md)).
 On `dual_work` at the same frequency, the D9 RTL simulation takes 184,225 cycles against 335,680 cycles for S8. The 1.82× ratio applies to this workload only.
 
 ## 1. Configurations
@@ -47,9 +47,13 @@ With the three-stage core and `CORE1=1`, the Makefile also loads [dual_check.v](
 
 `make neg-dual CORE1=1` checks three cases: a core held in reset, a stuck mailbox bit and a lost bus transaction owner.
 
-## 5. Results before ECO
+## 5. Layout results
 
-Run `d9_1ef79b1_89a067c6_g6.3_s7.142857_1218_205408` targets 140 MHz in STA. Setup +0.447 ns, hold −0.201 ns. Pegasus reports 69 DRC violations, 37 antenna violations and LVS MATCH. Standard cell density outside the macros is 80.3%. D9 is not signed off.
+Final layout, 23 Dec, 140 MHz, Tempus with SI: setup +0.052 ns, hold +0.001 ns. Pegasus DRC 0, antenna 0, LVS MATCH. GLS with SDF 96/96 at both corners. LEC 6600 equivalent, 0 abort. OCV and EM are not checked. Reports: [signoff_d9_140](../appendix/signoff_d9_140/README.md).
+
+Earlier run of 18 Dec, before ECO:
+
+Run `d9_1ef79b1_89a067c6_g6.3_s7.142857_1218_205408` targets 140 MHz in STA. Setup +0.447 ns, hold −0.201 ns. Pegasus reports 69 DRC violations, 37 antenna violations and LVS MATCH. Standard cell density outside the macros is 80.3%. This run was replaced by the final layout above.
 
 GLS at 100 MHz records 96/96 tests functionally correct at each of the MAX and MIN corners. The flow still marks the GLS step as FAIL because STA does not meet the target frequency.
 
@@ -62,4 +66,4 @@ GLS at 100 MHz records 96/96 tests functionally correct at each of the MAX and M
 | [S8, one core](../appendix/d9/dual_work_one.log) | 335,680 |
 | [D9, two cores](../appendix/d9/dual_work_two.log) | 184,225 |
 
-The D9 time includes boot and coordination of the two cores. The RTL cycle ratio does not confirm the speedup after layout.
+The D9 time includes boot and coordination of the two cores. GLS with SDF on the final layout at 140 MHz gives the same cycle counts, 335,680 and 184,225. Energy is 7.419 uJ on one core and 6.119 uJ on two cores (-17.5%), power 3.094 and 4.650 mW ([power](../appendix/signoff_d9_140/power/summary.md)).

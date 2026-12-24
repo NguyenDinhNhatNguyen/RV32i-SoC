@@ -542,7 +542,7 @@ The submitted core is the 3-stage core `rv32_core`, RV32IM + Zicsr, 8-entry BTB 
 | `CORE1` | Default 0 | 1, adds core 2 (V2-26) | map section 7.1 |
 | `EXTRA` | 0 | 1, enables all 3 extension blocks | map section 9 |
 
-- The final layout uses 1 core (decided 12/12). The two-core RTL is kept as an extension. The two-core layout D9 (19/12) is not signed off.
+- The final layout uses 1 core (decided 12/12). The two-core RTL is kept as an extension. The two-core layout D9 was not signed off at submission. It passes the sign-off checks at 140 MHz since 23/12 (`appendix/signoff_d9_140/`).
 - The 5-stage core has by default a 16-entry BTB, a 4-entry RAS, `LOAD_FWD=1`, `MEM_OVERLAP=0`, `ENABLE_HPM=0` (core5 sections 4 and 8).
 - Reason for keeping the 3-stage core: with CoreMark rv32im, the 5-stage core runs 1,100,950 cycles versus 934,641, which is 1.178 times more (`docs/v2_cpi_estimate.md` section 8). The extra frequency does not make up for this (`docs/implementation/timing_results.md` section 8.4).
 - The 5-stage core loses extra cycles in three places: a redirect costs 3 cycles instead of 1, load-use, and back-to-back memory accesses when `MEM_OVERLAP=0` (V2-05, `docs/design/performance_counters.md` sections 3 and 4).

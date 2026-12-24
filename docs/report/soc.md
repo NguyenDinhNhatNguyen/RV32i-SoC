@@ -607,7 +607,7 @@ The team ran 6 more layouts from the same RTL, with Genus at 4.6 to 5.2 ns and a
 | --- | --- | --- | --- |
 | 1 | Keep the 3-stage core | CoreMark 1 to 4% ahead, about 7% smaller | 5-stage core (the frequency gain does not pay for the extra cycles) |
 | 2 | Dual-core bus uses the 4-master `sys_bus` | Arbiter and testbench already exist, atomic spinlock needs no extra logic | Crossbar (left for later, not done when the RTL was frozen) |
-| 3 | Submit one core | The dual-core layout (D9) is not signed off: at 140 MHz hold is still -0.201 ns, DRC 69, antenna 37 | Dual-core layout |
+| 3 | Submit one core | At submission the dual-core layout (D9) was not signed off: at 140 MHz hold was -0.201 ns, DRC 69, antenna 37. Closed on 23/12 (`appendix/signoff_d9_140/`) | Dual-core layout |
 | 4 | Keep the standard library | No change to the PnR, STA and LVS flow | HVT, LVT (recorded in the survey) |
 | 5 | Sign off with the uncertainty of `soc.sdc` | Same standard as V1, leans toward safety | Jitter only (for reference only) |
 | 6 | Sign off at 6.667 ns (150 MHz) with s63eco3 | Re-synthesis at 6.3 ns gives enough setup after layout | V2-13 at 6.8 ns (147 MHz, 57 Pegasus errors remain) |
@@ -619,7 +619,7 @@ The team ran 6 more layouts from the same RTL, with Genus at 4.6 to 5.2 ns and a
 - The sign-off margin is much thinner than V1: setup 22 ps versus 977 ps.
 - The SRAM macro still has only the typical corner. The worst setup path of s63eco3 is inside the accelerator, from `state_reg[1]` of the wrapper to the accumulator register of a PE (+0.022 ns). The second worst path goes from the IMEM macro to the multiplier (+0.044 ns), so the number of this path at the slow corner is still optimistic.
 - Slow corner skew is 175 ps, which does not meet the internal target of 50 ps.
-- The two cores pass RTL (20/20, fw-soc 180/180) but the D9 layout is not signed off. The `dual_work` test in RTL simulation, at the same frequency: 335,680 cycles with one core, 184,225 cycles with two cores (1.82 times faster).
+- The two cores pass RTL (20/20, fw-soc 180/180) and the D9 layout passes the sign-off checks at 140 MHz since 23/12, after the submission (`appendix/signoff_d9_140/`). The `dual_work` test in RTL simulation, at the same frequency: 335,680 cycles with one core, 184,225 cycles with two cores (1.82 times faster).
 
 ## Y.15 Summary, future work and limits
 
@@ -649,7 +649,7 @@ The numbers in this section follow the submitted s63eco3 layout (17/12).
 | Direction | Current state | Work needed | Benefit | Trade-off |
 | --- | --- | --- | --- | --- |
 | Raise 1 core to about 170 MHz | The survey layout has enough setup for about 172 MHz, hold -0.175 ns | Fix hold, `max_tran`, DRC, antenna and then sign off again | About 17% faster | Cell area +26%, energy per instruction +25% |
-| Run 2 cores at 140 MHz | GLS SDF 96/96 at 100 MHz, D9 layout still has hold -0.201 ns, DRC 69, antenna 37 | Fix hold, DRC and antenna on the layout | `dual_work` 1.82 times faster (RTL simulation) | Larger area |
+| Run 2 cores at 140 MHz | Done on 23/12: setup +0.052 ns, hold +0.001 ns with SI, DRC 0, antenna 0, LVS MATCH, GLS SDF 96/96 | OCV and EM checks | `dual_work` 1.82 times faster, energy -17.5% | Larger area, power +50% |
 | Fix `PSLVERR` of the accelerator | UVM found 168 undefined offsets that do not yet return `PSLVERR` on read, and 120 offsets on write. The RTL is frozen | Fix the address decode in `accel_apb`, then synthesize, run PnR and sign off again | RTL matches the spec, wrong software access is reported at once | The whole flow must be rerun after the RTL change |
 | Replace the bus with a crossbar | Not done | Design new RTL | Two cores and the DMA do not wait for each other | The whole SoC must be verified again |
 | Speed up matrix multiplication | 95% of the time goes to data transfer over APB | Let the accelerator read the SRAM over a wider data path | Reduces the main bottleneck of the accelerator | Changes to the bus and the accelerator |
