@@ -23,7 +23,7 @@ University of Information Technology (Trường Đại học Công nghệ Thông
 | Item | Result |
 | --- | --- |
 | Frequency | 150 MHz (6.667 ns), minimum requirement 50 MHz |
-| Timing (Tempus with SI, 4 views) | setup +0.001 ns, hold +0.005 ns, recovery +4.702 ns, removal +0.029 ns. `s63eco3` without SI: +0.022 / +0.019 ns, 142/142 clock gating checks pass. `s63eco3` with SI: setup -0.033 ns (report not in the repo) |
+| Timing (Tempus with SI, 4 views) | setup +0.001 ns, hold +0.005 ns, recovery +4.702 ns, removal +0.029 ns. `s63eco3` without SI: +0.022 / +0.019 ns, 142/142 clock gating checks pass. `s63eco3` with SI: setup -0.033 ns ([reports](appendix/signoff_s63eco3/sta_si/README.md)) |
 | Physical sign-off (Pegasus) | DRC 0, antenna 0, LVS MATCH (SRAM macros as black boxes). Innovus DRC 0, `max_tran` 0 |
 | Equivalence (Conformal) | RTL to Genus netlist: 4285 equivalent, 0 abort, PASS. Genus netlist to layout: 4285 equivalent, 0 abort, PASS. `s63eco3` compared RTL directly with the layout without `analyze multiplier`: 115 aborts in `u_muldiv` and `u_apb` |
 | Gate-level simulation | With SDF at 150 MHz: 87/87 tests at both corners (`s63eco3`: 82/82 at 10 ns and at 150 MHz) |

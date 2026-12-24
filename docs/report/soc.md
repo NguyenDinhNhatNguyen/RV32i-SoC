@@ -536,7 +536,7 @@ The V2-13 reports are in `appendix/sta_soc_v2_12_p68/` and `appendix/v2_13_eco/`
 
 | Item | s63g | s63eco3 |
 | --- | --- | --- |
-| Setup / hold with SI (ns) | +0.001 / +0.005 | setup -0.033 (report not in the repo) |
+| Setup / hold with SI (ns) | +0.001 / +0.005 | -0.033 / +0.005 (`appendix/signoff_s63eco3/sta_si/`) |
 | Setup / hold with SI off (ns) | Not measured | +0.022 / +0.019 |
 | Recovery / removal (ns) | +4.702 / +0.029 | +4.776 / +0.032 |
 | Pegasus DRC / antenna / LVS | 0 / 0 / MATCH | 0 / 0 / MATCH |

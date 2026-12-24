@@ -9,7 +9,7 @@ Same frozen RTL `31de447`, 3-stage core, synthesized at 6.3 ns, then place and r
 
 | Item | `s63g` | `s63eco3` |
 | --- | --- | --- |
-| Setup / hold with SI (ns) | +0.001 / +0.005 | -0.033 setup (report not in the repo) |
+| Setup / hold with SI (ns) | +0.001 / +0.005 | -0.033 / +0.005 (`appendix/signoff_s63eco3/sta_si/`) |
 | Setup / hold without SI (ns) | Not measured | +0.022 / +0.019 |
 | Recovery / removal (ns) | +4.702 / +0.029 | +4.776 / +0.032 |
 | LEC | RTL to netlist 4285, netlist to layout 4285, 0 abort | Netlist to layout PASS, RTL to layout 115 abort |
