@@ -11,7 +11,7 @@ University of Information Technology (Trường Đại học Công nghệ Thông
 | Name | Student ID | Role |
 | --- | --- | --- |
 | Nguyễn Đình Nhật Nguyên | 23521043 | Team Lead, Physical Design Engineer |
-| Hồ Thiện Nhân | 23521073 | CPU RTL Design Engineer |
+| Hồ Thiện Nhân | 23521073 | CPU RTL Design Engineer, Physical Design Engineer (PnR, ECO, sign-off) |
 | Lê Hưng Phát | 23521139 | SoC Integration Engineer, Synthesis and STA Engineer |
 | Nguyễn Thanh Hiếu | 23520486 | Design Verification Engineer |
 | Nguyễn Thiên Phúc | 23521212 | Peripheral RTL Design Engineer, Physical Verification Engineer |
